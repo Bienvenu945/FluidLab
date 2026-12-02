@@ -1,0 +1,300 @@
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { formatScientific } from '../../physics/units/units';
+import { FluidLabSettings, TpReportRecord } from '../storage/localStore';
+
+/**
+ * Normalizes technical Unicode characters that are absent from standard PDF WinAnsi/Helvetica fonts
+ * while preserving French diacritics (é, è, ê, à, â, ç, ù, î, ô, °, ±, ², ³).
+ */
+export function toPdfSafeText(input: string): string {
+  return input
+    .replace(/[\u00A0\u202F]/g, ' ')
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”«»]/g, '"')
+    .replace(/[—–]/g, '-')
+    .replace(/…/g, '...')
+    .replace(/→/g, '->')
+    .replace(/≥/g, '>=')
+    .replace(/≤/g, '<=')
+    .replace(/≈/g, '~')
+    .replace(/Δ/g, 'Delta ')
+    .replace(/η/g, 'eta')
+    .replace(/ρ/g, 'rho')
+    .replace(/μ/g, 'mu')
+    .replace(/ν/g, 'nu')
+    .replace(/ε/g, 'epsilon')
+    .replace(/β/g, 'beta')
+    .replace(/τ/g, 'tau');
+}
+
+export function exportReportToPdf(report: TpReportRecord, settings: FluidLabSettings): string {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const marginX = 16;
+  const contentWidth = pageWidth - marginX * 2;
+  let cursorY = 18;
+
+  const fmt = (val: number) =>
+    toPdfSafeText(formatScientific(val, settings.decimals, settings.useFrenchComma));
+
+  const ensureSpace = (neededMm: number) => {
+    if (cursorY + neededMm > pageHeight - 18) {
+      doc.addPage();
+      cursorY = 18;
+    }
+  };
+
+  const addSection = (heading: string, body: string) => {
+    const cleanBody = toPdfSafeText(body.trim() || 'Non renseigné.');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    const lines = doc.splitTextToSize(cleanBody, contentWidth) as string[];
+    const needed = 8 + lines.length * 4.5 + 4;
+    ensureSpace(Math.min(needed, 45));
+
+    doc.setTextColor(15, 23, 42);
+    doc.text(toPdfSafeText(heading), marginX, cursorY);
+    cursorY += 5.5;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(51, 65, 85);
+    for (const line of lines) {
+      ensureSpace(6);
+      doc.text(line, marginX, cursorY);
+      cursorY += 4.5;
+    }
+    cursorY += 3.5;
+  };
+
+  // Top Header Band
+  doc.setFillColor(2, 132, 199);
+  doc.rect(marginX, cursorY - 5, contentWidth, 1.5, 'F');
+  cursorY += 2;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(2, 132, 199);
+  doc.text('FLUIDLAB  |  RAPPORT TECHNIQUE D\'INGENIERIE HYDRAULIQUE', marginX, cursorY);
+  cursorY += 6;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
+  doc.setTextColor(15, 23, 42);
+  const titleLines = doc.splitTextToSize(toPdfSafeText(report.title || 'Rapport technique'), contentWidth) as string[];
+  for (const line of titleLines) {
+    doc.text(line, marginX, cursorY);
+    cursorY += 6.5;
+  }
+
+  // Metadata row
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(71, 85, 105);
+  const metaLine = toPdfSafeText(
+    `Auteur : ${report.author || 'Non précisé'}   |   Date : ${report.date}   |   Fluide : ${report.fluidName}`
+  );
+  const metaLines = doc.splitTextToSize(metaLine, contentWidth) as string[];
+  for (const line of metaLines) {
+    doc.text(line, marginX, cursorY);
+    cursorY += 4.5;
+  }
+  cursorY += 3;
+
+  doc.setDrawColor(226, 232, 240);
+  doc.line(marginX, cursorY, pageWidth - marginX, cursorY);
+  cursorY += 7;
+
+  // Sections 1-3
+  addSection('1. Objectif et contexte de l\'étude', report.objective);
+  addSection('2. Provenance des données et protocole', report.protocol);
+  addSection(
+    '3. Hypothèses et méthode de calcul',
+    `${report.hypotheses}${report.methodDescription ? `\nMéthode : ${report.methodDescription}` : ''}`
+  );
+
+  // Section 4: Structured data & calculation tables
+  if (report.experimentType === 'pump' && report.pumpSnapshot) {
+    const p = report.pumpSnapshot;
+    ensureSpace(32);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(
+      toPdfSafeText(`4. Synthèse hydraulique et courbes caractéristiques - ${p.pumpName}`),
+      marginX,
+      cursorY
+    );
+    cursorY += 5.5;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(51, 65, 85);
+    doc.text(
+      toPdfSafeText(
+        `Source : ${p.provenanceLabel} | Constructeur : ${p.manufacturer} (${p.modelRef}) | N = ${p.ratedSpeedRpm ?? 'N/C'} tr/min`
+      ),
+      marginX,
+      cursorY
+    );
+    cursorY += 5;
+
+    if (p.operatingPoint) {
+      const op = p.operatingPoint;
+      autoTable(doc, {
+        startY: cursorY,
+        margin: { left: marginX, right: marginX },
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [2, 132, 199], textColor: 255, fontStyle: 'bold' },
+        head: [['Débit Q_f', 'Hauteur H_f (m)', 'Rendement (%)', 'Puissance (kW)', 'Marge NPSHa - NPSHr (m)']],
+        body: [
+          [
+            toPdfSafeText(`${fmt(op.qDisplay)} ${p.qUnit}`),
+            fmt(op.hM),
+            op.etaPercent !== null ? fmt(op.etaPercent) : 'N/C',
+            op.pAbsKw !== null ? fmt(op.pAbsKw) : 'N/C',
+            op.cavitationMarginM !== null ? fmt(op.cavitationMarginM) : 'Non évaluée',
+          ],
+        ],
+      });
+      const lastTable = (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable;
+      cursorY = (lastTable?.finalY ?? cursorY + 18) + 6;
+    } else {
+      doc.setTextColor(180, 83, 9);
+      doc.text(
+        toPdfSafeText('Aucune intersection trouvée entre la courbe de pompe et la courbe du réseau.'),
+        marginX,
+        cursorY
+      );
+      cursorY += 6;
+    }
+
+    if (p.curveRows.length > 0) {
+      autoTable(doc, {
+        startY: cursorY,
+        margin: { left: marginX, right: marginX },
+        theme: 'striped',
+        styles: { fontSize: 8.5, cellPadding: 2.2 },
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+        head: [
+          [
+            toPdfSafeText(`Q (${p.qUnit})`),
+            'H pompe (m)',
+            toPdfSafeText('H réseau (m)'),
+            'P abs (kW)',
+            'eta (%)',
+            'NPSHr (m)',
+          ],
+        ],
+        body: p.curveRows.map((r) => [
+          fmt(r.q),
+          fmt(r.hM),
+          fmt(r.hNetM),
+          r.pAbsKw !== null ? fmt(r.pAbsKw) : '-',
+          r.etaPercent !== null ? fmt(r.etaPercent) : '-',
+          r.npshrM !== null ? fmt(r.npshrM) : '-',
+        ]),
+      });
+      const lastTable = (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable;
+      cursorY = (lastTable?.finalY ?? cursorY + 25) + 7;
+    }
+  } else {
+    ensureSpace(26);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(
+      toPdfSafeText('4. Tableau comparatif : Mesures expérimentales vs Modèle théorique SI'),
+      marginX,
+      cursorY
+    );
+    cursorY += 5.5;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text(
+      toPdfSafeText(
+        `Paramètres fixes : rho = ${report.fixedParams.density} kg/m3, mu = ${report.fixedParams.viscosity} Pa.s, D1 = ${report.fixedParams.diameterMm} mm, L = ${report.fixedParams.lengthM} m, g = ${settings.gravity} m/s2`
+      ),
+      marginX,
+      cursorY
+    );
+    cursorY += 5;
+
+    if (report.trials.length > 0) {
+      autoTable(doc, {
+        startY: cursorY,
+        margin: { left: marginX, right: marginX },
+        theme: 'striped',
+        styles: { fontSize: 8.5, cellPadding: 2.3 },
+        headStyles: { fillColor: [2, 132, 199], textColor: 255, fontStyle: 'bold' },
+        head: [
+          [
+            toPdfSafeText(`Paramètre (${report.parameterUnit})`),
+            toPdfSafeText(`Mesure ± Incert. (${report.measuredUnit})`),
+            toPdfSafeText(`Théorie SI (${report.measuredUnit})`),
+            'Écart relatif (%)',
+          ],
+        ],
+        body: report.trials.map((row) => [
+          fmt(row.parameterValue),
+          `${fmt(row.measuredValue)} ± ${fmt(row.uncertaintyValue)}`,
+          fmt(row.theoreticalValue),
+          `${row.relativeErrorPercent >= 0 ? '+' : ''}${fmt(row.relativeErrorPercent)} %`,
+        ]),
+      });
+      const lastTable = (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable;
+      cursorY = (lastTable?.finalY ?? cursorY + 25) + 7;
+    } else {
+      doc.setFontSize(9);
+      doc.text('Aucune ligne de mesure enregistrée dans ce rapport.', marginX, cursorY);
+      cursorY += 7;
+    }
+  }
+
+  // Section 5: Limits & comments
+  const section5Body = [
+    report.limitsAndWarnings ? `Limites / Avertissements : ${report.limitsAndWarnings}` : '',
+    report.comments ? `Analyse / Conclusion : ${report.comments}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  addSection('5. Interprétation physique, limites et commentaires', section5Body);
+
+  // Section 6: Bibliography
+  if (report.bibliographyRefs && report.bibliographyRefs.length > 0) {
+    addSection(
+      '6. Références bibliographiques et normatives',
+      report.bibliographyRefs.map((ref, idx) => `${idx + 1}. ${ref}`).join('\n')
+    );
+  }
+
+  // Page numbering footers
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184);
+    doc.text(
+      toPdfSafeText(`FLUIDLAB (calcul & PDF hors ligne)  -  Page ${i} / ${totalPages}`),
+      marginX,
+      pageHeight - 10
+    );
+  }
+
+  const safeBaseName =
+    report.title.replace(/[^a-z0-9_-]/gi, '_').slice(0, 60).toLowerCase() || 'rapport_fluidlab';
+  const fileName = `${safeBaseName}.pdf`;
+  doc.save(fileName);
+  return fileName;
+}

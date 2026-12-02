@@ -1,0 +1,488 @@
+import { useEffect, useState } from 'react';
+import { AppShell, NavSectionId, ToastNotice } from './components/layout/AppShell';
+import { EngineeringProject, MeasurementDataset, PumpStudyRecord } from './core/models';
+import { LIBRARY_ENTRIES } from './data/formulas/libraryData';
+import { AssistantView } from './features/assistant/AssistantView';
+import { CalculatorView } from './features/calculator/CalculatorView';
+import { DashboardView } from './features/dashboard/DashboardView';
+import { DatasetsView } from './features/datasets/DatasetsView';
+import { HistoryView } from './features/history/HistoryView';
+import { TpReportsView } from './features/laboratory/TpReportsView';
+import { ExercisesView } from './features/learning/ExercisesView';
+import { LibraryView } from './features/library/LibraryView';
+import { PumpAnalysisView } from './features/pumps/PumpAnalysisView';
+import { SettingsView } from './features/settings/SettingsView';
+import { LabExperimentId, VirtualLabView } from './features/simulations/VirtualLabView';
+import { CalculationOutput, CalculatorToolId } from './physics/types';
+import { TutorContext } from './services/ai/tutorClient';
+import {
+  clearIndexedDbWorkspace,
+  loadWorkspaceFromIndexedDb,
+  saveWorkspaceToIndexedDb,
+} from './services/storage/indexedDbStore';
+import {
+  createDefaultProject,
+  ExerciseAttemptRecord,
+  FluidLabSettings,
+  FluidLabState,
+  getActiveProject,
+  LabSnapshotRecord,
+  loadWorkspaceState,
+  resetWorkspaceState,
+  saveWorkspaceState,
+  TpReportRecord,
+  updateActiveProjectInState,
+} from './services/storage/localStore';
+
+export default function App() {
+  const [workspace, setWorkspace] = useState<FluidLabState>(() => loadWorkspaceState());
+  const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
+  const [activeTool, setActiveTool] = useState<CalculatorToolId>('reynolds');
+  const [activeExperiment, setActiveExperiment] = useState<LabExperimentId>('pipe_flow');
+  const [selectedLibraryId, setSelectedLibraryId] = useState<string>(LIBRARY_ENTRIES[0].id);
+  const [tutorContext, setTutorContext] = useState<TutorContext | null>(null);
+  const [reloadedCalculation, setReloadedCalculation] = useState<CalculationOutput | null>(null);
+  const [seededTpDraft, setSeededTpDraft] = useState<TpReportRecord | null>(null);
+  const [seededPumpStudy, setSeededPumpStudy] = useState<PumpStudyRecord | null>(null);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+
+  const [idbReady, setIdbReady] = useState(false);
+
+  const activeProject = getActiveProject(workspace);
+
+  useEffect(() => {
+    let active = true;
+    void loadWorkspaceFromIndexedDb().then((stored) => {
+      if (!active) return;
+      setWorkspace(stored);
+      setIdbReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (workspace.settings.theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [workspace.settings.theme]);
+
+  useEffect(() => {
+    saveWorkspaceState(workspace);
+    if (idbReady) {
+      void saveWorkspaceToIndexedDb(workspace);
+    }
+  }, [workspace, idbReady]);
+
+  const showToast = (type: ToastNotice['type'], message: string) => {
+    const id = `toast_${Date.now()}`;
+    setToast({ id, type, message });
+    window.setTimeout(() => {
+      setToast((current) => (current?.id === id ? null : current));
+    }, 4500);
+  };
+
+  // Calculations (stored inside active project + synced to workspace.calculations)
+  const handleSaveCalculation = (calc: CalculationOutput) => {
+    setWorkspace((prev) =>
+      updateActiveProjectInState(prev, (proj) => ({
+        ...proj,
+        calculations: [calc, ...proj.calculations.filter((c) => c.id !== calc.id)].slice(0, 50),
+      }))
+    );
+    showToast('success', `Calcul « ${calc.toolTitle} » enregistré dans « ${activeProject.name} ».`);
+  };
+
+  const handleReloadCalculation = (calc: CalculationOutput) => {
+    setActiveTool(calc.toolId);
+    setReloadedCalculation(calc);
+    setActiveSection('calculator');
+    showToast('info', `Paramètres de « ${calc.toolTitle} » rechargés.`);
+  };
+
+  // Datasets (CSV / XLSX / Manual tables)
+  const handleSaveDataset = (dataset: MeasurementDataset) => {
+    setWorkspace((prev) =>
+      updateActiveProjectInState(prev, (proj) => {
+        const exists = proj.datasets.some((d) => d.id === dataset.id);
+        return {
+          ...proj,
+          datasets: exists
+            ? proj.datasets.map((d) => (d.id === dataset.id ? dataset : d))
+            : [dataset, ...proj.datasets].slice(0, 30),
+        };
+      })
+    );
+    showToast('success', `Jeu de données « ${dataset.name} » enregistré.`);
+  };
+
+  const handleDeleteDataset = (id: string) => {
+    setWorkspace((prev) =>
+      updateActiveProjectInState(prev, (proj) => ({
+        ...proj,
+        datasets: proj.datasets.filter((d) => d.id !== id),
+      }))
+    );
+    showToast('info', 'Jeu de données supprimé du projet.');
+  };
+
+  // Pump Studies
+  const handleSavePumpStudy = (study: PumpStudyRecord) => {
+    setWorkspace((prev) => {
+      const next = updateActiveProjectInState(prev, (proj) => {
+        const exists = proj.pumpStudies.some((s) => s.id === study.id);
+        return {
+          ...proj,
+          pumpStudies: exists
+            ? proj.pumpStudies.map((s) => (s.id === study.id ? study : s))
+            : [study, ...proj.pumpStudies].slice(0, 30),
+        };
+      });
+      return { ...next, activePumpStudyId: study.id };
+    });
+    showToast('success', `Étude de pompe « ${study.name} » sauvegardée.`);
+  };
+
+  const handleDeletePumpStudy = (id: string) => {
+    setWorkspace((prev) => {
+      const next = updateActiveProjectInState(prev, (proj) => ({
+        ...proj,
+        pumpStudies: proj.pumpStudies.filter((s) => s.id !== id),
+      }));
+      const remaining = getActiveProject(next).pumpStudies;
+      return {
+        ...next,
+        activePumpStudyId:
+          prev.activePumpStudyId === id ? remaining[0]?.id ?? null : prev.activePumpStudyId,
+      };
+    });
+    showToast('info', 'Étude de pompe supprimée.');
+  };
+
+  const handleCreatePumpFromDataset = (study: PumpStudyRecord) => {
+    handleSavePumpStudy(study);
+    setActiveSection('pumps');
+  };
+
+  const handleSendPumpToReport = (study: PumpStudyRecord) => {
+    setSeededPumpStudy(study);
+    setActiveSection('tp');
+    showToast('info', `Étude « ${study.name} » transmise au générateur de rapports techniques.`);
+  };
+
+  // Lab snapshots & TP
+  const handleSaveSnapshot = (snapshot: LabSnapshotRecord) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      labSnapshots: [snapshot, ...prev.labSnapshots].slice(0, 50),
+    }));
+    showToast('success', `Relevé « ${snapshot.experimentTitle} » enregistré.`);
+  };
+
+  const handleExportLabToTp = (draft: TpReportRecord) => {
+    setSeededTpDraft(draft);
+    setActiveSection('tp');
+    showToast('info', 'Paramètres de l’expérience importés dans un nouveau rapport technique.');
+  };
+
+  // Library
+  const handleToggleLibraryRead = (id: string) => {
+    setWorkspace((prev) => {
+      const exists = prev.readLibraryIds.includes(id);
+      const nextIds = exists
+        ? prev.readLibraryIds.filter((x) => x !== id)
+        : [...prev.readLibraryIds, id];
+      return { ...prev, readLibraryIds: nextIds };
+    });
+  };
+
+  const handleRecordAttempt = (attempt: ExerciseAttemptRecord) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      exerciseAttempts: [attempt, ...prev.exerciseAttempts].slice(0, 100),
+    }));
+  };
+
+  // Reports
+  const handleSaveReport = (report: TpReportRecord) => {
+    setWorkspace((prev) => {
+      const exists = prev.tpReports.some((r) => r.id === report.id);
+      const nextReports = exists
+        ? prev.tpReports.map((r) => (r.id === report.id ? report : r))
+        : [report, ...prev.tpReports];
+      return { ...prev, tpReports: nextReports };
+    });
+    showToast('success', `Rapport « ${report.title} » sauvegardé.`);
+  };
+
+  const handleDeleteReport = (id: string) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      tpReports: prev.tpReports.filter((r) => r.id !== id),
+    }));
+    showToast('info', 'Rapport supprimé.');
+  };
+
+  // Projects CRUD
+  const handleSelectProject = (id: string) => {
+    setWorkspace((prev) => {
+      const target = prev.projects.find((p) => p.id === id);
+      if (!target) return prev;
+      return {
+        ...prev,
+        activeProjectId: id,
+        activePumpStudyId: target.pumpStudies[0]?.id ?? null,
+        calculations: target.calculations,
+      };
+    });
+    showToast('info', 'Projet actif changé.');
+  };
+
+  const handleCreateProject = (name: string, author: string, affiliation: string, description: string) => {
+    const proj: EngineeringProject = {
+      ...createDefaultProject(author),
+      name,
+      affiliation,
+      description,
+    };
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: [proj, ...prev.projects],
+      activeProjectId: proj.id,
+      activePumpStudyId: null,
+      calculations: [],
+    }));
+    showToast('success', `Projet « ${name} » créé et activé.`);
+  };
+
+  const handleImportProject = (project: EngineeringProject) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      projects: [project, ...prev.projects],
+      activeProjectId: project.id,
+      activePumpStudyId: project.pumpStudies[0]?.id ?? null,
+      calculations: project.calculations,
+    }));
+    showToast('success', `Projet « ${project.name} » importé avec succès.`);
+  };
+
+  const handleDeleteProject = (id: string) => {
+    setWorkspace((prev) => {
+      if (prev.projects.length <= 1) return prev;
+      const remaining = prev.projects.filter((p) => p.id !== id);
+      const nextActive =
+        prev.activeProjectId === id ? remaining[0] : getActiveProject(prev);
+      return {
+        ...prev,
+        projects: remaining,
+        activeProjectId: nextActive.id,
+        activePumpStudyId: nextActive.pumpStudies[0]?.id ?? null,
+        calculations: nextActive.calculations,
+      };
+    });
+    showToast('info', 'Projet supprimé.');
+  };
+
+  const handleUpdateSettings = (nextSettings: FluidLabSettings) => {
+    setWorkspace((prev) => ({ ...prev, settings: nextSettings }));
+    showToast('info', 'Paramètres mis à jour.');
+  };
+
+  const handleResetAll = () => {
+    const empty = resetWorkspaceState();
+    void clearIndexedDbWorkspace();
+    setWorkspace(empty);
+    setTutorContext(null);
+    setReloadedCalculation(null);
+    setSeededTpDraft(null);
+    setSeededPumpStudy(null);
+    showToast('info', 'Toutes les données locales (IndexedDB et cache) ont été effacées.');
+  };
+
+  const openCalculatorTool = (toolId: CalculatorToolId) => {
+    setActiveTool(toolId);
+    setActiveSection('calculator');
+  };
+
+  const openLabExperiment = (expId: LabExperimentId) => {
+    setActiveExperiment(expId);
+    setActiveSection('lab');
+  };
+
+  const openLibraryEntry = (entryId: string) => {
+    setSelectedLibraryId(entryId);
+    setActiveSection('library');
+  };
+
+  const openTutorWithContext = (ctx: TutorContext) => {
+    setTutorContext(ctx);
+    setActiveSection('assistant');
+  };
+
+  return (
+    <AppShell
+      activeSection={activeSection}
+      activeProjectName={activeProject.name}
+      onNavigate={setActiveSection}
+      toast={toast}
+      onDismissToast={() => setToast(null)}
+    >
+      {activeSection === 'dashboard' && (
+        <DashboardView
+          state={workspace}
+          onNavigate={setActiveSection}
+          onOpenCalculatorTool={openCalculatorTool}
+          onOpenLabExperiment={openLabExperiment}
+          onOpenLibraryEntry={openLibraryEntry}
+        />
+      )}
+
+      {activeSection === 'datasets' && (
+        <DatasetsView
+          datasets={activeProject.datasets}
+          settings={workspace.settings}
+          onSaveDataset={handleSaveDataset}
+          onDeleteDataset={handleDeleteDataset}
+          onCreatePumpFromDataset={handleCreatePumpFromDataset}
+        />
+      )}
+
+      {activeSection === 'pumps' && (
+        <PumpAnalysisView
+          studies={activeProject.pumpStudies}
+          activeStudyId={workspace.activePumpStudyId}
+          onSelectStudyId={(id) =>
+            setWorkspace((prev) => ({ ...prev, activePumpStudyId: id }))
+          }
+          onSaveStudy={handleSavePumpStudy}
+          onDeleteStudy={handleDeletePumpStudy}
+          settings={workspace.settings}
+          onAskTutor={openTutorWithContext}
+          onSendToReport={handleSendPumpToReport}
+        />
+      )}
+
+      {activeSection === 'calculator' && (
+        <CalculatorView
+          activeTool={activeTool}
+          onSelectTool={setActiveTool}
+          reloadedCalculation={reloadedCalculation}
+          onClearReloaded={() => setReloadedCalculation(null)}
+          settings={workspace.settings}
+          onSaveCalculation={handleSaveCalculation}
+          onAskTutor={openTutorWithContext}
+        />
+      )}
+
+      {activeSection === 'lab' && (
+        <VirtualLabView
+          activeExperiment={activeExperiment}
+          onSelectExperiment={setActiveExperiment}
+          settings={workspace.settings}
+          onSaveSnapshot={handleSaveSnapshot}
+          onAskTutor={openTutorWithContext}
+          onExportToTp={handleExportLabToTp}
+        />
+      )}
+
+      {activeSection === 'library' && (
+        <LibraryView
+          selectedEntryId={selectedLibraryId}
+          onSelectEntryId={setSelectedLibraryId}
+          readLibraryIds={workspace.readLibraryIds}
+          onToggleRead={handleToggleLibraryRead}
+          customSources={workspace.customSources}
+          activeProject={activeProject}
+          onAddCustomSource={(src) =>
+            setWorkspace((prev) => ({
+              ...prev,
+              customSources: [src, ...prev.customSources].slice(0, 50),
+            }))
+          }
+          onDeleteCustomSource={(id) =>
+            setWorkspace((prev) => ({
+              ...prev,
+              customSources: prev.customSources.filter((s) => s.id !== id),
+            }))
+          }
+          onOpenCalculatorTool={openCalculatorTool}
+          onOpenLabExperiment={openLabExperiment}
+          onOpenPumpsModule={() => setActiveSection('pumps')}
+        />
+      )}
+
+      {activeSection === 'exercises' && (
+        <ExercisesView
+          attempts={workspace.exerciseAttempts}
+          settings={workspace.settings}
+          onRecordAttempt={handleRecordAttempt}
+          onAskTutor={openTutorWithContext}
+        />
+      )}
+
+      {activeSection === 'assistant' && (
+        <AssistantView
+          activeContext={tutorContext}
+          activeProject={activeProject}
+          customSources={workspace.customSources}
+          onClearContext={() => setTutorContext(null)}
+        />
+      )}
+
+      {activeSection === 'tp' && (
+        <TpReportsView
+          reports={workspace.tpReports}
+          seededDraft={seededTpDraft}
+          onClearSeededDraft={() => setSeededTpDraft(null)}
+          seededPumpStudy={seededPumpStudy}
+          onClearSeededPumpStudy={() => setSeededPumpStudy(null)}
+          settings={workspace.settings}
+          onSaveReport={handleSaveReport}
+          onDeleteReport={handleDeleteReport}
+        />
+      )}
+
+      {activeSection === 'history' && (
+        <HistoryView
+          state={workspace}
+          onSelectProject={handleSelectProject}
+          onCreateProject={handleCreateProject}
+          onUpdateActiveProjectMeta={(patch) =>
+            setWorkspace((prev) =>
+              updateActiveProjectInState(prev, (proj) => ({ ...proj, ...patch }))
+            )
+          }
+          onImportProject={handleImportProject}
+          onDeleteProject={handleDeleteProject}
+          onReloadCalculation={handleReloadCalculation}
+          onDeleteCalculation={(id) =>
+            setWorkspace((prev) =>
+              updateActiveProjectInState(prev, (proj) => ({
+                ...proj,
+                calculations: proj.calculations.filter((c) => c.id !== id),
+              }))
+            )
+          }
+          onDeleteSnapshot={(id) =>
+            setWorkspace((prev) => ({
+              ...prev,
+              labSnapshots: prev.labSnapshots.filter((s) => s.id !== id),
+            }))
+          }
+        />
+      )}
+
+      {activeSection === 'settings' && (
+        <SettingsView
+          settings={workspace.settings}
+          onUpdateSettings={handleUpdateSettings}
+          onResetAllData={handleResetAll}
+        />
+      )}
+    </AppShell>
+  );
+}
