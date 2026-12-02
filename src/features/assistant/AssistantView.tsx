@@ -37,14 +37,17 @@ const SUGGESTED_PROMPTS = [
   'Quelles données supplémentaires faut-il mesurer pour valider rigoureusement cette étude ?',
 ];
 
-// Safe pure-React markdown-subset renderer (zero dangerouslySetInnerHTML)
+// Safe pure-React markdown & LaTeX renderer (zero raw-HTML injection on prose)
 function renderInlineTokens(text: string): React.ReactNode[] {
-  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const tokens = text.split(
+    /(\*\*[^*]+\*\*|`[^`]+`|\\\([^)\n]+\\\)|\$(?!\s)[^$\n]+?(?<!\s)\$)/g
+  );
   return tokens.map((tok, i) => {
+    if (!tok) return null;
     if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
       return (
         <strong key={i} className="font-semibold text-slate-900 dark:text-white">
-          {tok.slice(2, -2)}
+          {renderInlineTokens(tok.slice(2, -2))}
         </strong>
       );
     }
@@ -58,69 +61,111 @@ function renderInlineTokens(text: string): React.ReactNode[] {
         </code>
       );
     }
+    if (tok.startsWith('\\(') && tok.endsWith('\\)') && tok.length > 4) {
+      return (
+        <span key={i} className="inline-block px-0.5">
+          <MathFormula latex={tok.slice(2, -2)} />
+        </span>
+      );
+    }
+    if (tok.startsWith('$') && tok.endsWith('$') && tok.length > 2) {
+      return (
+        <span key={i} className="inline-block px-0.5">
+          <MathFormula latex={tok.slice(1, -1)} />
+        </span>
+      );
+    }
     return <React.Fragment key={i}>{tok}</React.Fragment>;
   });
 }
 
 function FormattedTutorMessage({ text }: { text: string }) {
-  const lines = text.split(/\r?\n/);
-  const blocks: React.ReactNode[] = [];
-  let listItems: string[] = [];
+  // Split out display math blocks ($$...$$ and \[...\]) before line-based markdown parsing
+  const segments = text.split(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\])/g);
 
-  const flushList = (keyPrefix: number) => {
-    if (listItems.length === 0) return;
-    blocks.push(
-      <ul key={`list-${keyPrefix}`} className="list-disc pl-5 space-y-1 my-2">
-        {listItems.map((item, idx) => (
-          <li key={idx}>{renderInlineTokens(item)}</li>
-        ))}
-      </ul>
-    );
-    listItems = [];
-  };
+  return (
+    <div className="text-sm space-y-2">
+      {segments.map((segment, segIdx) => {
+        if (!segment) return null;
 
-  lines.forEach((line, idx) => {
-    const trimmed = line.trim();
-    if (!trimmed) {
-      flushList(idx);
-      return;
-    }
-    if (/^[-*]\s+/.test(trimmed)) {
-      listItems.push(trimmed.replace(/^[-*]\s+/, ''));
-      return;
-    }
-    flushList(idx);
+        if (
+          (segment.startsWith('$$') && segment.endsWith('$$') && segment.length > 4) ||
+          (segment.startsWith('\\[') && segment.endsWith('\\]') && segment.length > 4)
+        ) {
+          const latex = segment.slice(2, -2).trim();
+          return (
+            <div
+              key={`math-${segIdx}`}
+              className="my-2.5 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+            >
+              <MathFormula latex={latex} block copyable />
+            </div>
+          );
+        }
 
-    if (trimmed.startsWith('### ')) {
-      blocks.push(
-        <h4 key={idx} className="font-semibold text-sm text-slate-900 dark:text-white mt-3 mb-1">
-          {renderInlineTokens(trimmed.slice(4))}
-        </h4>
-      );
-    } else if (trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
-      const content = trimmed.replace(/^#+\s+/, '');
-      blocks.push(
-        <h3 key={idx} className="font-bold text-sm text-slate-900 dark:text-white mt-3 mb-1">
-          {renderInlineTokens(content)}
-        </h3>
-      );
-    } else if (trimmed.startsWith('*') && trimmed.endsWith('*') && trimmed.length > 2) {
-      blocks.push(
-        <p key={idx} className="my-1 text-xs italic text-slate-500 dark:text-slate-400">
-          {trimmed.slice(1, -1)}
-        </p>
-      );
-    } else {
-      blocks.push(
-        <p key={idx} className="my-1.5 leading-relaxed">
-          {renderInlineTokens(trimmed)}
-        </p>
-      );
-    }
-  });
-  flushList(lines.length);
+        const lines = segment.split(/\r?\n/);
+        const blocks: React.ReactNode[] = [];
+        let listItems: string[] = [];
 
-  return <div className="text-sm">{blocks}</div>;
+        const flushList = (keyPrefix: number) => {
+          if (listItems.length === 0) return;
+          blocks.push(
+            <ul key={`list-${segIdx}-${keyPrefix}`} className="list-disc pl-5 space-y-1 my-1.5">
+              {listItems.map((item, idx) => (
+                <li key={idx} className="leading-relaxed">
+                  {renderInlineTokens(item)}
+                </li>
+              ))}
+            </ul>
+          );
+          listItems = [];
+        };
+
+        lines.forEach((line, idx) => {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            flushList(idx);
+            return;
+          }
+          if (/^[-*]\s+/.test(trimmed)) {
+            listItems.push(trimmed.replace(/^[-*]\s+/, ''));
+            return;
+          }
+          flushList(idx);
+
+          if (trimmed.startsWith('### ')) {
+            blocks.push(
+              <h4 key={`h4-${segIdx}-${idx}`} className="font-semibold text-sm text-slate-900 dark:text-white mt-3 mb-1">
+                {renderInlineTokens(trimmed.slice(4))}
+              </h4>
+            );
+          } else if (trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
+            const content = trimmed.replace(/^#+\s+/, '');
+            blocks.push(
+              <h3 key={`h3-${segIdx}-${idx}`} className="font-bold text-sm text-slate-900 dark:text-white mt-3 mb-1">
+                {renderInlineTokens(content)}
+              </h3>
+            );
+          } else if (trimmed.startsWith('*') && trimmed.endsWith('*') && trimmed.length > 2 && !trimmed.includes('**')) {
+            blocks.push(
+              <p key={`em-${segIdx}-${idx}`} className="my-1 text-xs italic text-slate-500 dark:text-slate-400">
+                {renderInlineTokens(trimmed.slice(1, -1))}
+              </p>
+            );
+          } else {
+            blocks.push(
+              <p key={`p-${segIdx}-${idx}`} className="my-1 leading-relaxed">
+                {renderInlineTokens(trimmed)}
+              </p>
+            );
+          }
+        });
+        flushList(lines.length);
+
+        return <React.Fragment key={`seg-${segIdx}`}>{blocks}</React.Fragment>;
+      })}
+    </div>
+  );
 }
 
 const REASON_LABELS: Record<TutorErrorReason, string> = {

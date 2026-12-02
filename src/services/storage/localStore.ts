@@ -156,6 +156,48 @@ export function createDefaultProject(
   };
 }
 
+export function createEmptyTpReport(settings: FluidLabSettings): TpReportRecord {
+  return {
+    id: `tp_${Date.now()}`,
+    title: 'Rapport technique — Pertes de charge en conduite circulaire',
+    author: settings.userName || 'Ingénieur / Étudiant FLUIDLAB',
+    date: new Date().toISOString().slice(0, 10),
+    reportKind: 'experimental_tp',
+    experimentType: 'pipe_flow',
+    fluidName: 'Eau pure (20 °C)',
+    objective:
+      'Mesurer expérimentalement la perte de charge ΔH en fonction du débit volumique Q et comparer les résultats au modèle de Darcy-Weisbach / Colebrook-White.',
+    protocol:
+      '1. Purger la conduite d’essai (D = 25 mm, L = 2 m).\n2. Régler progressivement la vanne pour obtenir des paliers de débit Q.\n3. Relever ΔH et estimer l’incertitude instrumentale.',
+    hypotheses:
+      'Fluide newtonien incompressible (ρ = 998,2 kg/m³, μ = 1,002 mPa·s), conduite horizontale en charge, écoulement stationnaire 1D.',
+    methodDescription:
+      'Équation de Darcy-Weisbach avec facteur de frottement f résolu par Poiseuille (Re < 2 300) ou itération de Colebrook-White (Re > 4 000).',
+    limitsAndWarnings:
+      'Les pertes singulières de raccordement non renseignées et les variations de viscosité liées à la température peuvent expliquer un écart systématique.',
+    bibliographyRefs: [
+      'Colebrook, C. F. (1939) — Turbulent flow in pipes, J. Inst. Civ. Eng.',
+      'Çengel, Y. A. & Cimbala, J. M. — Mécanique des fluides, Chap. 8.',
+    ],
+    parameterUnit: 'L/s',
+    measuredLabel: 'Perte de charge ΔH',
+    measuredUnit: 'm',
+    fixedParams: {
+      density: 998.2,
+      viscosity: 0.001002,
+      diameterMm: 25,
+      lengthM: 2,
+      roughnessMm: 0.045,
+      d2Mm: 15,
+      cd: 0.98,
+      p0Kpa: 101.325,
+    },
+    trials: [],
+    comments: '',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 const initialProject = createDefaultProject();
 
 export const INITIAL_EMPTY_STATE: FluidLabState = {

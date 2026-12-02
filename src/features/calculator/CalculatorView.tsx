@@ -1250,8 +1250,13 @@ export function CalculatorView({
                   <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
                     Formule du modèle
                   </h4>
-                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <MathFormula latex={result.model.formulaLatex} block />
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <MathFormula
+                      latex={result.model.formulaLatex}
+                      block
+                      caption="Relation théorique de référence"
+                      copyable
+                    />
                   </div>
                 </div>
                 <div>
@@ -1305,26 +1310,31 @@ export function CalculatorView({
                 <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
                   Étapes de résolution
                 </h4>
-                <ol className="space-y-2.5">
+                <ol className="space-y-3">
                   {result.steps.map((step, i) => (
                     <li
                       key={i}
-                      className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50"
+                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 space-y-2"
                     >
-                      <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                        {i + 1}. {step.title}
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-mono text-[11px] font-bold shrink-0">
+                          {i + 1}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                          {step.title}
+                        </span>
                       </div>
                       {step.formulaLatex && (
-                        <div className="mt-1 text-xs">
+                        <div className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto text-xs">
                           <MathFormula latex={step.formulaLatex} />
                         </div>
                       )}
                       {step.substitution && (
-                        <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                        <div className="px-3 py-1.5 rounded-lg bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-xs text-slate-700 dark:text-slate-300">
                           <MathFormula latex={step.substitution} />
                         </div>
                       )}
-                      <div className="mt-1 text-xs font-mono text-sky-700 dark:text-sky-400">
+                      <div className="text-xs font-mono font-medium text-sky-700 dark:text-sky-400">
                         {step.resultText}
                       </div>
                     </li>

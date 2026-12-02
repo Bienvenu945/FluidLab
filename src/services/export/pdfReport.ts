@@ -28,7 +28,11 @@ export function toPdfSafeText(input: string): string {
     .replace(/τ/g, 'tau');
 }
 
-export function exportReportToPdf(report: TpReportRecord, settings: FluidLabSettings): string {
+export function exportReportToPdf(
+  report: TpReportRecord,
+  settings: FluidLabSettings,
+  chartImageDataUrl?: string | null
+): string {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -72,6 +76,28 @@ export function exportReportToPdf(report: TpReportRecord, settings: FluidLabSett
       cursorY += 4.5;
     }
     cursorY += 3.5;
+  };
+
+  const embedChartImage = (caption: string) => {
+    if (!chartImageDataUrl || !chartImageDataUrl.startsWith('data:image/')) return;
+    try {
+      const props = doc.getImageProperties(chartImageDataUrl);
+      const imgW = contentWidth;
+      const rawH = props.width > 0 ? (props.height / props.width) * imgW : 75;
+      const imgH = Math.min(95, Math.max(40, rawH));
+      ensureSpace(imgH + 14);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(marginX, cursorY, imgW, imgH);
+      doc.addImage(chartImageDataUrl, 'PNG', marginX + 0.5, cursorY + 0.5, imgW - 1, imgH - 1);
+      cursorY += imgH + 4;
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(toPdfSafeText(caption), marginX, cursorY);
+      cursorY += 6;
+    } catch {
+      // Ignore malformed image captures without blocking PDF export
+    }
   };
 
   // Top Header Band
@@ -206,6 +232,7 @@ export function exportReportToPdf(report: TpReportRecord, settings: FluidLabSett
       const lastTable = (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable;
       cursorY = (lastTable?.finalY ?? cursorY + 25) + 7;
     }
+    embedChartImage('Figure 1 : Courbes caractéristiques H(Q) et H_réseau(Q) — Apache ECharts');
   } else {
     ensureSpace(26);
     doc.setFont('helvetica', 'bold');
@@ -259,6 +286,9 @@ export function exportReportToPdf(report: TpReportRecord, settings: FluidLabSett
       doc.text('Aucune ligne de mesure enregistrée dans ce rapport.', marginX, cursorY);
       cursorY += 7;
     }
+    embedChartImage(
+      'Figure 1 : Comparaison entre modèle théorique SI et mesures expérimentales — Apache ECharts'
+    );
   }
 
   // Section 5: Limits & comments

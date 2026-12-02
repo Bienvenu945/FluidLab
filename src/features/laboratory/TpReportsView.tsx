@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import writeXlsxFile from 'write-excel-file/browser';
 import { Beaker, Download, FileDown, FileJson, FileSpreadsheet, Plus, Printer, Save, Trash2 } from 'lucide-react';
 import { PROVENANCE_LABELS, PumpStudyRecord } from '../../core/models';
@@ -11,12 +11,15 @@ import { analyzePumpStudy, computeNetworkHeadM } from '../../physics/calculation
 import { formatScientific } from '../../physics/units/units';
 import { exportReportToPdf } from '../../services/export/pdfReport';
 import {
+  createEmptyTpReport,
   FluidLabSettings,
   TpPumpReportSnapshot,
   TpReportRecord,
   TpTrialRow,
 } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
+
+export { createEmptyTpReport };
 
 interface TpReportsViewProps {
   reports: TpReportRecord[];
@@ -27,48 +30,6 @@ interface TpReportsViewProps {
   settings: FluidLabSettings;
   onSaveReport: (report: TpReportRecord) => void;
   onDeleteReport: (id: string) => void;
-}
-
-export function createEmptyTpReport(settings: FluidLabSettings): TpReportRecord {
-  return {
-    id: `tp_${Date.now()}`,
-    title: 'Rapport technique — Pertes de charge en conduite circulaire',
-    author: settings.userName || 'Ingénieur / Étudiant FLUIDLAB',
-    date: new Date().toISOString().slice(0, 10),
-    reportKind: 'experimental_tp',
-    experimentType: 'pipe_flow',
-    fluidName: 'Eau pure (20 °C)',
-    objective:
-      'Mesurer expérimentalement la perte de charge ΔH en fonction du débit volumique Q et comparer les résultats au modèle de Darcy-Weisbach / Colebrook-White.',
-    protocol:
-      '1. Purger la conduite d’essai (D = 25 mm, L = 2 m).\n2. Régler progressivement la vanne pour obtenir des paliers de débit Q.\n3. Relever ΔH et estimer l’incertitude instrumentale.',
-    hypotheses:
-      'Fluide newtonien incompressible (ρ = 998,2 kg/m³, μ = 1,002 mPa·s), conduite horizontale en charge, écoulement stationnaire 1D.',
-    methodDescription:
-      'Équation de Darcy-Weisbach avec facteur de frottement f résolu par Poiseuille (Re < 2 300) ou itération de Colebrook-White (Re > 4 000).',
-    limitsAndWarnings:
-      'Les pertes singulières de raccordement non renseignées et les variations de viscosité liées à la température peuvent expliquer un écart systématique.',
-    bibliographyRefs: [
-      'Colebrook, C. F. (1939) — Turbulent flow in pipes, J. Inst. Civ. Eng.',
-      'Çengel, Y. A. & Cimbala, J. M. — Mécanique des fluides, Chap. 8.',
-    ],
-    parameterUnit: 'L/s',
-    measuredLabel: 'Perte de charge ΔH',
-    measuredUnit: 'm',
-    fixedParams: {
-      density: 998.2,
-      viscosity: 0.001002,
-      diameterMm: 25,
-      lengthM: 2,
-      roughnessMm: 0.045,
-      d2Mm: 15,
-      cd: 0.98,
-      p0Kpa: 101.325,
-    },
-    trials: [],
-    comments: '',
-    updatedAt: new Date().toISOString(),
-  };
 }
 
 export function buildPumpTechnicalReport(
@@ -197,6 +158,8 @@ export function TpReportsView({
   const [uncertaintyInput, setUncertaintyInput] = useState('0.02');
   const [trialError, setTrialError] = useState<string | null>(null);
   const [isExampleLoaded, setIsExampleLoaded] = useState(false);
+  const tpChartCaptureRef = useRef<(() => string | null) | null>(null);
+  const pumpChartCaptureRef = useRef<(() => string | null) | null>(null);
 
   useEffect(() => {
     if (seededDraft) {
@@ -634,7 +597,13 @@ export function TpReportsView({
           </button>
           <button
             type="button"
-            onClick={() => exportReportToPdf(draft, settings)}
+            onClick={() => {
+              const chartImg =
+                draft.experimentType === 'pump'
+                  ? pumpChartCaptureRef.current?.() ?? null
+                  : tpChartCaptureRef.current?.() ?? null;
+              exportReportToPdf(draft, settings, chartImg);
+            }}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 cursor-pointer"
           >
             <FileDown className="w-3.5 h-3.5" />
@@ -920,6 +889,7 @@ export function TpReportsView({
                 xUnit={draft.pumpSnapshot.qUnit}
                 yUnit="m"
                 exportFilePrefix="rapport_pompe_courbe"
+                captureRef={pumpChartCaptureRef}
                 series={pumpChartSeries}
               />
             )}
@@ -1042,6 +1012,7 @@ export function TpReportsView({
                       xUnit={draft.parameterUnit}
                       yUnit={draft.measuredUnit}
                       exportFilePrefix="courbe_comparative_tp"
+                      captureRef={tpChartCaptureRef}
                       series={tpChartSeries}
                     />
                   )}

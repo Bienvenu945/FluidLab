@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -8,15 +8,20 @@ import {
   FolderKanban,
   Gauge,
   Info,
+  Mail,
   Search,
+  X,
 } from 'lucide-react';
-import { BIBLIOGRAPHIC_REGISTRY, LIBRARY_ENTRIES } from '../../data/formulas/libraryData';
+import { BIBLIOGRAPHIC_REGISTRY } from '../../data/formulas/libraryData';
 import { EXERCISES_BANK } from '../../data/exercises/exercisesData';
-import { FLUID_PRESETS } from '../../physics/fluids/fluids';
 import { CalculatorToolId } from '../../physics/types';
-import { formatScientific } from '../../physics/units/units';
+import {
+  normalizeRagText,
+  searchLocalFluidKnowledge,
+} from '../../services/rag/localRag';
 import { FluidLabState, getActiveProject } from '../../services/storage/localStore';
 import { NavSectionId } from '../../components/layout/AppShell';
+import { MathFormula } from '../../components/scientific/MathFormula';
 
 interface DashboardViewProps {
   state: FluidLabState;
@@ -29,43 +34,43 @@ interface DashboardViewProps {
 const QUICK_CALCULATORS: Array<{
   id: CalculatorToolId;
   title: string;
-  equation: string;
+  equationLatex: string;
   description: string;
 }> = [
   {
     id: 'head_loss',
     title: 'Pertes de charge (Colebrook)',
-    equation: 'h_f = f(L/D)(v²/2g)',
+    equationLatex: 'h_f = f\\,\\frac{L}{D}\\,\\frac{v^{2}}{2g}',
     description: 'Régime laminaire/turbulent, singularités ΣK et Δp.',
   },
   {
     id: 'parallel_pipes',
     title: 'Conduites en parallèle',
-    equation: 'ΔH₁(Q₁) = ΔH₂(Q₂)',
+    equationLatex: '\\Delta H_1(Q_1) = \\Delta H_2(Q_2)',
     description: 'Répartition du débit entre 2 branches à nœuds communs.',
   },
   {
     id: 'npsha',
     title: 'NPSHa & Cavitation',
-    equation: 'NPSHa = (p_atm - p_v)/ρg + z - h_f',
+    equationLatex: '\\mathrm{NPSHa} = \\frac{p_{\\text{atm}} - p_v}{\\rho g} + z - h_f',
     description: 'Vérification de la marge de cavitation à l’aspiration.',
   },
   {
     id: 'pitot',
     title: 'Tube de Pitot / Prandtl',
-    equation: 'v = Cp √(2Δp / ρ)',
+    equationLatex: 'v = C_p\\sqrt{\\frac{2\\,\\Delta p}{\\rho}}',
     description: 'Mesure de vitesse locale (ISO 3966).',
   },
   {
     id: 'orifice',
     title: 'Diaphragme ISO 5167-2',
-    equation: 'Q = Cd A₂ √(2Δp / ρ(1-β⁴))',
+    equationLatex: 'Q = C_d\\,A_2\\sqrt{\\frac{2\\,\\Delta p}{\\rho\\,(1-\\beta^{4})}}',
     description: 'Débitmètre à orifice et perte de pression permanente.',
   },
   {
     id: 'bernoulli',
     title: 'Théorème de Bernoulli',
-    equation: 'p/ρg + v²/2g + z = H',
+    equationLatex: '\\frac{p}{\\rho g} + \\frac{v^{2}}{2g} + z = H',
     description: 'Bilan de charge mécanique entre deux sections.',
   },
 ];
@@ -78,28 +83,37 @@ export function DashboardView({
   onOpenLibraryEntry,
 }: DashboardViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [showAbout, setShowAbout] = useState(false);
   const activeProject = getActiveProject(state);
 
+  useEffect(() => {
+    if (!showAbout) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAbout(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAbout]);
+
   const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     if (!q) return null;
 
-    const formulas = LIBRARY_ENTRIES.filter(
-      (e) =>
-        e.title.toLowerCase().includes(q) ||
-        e.chapterTitle.toLowerCase().includes(q) ||
-        e.summary.toLowerCase().includes(q)
-    );
-    const exercises = EXERCISES_BANK.filter(
-      (ex) =>
-        ex.title.toLowerCase().includes(q) ||
-        ex.chapterTitle.toLowerCase().includes(q) ||
-        ex.statement.toLowerCase().includes(q)
-    );
-    const fluids = FLUID_PRESETS.filter((f) => f.name.toLowerCase().includes(q));
+    const ragHits = searchLocalFluidKnowledge(q, {
+      customSources: state.customSources,
+      project: activeProject,
+      limit: 6,
+    });
 
-    return { formulas, exercises, fluids };
-  }, [searchQuery]);
+    const normQ = normalizeRagText(q);
+    const exercises = normQ
+      ? EXERCISES_BANK.filter((ex) =>
+          normalizeRagText(`${ex.title} ${ex.chapterTitle} ${ex.statement}`).includes(normQ)
+        ).slice(0, 3)
+      : [];
+
+    return { ragHits, exercises };
+  }, [searchQuery, state.customSources, activeProject]);
 
   return (
     <div className="space-y-8">
@@ -118,9 +132,19 @@ export function DashboardView({
             </p>
           </div>
 
-          <div className="w-full lg:w-96">
+          <div className="w-full lg:w-96 space-y-2.5">
+            <div className="flex lg:justify-end">
+              <button
+                type="button"
+                onClick={() => setShowAbout(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-sky-400 text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5 text-sky-600" />
+                <span>À propos de FLUIDLAB & Contact</span>
+              </button>
+            </div>
             <label htmlFor="global-search" className="sr-only">
-              Rechercher un modèle, un fluide ou une fiche
+              Rechercher dans la base RAG locale et le projet actif
             </label>
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -129,19 +153,19 @@ export function DashboardView({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher : pompe, NPSH, Pitot, ISO 5167, eau..."
+                placeholder="Recherche RAG locale : cavitation, Moody, ISO 5167, eau..."
                 className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600"
               />
             </div>
           </div>
         </div>
 
-        {/* Live Search Results Panel */}
+        {/* Live Unified Local RAG Search Results Panel */}
         {searchResults && (
           <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Résultats de recherche pour « {searchQuery} »
+                Recherche documentaire & projet (RAG locale) pour « {searchQuery} »
               </h2>
               <button
                 type="button"
@@ -152,23 +176,46 @@ export function DashboardView({
               </button>
             </div>
 
-            {searchResults.formulas.length === 0 &&
-            searchResults.exercises.length === 0 &&
-            searchResults.fluids.length === 0 ? (
+            {searchResults.ragHits.length === 0 && searchResults.exercises.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Aucun contenu ne correspond à cette recherche.
+                Aucun passage, fluide ou donnée de projet ne correspond à cette recherche.
               </p>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {searchResults.formulas.map((item) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {searchResults.ragHits.map((hit) => (
                   <button
-                    key={item.id}
+                    key={hit.id}
                     type="button"
-                    onClick={() => onOpenLibraryEntry(item.id)}
-                    className="text-left p-4 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-sky-300 bg-slate-50 dark:bg-slate-950 cursor-pointer"
+                    onClick={() => {
+                      if (hit.entryId) onOpenLibraryEntry(hit.entryId);
+                      else if (hit.opensPumpModule) onNavigate('pumps');
+                      else if (hit.calculatorTool) onOpenCalculatorTool(hit.calculatorTool);
+                      else onNavigate('library');
+                    }}
+                    className="text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-400 bg-slate-50 dark:bg-slate-950 flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
                   >
-                    <div className="text-xs text-slate-500">Modèle · {item.chapterTitle}</div>
-                    <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{item.title}</div>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <span className="truncate">{hit.subtitle}</span>
+                        <span className="font-mono px-1.5 py-0.5 rounded bg-sky-100/70 dark:bg-sky-950 text-sky-700 dark:text-sky-300 shrink-0">
+                          {hit.score} %
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                        {hit.title}
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                        {hit.excerpt}
+                      </p>
+                      {hit.formulaLatex && (
+                        <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto text-xs">
+                          <MathFormula latex={hit.formulaLatex} />
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-slate-400 truncate">
+                      {hit.citations[0] || hit.provenanceLabel}
+                    </div>
                   </button>
                 ))}
                 {searchResults.exercises.map((ex) => (
@@ -176,23 +223,19 @@ export function DashboardView({
                     key={ex.id}
                     type="button"
                     onClick={() => onNavigate('exercises')}
-                    className="text-left p-4 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-sky-300 bg-slate-50 dark:bg-slate-950 cursor-pointer"
+                    className="text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-400 bg-slate-50 dark:bg-slate-950 flex flex-col justify-between gap-2 cursor-pointer transition-colors"
                   >
-                    <div className="text-xs text-slate-500">Application · {ex.difficulty}</div>
-                    <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{ex.title}</div>
-                  </button>
-                ))}
-                {searchResults.fluids.map((fl) => (
-                  <button
-                    key={fl.id}
-                    type="button"
-                    onClick={() => onOpenCalculatorTool('reynolds')}
-                    className="text-left p-4 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-sky-300 bg-slate-50 dark:bg-slate-950 cursor-pointer"
-                  >
-                    <div className="text-xs text-slate-500">Fluide · {fl.category}</div>
-                    <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{fl.name}</div>
-                    <div className="mt-1 text-xs font-mono text-slate-600">
-                      ρ = {formatScientific(fl.density, 1, state.settings.useFrenchComma)} kg/m³
+                    <div>
+                      <div className="text-[11px] text-slate-500">Application · {ex.difficulty}</div>
+                      <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+                        {ex.title}
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                        {ex.statement}
+                      </p>
+                    </div>
+                    <div className="text-[11px] text-sky-700 dark:text-sky-400 font-medium">
+                      Ouvrir dans Exercices →
                     </div>
                   </button>
                 ))}
@@ -371,10 +414,10 @@ export function DashboardView({
                   </span>
                   <Calculator className="w-4 h-4 text-sky-600 shrink-0" />
                 </div>
-                <div className="mt-1.5 text-xs font-mono text-sky-700 dark:text-sky-400">
-                  {tool.equation}
+                <div className="mt-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-xs">
+                  <MathFormula latex={tool.equationLatex} />
                 </div>
-                <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   {tool.description}
                 </p>
               </button>
@@ -419,6 +462,100 @@ export function DashboardView({
           </div>
         </div>
       </section>
+
+      {showAbout && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fluidlab-about-title"
+          onClick={() => setShowAbout(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 space-y-5 shadow-xl max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
+                  À propos de l’application
+                </div>
+                <h2
+                  id="fluidlab-about-title"
+                  className="text-xl font-bold text-slate-900 dark:text-white mt-0.5"
+                >
+                  FLUIDLAB — Suite d’ingénierie des fluides
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAbout(false)}
+                aria-label="Fermer la fenêtre À propos"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div>
+                <h3 className="font-semibold text-slate-900 dark:text-white mb-1">
+                  À quoi sert FLUIDLAB ?
+                </h3>
+                <p>
+                  FLUIDLAB est un environnement professionnel gratuit et hors ligne de mécanique des fluides destiné aux étudiants avancés, enseignants, chercheurs et ingénieurs hydrauliciens. Il permet de travailler sur vos propres relevés, d’exécuter des calculs SI vérifiables et d’analyser des équipements réels.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-slate-900 dark:text-white mb-1">
+                  Fonctions principales
+                </h3>
+                <ul className="list-disc pl-5 space-y-1 text-xs">
+                  <li>
+                    <strong>Données réelles :</strong> import/export CSV & XLSX, contrôle qualité (unités, doublons, valeurs manquantes) et sauvegarde locale sans compte (IndexedDB).
+                  </li>
+                  <li>
+                    <strong>Moteur scientifique SI autonome :</strong> 12 calculateurs déterministes (Darcy-Weisbach / Colebrook-White, 2 branches parallèles, Venturi & diaphragme ISO 5167, Pitot ISO 3966, Bernoulli, NPSHa).
+                  </li>
+                  <li>
+                    <strong>Pompes & courbes ECharts :</strong> courbes H(Q), P(Q), η(Q), NPSHr, intersection réseau, associations série/parallèle, affinité N/D et export PDF hors ligne.
+                  </li>
+                  <li>
+                    <strong>Recherche documentaire & IA :</strong> bibliothèque sourcée, recherche RAG locale (0 quota) et assistant Gemini Free optionnel.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
+                <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                  Contact & Responsable du projet
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Projet développé par <strong>Bienvenu Kalenga</strong>. Pour signaler une erreur de modèle, proposer une amélioration ou poser une question :
+                </p>
+                <a
+                  href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-medium transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>bienvenukalenga07@gmail.com</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setShowAbout(false)}
+                className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

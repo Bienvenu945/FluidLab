@@ -559,6 +559,9 @@ export function buildLocalRagFallbackAnswer(
     for (const hit of hits) {
       sections.push(`**${hit.title}** (${hit.subtitle} · pertinence ${hit.score} %)`);
       sections.push(`- ${hit.excerpt}`);
+      if (hit.formulaLatex) {
+        sections.push(`$$\n${hit.formulaLatex}\n$$`);
+      }
       if (hit.validityDomain) {
         sections.push(`- **Domaine de validité :** ${hit.validityDomain}`);
       }

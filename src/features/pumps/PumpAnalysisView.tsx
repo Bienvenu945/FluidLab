@@ -25,6 +25,7 @@ import { formatScientific } from '../../physics/units/units';
 import { TutorContext } from '../../services/ai/tutorClient';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
+import { MathFormula } from '../../components/scientific/MathFormula';
 
 interface PumpAnalysisViewProps {
   studies: PumpStudyRecord[];
@@ -824,8 +825,17 @@ export function PumpAnalysisView({
                   )}
 
                   {analysis.fitH && (
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-500">
-                      Ajustement H(Q) : {analysis.fitH.equationText} (R² = {analysis.fitH.r2.toFixed(4)})
+                    <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>Régression polynomiale</span>
+                        <span className="font-mono font-semibold">R² = {analysis.fitH.r2.toFixed(4)}</span>
+                      </div>
+                      <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                        <MathFormula
+                          latex={analysis.fitH.equationLatex.replace(/^y\(Q\)/, 'H(Q)')}
+                          className="text-xs"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>

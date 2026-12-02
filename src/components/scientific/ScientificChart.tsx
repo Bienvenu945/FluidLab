@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { Download, Image as ImageIcon, Maximize2, Move, ZoomIn, ZoomOut } from 'lucide-react';
 import { evaluatePolynomial, fitPolynomial } from '../../physics/calculations/pumps';
 import { sanitizeCsvCell } from '../../services/data/tabularImport';
+import { MathFormula } from './MathFormula';
 
 export interface ChartPoint {
   x: number;
@@ -43,6 +44,7 @@ interface ScientificChartProps {
   allowRegression?: boolean;
   useFrenchComma?: boolean;
   exportFilePrefix?: string;
+  captureRef?: MutableRefObject<(() => string | null) | null>;
 }
 
 export function ScientificChart({
@@ -60,6 +62,7 @@ export function ScientificChart({
   allowRegression = true,
   useFrenchComma = true,
   exportFilePrefix = 'courbe_fluidlab',
+  captureRef,
 }: ScientificChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
@@ -211,7 +214,7 @@ export function ScientificChart({
           show: true,
           formatter: (p) => String((p.data as { name?: string })?.name || ''),
           position: 'top',
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
           fontSize: 10,
           color: textColor,
         },
@@ -244,7 +247,7 @@ export function ScientificChart({
         textStyle: {
           color: textColor,
           fontSize: 11,
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
         },
         formatter: (rawParams) => {
           const items = Array.isArray(rawParams) ? rawParams : [rawParams];
@@ -274,7 +277,7 @@ export function ScientificChart({
         axisLabel: {
           color: textColor,
           fontSize: 10,
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
           formatter: (val: number) => fmtTick(val),
         },
         splitLine: { lineStyle: { color: splitLineColor } },
@@ -294,7 +297,7 @@ export function ScientificChart({
         axisLabel: {
           color: textColor,
           fontSize: 10,
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
           formatter: (val: number) => fmtTick(val),
         },
         splitLine: { lineStyle: { color: splitLineColor } },
@@ -380,6 +383,21 @@ export function ScientificChart({
       chartRef.current.setOption(chartOption, { notMerge: true });
     }
   }, [chartOption]);
+
+  useEffect(() => {
+    if (!captureRef) return;
+    captureRef.current = () => {
+      if (!chartRef.current || allPoints.length === 0) return null;
+      return chartRef.current.getDataURL({
+        type: 'png',
+        pixelRatio: 2,
+        backgroundColor: '#ffffff',
+      });
+    };
+    return () => {
+      captureRef.current = null;
+    };
+  }, [captureRef, allPoints.length]);
 
   const handleZoomIn = () => {
     setZoomSpan(([s, e]) => {
@@ -589,8 +607,10 @@ export function ScientificChart({
           )}
         </div>
         {fitResult && (
-          <div className="text-amber-700 dark:text-amber-400">
-            Ajustement : {fitResult.equationText} · R² = {fitResult.r2.toFixed(4)}
+          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 overflow-x-auto">
+            <span>Ajustement :</span>
+            <MathFormula latex={fitResult.equationLatex} />
+            <span>· R² = {fitResult.r2.toFixed(4)}</span>
           </div>
         )}
       </div>

@@ -10,9 +10,14 @@ import {
 import { FLUID_PRESETS, ROUGHNESS_PRESETS } from '../../physics/fluids/fluids';
 import { formatScientific } from '../../physics/units/units';
 import { TutorContext } from '../../services/ai/tutorClient';
-import { FluidLabSettings, LabSnapshotRecord, TpReportRecord } from '../../services/storage/localStore';
-import { createEmptyTpReport } from '../laboratory/TpReportsView';
+import {
+  createEmptyTpReport,
+  FluidLabSettings,
+  LabSnapshotRecord,
+  TpReportRecord,
+} from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
+import { MathFormula } from '../../components/scientific/MathFormula';
 
 export type LabExperimentId = 'pipe_flow' | 'bernoulli' | 'venturi' | 'hydrostatics';
 
@@ -25,11 +30,27 @@ interface VirtualLabViewProps {
   onExportToTp: (draft: TpReportRecord) => void;
 }
 
-const EXPERIMENTS: Array<{ id: LabExperimentId; label: string }> = [
-  { id: 'pipe_flow', label: 'Écoulement en conduite' },
-  { id: 'bernoulli', label: 'Théorème de Bernoulli' },
-  { id: 'venturi', label: 'Venturimètre' },
-  { id: 'hydrostatics', label: 'Hydrostatique' },
+const EXPERIMENTS: Array<{ id: LabExperimentId; label: string; equationLatex: string }> = [
+  {
+    id: 'pipe_flow',
+    label: 'Écoulement en conduite',
+    equationLatex: '\\Delta H = \\left(f\\,\\frac{L}{D} + \\sum K\\right)\\frac{v^{2}}{2g}',
+  },
+  {
+    id: 'bernoulli',
+    label: 'Théorème de Bernoulli',
+    equationLatex: '\\frac{p_1}{\\rho g} + \\frac{v_1^{2}}{2g} + z_1 = \\frac{p_2}{\\rho g} + \\frac{v_2^{2}}{2g} + z_2 + \\Delta H',
+  },
+  {
+    id: 'venturi',
+    label: 'Venturimètre',
+    equationLatex: 'Q = C_d\\,A_2\\sqrt{\\frac{2\\,\\Delta p}{\\rho\\,(1 - \\beta^{4})}}, \\quad \\beta = \\frac{D_2}{D_1}',
+  },
+  {
+    id: 'hydrostatics',
+    label: 'Hydrostatique',
+    equationLatex: 'p(h) = p_0 + \\rho\\,g\\,h',
+  },
 ];
 
 export function VirtualLabView({
@@ -420,16 +441,26 @@ export function VirtualLabView({
         ))}
       </div>
 
-      {/* Mandatory Epistemological Model vs Simulation Disclosure */}
-      <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300">
-        <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <div>
-            <strong>Nature du calcul :</strong> Modèles analytiques 1D stationnaires (Bernoulli, Darcy-Weisbach) et corrélations empiriques validées (Colebrook-White, Cd).
+      {/* Mandatory Epistemological Model vs Simulation Disclosure + Governing Equation */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 flex items-start gap-2.5 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300">
+          <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div>
+              <strong>Nature du calcul :</strong> Modèles analytiques 1D stationnaires (Bernoulli, Darcy-Weisbach) et corrélations empiriques validées (Colebrook-White, Cd).
+            </div>
+            <div className="text-slate-500 dark:text-slate-400">
+              <strong>Non implémenté :</strong> Simulation numérique CFD 2D/3D (Navier-Stokes maillé / turbulence RANS-LES) et écoulements transitoires compressibles supersoniques. Les schémas ci-dessous représentent la géométrie et les profils théoriques exacts (Poiseuille parabolique en laminaire, profil 1/7e en turbulent).
+            </div>
           </div>
-          <div className="text-slate-500 dark:text-slate-400">
-            <strong>Non implémenté :</strong> Simulation numérique CFD 2D/3D (Navier-Stokes maillé / turbulence RANS-LES) et écoulements transitoires compressibles supersoniques. Les schémas ci-dessous représentent la géométrie et les profils théoriques exacts (Poiseuille parabolique en laminaire, profil 1/7e en turbulent).
-          </div>
+        </div>
+        <div className="lg:col-span-5 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-center">
+          <MathFormula
+            latex={EXPERIMENTS.find((e) => e.id === activeExperiment)?.equationLatex || ''}
+            block
+            caption="Équation analytique active"
+            copyable
+          />
         </div>
       </div>
 

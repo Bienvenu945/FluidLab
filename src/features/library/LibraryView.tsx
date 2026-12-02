@@ -351,8 +351,13 @@ export function LibraryView({
                   </p>
 
                   {hit.formulaLatex && (
-                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-x-auto">
-                      <MathFormula latex={hit.formulaLatex} />
+                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                      <MathFormula
+                        latex={hit.formulaLatex}
+                        block
+                        caption="Formule associée"
+                        copyable
+                      />
                     </div>
                   )}
 
@@ -696,8 +701,13 @@ export function LibraryView({
                 <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Relation mathématique de référence
                 </h3>
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <MathFormula latex={activeEntry.formulaLatex} block />
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <MathFormula
+                    latex={activeEntry.formulaLatex}
+                    block
+                    caption="Équation de référence"
+                    copyable
+                  />
                 </div>
               </section>
 

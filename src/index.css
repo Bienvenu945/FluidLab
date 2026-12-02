@@ -6,7 +6,7 @@
   :root {
     --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   }
 
   body {
@@ -27,6 +27,29 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Professional KaTeX formula typography */
+.katex {
+  font-size: 1.04em;
+  line-height: 1.35;
+}
+
+.formula-card .katex-display {
+  margin: 0.3rem 0;
+  padding: 0.15rem 0.25rem;
+}
+
+.formula-card .formula-left .katex-display {
+  text-align: left;
+}
+
+.formula-card .formula-left .katex-display > .katex {
+  text-align: left;
+}
+
+.formula-scroll::-webkit-scrollbar {
+  height: 4px;
 }
 
 /* Custom hairline scrollbars */

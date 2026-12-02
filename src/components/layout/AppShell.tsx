@@ -11,6 +11,7 @@ import {
   FolderKanban,
   Gauge,
   GraduationCap,
+  Mail,
   Menu,
   MessageSquareText,
   Settings,
@@ -47,19 +48,42 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const ALL_NAV_ITEMS: Array<{ id: NavSectionId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'dashboard', label: 'Vue d’ensemble', icon: Compass },
-  { id: 'datasets', label: 'Données CSV/XLSX', icon: Database },
-  { id: 'pumps', label: 'Pompes & Machines', icon: Gauge },
-  { id: 'calculator', label: 'Calculs SI', icon: Calculator },
-  { id: 'lab', label: 'Banc 1D', icon: Activity },
-  { id: 'library', label: 'Bibliothèque', icon: BookOpen },
-  { id: 'tp', label: 'Rapports techniques', icon: FileSpreadsheet },
-  { id: 'history', label: 'Projets & Historique', icon: FolderKanban },
-  { id: 'exercises', label: 'Exercices', icon: GraduationCap },
-  { id: 'assistant', label: 'Assistant IA', icon: MessageSquareText },
-  { id: 'settings', label: 'Paramètres', icon: Settings },
+interface NavItem {
+  id: NavSectionId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
+  {
+    title: 'Ingénierie & Données',
+    items: [
+      { id: 'dashboard', label: 'Vue d’ensemble', icon: Compass },
+      { id: 'datasets', label: 'Données CSV/XLSX', icon: Database },
+      { id: 'pumps', label: 'Pompes & Machines', icon: Gauge },
+      { id: 'calculator', label: 'Calculs SI', icon: Calculator },
+      { id: 'tp', label: 'Rapports techniques', icon: FileSpreadsheet },
+      { id: 'history', label: 'Projets & Historique', icon: FolderKanban },
+    ],
+  },
+  {
+    title: 'Référence & Apprentissage',
+    items: [
+      { id: 'library', label: 'Bibliothèque & RAG', icon: BookOpen },
+      { id: 'lab', label: 'Banc 1D', icon: Activity },
+      { id: 'exercises', label: 'Exercices', icon: GraduationCap },
+    ],
+  },
+  {
+    title: 'Assistance & Espace',
+    items: [
+      { id: 'assistant', label: 'Assistant IA', icon: MessageSquareText },
+      { id: 'settings', label: 'Paramètres', icon: Settings },
+    ],
+  },
 ];
+
+const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 
 const HEADER_LINKS: Array<{ id: NavSectionId; label: string }> = [
   { id: 'dashboard', label: 'Vue d’ensemble' },
@@ -177,30 +201,34 @@ export function AppShell({
 
       {/* Main Workspace Shell */}
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
-        <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 py-6 px-3">
-          <div className="px-3 mb-2 text-xs font-medium text-slate-400 dark:text-slate-500">
-            Modules d’ingénierie
-          </div>
-          <nav aria-label="Espaces FLUIDLAB" className="space-y-1">
-            {ALL_NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelect(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
+        <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 py-5 px-3">
+          <nav aria-label="Espaces FLUIDLAB" className="space-y-5">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.title} className="space-y-1">
+                <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  {group.title}
+                </div>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeSection === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelect(item.id)}
+                      className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                        isActive
+                          ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
           <div className="mt-auto pt-5 px-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
@@ -284,8 +312,16 @@ export function AppShell({
             <span aria-hidden="true">·</span>
             <span>Logiciel scientifique de mécanique des fluides & machines hydrauliques</span>
           </div>
-          <div>
-            Responsable projet : Bienvenu Kalenga (bienvenukalenga07@gmail.com)
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Responsable projet : Bienvenu Kalenga</span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
+              className="inline-flex items-center gap-1.5 font-medium text-sky-700 dark:text-sky-400 hover:underline"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>bienvenukalenga07@gmail.com</span>
+            </a>
           </div>
         </div>
       </footer>

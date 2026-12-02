@@ -16,6 +16,7 @@ export interface PolynomialFit {
   xMin: number;
   xMax: number;
   equationText: string;
+  equationLatex: string;
 }
 
 export function evaluatePolynomial(coefficients: number[], x: number): number {
@@ -127,6 +128,16 @@ export function fitPolynomial(
     })
     .join('');
 
+  const latexTerms = coefficients
+    .map((c, deg) => {
+      const absC = Math.abs(c).toPrecision(3);
+      const sign = c >= 0 ? (deg === 0 ? '' : ' + ') : deg === 0 ? '-' : ' - ';
+      if (deg === 0) return `${sign}${absC}`;
+      if (deg === 1) return `${sign}${absC}\\,Q`;
+      return `${sign}${absC}\\,Q^{${deg}}`;
+    })
+    .join('');
+
   return {
     degree: maxAllowedDegree,
     coefficients,
@@ -135,6 +146,7 @@ export function fitPolynomial(
     xMin,
     xMax,
     equationText: `y(Q) = ${terms}`,
+    equationLatex: `y(Q) = ${latexTerms}`,
   };
 }
 

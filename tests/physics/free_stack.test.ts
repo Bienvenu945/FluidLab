@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getTutorStatusPayload, processTutorRequest } from '../../api/_tutorCore';
 import { BibliographicSource } from '../../src/core/models';
+import { normalizeLatexForDisplay } from '../../src/components/scientific/MathFormula';
+import { fitPolynomial } from '../../src/physics/calculations/pumps';
 import { toPdfSafeText } from '../../src/services/export/pdfReport';
 import {
   buildLocalRagFallbackAnswer,
@@ -119,7 +121,18 @@ describe('Local RAG documentary search engine (offline)', () => {
     expect(res.answer).toContain('4.182 m');
     expect(res.answer).toContain('Quota gratuit épuisé');
     expect(res.answer).toContain('Rugosité supposée acier neuf');
+    expect(res.answer).toContain('$$');
     expect(res.hits.length).toBeGreaterThan(0);
+  });
+
+  it('normalizes French decimal commas for KaTeX and formats pump polynomial fit LaTeX', () => {
+    expect(normalizeLatexForDisplay('  1,002 \\times 9,81 = 9,83  ')).toBe(
+      '1{,}002 \\times 9{,}81 = 9{,}83'
+    );
+    const fit = fitPolynomial([0, 10, 20, 30], [45, 42, 35, 24], 2);
+    expect(fit).not.toBeNull();
+    expect(fit?.equationLatex).toContain('Q^{2}');
+    expect(fit?.equationLatex).toContain('\\,Q');
   });
 });
 
