@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fluid-lab-lemon.vercel.app/sitemap.xml

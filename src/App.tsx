@@ -56,9 +56,41 @@ import {
   updateActiveProjectInState,
 } from './services/storage/localStore';
 
+const SECTION_SLUGS: Record<NavSectionId, string> = {
+  dashboard: '/',
+  datasets: '/donnees',
+  pumps: '/pompes',
+  calculator: '/calculs',
+  lab: '/banc-1d',
+  library: '/bibliotheque',
+  tp: '/rapports',
+  history: '/projets',
+  exercises: '/exercices',
+  assistant: '/assistant',
+  settings: '/parametres',
+};
+
+function getSectionFromPathname(pathname: string): NavSectionId {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const stripped = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+  const normalized = (stripped || '/').replace(/\/+$/, '') || '/';
+  const match = (Object.entries(SECTION_SLUGS) as Array<[NavSectionId, string]>).find(
+    ([, slug]) => slug === normalized
+  );
+  return match ? match[0] : 'dashboard';
+}
+
+function getPathForSection(section: NavSectionId): string {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const slug = SECTION_SLUGS[section] || '/';
+  return `${base}${slug}` || '/';
+}
+
 export default function App() {
   const [workspace, setWorkspace] = useState<FluidLabState>(() => loadWorkspaceState());
-  const [activeSection, setActiveSection] = useState<NavSectionId>('dashboard');
+  const [activeSection, setActiveSection] = useState<NavSectionId>(() =>
+    typeof window !== 'undefined' ? getSectionFromPathname(window.location.pathname) : 'dashboard'
+  );
   const [activeTool, setActiveTool] = useState<CalculatorToolId>('reynolds');
   const [activeExperiment, setActiveExperiment] = useState<LabExperimentId>('pipe_flow');
   const [selectedLibraryId, setSelectedLibraryId] = useState<string>(LIBRARY_ENTRIES[0].id);
@@ -94,6 +126,24 @@ export default function App() {
   }, [workspace.settings.theme]);
 
   useEffect(() => {
+    const onPopState = () => {
+      setActiveSection(getSectionFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateToSection = (section: NavSectionId) => {
+    setActiveSection(section);
+    if (typeof window !== 'undefined') {
+      const targetPath = getPathForSection(section);
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+  };
+
+  useEffect(() => {
     saveWorkspaceState(workspace);
     if (idbReady) {
       void saveWorkspaceToIndexedDb(workspace);
@@ -122,7 +172,7 @@ export default function App() {
   const handleReloadCalculation = (calc: CalculationOutput) => {
     setActiveTool(calc.toolId);
     setReloadedCalculation(calc);
-    setActiveSection('calculator');
+    navigateToSection('calculator');
     showToast('info', `Paramètres de « ${calc.toolTitle} » rechargés.`);
   };
 
@@ -187,12 +237,12 @@ export default function App() {
 
   const handleCreatePumpFromDataset = (study: PumpStudyRecord) => {
     handleSavePumpStudy(study);
-    setActiveSection('pumps');
+    navigateToSection('pumps');
   };
 
   const handleSendPumpToReport = (study: PumpStudyRecord) => {
     setSeededPumpStudy(study);
-    setActiveSection('tp');
+    navigateToSection('tp');
     showToast('info', `Étude « ${study.name} » transmise au générateur de rapports techniques.`);
   };
 
@@ -207,7 +257,7 @@ export default function App() {
 
   const handleExportLabToTp = (draft: TpReportRecord) => {
     setSeededTpDraft(draft);
-    setActiveSection('tp');
+    navigateToSection('tp');
     showToast('info', 'Paramètres de l’expérience importés dans un nouveau rapport technique.');
   };
 
@@ -327,29 +377,29 @@ export default function App() {
 
   const openCalculatorTool = (toolId: CalculatorToolId) => {
     setActiveTool(toolId);
-    setActiveSection('calculator');
+    navigateToSection('calculator');
   };
 
   const openLabExperiment = (expId: LabExperimentId) => {
     setActiveExperiment(expId);
-    setActiveSection('lab');
+    navigateToSection('lab');
   };
 
   const openLibraryEntry = (entryId: string) => {
     setSelectedLibraryId(entryId);
-    setActiveSection('library');
+    navigateToSection('library');
   };
 
   const openTutorWithContext = (ctx: TutorContext) => {
     setTutorContext(ctx);
-    setActiveSection('assistant');
+    navigateToSection('assistant');
   };
 
   return (
     <AppShell
       activeSection={activeSection}
       activeProjectName={activeProject.name}
-      onNavigate={setActiveSection}
+      onNavigate={navigateToSection}
       toast={toast}
       onDismissToast={() => setToast(null)}
     >
@@ -363,7 +413,7 @@ export default function App() {
         {activeSection === 'dashboard' && (
           <DashboardView
             state={workspace}
-            onNavigate={setActiveSection}
+            onNavigate={navigateToSection}
             onOpenCalculatorTool={openCalculatorTool}
             onOpenLabExperiment={openLabExperiment}
             onOpenLibraryEntry={openLibraryEntry}
@@ -440,7 +490,7 @@ export default function App() {
             }
             onOpenCalculatorTool={openCalculatorTool}
             onOpenLabExperiment={openLabExperiment}
-            onOpenPumpsModule={() => setActiveSection('pumps')}
+            onOpenPumpsModule={() => navigateToSection('pumps')}
           />
         )}
 
