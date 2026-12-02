@@ -375,7 +375,9 @@ export function exportProjectToJson(project: EngineeringProject): string {
 export function parseImportedProjectJson(rawText: string): EngineeringProject | null {
   try {
     if (rawText.length > 4_000_000) return null;
-    const parsed = JSON.parse(rawText) as Record<string, unknown>;
+    const parsed = JSON.parse(rawText, (key, value) =>
+      key === '__proto__' || key === 'constructor' || key === 'prototype' ? undefined : value
+    ) as Record<string, unknown>;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
     const candidate = parsed.schemaVersion === 'fluidlab_project_v1' ? parsed.project : parsed;
     const clean = sanitizeProject(candidate);

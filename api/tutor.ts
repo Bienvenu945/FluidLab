@@ -82,12 +82,21 @@ async function readJsonBody(req: VercelLikeRequest): Promise<{ ok: true; body: u
 }
 
 function getClientIp(req: IncomingMessage): string {
+  const vercelForwarded = req.headers['x-vercel-forwarded-for'];
+  if (typeof vercelForwarded === 'string' && vercelForwarded.trim()) {
+    return vercelForwarded.split(',')[0].trim().slice(0, 64);
+  }
+  const realIp = req.headers['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.trim()) {
+    return realIp.trim().slice(0, 64);
+  }
   const forwarded = req.headers['x-forwarded-for'];
   if (typeof forwarded === 'string' && forwarded.trim()) {
-    return forwarded.split(',')[0].trim();
+    const parts = forwarded.split(',').map((s) => s.trim()).filter(Boolean);
+    return (parts[parts.length - 1] || 'unknown').slice(0, 64);
   }
   if (Array.isArray(forwarded) && forwarded.length > 0) {
-    return forwarded[0].trim();
+    return forwarded[forwarded.length - 1].trim().slice(0, 64);
   }
   return req.socket?.remoteAddress || 'unknown';
 }

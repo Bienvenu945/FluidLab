@@ -80,6 +80,10 @@ export function HistoryView({
     if (!file) return;
     setImportError(null);
     try {
+      if (file.size > 4_000_000) {
+        setImportError('Fichier JSON trop volumineux (limite de sécurité : 4 Mo).');
+        return;
+      }
       const text = await file.text();
       const parsed = parseImportedProjectJson(text);
       if (!parsed) {

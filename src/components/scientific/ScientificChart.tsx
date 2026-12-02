@@ -5,6 +5,20 @@ import { evaluatePolynomial, fitPolynomial } from '../../physics/calculations/pu
 import { sanitizeCsvCell } from '../../services/data/tabularImport';
 import { MathFormula } from './MathFormula';
 
+export function escapeChartHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function safeCssColor(raw: unknown): string {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  return /^#[0-9a-f]{3,8}$/i.test(s) ? s : '#0284c7';
+}
+
 export interface ChartPoint {
   x: number;
   y: number;
@@ -252,11 +266,16 @@ export function ScientificChart({
         formatter: (rawParams) => {
           const items = Array.isArray(rawParams) ? rawParams : [rawParams];
           if (items.length === 0) return '';
+          const safeXUnit = escapeChartHtml(xUnit || '');
+          const safeYUnit = escapeChartHtml(yUnit || '');
           const lines = items.map((it) => {
             const coords = Array.isArray(it.value) ? (it.value as [number, number]) : [0, 0];
+            const dotColor = safeCssColor(it.color);
+            const dot = `<span style="display:inline-block;margin-right:5px;border-radius:10px;width:8px;height:8px;background-color:${dotColor};"></span>`;
+            const safeSeriesName = escapeChartHtml(it.seriesName ?? '');
             return `<div style="display:flex;justify-content:space-between;gap:12px;">
-              <span>${it.marker} ${it.seriesName}</span>
-              <strong>(${fmtTick(coords[0])} ${xUnit || ''}; ${fmtTick(coords[1])} ${yUnit || ''})</strong>
+              <span>${dot}${safeSeriesName}</span>
+              <strong>(${fmtTick(coords[0])}${safeXUnit ? ` ${safeXUnit}` : ''}; ${fmtTick(coords[1])}${safeYUnit ? ` ${safeYUnit}` : ''})</strong>
             </div>`;
           });
           return lines.join('');

@@ -9,8 +9,16 @@ import {
   normalizeRagText,
   searchLocalFluidKnowledge,
 } from '../../src/services/rag/localRag';
+import { escapeChartHtml, safeCssColor } from '../../src/components/scientific/ScientificChart';
+import {
+  MAX_TABULAR_COLS,
+  MAX_TABULAR_ROWS,
+  parseDelimitedText,
+  sanitizeCsvCell,
+} from '../../src/services/data/tabularImport';
 import {
   createDefaultProject,
+  parseImportedProjectJson,
   sanitizeAndHydrateState,
 } from '../../src/services/storage/localStore';
 
@@ -200,5 +208,46 @@ describe('Vercel/Express shared Gemini tutor handler', () => {
         process.env.GEMINI_API_KEY = prevKey;
       }
     }
+  });
+});
+
+describe('Security hardening: tooltip escaping, tabular import limits & JSON sanitization', () => {
+  it('escapes HTML payloads in chart tooltip labels/units and restricts color values', () => {
+    const payload = '<img src=x onerror="alert(1)"> & \'test\'';
+    expect(escapeChartHtml(payload)).toBe(
+      '&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; &#39;test&#39;'
+    );
+    expect(safeCssColor('#0284c7')).toBe('#0284c7');
+    expect(safeCssColor('red; background:url(javascript:alert(1))')).toBe('#0284c7');
+  });
+
+  it('neutralizes spreadsheet formula prefixes and enforces row/column limits on delimited imports', () => {
+    expect(sanitizeCsvCell('=CMD|"/C calc"!A0')).toBe('"\'=CMD|""/C calc""!A0"');
+    expect(sanitizeCsvCell('+SUM(A1:A2)')).toBe('"\'+SUM(A1:A2)"');
+
+    const tooManyCols = Array.from({ length: MAX_TABULAR_COLS + 1 }, (_, i) => `C${i}`).join(';');
+    expect(() => parseDelimitedText(`${tooManyCols}\n1`)).toThrow();
+
+    const header = 'Q;H';
+    const manyRows = Array.from({ length: MAX_TABULAR_ROWS + 1 }, (_, i) => `${i};${i * 2}`).join('\n');
+    expect(() => parseDelimitedText(`${header}\n${manyRows}`)).toThrow();
+  });
+
+  it('strips prototype-pollution keys when parsing imported JSON projects', () => {
+    const maliciousJson = JSON.stringify({
+      schemaVersion: 'fluidlab_project_v1',
+      project: {
+        id: 'p1',
+        name: 'Projet sûr',
+        datasets: [],
+        pumpStudies: [],
+        calculations: [],
+      },
+    }).replace('"name":"Projet sûr"', '"__proto__":{"polluted":true},"name":"Projet sûr"');
+
+    const imported = parseImportedProjectJson(maliciousJson);
+    expect(imported).not.toBeNull();
+    expect(imported?.name).toBe('Projet sûr');
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 });

@@ -72,18 +72,32 @@ export function parseCsvLine(line: string, delimiter: string): string[] {
   return cells;
 }
 
+export const MAX_TABULAR_TEXT_CHARS = 2_000_000;
+export const MAX_TABULAR_ROWS = 2_500;
+export const MAX_TABULAR_COLS = 40;
+
 export function parseDelimitedText(
   text: string,
   fileName = 'donnees.csv',
   forcedDelimiter?: ';' | ',' | '\t'
 ): RawParsedSheet {
+  if (text.length > MAX_TABULAR_TEXT_CHARS) {
+    throw new Error('Texte trop volumineux (> 2 Mo). Veuillez réduire la taille du tableau importé.');
+  }
   const cleanText = text.replace(/^\uFEFF/, '');
   const lines = cleanText.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length === 0) {
     return { sheetName: 'Feuille1', headers: [], rows: [] };
   }
+  if (lines.length - 1 > MAX_TABULAR_ROWS) {
+    throw new Error(`Trop de lignes (${lines.length - 1}). Limite de sécurité : ${MAX_TABULAR_ROWS} lignes.`);
+  }
   const delimiter = forcedDelimiter || detectDelimiter(cleanText);
-  const headers = parseCsvLine(lines[0], delimiter).map((h, idx) => h || `Colonne_${idx + 1}`);
+  const rawHeaders = parseCsvLine(lines[0], delimiter);
+  if (rawHeaders.length > MAX_TABULAR_COLS) {
+    throw new Error(`Trop de colonnes (${rawHeaders.length}). Limite de sécurité : ${MAX_TABULAR_COLS} colonnes.`);
+  }
+  const headers = rawHeaders.map((h, idx) => h || `Colonne_${idx + 1}`);
   const rows = lines.slice(1).map((line) => {
     const parsed = parseCsvLine(line, delimiter);
     return headers.map((_, colIdx) => {
@@ -110,8 +124,12 @@ export async function parseUploadedTabularFile(file: File): Promise<ImportPrevie
     const sheets = await readXlsxFile(file);
     const parsedSheets: RawParsedSheet[] = sheets
       .filter((s) => s.data.length > 0)
+      .slice(0, 20)
       .map((s) => {
-        const rawHeaders = s.data[0] || [];
+        if (s.data.length - 1 > MAX_TABULAR_ROWS) {
+          throw new Error(`La feuille « ${s.sheet} » dépasse la limite de ${MAX_TABULAR_ROWS} lignes.`);
+        }
+        const rawHeaders = (s.data[0] || []).slice(0, MAX_TABULAR_COLS);
         const headers = rawHeaders.map((h, idx) =>
           h !== null && h !== undefined && String(h).trim() !== ''
             ? String(h).trim()

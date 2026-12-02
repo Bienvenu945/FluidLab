@@ -120,14 +120,18 @@ export function DatasetsView({
       setImportError('Veuillez coller des données tabulaires (en-tête en 1re ligne).');
       return;
     }
-    const sheet = parseDelimitedText(pasteText, 'Saisie_collee.csv');
-    if (sheet.headers.length === 0 || sheet.rows.length === 0) {
-      setImportError('Format non reconnu : au moins une ligne d’en-tête et une ligne de mesure sont requises.');
-      return;
+    try {
+      const sheet = parseDelimitedText(pasteText, 'Saisie_collee.csv');
+      if (sheet.headers.length === 0 || sheet.rows.length === 0) {
+        setImportError('Format non reconnu : au moins une ligne d’en-tête et une ligne de mesure sont requises.');
+        return;
+      }
+      setImportPreview({ fileName: 'Texte collé', sheets: [sheet] });
+      setSelectedSheetIdx(0);
+      setPreviewName('Tableau collé');
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : 'Format tabulaire invalide ou trop volumineux.');
     }
-    setImportPreview({ fileName: 'Texte collé', sheets: [sheet] });
-    setSelectedSheetIdx(0);
-    setPreviewName('Tableau collé');
   };
 
   const handleConfirmImport = () => {
