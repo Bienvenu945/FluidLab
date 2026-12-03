@@ -23,11 +23,28 @@ export default defineConfig(() => {
           short_name: 'FLUIDLAB',
           description:
             'Logiciel scientifique hors-ligne de mécanique des fluides, pompes et hydraulique.',
-          theme_color: '#0284c7',
-          background_color: '#f8fafc',
+          theme_color: '#0066cc',
+          background_color: '#f2f2f7',
           display: 'standalone',
           start_url: normalizedBase,
           scope: normalizedBase,
+          shortcuts: [
+            {
+              name: 'Calculs SI',
+              short_name: 'Calculs',
+              url: `${normalizedBase}calculs`,
+            },
+            {
+              name: 'Pompes H(Q)',
+              short_name: 'Pompes',
+              url: `${normalizedBase}pompes`,
+            },
+            {
+              name: 'Réseaux maillés',
+              short_name: 'Réseaux',
+              url: `${normalizedBase}reseaux`,
+            },
+          ],
           icons: [
             {
               src: `${normalizedBase}pwa-192x192.png`,
@@ -52,36 +69,6 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          runtimeCaching: [
-            {
-              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'gstatic-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-          ],
         },
         devOptions: {
           enabled: true,
@@ -110,6 +97,23 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/echarts') || id.includes('node_modules/zrender')) {
+              return 'vendor-echarts';
+            }
+            if (id.includes('node_modules/jspdf')) {
+              return 'vendor-pdf';
+            }
+            if (id.includes('node_modules/katex')) {
+              return 'vendor-katex';
+            }
+          },
+        },
       },
     },
     server: {

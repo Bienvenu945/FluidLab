@@ -37,7 +37,9 @@ export function usePWAInstall() {
     setIsInstalled(isStandalone);
 
     const ua = window.navigator.userAgent.toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(ua));
+    const isIpadOs =
+      window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1;
+    setIsIOS(/iphone|ipad|ipod/.test(ua) || isIpadOs);
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();

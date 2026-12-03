@@ -2,16 +2,42 @@
 @import "katex/dist/katex.min.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --bg: #F2F2F7;
+  --surface: #FFFFFF;
+  --label: #0F172A;
+  --label-2: rgb(51 65 85 / 0.85);
+  --separator: rgb(148 163 184 / 0.35);
+  --tint: #0066CC;
+  --water: #0284C7;
+  --warn: #C93400;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+:root.dark {
+  --bg: #020617;
+  --surface: #0F172A;
+  --label: #F8FAFC;
+  --label-2: rgb(203 213 225 / 0.85);
+  --separator: rgb(51 65 85 / 0.65);
+  --tint: #38BDF8;
+  --water: #38BDF8;
+  --warn: #FBBF24;
+}
+
 @layer base {
-  :root {
-    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
+    background: var(--bg);
+    color: var(--label);
     font-family: var(--font-sans);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, .font-display {
@@ -23,6 +49,59 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  /* Prevent iOS Safari automatic zoom on all inputs/selects/textareas on touch devices */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* Translucent chrome strictly reserved for sticky top header and bottom TabBar */
+.glass {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Tactile active press feedback on touch & desktop */
+.press {
+  transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
+  touch-action: manipulation;
+}
+
+.press:active {
+  transform: scale(0.97);
+  opacity: 0.86;
+}
+
+/* Grouped list container with hairline separators */
+.group-list {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--separator);
+  overflow: hidden;
+}
+
+.group-list > * + * {
+  border-top: 1px solid var(--separator);
 }
 
 .tabular-nums {
@@ -90,6 +169,18 @@
 .fluid-stream-line {
   stroke-dasharray: 10 8;
   animation: fluidFlowDash var(--flow-duration, 1.4s) linear infinite;
+}
+
+.flow-slow {
+  animation-duration: 2.1s;
+}
+
+.flow-med {
+  animation-duration: 1.15s;
+}
+
+.flow-fast {
+  animation-duration: 0.55s;
 }
 
 .impeller-spin {

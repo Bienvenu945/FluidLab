@@ -105,7 +105,7 @@ export interface TpReportRecord {
 }
 
 export interface FluidLabSettings {
-  theme: 'light' | 'dark';
+  theme: 'system' | 'light' | 'dark';
   decimals: 2 | 3 | 4;
   useFrenchComma: boolean;
   gravity: 9.81 | 9.80665;
@@ -115,6 +115,7 @@ export interface FluidLabSettings {
 }
 
 export interface FluidLabState {
+  schemaVersion?: number;
   projects: EngineeringProject[];
   activeProjectId: string;
   activePumpStudyId: string | null;
@@ -138,7 +139,7 @@ export const DEFAULT_PDF_BRANDING: PdfBrandingSettings = {
 };
 
 export const DEFAULT_SETTINGS: FluidLabSettings = {
-  theme: 'light',
+  theme: 'system',
   decimals: 3,
   useFrenchComma: true,
   gravity: 9.81,
@@ -249,7 +250,8 @@ function sanitizeSettings(raw: unknown): FluidLabSettings {
     return DEFAULT_SETTINGS;
   }
   const s = raw as Record<string, unknown>;
-  const theme = s.theme === 'dark' ? 'dark' : 'light';
+  const theme: FluidLabSettings['theme'] =
+    s.theme === 'dark' ? 'dark' : s.theme === 'light' ? 'light' : 'system';
   const decimals = s.decimals === 2 || s.decimals === 3 || s.decimals === 4 ? s.decimals : 3;
   const useFrenchComma = typeof s.useFrenchComma === 'boolean' ? s.useFrenchComma : true;
   const gravity = s.gravity === 9.80665 ? 9.80665 : 9.81;
@@ -460,6 +462,7 @@ export function sanitizeAndHydrateState(raw: unknown): FluidLabState | null {
       : activeProj.pumpStudies[0]?.id ?? null;
 
   return {
+    schemaVersion: 2,
     projects,
     activeProjectId,
     activePumpStudyId,
@@ -481,6 +484,33 @@ export function sanitizeAndHydrateState(raw: unknown): FluidLabState | null {
       : [],
     settings,
   };
+}
+
+export function exportWorkspaceBackupJson(state: FluidLabState): string {
+  return JSON.stringify(
+    {
+      schemaVersion: 'fluidlab_workspace_backup_v2',
+      exportedAt: new Date().toISOString(),
+      workspace: state,
+    },
+    null,
+    2
+  );
+}
+
+export function parseWorkspaceBackupJson(rawText: string): FluidLabState | null {
+  try {
+    if (rawText.length > 8_000_000) return null;
+    const parsed = JSON.parse(rawText, (key, value) =>
+      key === '__proto__' || key === 'constructor' || key === 'prototype' ? undefined : value
+    ) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const candidate =
+      parsed.schemaVersion === 'fluidlab_workspace_backup_v2' ? parsed.workspace : parsed;
+    return sanitizeAndHydrateState(candidate);
+  } catch {
+    return null;
+  }
 }
 
 export function loadWorkspaceState(): FluidLabState {
@@ -530,11 +560,18 @@ export function loadWorkspaceState(): FluidLabState {
   }
 }
 
-export function saveWorkspaceState(state: FluidLabState): void {
+export function saveWorkspaceState(state: FluidLabState): { ok: boolean; error?: string } {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore quota errors gracefully
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, schemaVersion: 2 }));
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error && err.name === 'QuotaExceededError'
+          ? 'Espace localStorage saturé : exportez vos projets en JSON.'
+          : 'Impossible d’enregistrer dans localStorage.',
+    };
   }
 }
 

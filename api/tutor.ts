@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { processTutorRequest } from './_tutorCore';
+import { isOriginAllowedForApi, processTutorRequest } from './_tutorCore';
 
 type VercelLikeRequest = IncomingMessage & {
   body?: unknown;
@@ -107,6 +107,12 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     sendJson(res, 405, { error: 'Méthode non autorisée. Utilisez POST.' });
+    return;
+  }
+
+  const effectiveHost = req.headers['x-forwarded-host'] || req.headers.host;
+  if (!isOriginAllowedForApi(req.headers.origin, effectiveHost)) {
+    sendJson(res, 403, { error: 'Origine de requête non autorisée.' });
     return;
   }
 

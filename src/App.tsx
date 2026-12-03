@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AppShell, NavSectionId, ToastNotice } from './components/layout/AppShell';
 import { CommandPalette } from './components/layout/CommandPalette';
 import { EngineeringProject, MeasurementDataset, PumpStudyRecord, SavedNetworkStudy } from './core/models';
@@ -44,6 +44,7 @@ import { TutorContext } from './services/ai/tutorClient';
 import {
   clearIndexedDbWorkspace,
   loadWorkspaceFromIndexedDb,
+  requestPersistentStorage,
   saveWorkspaceToIndexedDb,
 } from './services/storage/indexedDbStore';
 import {
@@ -55,6 +56,7 @@ import {
   LabSnapshotRecord,
   loadWorkspaceState,
   resetWorkspaceState,
+  sanitizeAndHydrateState,
   saveWorkspaceState,
   TpReportRecord,
   updateActiveProjectInState,
@@ -73,6 +75,21 @@ const SECTION_SLUGS: Record<NavSectionId, string> = {
   exercises: '/exercices',
   assistant: '/assistant',
   settings: '/parametres',
+};
+
+const SECTION_TITLES: Record<NavSectionId, string> = {
+  dashboard: 'FLUIDLAB — Laboratoire numérique de mécanique des fluides',
+  datasets: 'FLUIDLAB — Données expérimentales CSV/XLSX',
+  pumps: 'FLUIDLAB — Pompes & Courbes H(Q)',
+  calculator: 'FLUIDLAB — Calculateurs scientifiques SI',
+  lab: 'FLUIDLAB — Écoulement 1D & Moody',
+  networks: 'FLUIDLAB — Solveur de réseaux Hardy–Cross',
+  library: 'FLUIDLAB — Bibliothèque de mécanique des fluides',
+  tp: 'FLUIDLAB — Rapports techniques & PDF',
+  history: 'FLUIDLAB — Projets & Historique',
+  exercises: 'FLUIDLAB — Exercices corrigés',
+  assistant: 'FLUIDLAB — Assistant scientifique',
+  settings: 'FLUIDLAB — Paramètres',
 };
 
 function getSectionFromPathname(pathname: string): NavSectionId {
@@ -105,8 +122,15 @@ export default function App() {
   const [seededPumpStudy, setSeededPumpStudy] = useState<PumpStudyRecord | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-
   const [idbReady, setIdbReady] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+
+  const tabIdRef = useRef(`tab_${Math.random().toString(36).slice(2, 10)}`);
+  const broadcastRef = useRef<BroadcastChannel | null>(null);
+  const skipNextBroadcastRef = useRef(false);
+  const toastTimerRef = useRef<number | null>(null);
+  const latestWorkspaceRef = useRef(workspace);
+  latestWorkspaceRef.current = workspace;
 
   const activeProject = getActiveProject(workspace);
 
@@ -114,22 +138,35 @@ export default function App() {
     let active = true;
     void loadWorkspaceFromIndexedDb().then((stored) => {
       if (!active) return;
+      skipNextBroadcastRef.current = true;
       setWorkspace(stored);
       setIdbReady(true);
     });
+    void requestPersistentStorage();
     return () => {
       active = false;
     };
   }, []);
 
+  // Theme auto-detection (system | light | dark)
   useEffect(() => {
-    const root = document.documentElement;
-    if (workspace.settings.theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const t = workspace.settings.theme;
+      const shouldBeDark = t === 'dark' || (t === 'system' && mq.matches);
+      document.documentElement.classList.toggle('dark', shouldBeDark);
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
   }, [workspace.settings.theme]);
+
+  // Dynamic document.title per active route
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = SECTION_TITLES[activeSection] || 'FLUIDLAB';
+    }
+  }, [activeSection]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -150,6 +187,85 @@ export default function App() {
     return () => window.removeEventListener('keydown', onGlobalKey);
   }, []);
 
+  // Multi-tab BroadcastChannel sync
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel('fluidlab_workspace_sync');
+    broadcastRef.current = channel;
+    channel.onmessage = (event: MessageEvent<{ sender?: string; state?: unknown }>) => {
+      if (!event.data || event.data.sender === tabIdRef.current) return;
+      const hydrated = sanitizeAndHydrateState(event.data.state);
+      if (hydrated) {
+        skipNextBroadcastRef.current = true;
+        setWorkspace(hydrated);
+      }
+    };
+    return () => {
+      channel.close();
+      broadcastRef.current = null;
+    };
+  }, []);
+
+  const showToast = (
+    type: ToastNotice['type'],
+    message: string,
+    options?: { onUndo?: () => void }
+  ) => {
+    const id = `toast_${Date.now()}`;
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id, type, message, onUndo: options?.onUndo });
+    toastTimerRef.current = window.setTimeout(
+      () => {
+        setToast((current) => (current?.id === id ? null : current));
+      },
+      options?.onUndo ? 6000 : 4500
+    );
+  };
+
+  // Debounced persistence + unload flush + explicit error notification
+  useEffect(() => {
+    const persistNow = async (snapshot: FluidLabState) => {
+      const lsRes = saveWorkspaceState(snapshot);
+      const idbRes = idbReady ? await saveWorkspaceToIndexedDb(snapshot) : { ok: true };
+      if (!lsRes.ok && !idbRes.ok) {
+        showToast('error', lsRes.error || idbRes.error || 'Échec de sauvegarde locale.');
+        return;
+      }
+      setLastSavedAt(new Date().toISOString());
+      if (skipNextBroadcastRef.current) {
+        skipNextBroadcastRef.current = false;
+      } else {
+        broadcastRef.current?.postMessage({ sender: tabIdRef.current, state: snapshot });
+      }
+    };
+
+    const timer = window.setTimeout(() => {
+      void persistNow(workspace);
+    }, 450);
+
+    return () => window.clearTimeout(timer);
+  }, [workspace, idbReady]);
+
+  useEffect(() => {
+    const flushOnLeave = () => {
+      saveWorkspaceState(latestWorkspaceRef.current);
+      if (idbReady) {
+        void saveWorkspaceToIndexedDb(latestWorkspaceRef.current);
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushOnLeave();
+    };
+    window.addEventListener('beforeunload', flushOnLeave);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('beforeunload', flushOnLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [idbReady]);
+
   const navigateToSection = (section: NavSectionId) => {
     setActiveSection(section);
     if (typeof window !== 'undefined') {
@@ -158,21 +274,6 @@ export default function App() {
         window.history.pushState(null, '', targetPath);
       }
     }
-  };
-
-  useEffect(() => {
-    saveWorkspaceState(workspace);
-    if (idbReady) {
-      void saveWorkspaceToIndexedDb(workspace);
-    }
-  }, [workspace, idbReady]);
-
-  const showToast = (type: ToastNotice['type'], message: string) => {
-    const id = `toast_${Date.now()}`;
-    setToast({ id, type, message });
-    window.setTimeout(() => {
-      setToast((current) => (current?.id === id ? null : current));
-    }, 4500);
   };
 
   // Calculations (stored inside active project + synced to workspace.calculations)
@@ -210,13 +311,18 @@ export default function App() {
   };
 
   const handleDeleteDataset = (id: string) => {
+    const removed = activeProject.datasets.find((d) => d.id === id);
     setWorkspace((prev) =>
       updateActiveProjectInState(prev, (proj) => ({
         ...proj,
         datasets: proj.datasets.filter((d) => d.id !== id),
       }))
     );
-    showToast('info', 'Jeu de données supprimé du projet.');
+    showToast(
+      'info',
+      'Jeu de données supprimé.',
+      removed ? { onUndo: () => handleSaveDataset(removed) } : undefined
+    );
   };
 
   // Pump Studies
@@ -237,6 +343,7 @@ export default function App() {
   };
 
   const handleDeletePumpStudy = (id: string) => {
+    const removed = activeProject.pumpStudies.find((s) => s.id === id);
     setWorkspace((prev) => {
       const next = updateActiveProjectInState(prev, (proj) => ({
         ...proj,
@@ -249,7 +356,11 @@ export default function App() {
           prev.activePumpStudyId === id ? remaining[0]?.id ?? null : prev.activePumpStudyId,
       };
     });
-    showToast('info', 'Étude de pompe supprimée.');
+    showToast(
+      'info',
+      'Étude de pompe supprimée.',
+      removed ? { onUndo: () => handleSavePumpStudy(removed) } : undefined
+    );
   };
 
   const handleCreatePumpFromDataset = (study: PumpStudyRecord) => {
@@ -281,13 +392,18 @@ export default function App() {
   };
 
   const handleDeleteNetworkStudy = (id: string) => {
+    const removed = (activeProject.networkStudies || []).find((n) => n.id === id);
     setWorkspace((prev) =>
       updateActiveProjectInState(prev, (proj) => ({
         ...proj,
         networkStudies: (proj.networkStudies || []).filter((n) => n.id !== id),
       }))
     );
-    showToast('info', 'Étude de réseau supprimée.');
+    showToast(
+      'info',
+      'Étude de réseau supprimée.',
+      removed ? { onUndo: () => handleSaveNetworkStudy(removed) } : undefined
+    );
   };
 
   // Lab snapshots & TP
@@ -336,11 +452,16 @@ export default function App() {
   };
 
   const handleDeleteReport = (id: string) => {
+    const removed = workspace.tpReports.find((r) => r.id === id);
     setWorkspace((prev) => ({
       ...prev,
       tpReports: prev.tpReports.filter((r) => r.id !== id),
     }));
-    showToast('info', 'Rapport supprimé.');
+    showToast(
+      'info',
+      'Rapport supprimé.',
+      removed ? { onUndo: () => handleSaveReport(removed) } : undefined
+    );
   };
 
   // Projects CRUD
@@ -387,6 +508,7 @@ export default function App() {
   };
 
   const handleDeleteProject = (id: string) => {
+    const removed = workspace.projects.find((p) => p.id === id);
     setWorkspace((prev) => {
       if (prev.projects.length <= 1) return prev;
       const remaining = prev.projects.filter((p) => p.id !== id);
@@ -400,12 +522,32 @@ export default function App() {
         calculations: nextActive.calculations,
       };
     });
-    showToast('info', 'Projet supprimé.');
+    showToast(
+      'info',
+      'Projet supprimé.',
+      removed && workspace.projects.length > 1
+        ? {
+            onUndo: () =>
+              setWorkspace((prev) => ({
+                ...prev,
+                projects: [removed, ...prev.projects],
+                activeProjectId: removed.id,
+                activePumpStudyId: removed.pumpStudies[0]?.id ?? null,
+                calculations: removed.calculations,
+              })),
+          }
+        : undefined
+    );
   };
 
   const handleUpdateSettings = (nextSettings: FluidLabSettings) => {
     setWorkspace((prev) => ({ ...prev, settings: nextSettings }));
     showToast('info', 'Paramètres mis à jour.');
+  };
+
+  const handleRestoreBackup = (restoredState: FluidLabState) => {
+    setWorkspace(restoredState);
+    showToast('success', 'Sauvegarde complète restaurée avec succès.');
   };
 
   const handleResetAll = () => {
@@ -452,13 +594,21 @@ export default function App() {
         isOpen={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
         activeProject={activeProject}
-        theme={workspace.settings.theme}
-        onToggleTheme={() =>
+        theme={
+          workspace.settings.theme === 'system'
+            ? typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+              ? 'dark'
+              : 'light'
+            : workspace.settings.theme
+        }
+        onToggleTheme={() => {
+          const currentlyDark =
+            typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
           handleUpdateSettings({
             ...workspace.settings,
-            theme: workspace.settings.theme === 'dark' ? 'light' : 'dark',
-          })
-        }
+            theme: currentlyDark ? 'light' : 'dark',
+          });
+        }}
         onNavigate={navigateToSection}
         onOpenCalculator={openCalculatorTool}
         onOpenLabExperiment={openLabExperiment}
@@ -610,27 +760,60 @@ export default function App() {
             onImportProject={handleImportProject}
             onDeleteProject={handleDeleteProject}
             onReloadCalculation={handleReloadCalculation}
-            onDeleteCalculation={(id) =>
+            onDeleteCalculation={(id) => {
+              const removed = activeProject.calculations.find((c) => c.id === id);
               setWorkspace((prev) =>
                 updateActiveProjectInState(prev, (proj) => ({
                   ...proj,
                   calculations: proj.calculations.filter((c) => c.id !== id),
                 }))
-              )
-            }
-            onDeleteSnapshot={(id) =>
+              );
+              showToast(
+                'info',
+                'Calcul supprimé.',
+                removed
+                  ? {
+                      onUndo: () =>
+                        setWorkspace((prev) =>
+                          updateActiveProjectInState(prev, (proj) => ({
+                            ...proj,
+                            calculations: [removed, ...proj.calculations].slice(0, 50),
+                          }))
+                        ),
+                    }
+                  : undefined
+              );
+            }}
+            onDeleteSnapshot={(id) => {
+              const removed = workspace.labSnapshots.find((s) => s.id === id);
               setWorkspace((prev) => ({
                 ...prev,
                 labSnapshots: prev.labSnapshots.filter((s) => s.id !== id),
-              }))
-            }
+              }));
+              showToast(
+                'info',
+                'Relevé supprimé.',
+                removed
+                  ? {
+                      onUndo: () =>
+                        setWorkspace((prev) => ({
+                          ...prev,
+                          labSnapshots: [removed, ...prev.labSnapshots].slice(0, 50),
+                        })),
+                    }
+                  : undefined
+              );
+            }}
           />
         )}
 
         {activeSection === 'settings' && (
           <SettingsView
             settings={workspace.settings}
+            workspace={workspace}
+            lastSavedAt={lastSavedAt}
             onUpdateSettings={handleUpdateSettings}
+            onRestoreWorkspace={handleRestoreBackup}
             onResetAllData={handleResetAll}
           />
         )}

@@ -176,7 +176,7 @@ export async function askFluidTutor(params: {
     return {
       ok: true,
       answer: data.answer,
-      model: data.model || 'gemini-4-hydrogen',
+      model: data.model || 'gemini',
       cached: Boolean(data.cached),
       quota: data.quota,
     };

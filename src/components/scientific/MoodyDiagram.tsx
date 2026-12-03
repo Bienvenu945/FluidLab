@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import * as echarts from 'echarts';
 import { solveFrictionFactor } from '../../physics/calculations/engine';
+import { echarts, FluidChartSeriesOption, FluidEChartsOption } from './echartsSetup';
 import { escapeChartHtml } from './ScientificChart';
 
 interface MoodyDiagramProps {
@@ -46,14 +46,14 @@ export function MoodyDiagram({
     return useFrenchComma ? s.replace('.', ',') : s;
   };
 
-  const option = useMemo<echarts.EChartsOption>(() => {
+  const option = useMemo<FluidEChartsOption>(() => {
     const textColor = isDark ? '#cbd5e1' : '#334155';
     const gridColor = isDark ? 'rgba(51,65,85,0.45)' : 'rgba(148,163,184,0.35)';
     const axisColor = isDark ? '#475569' : '#94a3b8';
 
     const laminarPoints = [500, 800, 1200, 1600, 2000, 2300].map((re) => [re, 64 / re]);
 
-    const seriesList: echarts.SeriesOption[] = [
+    const seriesList: FluidChartSeriesOption[] = [
       {
         id: 'laminar_poiseuille',
         name: 'Laminaire (f = 64/Re)',
@@ -63,7 +63,7 @@ export function MoodyDiagram({
         lineStyle: { color: '#059669', width: 2.2 },
         itemStyle: { color: '#059669' },
       },
-      ...ROUGHNESS_BANDS.map((epsD): echarts.SeriesOption => {
+      ...ROUGHNESS_BANDS.map((epsD): FluidChartSeriesOption => {
         const pts = RE_GRID.map((re) => [re, solveFrictionFactor(re, epsD).f]);
         return {
           id: `moody_band_${epsD}`,

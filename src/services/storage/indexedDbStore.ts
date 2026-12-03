@@ -5,12 +5,15 @@ const DB_VERSION = 1;
 const STORE_NAME = 'workspace';
 const WORKSPACE_KEY = 'active_state_v2';
 
+let cachedDbPromise: Promise<IDBDatabase> | null = null;
+
 function hasIndexedDb(): boolean {
   return typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
 }
 
-function openFluidLabDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+function getFluidLabDb(): Promise<IDBDatabase> {
+  if (cachedDbPromise) return cachedDbPromise;
+  cachedDbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     const request = window.indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -18,9 +21,23 @@ function openFluidLabDb(): Promise<IDBDatabase> {
         db.createObjectStore(STORE_NAME);
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error('IndexedDB open error'));
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        db.close();
+        cachedDbPromise = null;
+      };
+      db.onclose = () => {
+        cachedDbPromise = null;
+      };
+      resolve(db);
+    };
+    request.onerror = () => {
+      cachedDbPromise = null;
+      reject(request.error || new Error('IndexedDB open error'));
+    };
   });
+  return cachedDbPromise;
 }
 
 export async function loadWorkspaceFromIndexedDb(): Promise<FluidLabState> {
@@ -30,7 +47,7 @@ export async function loadWorkspaceFromIndexedDb(): Promise<FluidLabState> {
   }
 
   try {
-    const db = await openFluidLabDb();
+    const db = await getFluidLabDb();
     const raw = await new Promise<unknown>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
@@ -38,42 +55,52 @@ export async function loadWorkspaceFromIndexedDb(): Promise<FluidLabState> {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
-    db.close();
 
     if (raw && typeof raw === 'object') {
       const hydrated = sanitizeAndHydrateState(raw);
       if (hydrated) return hydrated;
     }
 
-    // First run with IndexedDB: seed from existing localStorage workspace seamlessly
     await saveWorkspaceToIndexedDb(localFallback);
     return localFallback;
   } catch {
+    cachedDbPromise = null;
     return localFallback;
   }
 }
 
-export async function saveWorkspaceToIndexedDb(state: FluidLabState): Promise<void> {
-  if (!hasIndexedDb()) return;
+export async function saveWorkspaceToIndexedDb(
+  state: FluidLabState
+): Promise<{ ok: boolean; error?: string }> {
+  if (!hasIndexedDb()) {
+    return { ok: true };
+  }
   try {
-    const db = await openFluidLabDb();
+    const db = await getFluidLabDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      const req = store.put(state, WORKSPACE_KEY);
+      const req = store.put({ ...state, schemaVersion: 2 }, WORKSPACE_KEY);
       req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
+      req.onerror = () => reject(req.error || tx.error);
     });
-    db.close();
-  } catch {
-    // Graceful fallback handled by localStorage mirror
+    return { ok: true };
+  } catch (err) {
+    cachedDbPromise = null;
+    return {
+      ok: false,
+      error:
+        err instanceof Error
+          ? `Échec d’écriture IndexedDB (${err.message}).`
+          : 'Échec d’écriture IndexedDB.',
+    };
   }
 }
 
 export async function clearIndexedDbWorkspace(): Promise<void> {
   if (!hasIndexedDb()) return;
   try {
-    const db = await openFluidLabDb();
+    const db = await getFluidLabDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
@@ -81,9 +108,21 @@ export async function clearIndexedDbWorkspace(): Promise<void> {
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });
-    db.close();
   } catch {
-    // Ignore
+    cachedDbPromise = null;
+  }
+}
+
+export async function requestPersistentStorage(): Promise<boolean | null> {
+  if (typeof navigator === 'undefined' || !navigator.storage?.persist) return null;
+  try {
+    if (navigator.storage.persisted) {
+      const already = await navigator.storage.persisted();
+      if (already) return true;
+    }
+    return await navigator.storage.persist();
+  } catch {
+    return null;
   }
 }
 
@@ -91,18 +130,29 @@ export async function getLocalStorageStats(): Promise<{
   backend: 'IndexedDB + localStorage' | 'localStorage uniquement';
   usedBytes: number | null;
   quotaBytes: number | null;
+  persisted: boolean | null;
 }> {
   const idbReady = hasIndexedDb();
   let usedBytes: number | null = null;
   let quotaBytes: number | null = null;
+  let persisted: boolean | null = null;
 
-  if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
-    try {
-      const est = await navigator.storage.estimate();
-      usedBytes = typeof est.usage === 'number' ? est.usage : null;
-      quotaBytes = typeof est.quota === 'number' ? est.quota : null;
-    } catch {
-      // Ignore browser estimate errors
+  if (typeof navigator !== 'undefined' && navigator.storage) {
+    if (navigator.storage.estimate) {
+      try {
+        const est = await navigator.storage.estimate();
+        usedBytes = typeof est.usage === 'number' ? est.usage : null;
+        quotaBytes = typeof est.quota === 'number' ? est.quota : null;
+      } catch {
+        // Ignore browser estimate errors
+      }
+    }
+    if (navigator.storage.persisted) {
+      try {
+        persisted = await navigator.storage.persisted();
+      } catch {
+        // Ignore
+      }
     }
   }
 
@@ -110,5 +160,6 @@ export async function getLocalStorageStats(): Promise<{
     backend: idbReady ? 'IndexedDB + localStorage' : 'localStorage uniquement',
     usedBytes,
     quotaBytes,
+    persisted,
   };
 }

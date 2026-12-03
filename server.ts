@@ -4,7 +4,7 @@ import http from 'http';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { getTutorStatusPayload, processTutorRequest } from './api/_tutorCore';
+import { getTutorStatusPayload, isOriginAllowedForApi, processTutorRequest } from './api/_tutorCore';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,11 +41,21 @@ async function createServer() {
     next(err);
   });
 
+  app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
   app.get('/api/tutor/status', (_req: Request, res: Response) => {
     res.json(getTutorStatusPayload());
   });
 
   app.post('/api/tutor', async (req: Request, res: Response) => {
+    const effectiveHost = req.headers['x-forwarded-host'] || req.headers.host;
+    if (!isOriginAllowedForApi(req.headers.origin, effectiveHost)) {
+      res.status(403).json({ error: 'Origine de requête non autorisée.' });
+      return;
+    }
     const { statusCode, payload } = await processTutorRequest({
       body: req.body,
       clientIp: req.ip || 'unknown',

@@ -1,6 +1,6 @@
 import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
-import * as echarts from 'echarts';
 import { Download, Image as ImageIcon, Maximize2, Move, ZoomIn, ZoomOut } from 'lucide-react';
+import { echarts, FluidChartSeriesOption, FluidEChartsOption } from './echartsSetup';
 import { evaluatePolynomial, fitPolynomial } from '../../physics/calculations/pumps';
 import { sanitizeCsvCell } from '../../services/data/tabularImport';
 import { MathFormula } from './MathFormula';
@@ -145,12 +145,12 @@ export function ScientificChart({
     return useFrenchComma ? str.replace('.', ',') : str;
   };
 
-  const chartOption = useMemo<echarts.EChartsOption>(() => {
+  const chartOption = useMemo<FluidEChartsOption>(() => {
     const textColor = isDark ? '#cbd5e1' : '#334155';
     const axisLineColor = isDark ? '#334155' : '#cbd5e1';
     const splitLineColor = isDark ? 'rgba(51,65,85,0.45)' : 'rgba(148,163,184,0.35)';
 
-    const echartsSeries: echarts.SeriesOption[] = visibleSeries.map((s) => {
+    const echartsSeries: FluidChartSeriesOption[] = visibleSeries.map((s) => {
       const sortedPts =
         s.mode === 'scatter' ? s.points : [...s.points].sort((a, b) => a.x - b.x);
       const dataCoords = sortedPts.map((pt) => [pt.x, pt.y]);
@@ -290,7 +290,7 @@ export function ScientificChart({
           color: textColor,
           fontSize: 11,
           fontWeight: 600,
-          fontFamily: 'DM Sans, sans-serif',
+          fontFamily: '-apple-system, BlinkMacSystemFont, system-ui, sans-serif',
         },
         axisLine: { lineStyle: { color: axisLineColor } },
         axisLabel: {
@@ -310,7 +310,7 @@ export function ScientificChart({
           color: textColor,
           fontSize: 11,
           fontWeight: 600,
-          fontFamily: 'DM Sans, sans-serif',
+          fontFamily: '-apple-system, BlinkMacSystemFont, system-ui, sans-serif',
         },
         axisLine: { lineStyle: { color: axisLineColor } },
         axisLabel: {

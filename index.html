@@ -2,7 +2,8 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="google-site-verification" content="nJO5e8CufK_kdPx2GQ1Sa2kpEYZs_k8kYL4nxP3fBw8" />
     <title>FLUIDLAB — Laboratoire numérique de mécanique des fluides</title>
     <meta name="description" content="Laboratoire numérique de mécanique des fluides : calculateur scientifique déterministe, expériences virtuelles, bibliothèque, exercices et rapports de TP." />
@@ -20,7 +21,8 @@
     <meta name="twitter:title" content="FLUIDLAB — Laboratoire numérique de mécanique des fluides" />
     <meta name="twitter:description" content="Comprendre, calculer et expérimenter les phénomènes de mécanique des fluides avec rigueur scientifique." />
     <meta name="twitter:image" content="https://fluid-lab-lemon.vercel.app/og-image.jpg" />
-    <meta name="theme-color" content="#0284c7" />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -44,15 +46,12 @@
     </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="FLUIDLAB" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+  <body class="bg-[var(--bg)] text-[var(--label)] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

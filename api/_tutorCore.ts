@@ -182,15 +182,41 @@ export function sanitizeHistory(
   raw: unknown
 ): Array<{ role: 'user' | 'model'; text: string }> {
   if (!Array.isArray(raw)) return [];
-  return raw
-    .slice(-8)
+  const cleaned = raw
+    .slice(-6)
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
     .map((item) => {
       const role: 'user' | 'model' = item.role === 'model' ? 'model' : 'user';
-      const text = clampString(item.text, 2000) || '';
+      const text = clampString(item.text, 1600) || '';
       return { role, text };
     })
     .filter((m) => m.text.length > 0);
+  // Prevent fabricated opening assistant turns
+  while (cleaned.length > 0 && cleaned[0].role === 'model') {
+    cleaned.shift();
+  }
+  return cleaned;
+}
+
+export function resolveGeminiModel(): string {
+  const configured = clampString(process.env.GEMINI_MODEL, 80);
+  return configured || 'gemini-4-hydrogen';
+}
+
+export function isOriginAllowedForApi(
+  originHeader: string | string[] | undefined,
+  hostHeader: string | string[] | undefined
+): boolean {
+  const rawOrigin = Array.isArray(originHeader) ? originHeader[0] : originHeader;
+  if (!rawOrigin) return true;
+  const rawHost = Array.isArray(hostHeader) ? hostHeader[0] : hostHeader;
+  if (!rawHost) return false;
+  try {
+    const parsedOrigin = new URL(rawOrigin);
+    return parsedOrigin.host.toLowerCase() === rawHost.toLowerCase();
+  } catch {
+    return false;
+  }
 }
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -296,11 +322,94 @@ function checkRateLimit(
   };
 }
 
+function getRedisRestConfig(): { url: string; token: string } | null {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  if (!url || !token) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return null;
+    return { url, token };
+  } catch {
+    return null;
+  }
+}
+
+async function checkDistributedQuotaAndRateLimit(
+  clientKey: string,
+  todayKey: string
+): Promise<
+  | { handled: false }
+  | { handled: true; rateLimited: boolean; minuteRemaining: number; dailyExhausted: boolean; dailyRemaining: number }
+> {
+  const cfg = getRedisRestConfig();
+  if (!cfg) return { handled: false };
+
+  const minuteBucket = Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS);
+  const ipHash = crypto.createHash('sha256').update(clientKey).digest('hex').slice(0, 16);
+  const rateKey = `fluidlab:tutor:min:${ipHash}:${minuteBucket}`;
+  const dayKey = `fluidlab:tutor:day:${todayKey}`;
+
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([
+        ['INCR', rateKey],
+        ['EXPIRE', rateKey, 120],
+        ['GET', dayKey],
+      ]),
+    });
+    if (!res.ok) return { handled: false };
+    const results = (await res.json()) as Array<{ result?: number | string | null }>;
+    const minuteCount = Number(results?.[0]?.result ?? 0);
+    const dayUsed = Number(results?.[2]?.result ?? 0);
+    const rateLimited = Number.isFinite(minuteCount) && minuteCount > RATE_LIMIT_MAX_REQUESTS;
+    const minuteRemaining = Math.max(0, RATE_LIMIT_MAX_REQUESTS - (Number.isFinite(minuteCount) ? minuteCount : 0));
+    const safeDayUsed = Number.isFinite(dayUsed) && dayUsed > 0 ? dayUsed : 0;
+    const dailyExhausted = safeDayUsed >= DAILY_FREE_TIER_CAP;
+    const dailyRemaining = Math.max(0, DAILY_FREE_TIER_CAP - safeDayUsed);
+    return { handled: true, rateLimited, minuteRemaining, dailyExhausted, dailyRemaining };
+  } catch {
+    return { handled: false };
+  }
+}
+
+async function incrementDistributedDailyQuota(todayKey: string): Promise<number | null> {
+  const cfg = getRedisRestConfig();
+  if (!cfg) return null;
+  const dayKey = `fluidlab:tutor:day:${todayKey}`;
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([
+        ['INCR', dayKey],
+        ['EXPIRE', dayKey, 90_000],
+      ]),
+    });
+    if (!res.ok) return null;
+    const results = (await res.json()) as Array<{ result?: number }>;
+    const used = Number(results?.[0]?.result ?? 0);
+    return Number.isFinite(used) ? Math.max(0, DAILY_FREE_TIER_CAP - used) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function getTutorStatusPayload() {
   const apiKey = process.env.GEMINI_API_KEY;
   const configured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
   return {
     configured,
+    model: resolveGeminiModel(),
+    quotaMode: getRedisRestConfig() ? 'distributed_redis' : 'instance_memory',
     dailyRemaining: getDailyRemaining(),
     dailyLimit: DAILY_FREE_TIER_CAP,
     cacheEntries: tutorCache.size,
@@ -352,28 +461,57 @@ export async function processTutorRequest(params: {
     };
   }
 
-  const rateCheck = checkRateLimit(params.clientIp, true);
-  if (rateCheck.limited) {
-    return {
-      statusCode: 429,
-      payload: {
-        quotaExhausted: true,
-        error:
-          'Limite de protection atteinte (10 requêtes par minute). Utilisez la recherche RAG locale ou patientez quelques instants.',
-      },
-    };
-  }
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const distributed = await checkDistributedQuotaAndRateLimit(params.clientIp, todayKey);
 
-  syncDailyQuotaDate();
-  if (dailyQuotaState.count >= DAILY_FREE_TIER_CAP) {
-    return {
-      statusCode: 429,
-      payload: {
-        quotaExhausted: true,
-        error:
-          'Budget quotidien gratuit Gemini atteint sur cette instance. La recherche documentaire locale (RAG) et tous les calculs restent 100 % disponibles.',
-      },
-    };
+  let minuteRemaining = 0;
+  if (distributed.handled) {
+    if (distributed.rateLimited) {
+      return {
+        statusCode: 429,
+        payload: {
+          quotaExhausted: true,
+          error:
+            'Limite de protection atteinte (10 requêtes par minute). Utilisez la recherche RAG locale ou patientez quelques instants.',
+        },
+      };
+    }
+    if (distributed.dailyExhausted) {
+      return {
+        statusCode: 429,
+        payload: {
+          quotaExhausted: true,
+          error:
+            'Budget quotidien Gemini atteint. La recherche documentaire locale (RAG) et tous les calculs restent 100 % disponibles.',
+        },
+      };
+    }
+    minuteRemaining = distributed.minuteRemaining;
+  } else {
+    const rateCheck = checkRateLimit(params.clientIp, true);
+    if (rateCheck.limited) {
+      return {
+        statusCode: 429,
+        payload: {
+          quotaExhausted: true,
+          error:
+            'Limite de protection atteinte (10 requêtes par minute). Utilisez la recherche RAG locale ou patientez quelques instants.',
+        },
+      };
+    }
+    minuteRemaining = rateCheck.remaining;
+
+    syncDailyQuotaDate();
+    if (dailyQuotaState.count >= DAILY_FREE_TIER_CAP) {
+      return {
+        statusCode: 429,
+        payload: {
+          quotaExhausted: true,
+          error:
+            'Budget quotidien Gemini atteint sur cette instance. La recherche documentaire locale (RAG) et tous les calculs restent 100 % disponibles.',
+        },
+      };
+    }
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -382,7 +520,7 @@ export async function processTutorRequest(params: {
       statusCode: 503,
       payload: {
         error:
-          'Le service assistant Gemini n’est pas configuré côté serveur (clé GEMINI_API_KEY absente). Les outils de calcul, la recherche RAG locale, le laboratoire virtuel et la bibliothèque restent entièrement opérationnels.',
+          'Le service assistant Gemini n’est pas activé sur ce serveur. Les outils de calcul, la recherche RAG locale, le laboratoire virtuel et la bibliothèque restent entièrement opérationnels.',
       },
     };
   }
@@ -408,10 +546,11 @@ export async function processTutorRequest(params: {
       : '';
 
   const fullPrompt = `${contextBlock}${historyText}\nQuestion de l'utilisateur :\n${question}`;
+  const modelId = resolveGeminiModel();
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: modelId,
       contents: fullPrompt,
       config: {
         systemInstruction: FLUIDLAB_TUTOR_SYSTEM_INSTRUCTION,
@@ -425,23 +564,30 @@ export async function processTutorRequest(params: {
         statusCode: 502,
         payload: {
           error:
-            'Le modèle Gemini n’a renvoyé aucun contenu exploitable. Veuillez reformuler votre question.',
+            'Le service assistant n’a renvoyé aucun contenu exploitable. Veuillez reformuler votre question.',
         },
       };
     }
 
-    dailyQuotaState.count += 1;
-    setCachedTutorAnswer(cacheKey, answerText, 'gemini-4-hydrogen');
+    let dailyRemaining = getDailyRemaining();
+    if (distributed.handled) {
+      const updatedRem = await incrementDistributedDailyQuota(todayKey);
+      dailyRemaining = updatedRem ?? Math.max(0, distributed.dailyRemaining - 1);
+    } else {
+      dailyQuotaState.count += 1;
+      dailyRemaining = getDailyRemaining();
+    }
+    setCachedTutorAnswer(cacheKey, answerText, modelId);
 
     return {
       statusCode: 200,
       payload: {
         answer: answerText,
-        model: 'gemini-4-hydrogen',
+        model: modelId,
         cached: false,
         quota: {
-          minuteRemaining: rateCheck.remaining,
-          dailyRemaining: getDailyRemaining(),
+          minuteRemaining,
+          dailyRemaining,
           dailyLimit: DAILY_FREE_TIER_CAP,
         },
       },
@@ -454,7 +600,7 @@ export async function processTutorRequest(params: {
         payload: {
           quotaExhausted: true,
           error:
-            'Le quota gratuit de l’API Gemini est momentanément saturé. Bascule vers la base documentaire locale possible immédiatement.',
+            'Le quota du service assistant est momentanément saturé. Bascule vers la base documentaire locale possible immédiatement.',
         },
       };
     }
@@ -467,7 +613,7 @@ export async function processTutorRequest(params: {
         statusCode: 403,
         payload: {
           error:
-            'Clé API Gemini refusée ou non autorisée. Vérifiez la configuration dans Settings > Secrets ou Environment Variables.',
+            'Accès au service assistant refusé côté serveur. La recherche documentaire locale reste disponible.',
         },
       };
     }
@@ -475,7 +621,7 @@ export async function processTutorRequest(params: {
       statusCode: 502,
       payload: {
         error:
-          'Le service assistant Gemini est temporairement indisponible. Les outils scientifiques locaux restent accessibles.',
+          'Le service assistant est temporairement indisponible. Les outils scientifiques locaux restent accessibles.',
       },
     };
   }
