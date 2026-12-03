@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AppShell, NavSectionId, ToastNotice } from './components/layout/AppShell';
-import { EngineeringProject, MeasurementDataset, PumpStudyRecord } from './core/models';
+import { CommandPalette } from './components/layout/CommandPalette';
+import { EngineeringProject, MeasurementDataset, PumpStudyRecord, SavedNetworkStudy } from './core/models';
 import { LIBRARY_ENTRIES } from './data/formulas/libraryData';
 import { DashboardView } from './features/dashboard/DashboardView';
 import type { LabExperimentId } from './features/simulations/VirtualLabView';
@@ -26,6 +27,9 @@ const ExercisesView = lazy(() =>
 );
 const LibraryView = lazy(() =>
   import('./features/library/LibraryView').then((m) => ({ default: m.LibraryView }))
+);
+const NetworkSolverView = lazy(() =>
+  import('./features/networks/NetworkSolverView').then((m) => ({ default: m.NetworkSolverView }))
 );
 const PumpAnalysisView = lazy(() =>
   import('./features/pumps/PumpAnalysisView').then((m) => ({ default: m.PumpAnalysisView }))
@@ -62,6 +66,7 @@ const SECTION_SLUGS: Record<NavSectionId, string> = {
   pumps: '/pompes',
   calculator: '/calculs',
   lab: '/banc-1d',
+  networks: '/reseaux',
   library: '/bibliotheque',
   tp: '/rapports',
   history: '/projets',
@@ -99,6 +104,7 @@ export default function App() {
   const [seededTpDraft, setSeededTpDraft] = useState<TpReportRecord | null>(null);
   const [seededPumpStudy, setSeededPumpStudy] = useState<PumpStudyRecord | null>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   const [idbReady, setIdbReady] = useState(false);
 
@@ -131,6 +137,17 @@ export default function App() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
   }, []);
 
   const navigateToSection = (section: NavSectionId) => {
@@ -244,6 +261,33 @@ export default function App() {
     setSeededPumpStudy(study);
     navigateToSection('tp');
     showToast('info', `Étude « ${study.name} » transmise au générateur de rapports techniques.`);
+  };
+
+  // Meshed Pipe Network Studies
+  const handleSaveNetworkStudy = (study: SavedNetworkStudy) => {
+    setWorkspace((prev) =>
+      updateActiveProjectInState(prev, (proj) => {
+        const current = proj.networkStudies || [];
+        const exists = current.some((n) => n.id === study.id);
+        return {
+          ...proj,
+          networkStudies: exists
+            ? current.map((n) => (n.id === study.id ? study : n))
+            : [study, ...current].slice(0, 25),
+        };
+      })
+    );
+    showToast('success', `Réseau « ${study.name} » enregistré dans « ${activeProject.name} ».`);
+  };
+
+  const handleDeleteNetworkStudy = (id: string) => {
+    setWorkspace((prev) =>
+      updateActiveProjectInState(prev, (proj) => ({
+        ...proj,
+        networkStudies: (proj.networkStudies || []).filter((n) => n.id !== id),
+      }))
+    );
+    showToast('info', 'Étude de réseau supprimée.');
   };
 
   // Lab snapshots & TP
@@ -400,9 +444,27 @@ export default function App() {
       activeSection={activeSection}
       activeProjectName={activeProject.name}
       onNavigate={navigateToSection}
+      onOpenCommandPalette={() => setCommandPaletteOpen(true)}
       toast={toast}
       onDismissToast={() => setToast(null)}
     >
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        activeProject={activeProject}
+        theme={workspace.settings.theme}
+        onToggleTheme={() =>
+          handleUpdateSettings({
+            ...workspace.settings,
+            theme: workspace.settings.theme === 'dark' ? 'light' : 'dark',
+          })
+        }
+        onNavigate={navigateToSection}
+        onOpenCalculator={openCalculatorTool}
+        onOpenLabExperiment={openLabExperiment}
+        onOpenLibraryEntry={openLibraryEntry}
+      />
+
       <Suspense
         fallback={
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
@@ -417,6 +479,7 @@ export default function App() {
             onOpenCalculatorTool={openCalculatorTool}
             onOpenLabExperiment={openLabExperiment}
             onOpenLibraryEntry={openLibraryEntry}
+            onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           />
         )}
 
@@ -465,6 +528,15 @@ export default function App() {
             onSaveSnapshot={handleSaveSnapshot}
             onAskTutor={openTutorWithContext}
             onExportToTp={handleExportLabToTp}
+          />
+        )}
+
+        {activeSection === 'networks' && (
+          <NetworkSolverView
+            savedNetworks={activeProject.networkStudies || []}
+            settings={workspace.settings}
+            onSaveNetwork={handleSaveNetworkStudy}
+            onDeleteNetwork={handleDeleteNetworkStudy}
           />
         )}
 

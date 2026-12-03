@@ -1,0 +1,360 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity,
+  BookOpen,
+  Calculator,
+  CornerDownLeft,
+  Database,
+  FileSpreadsheet,
+  Gauge,
+  Moon,
+  Network,
+  Search,
+  Settings,
+  Sun,
+  X,
+} from 'lucide-react';
+import { EngineeringProject } from '../../core/models';
+import { LIBRARY_ENTRIES } from '../../data/formulas/libraryData';
+import { FLUID_PRESETS } from '../../physics/fluids/fluids';
+import { CalculatorToolId } from '../../physics/types';
+import { normalizeRagText } from '../../services/rag/localRag';
+import { NavSectionId } from './AppShell';
+import { LabExperimentId } from '../../features/simulations/VirtualLabView';
+
+interface CommandItem {
+  id: string;
+  category: string;
+  title: string;
+  subtitle: string;
+  keywords: string;
+  icon: React.ComponentType<{ className?: string }>;
+  onRun: () => void;
+}
+
+interface CommandPaletteProps {
+  isOpen: boolean;
+  onClose: () => void;
+  activeProject: EngineeringProject;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
+  onNavigate: (section: NavSectionId) => void;
+  onOpenCalculator: (toolId: CalculatorToolId) => void;
+  onOpenLabExperiment: (expId: LabExperimentId) => void;
+  onOpenLibraryEntry: (entryId: string) => void;
+}
+
+const CALCULATOR_ACTIONS: Array<{ id: CalculatorToolId; title: string; subtitle: string; keywords: string }> = [
+  { id: 'head_loss', title: 'Pertes de charge (Darcy–Weisbach & Moody)', subtitle: 'Calculateur SI', keywords: 'colebrook friction darcy mood perte charge' },
+  { id: 'reynolds', title: 'Nombre de Reynolds & Régime', subtitle: 'Calculateur SI', keywords: 'reynolds laminaire turbulent viscosite' },
+  { id: 'bernoulli', title: 'Théorème de Bernoulli', subtitle: 'Calculateur SI', keywords: 'bernoulli charge pression energie' },
+  { id: 'parallel_pipes', title: 'Conduites en parallèle', subtitle: 'Calculateur SI', keywords: 'parallele branches debit repartition' },
+  { id: 'npsha', title: 'NPSHa & Marge de cavitation', subtitle: 'Calculateur SI', keywords: 'cavitation npsh pompe aspiration vapeur' },
+  { id: 'venturi', title: 'Tube de Venturi', subtitle: 'Calculateur SI', keywords: 'venturi col debitmetre depression' },
+  { id: 'pitot', title: 'Tube de Pitot / Prandtl (ISO 3966)', subtitle: 'Calculateur SI', keywords: 'pitot vitesse dynamique sonde' },
+  { id: 'orifice', title: 'Diaphragme ISO 5167-2', subtitle: 'Calculateur SI', keywords: 'diaphragme orifice iso 5167' },
+  { id: 'hydrostatics', title: 'Hydrostatique & Pression', subtitle: 'Calculateur SI', keywords: 'hydrostatique profondeur pascal p0' },
+  { id: 'flow', title: 'Débit & Vitesse d’écoulement', subtitle: 'Calculateur SI', keywords: 'debit vitesse q v section' },
+  { id: 'section', title: 'Section circulaire & Rayon hydraulique', subtitle: 'Calculateur SI', keywords: 'diametre section aire perimetre' },
+  { id: 'density', title: 'Masse volumique & Densité', subtitle: 'Calculateur SI', keywords: 'masse volumique densite rho' },
+];
+
+export function CommandPalette({
+  isOpen,
+  onClose,
+  activeProject,
+  theme,
+  onToggleTheme,
+  onNavigate,
+  onOpenCalculator,
+  onOpenLabExperiment,
+  onOpenLibraryEntry,
+}: CommandPaletteProps) {
+  const [query, setQuery] = useState('');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setQuery('');
+    setSelectedIdx(0);
+    const id = window.setTimeout(() => inputRef.current?.focus(), 20);
+    return () => window.clearTimeout(id);
+  }, [isOpen]);
+
+  const items = useMemo<CommandItem[]>(() => {
+    const list: CommandItem[] = [
+      {
+        id: 'nav_networks',
+        category: 'Navigation',
+        title: 'Solveur de réseaux maillés (Hardy–Cross)',
+        subtitle: 'Module réseaux hydrauliques & pressions nodales',
+        keywords: 'hardy cross reseau maille boucle noeuds kirchhoff',
+        icon: Network,
+        onRun: () => onNavigate('networks'),
+      },
+      {
+        id: 'nav_pumps',
+        category: 'Navigation',
+        title: 'Pompes & Machines hydrauliques',
+        subtitle: 'Courbes H(Q), point de fonctionnement, affinité, série/parallèle',
+        keywords: 'pompe courbe hmt rendement npsh affinite',
+        icon: Gauge,
+        onRun: () => onNavigate('pumps'),
+      },
+      {
+        id: 'nav_datasets',
+        category: 'Navigation',
+        title: 'Données expérimentales (CSV / XLSX)',
+        subtitle: 'Import, contrôle qualité et tracé ECharts',
+        keywords: 'csv xlsx excel tableau mesures import',
+        icon: Database,
+        onRun: () => onNavigate('datasets'),
+      },
+      {
+        id: 'nav_tp',
+        category: 'Navigation',
+        title: 'Rapports techniques & Export PDF',
+        subtitle: 'Éditeur hors ligne avec graphiques et logo personnalisé',
+        keywords: 'rapport pdf tp export logo',
+        icon: FileSpreadsheet,
+        onRun: () => onNavigate('tp'),
+      },
+      {
+        id: 'act_theme',
+        category: 'Actions rapides',
+        title: theme === 'dark' ? 'Passer en thème clair laboratoire' : 'Passer en thème sombre contrasté',
+        subtitle: 'Apparence de l’espace de travail',
+        keywords: 'theme clair sombre dark light',
+        icon: theme === 'dark' ? Sun : Moon,
+        onRun: onToggleTheme,
+      },
+      {
+        id: 'act_settings',
+        category: 'Actions rapides',
+        title: 'Paramètres & Logo des rapports PDF',
+        subtitle: 'Précision, gravité g, organisation et logo PDF',
+        keywords: 'parametres logo pdf organisation gravite',
+        icon: Settings,
+        onRun: () => onNavigate('settings'),
+      },
+      ...CALCULATOR_ACTIONS.map((c) => ({
+        id: `calc_${c.id}`,
+        category: 'Calculateurs SI',
+        title: c.title,
+        subtitle: c.subtitle,
+        keywords: c.keywords,
+        icon: Calculator,
+        onRun: () => onOpenCalculator(c.id),
+      })),
+      {
+        id: 'lab_pipe',
+        category: 'Banc 1D animé',
+        title: 'Banc 1D : Écoulement en conduite & Moody',
+        subtitle: 'Schéma animé LCT/LP et point sur diagramme de Moody',
+        keywords: 'banc conduite lct piezometrique moody',
+        icon: Activity,
+        onRun: () => onOpenLabExperiment('pipe_flow'),
+      },
+      {
+        id: 'lab_bern',
+        category: 'Banc 1D animé',
+        title: 'Banc 1D : Théorème de Bernoulli',
+        subtitle: 'Convergent/divergent animé et bilan de charge',
+        keywords: 'banc bernoulli convergent vitesse',
+        icon: Activity,
+        onRun: () => onOpenLabExperiment('bernoulli'),
+      },
+      {
+        id: 'lab_vent',
+        category: 'Banc 1D animé',
+        title: 'Banc 1D : Venturimètre différentiel',
+        subtitle: 'Manomètre en U animé et alerte cavitation',
+        keywords: 'banc venturi manometre depression',
+        icon: Activity,
+        onRun: () => onOpenLabExperiment('venturi'),
+      },
+      {
+        id: 'lab_hydro',
+        category: 'Banc 1D animé',
+        title: 'Banc 1D : Hydrostatique & Cuve graduée',
+        subtitle: 'Répartition linéaire de pression sur paroi',
+        keywords: 'banc hydrostatique cuve pression',
+        icon: Activity,
+        onRun: () => onOpenLabExperiment('hydrostatics'),
+      },
+      ...activeProject.pumpStudies.map((p) => ({
+        id: `proj_pump_${p.id}`,
+        category: `Projet · ${activeProject.name}`,
+        title: p.name,
+        subtitle: `Étude pompe · ${p.fluidName}`,
+        keywords: `${p.name} ${p.manufacturer} ${p.fluidName}`,
+        icon: Gauge,
+        onRun: () => onNavigate('pumps'),
+      })),
+      ...activeProject.datasets.map((d) => ({
+        id: `proj_ds_${d.id}`,
+        category: `Projet · ${activeProject.name}`,
+        title: d.name,
+        subtitle: `Jeu de données · ${d.rows.length} lignes`,
+        keywords: `${d.name} ${d.fileName || ''}`,
+        icon: Database,
+        onRun: () => onNavigate('datasets'),
+      })),
+      ...LIBRARY_ENTRIES.map((entry) => ({
+        id: `lib_${entry.id}`,
+        category: 'Bibliothèque',
+        title: entry.title,
+        subtitle: entry.chapterTitle,
+        keywords: `${entry.summary} ${entry.chapterTitle}`,
+        icon: BookOpen,
+        onRun: () => onOpenLibraryEntry(entry.id),
+      })),
+      ...FLUID_PRESETS.map((fl) => ({
+        id: `fluid_${fl.id}`,
+        category: 'Fluide SI',
+        title: fl.name,
+        subtitle: `ρ = ${fl.density} kg/m³ · μ = ${fl.dynamicViscosity.toExponential(2)} Pa·s`,
+        keywords: `${fl.name} ${fl.category} ${fl.notes}`,
+        icon: Calculator,
+        onRun: () => onOpenCalculator('reynolds'),
+      })),
+    ];
+    return list;
+  }, [
+    activeProject,
+    theme,
+    onToggleTheme,
+    onNavigate,
+    onOpenCalculator,
+    onOpenLabExperiment,
+    onOpenLibraryEntry,
+  ]);
+
+  const filtered = useMemo(() => {
+    const q = normalizeRagText(query);
+    if (!q) return items.slice(0, 10);
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return items
+      .filter((it) => {
+        const hay = normalizeRagText(`${it.title} ${it.subtitle} ${it.category} ${it.keywords}`);
+        return tokens.every((tk) => hay.includes(tk));
+      })
+      .slice(0, 12);
+  }, [items, query]);
+
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [query]);
+
+  if (!isOpen) return null;
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIdx((i) => (filtered.length > 0 ? (i + 1) % filtered.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIdx((i) => (filtered.length > 0 ? (i - 1 + filtered.length) % filtered.length : 0));
+    } else if (e.key === 'Enter' && filtered[selectedIdx]) {
+      e.preventDefault();
+      filtered[selectedIdx].onRun();
+      onClose();
+    }
+  };
+
+  return (
+    <div
+      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-slate-950/55 pt-16 sm:pt-24 p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Palette de commandes FLUIDLAB"
+    >
+      <div
+        className="w-full max-w-2xl rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={handleKeyDown}
+      >
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
+          <Search className="w-4 h-4 text-sky-600 shrink-0" />
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Aller à un calculateur, Moody, Hardy-Cross, fluide, rapport PDF…"
+            className="flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer la palette"
+            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
+          {filtered.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-500">
+              Aucune commande ou ressource ne correspond à « {query} ».
+            </div>
+          ) : (
+            filtered.map((item, idx) => {
+              const Icon = item.icon;
+              const active = idx === selectedIdx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => setSelectedIdx(idx)}
+                  onClick={() => {
+                    item.onRun();
+                    onClose();
+                  }}
+                  className={`w-full flex items-center justify-between gap-4 px-4 py-3 text-left transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-sky-50 dark:bg-sky-950/50'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        active ? 'text-sky-600 dark:text-sky-400' : 'text-slate-400'
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                        {item.title}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {item.category} · {item.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                  {active && (
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-sky-700 dark:text-sky-300 shrink-0">
+                      <CornerDownLeft className="w-3 h-3" />
+                      Ouvrir
+                    </span>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+          <span>↑↓ naviguer · Entrée exécuter · Échap fermer</span>
+          <span className="font-mono">Ctrl / ⌘ + K</span>
+        </div>
+      </div>
+    </div>
+  );
+}

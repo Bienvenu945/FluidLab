@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Database, Moon, RotateCcw, Sun } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Database, ImagePlus, Moon, RotateCcw, Sun, Trash2 } from 'lucide-react';
+import { processUploadedLogoFile } from '../../services/export/logoProcessor';
 import { getLocalStorageStats } from '../../services/storage/indexedDbStore';
-import { FluidLabSettings } from '../../services/storage/localStore';
+import { DEFAULT_PDF_BRANDING, FluidLabSettings } from '../../services/storage/localStore';
 
 interface SettingsViewProps {
   settings: FluidLabSettings;
@@ -15,15 +16,42 @@ export function SettingsView({
   onResetAllData,
 }: SettingsViewProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [storageInfo, setStorageInfo] = useState<{
     backend: string;
     usedBytes: number | null;
     quotaBytes: number | null;
   } | null>(null);
 
+  const branding = settings.pdfBranding || DEFAULT_PDF_BRANDING;
+
   useEffect(() => {
     void getLocalStorageStats().then(setStorageInfo);
   }, []);
+
+  const updateBranding = (patch: Partial<typeof DEFAULT_PDF_BRANDING>) => {
+    onUpdateSettings({
+      ...settings,
+      pdfBranding: {
+        ...branding,
+        ...patch,
+      },
+    });
+  };
+
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setLogoError(null);
+    try {
+      const dataUrl = await processUploadedLogoFile(file);
+      updateBranding({ logoDataUrl: dataUrl });
+    } catch (err) {
+      setLogoError(err instanceof Error ? err.message : 'Erreur lors du traitement du logo.');
+    }
+  };
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -32,7 +60,7 @@ export function SettingsView({
           Paramètres de l’espace de travail
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Personnalisez l’affichage, les conventions numériques françaises et les constantes physiques de référence.
+          Personnalisez l’affichage, les conventions numériques françaises, l’en-tête des rapports PDF et les constantes physiques.
         </p>
       </div>
 
@@ -74,6 +102,116 @@ export function SettingsView({
               <option value="Élève ingénieur">Élève ingénieur</option>
               <option value="Enseignant">Enseignant</option>
             </select>
+          </div>
+        </div>
+      </section>
+
+      {/* PDF Report Branding & Custom Logo */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            Identité & Logo des rapports PDF
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Ajoutez le logo de votre université, laboratoire ou bureau d’études dans l’en-tête des exports PDF hors ligne (TP, Pompes et Réseaux).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="pdf-org" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Établissement / Bureau d’études
+            </label>
+            <input
+              id="pdf-org"
+              type="text"
+              value={branding.organizationName}
+              onChange={(e) => updateBranding({ organizationName: e.target.value })}
+              placeholder="Ex. Polytech Hydraulique · Labo LMF"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+            />
+          </div>
+          <div>
+            <label htmlFor="pdf-sub" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Sous-titre / Mention d’en-tête
+            </label>
+            <input
+              id="pdf-sub"
+              type="text"
+              value={branding.subtitle}
+              onChange={(e) => updateBranding({ subtitle: e.target.value })}
+              placeholder="Ex. Département Génie des Procédés & Fluides"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-4">
+            <div className="w-28 h-14 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 flex items-center justify-center overflow-hidden p-1.5">
+              {branding.logoDataUrl ? (
+                <img
+                  src={branding.logoDataUrl}
+                  alt="Aperçu du logo PDF"
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : (
+                <span className="text-[11px] text-slate-400">Aucun logo</span>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp,.svg,image/*"
+                  onChange={(e) => void handleLogoFileChange(e)}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => logoInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-400 cursor-pointer"
+                >
+                  <ImagePlus className="w-3.5 h-3.5 text-sky-600" />
+                  <span>{branding.logoDataUrl ? 'Changer le logo' : 'Importer un logo'}</span>
+                </button>
+                {branding.logoDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => updateBranding({ logoDataUrl: null })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Retirer</span>
+                  </button>
+                )}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                PNG, JPEG, WebP ou SVG (redimensionnement automatique hors ligne, max 2 Mo).
+              </div>
+              {logoError && <div className="text-[11px] text-rose-600">{logoError}</div>}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs text-slate-500">Position :</span>
+            <div className="flex gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+              {(['left', 'right'] as const).map((pos) => (
+                <button
+                  key={pos}
+                  type="button"
+                  onClick={() => updateBranding({ logoPosition: pos })}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                    branding.logoPosition === pos
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {pos === 'left' ? 'Gauche' : 'Droite'}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>

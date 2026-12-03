@@ -659,6 +659,34 @@ export function TpReportsView({
       )}
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-8 print-container">
+        {(settings.pdfBranding?.logoDataUrl || settings.pdfBranding?.organizationName?.trim()) && (
+          <div
+            className={`flex items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800 ${
+              settings.pdfBranding?.logoPosition === 'right' ? 'flex-row-reverse' : 'flex-row'
+            }`}
+          >
+            {settings.pdfBranding?.logoDataUrl ? (
+              <img
+                src={settings.pdfBranding.logoDataUrl}
+                alt="Logo de l’organisation"
+                className="h-12 w-auto max-w-[160px] object-contain"
+              />
+            ) : (
+              <div className="text-xs font-mono font-bold text-sky-700 dark:text-sky-400">FLUIDLAB</div>
+            )}
+            <div className={settings.pdfBranding?.logoPosition === 'right' ? 'text-left' : 'text-right'}>
+              <div className="text-xs font-bold text-sky-700 dark:text-sky-400">
+                {settings.pdfBranding?.organizationName?.trim() || 'FLUIDLAB — Rapport technique'}
+              </div>
+              {settings.pdfBranding?.subtitle?.trim() && (
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {settings.pdfBranding.subtitle.trim()}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
           <div className="md:col-span-2">
             <label className="no-print block text-xs font-medium text-slate-500 mb-1">
@@ -672,6 +700,9 @@ export function TpReportsView({
             />
             <div className="mt-1 text-xs text-slate-500">
               Fluide : {draft.fluidName} · Modèle : {draft.experimentType === 'pump' ? 'Analyse hydraulique pompe' : draft.experimentType}
+              {!settings.pdfBranding?.logoDataUrl && (
+                <span className="no-print text-slate-400"> · En-tête PDF personnalisable dans Paramètres</span>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">

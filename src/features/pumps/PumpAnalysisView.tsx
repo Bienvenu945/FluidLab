@@ -26,6 +26,8 @@ import { TutorContext } from '../../services/ai/tutorClient';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula } from '../../components/scientific/MathFormula';
+import { PumpSystemSchematic } from '../../components/scientific/HydraulicSchematics';
+import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
 
 interface PumpAnalysisViewProps {
   studies: PumpStudyRecord[];
@@ -139,6 +141,7 @@ export function PumpAnalysisView({
   onSendToReport,
 }: PumpAnalysisViewProps) {
   const [subTab, setSubTab] = useState<'operating' | 'affinity' | 'combine' | 'npsh'>('operating');
+  const [showFluidTemp, setShowFluidTemp] = useState(false);
 
   // Affinity local controls
   const [targetSpeedRpm, setTargetSpeedRpm] = useState(1750);
@@ -493,6 +496,34 @@ export function PumpAnalysisView({
                   />
                 </div>
               </div>
+
+              <div className="pt-1 flex items-center justify-between">
+                <span className="text-[11px] text-slate-500">
+                  μ = {study.fluidViscosityPaS.toExponential(2)} Pa·s · p_v = {study.suction.vaporPressureKpa.toFixed(2)} kPa
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowFluidTemp((v) => !v)}
+                  className="text-[11px] font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                >
+                  {showFluidTemp ? 'Masquer f(T)' : 'Ajuster fluide f(T)'}
+                </button>
+              </div>
+
+              {showFluidTemp && (
+                <FluidTemperaturePicker
+                  compact
+                  onApplyFluid={(f) =>
+                    onSaveStudy({
+                      ...study,
+                      fluidName: f.name,
+                      fluidDensityKgM3: f.densityKgM3,
+                      fluidViscosityPaS: f.dynamicViscosityPaS,
+                      suction: { ...study.suction, vaporPressureKpa: f.vaporPressureKpa },
+                    })
+                  }
+                />
+              )}
             </div>
 
             {/* Pump Characteristic Table */}
@@ -841,8 +872,20 @@ export function PumpAnalysisView({
                 </div>
               </div>
 
-              {/* Charts Column */}
+              {/* Charts & Animated Synoptic Column */}
               <div className="lg:col-span-8 space-y-6">
+                <PumpSystemSchematic
+                  pumpName={study.name}
+                  qDisplay={analysis.operatingPoint.found ? analysis.operatingPoint.qUser : null}
+                  qUnit={study.qUnit}
+                  hOpM={analysis.operatingPoint.found ? analysis.operatingPoint.hM : null}
+                  ratedRpm={study.ratedSpeedRpm}
+                  npshaM={analysis.operatingPoint.npshaM}
+                  npshrM={analysis.operatingPoint.npshrM}
+                  zSuctionM={study.suction.zSuctionM}
+                  useFrenchComma={settings.useFrenchComma}
+                />
+
                 {analysis.canAnalyze && (
                   <>
                     <ScientificChart

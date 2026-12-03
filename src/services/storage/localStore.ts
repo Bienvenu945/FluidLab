@@ -5,8 +5,10 @@ import {
   DatasetQualityReport,
   EngineeringProject,
   MeasurementDataset,
+  PdfBrandingSettings,
   PumpCurvePoint,
   PumpStudyRecord,
+  SavedNetworkStudy,
 } from '../../core/models';
 import { CalculationOutput } from '../../physics/types';
 
@@ -109,6 +111,7 @@ export interface FluidLabSettings {
   gravity: 9.81 | 9.80665;
   userName: string;
   userRole: 'Étudiant' | 'Enseignant' | 'Élève ingénieur';
+  pdfBranding?: PdfBrandingSettings;
 }
 
 export interface FluidLabState {
@@ -127,6 +130,13 @@ export interface FluidLabState {
 const STORAGE_KEY = 'fluidlab_workspace_v2';
 const LEGACY_STORAGE_KEY = 'fluidlab_workspace_v1';
 
+export const DEFAULT_PDF_BRANDING: PdfBrandingSettings = {
+  organizationName: '',
+  subtitle: '',
+  logoDataUrl: null,
+  logoPosition: 'left',
+};
+
 export const DEFAULT_SETTINGS: FluidLabSettings = {
   theme: 'light',
   decimals: 3,
@@ -134,6 +144,7 @@ export const DEFAULT_SETTINGS: FluidLabSettings = {
   gravity: 9.81,
   userName: '',
   userRole: 'Étudiant',
+  pdfBranding: DEFAULT_PDF_BRANDING,
 };
 
 export function createDefaultProject(
@@ -153,6 +164,7 @@ export function createDefaultProject(
     datasets: [],
     pumpStudies: [],
     calculations: initialCalculations,
+    networkStudies: [],
   };
 }
 
@@ -213,6 +225,25 @@ export const INITIAL_EMPTY_STATE: FluidLabState = {
   settings: DEFAULT_SETTINGS,
 };
 
+function sanitizeLogoDataUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  if (raw.length > 350_000) return null;
+  return /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(raw) ? raw : null;
+}
+
+function sanitizePdfBranding(raw: unknown): PdfBrandingSettings {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return DEFAULT_PDF_BRANDING;
+  }
+  const b = raw as Record<string, unknown>;
+  return {
+    organizationName: typeof b.organizationName === 'string' ? b.organizationName.slice(0, 90) : '',
+    subtitle: typeof b.subtitle === 'string' ? b.subtitle.slice(0, 120) : '',
+    logoDataUrl: sanitizeLogoDataUrl(b.logoDataUrl),
+    logoPosition: b.logoPosition === 'right' ? 'right' : 'left',
+  };
+}
+
 function sanitizeSettings(raw: unknown): FluidLabSettings {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return DEFAULT_SETTINGS;
@@ -227,8 +258,9 @@ function sanitizeSettings(raw: unknown): FluidLabSettings {
     s.userRole === 'Enseignant' || s.userRole === 'Élève ingénieur' || s.userRole === 'Étudiant'
       ? s.userRole
       : 'Étudiant';
+  const pdfBranding = sanitizePdfBranding(s.pdfBranding);
 
-  return { theme, decimals, useFrenchComma, gravity, userName, userRole };
+  return { theme, decimals, useFrenchComma, gravity, userName, userRole, pdfBranding };
 }
 
 function isValidCalculation(item: unknown): item is CalculationOutput {
@@ -318,8 +350,19 @@ function isValidProject(item: unknown): item is EngineeringProject {
   );
 }
 
+function isValidNetworkStudy(item: unknown): item is SavedNetworkStudy {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+  const n = item as Record<string, unknown>;
+  return (
+    typeof n.id === 'string' &&
+    typeof n.name === 'string' &&
+    Boolean(n.spec && typeof n.spec === 'object')
+  );
+}
+
 function sanitizeProject(raw: unknown): EngineeringProject | null {
   if (!isValidProject(raw)) return null;
+  const rawRecord = raw as unknown as Record<string, unknown>;
   return {
     id: raw.id.slice(0, 80),
     name: raw.name.slice(0, 120),
@@ -331,6 +374,9 @@ function sanitizeProject(raw: unknown): EngineeringProject | null {
     datasets: (raw.datasets as unknown[]).filter(isValidDataset).slice(0, 30) as MeasurementDataset[],
     pumpStudies: (raw.pumpStudies as unknown[]).filter(isValidPumpStudy).slice(0, 30) as PumpStudyRecord[],
     calculations: (raw.calculations as unknown[]).filter(isValidCalculation).slice(0, 50),
+    networkStudies: Array.isArray(rawRecord.networkStudies)
+      ? rawRecord.networkStudies.filter(isValidNetworkStudy).slice(0, 20)
+      : [],
   };
 }
 

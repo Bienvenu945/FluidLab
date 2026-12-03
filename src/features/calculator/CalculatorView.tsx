@@ -9,6 +9,7 @@ import {
   calculateHydrostaticPressure,
   calculateReynolds,
   calculateVenturi,
+  solveFrictionFactor,
 } from '../../physics/calculations/engine';
 import {
   calculateNpshaTool,
@@ -21,6 +22,13 @@ import { CalculationOutput, CalculatorToolId, ValidationIssue } from '../../phys
 import { formatScientific, getUnitsForQuantity } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { MathFormula } from '../../components/scientific/MathFormula';
+import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
+import {
+  HydrostaticsSchematic,
+  PipeFlowSchematic,
+  VenturiSchematic,
+} from '../../components/scientific/HydraulicSchematics';
+import { MoodyDiagram } from '../../components/scientific/MoodyDiagram';
 import { TutorContext } from '../../services/ai/tutorClient';
 
 interface CalculatorViewProps {
@@ -60,6 +68,7 @@ export function CalculatorView({
   const [result, setResult] = useState<CalculationOutput | null>(null);
   const [errors, setErrors] = useState<ValidationIssue[]>([]);
   const [copied, setCopied] = useState(false);
+  const [showFluidTemp, setShowFluidTemp] = useState(false);
 
   // Form states across tools
   const [diameter, setDiameter] = useState('100');
@@ -752,13 +761,22 @@ export function CalculatorView({
           </div>
 
           {['hydrostatics', 'reynolds', 'bernoulli', 'head_loss', 'venturi', 'pitot', 'orifice', 'parallel_pipes', 'npsha'].includes(activeTool) && (
-            <div>
-              <label
-                htmlFor="fluid-preset"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1"
-              >
-                Fluide de référence (pré-remplissage)
-              </label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="fluid-preset"
+                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
+                >
+                  Fluide de référence
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowFluidTemp((v) => !v)}
+                  className="text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                >
+                  {showFluidTemp ? 'Masquer f(T)' : 'Calculer selon T (°C)'}
+                </button>
+              </div>
               <select
                 id="fluid-preset"
                 defaultValue=""
@@ -774,6 +792,20 @@ export function CalculatorView({
                   </option>
                 ))}
               </select>
+
+              {showFluidTemp && (
+                <FluidTemperaturePicker
+                  compact
+                  onApplyFluid={(f) => {
+                    setDensity(String(f.densityKgM3));
+                    setDensityUnit('kg/m3');
+                    setViscosity(String(Number((f.dynamicViscosityPaS * 1000).toPrecision(4))));
+                    setViscosityUnit('mPa.s');
+                    setPVapor(String(f.vaporPressureKpa));
+                    setPVaporUnit('kPa');
+                  }}
+                />
+              )}
             </div>
           )}
 
@@ -1383,6 +1415,92 @@ export function CalculatorView({
               </div>
             </div>
           )}
+
+          {/* Contextual Animated Schematics & Interactive Moody Diagram */}
+          {result && result.toolId === 'head_loss' && (() => {
+            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
+            const dM = getIn('diameter');
+            const lM = getIn('length');
+            const epsM = getIn('roughness');
+            const qM3S = getIn('flowRate');
+            const vMs = dM > 0 ? qM3S / ((Math.PI * dM * dM) / 4) : 0;
+            const reVal = result.secondaryResults.find((s) => s.symbol === 'Re')?.value ?? 0;
+            const fVal = result.secondaryResults.find((s) => s.symbol === 'f')?.value ?? 0;
+            const relRough = dM > 0 ? epsM / dM : 0.0005;
+            return (
+              <>
+                <PipeFlowSchematic
+                  diameterMm={dM * 1000}
+                  lengthM={lM}
+                  velocityMs={vMs}
+                  reynolds={reVal}
+                  headLossM={result.primaryResult.value}
+                  useFrenchComma={settings.useFrenchComma}
+                />
+                <MoodyDiagram
+                  currentReynolds={reVal}
+                  currentFrictionFactor={fVal}
+                  relativeRoughness={relRough}
+                  useFrenchComma={settings.useFrenchComma}
+                />
+              </>
+            );
+          })()}
+
+          {result && result.toolId === 'reynolds' && (() => {
+            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
+            const dM = getIn('diameter');
+            const reVal = result.primaryResult.value;
+            const relRough = dM > 0 ? 0.000045 / dM : 0.0005;
+            const fApprox = solveFrictionFactor(Math.max(100, reVal), relRough).f;
+            return (
+              <MoodyDiagram
+                currentReynolds={reVal}
+                currentFrictionFactor={fApprox}
+                relativeRoughness={relRough}
+                useFrenchComma={settings.useFrenchComma}
+              />
+            );
+          })()}
+
+          {result && result.toolId === 'venturi' && (() => {
+            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
+            const d1Mm = getIn('d1') * 1000;
+            const d2Mm = getIn('d2') * 1000;
+            const dpKpa = getIn('deltaP') / 1000;
+            const rho = getIn('density') || 998.2;
+            const qM3S = result.secondaryResults.find((s) => s.symbol === 'Q_{SI}')?.value ?? 0;
+            const v1 = d1Mm > 0 ? qM3S / ((Math.PI * Math.pow(d1Mm / 1000, 2)) / 4) : 0;
+            const v2 = d2Mm > 0 ? qM3S / ((Math.PI * Math.pow(d2Mm / 1000, 2)) / 4) : 0;
+            return (
+              <VenturiSchematic
+                d1Mm={d1Mm}
+                d2Mm={d2Mm}
+                v1Ms={v1}
+                v2Ms={v2}
+                dpKpa={dpKpa}
+                dhWaterM={(dpKpa * 1000) / (rho * settings.gravity)}
+                useFrenchComma={settings.useFrenchComma}
+              />
+            );
+          })()}
+
+          {result && result.toolId === 'hydrostatics' && (() => {
+            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
+            const hM = getIn('depth');
+            const p0Kpa = getIn('p0') / 1000;
+            const rho = getIn('density') || 998.2;
+            const pBottomKpa = p0Kpa + (rho * settings.gravity * hM) / 1000;
+            return (
+              <HydrostaticsSchematic
+                depthM={hM}
+                p0Kpa={p0Kpa}
+                pBottomKpa={pBottomKpa}
+                densityKgM3={rho}
+                useFrenchComma={settings.useFrenchComma}
+              />
+            );
+          })()}
         </div>
       </div>
     </div>

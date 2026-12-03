@@ -126,6 +126,20 @@ export interface BibliographicSource {
   verificationNote: string;
 }
 
+export interface SavedNetworkStudy {
+  id: string;
+  name: string;
+  updatedAt: string;
+  spec: import('../physics/calculations/hardyCross').MeshedNetworkSpec;
+}
+
+export interface PdfBrandingSettings {
+  organizationName: string;
+  subtitle: string;
+  logoDataUrl: string | null;
+  logoPosition: 'left' | 'right';
+}
+
 export interface EngineeringProject {
   id: string;
   name: string;
@@ -137,4 +151,5 @@ export interface EngineeringProject {
   datasets: MeasurementDataset[];
   pumpStudies: PumpStudyRecord[];
   calculations: CalculationOutput[];
+  networkStudies?: SavedNetworkStudy[];
 }

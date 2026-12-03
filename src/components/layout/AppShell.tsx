@@ -14,6 +14,8 @@ import {
   Mail,
   Menu,
   MessageSquareText,
+  Network,
+  Search,
   Settings,
   WifiOff,
   X,
@@ -24,6 +26,7 @@ export type NavSectionId =
   | 'dashboard'
   | 'datasets'
   | 'pumps'
+  | 'networks'
   | 'calculator'
   | 'lab'
   | 'library'
@@ -43,6 +46,7 @@ interface AppShellProps {
   activeSection: NavSectionId;
   activeProjectName: string;
   onNavigate: (section: NavSectionId) => void;
+  onOpenCommandPalette: () => void;
   toast: ToastNotice | null;
   onDismissToast: () => void;
   children: React.ReactNode;
@@ -61,6 +65,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { id: 'dashboard', label: 'Vue d’ensemble', icon: Compass },
       { id: 'datasets', label: 'Données CSV/XLSX', icon: Database },
       { id: 'pumps', label: 'Pompes & Machines', icon: Gauge },
+      { id: 'networks', label: 'Réseaux maillés', icon: Network },
       { id: 'calculator', label: 'Calculs SI', icon: Calculator },
       { id: 'tp', label: 'Rapports techniques', icon: FileSpreadsheet },
       { id: 'history', label: 'Projets & Historique', icon: FolderKanban },
@@ -70,7 +75,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: 'Référence & Apprentissage',
     items: [
       { id: 'library', label: 'Bibliothèque & RAG', icon: BookOpen },
-      { id: 'lab', label: 'Banc 1D', icon: Activity },
+      { id: 'lab', label: 'Banc 1D animé', icon: Activity },
       { id: 'exercises', label: 'Exercices', icon: GraduationCap },
     ],
   },
@@ -87,16 +92,17 @@ const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 
 const HEADER_LINKS: Array<{ id: NavSectionId; label: string }> = [
   { id: 'dashboard', label: 'Vue d’ensemble' },
-  { id: 'datasets', label: 'Données' },
-  { id: 'pumps', label: 'Pompes' },
   { id: 'calculator', label: 'Calculs' },
-  { id: 'library', label: 'Bibliothèque' },
+  { id: 'pumps', label: 'Pompes' },
+  { id: 'networks', label: 'Réseaux' },
+  { id: 'lab', label: 'Banc 1D' },
 ];
 
 export function AppShell({
   activeSection,
   activeProjectName,
   onNavigate,
+  onOpenCommandPalette,
   toast,
   onDismissToast,
   children,
@@ -202,6 +208,18 @@ export function AppShell({
       {/* Main Workspace Shell */}
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
         <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 py-5 px-3">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            className="mb-5 w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-sky-400 text-xs text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 truncate">
+              <Search className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span>Accès rapide…</span>
+            </span>
+            <kbd className="font-mono text-[10px] text-slate-400 shrink-0">Ctrl+K</kbd>
+          </button>
+
           <nav aria-label="Espaces FLUIDLAB" className="space-y-5">
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">

@@ -5,7 +5,6 @@ import {
   calculateHeadLoss,
   calculateHydrostaticPressure,
   calculateVenturi,
-  solveFrictionFactor,
 } from '../../physics/calculations/engine';
 import { FLUID_PRESETS, ROUGHNESS_PRESETS } from '../../physics/fluids/fluids';
 import { formatScientific } from '../../physics/units/units';
@@ -18,6 +17,14 @@ import {
 } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula } from '../../components/scientific/MathFormula';
+import {
+  BernoulliSchematic,
+  HydrostaticsSchematic,
+  PipeFlowSchematic,
+  VenturiSchematic,
+} from '../../components/scientific/HydraulicSchematics';
+import { MoodyDiagram } from '../../components/scientific/MoodyDiagram';
+import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
 
 export type LabExperimentId = 'pipe_flow' | 'bernoulli' | 'venturi' | 'hydrostatics';
 
@@ -62,9 +69,20 @@ export function VirtualLabView({
   onExportToTp,
 }: VirtualLabViewProps) {
 
-  // Shared Fluid State
+  // Shared Fluid State (presets or temperature-dependent correlation)
+  const [fluidMode, setFluidMode] = useState<'preset' | 'temp'>('preset');
   const [fluidId, setFluidId] = useState('water_20');
-  const fluid = FLUID_PRESETS.find((f) => f.id === fluidId) || FLUID_PRESETS[0];
+  const [customTempFluid, setCustomTempFluid] = useState<{
+    name: string;
+    density: number;
+    dynamicViscosity: number;
+    category: 'liquide' | 'gaz';
+  } | null>(null);
+  const presetFluid = FLUID_PRESETS.find((f) => f.id === fluidId) || FLUID_PRESETS[0];
+  const fluid =
+    fluidMode === 'temp' && customTempFluid
+      ? { ...presetFluid, ...customTempFluid }
+      : presetFluid;
 
   // Exp 1: Pipe Flow
   const [pipeD, setPipeD] = useState(80);
@@ -366,15 +384,6 @@ export function VirtualLabView({
     });
   }, [fluid, pipeD, pipeL, roughnessObj, kSing, settings.gravity]);
 
-  const moodyPlotPoints = useMemo(() => {
-    const rel = roughnessObj.roughnessMeters / (pipeD / 1000);
-    const reValues = [500, 1000, 1500, 2200, 4200, 10000, 25000, 60000, 150000, 400000, 1000000];
-    return reValues.map((r) => ({
-      x: r,
-      y: solveFrictionFactor(r, rel).f,
-    }));
-  }, [roughnessObj, pipeD]);
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -470,98 +479,27 @@ export function VirtualLabView({
           {activeExperiment === 'pipe_flow' && pipeResult.ok && (() => {
             const re = pipeResult.data.secondaryResults.find((s) => s.symbol === 'Re')?.value ?? 0;
             const fVal = pipeResult.data.secondaryResults.find((s) => s.symbol === 'f')?.value ?? 0;
-            const hf = pipeResult.data.secondaryResults.find((s) => s.symbol === 'h_f')?.value ?? 0;
-            const deltaP = pipeResult.data.secondaryResults.find((s) => s.symbol === '\\Delta p')?.value ?? 0;
             const vSi = (pipeQ / 1000) / ((Math.PI * Math.pow(pipeD / 1000, 2)) / 4);
-            const pipeVisualHeight = Math.max(40, Math.min(110, pipeD * 0.55));
-            const pipeY = 125 - pipeVisualHeight / 2;
-            const isTurb = re >= 4000;
-            const isTrans = re >= 2300 && re < 4000;
-
-            const profilePoints = Array.from({ length: 13 }, (_, idx) => {
-              const rNorm = -1 + (idx / 12) * 2; // -1 to +1
-              const absR = Math.abs(rNorm);
-              const uRatio = isTurb
-                ? Math.pow(Math.max(0, 1 - absR), 1 / 7) * 1.22
-                : (1 - absR * absR) * 2.0;
-              const y = 125 + rNorm * (pipeVisualHeight / 2);
-              const len = Math.min(85, uRatio * Math.max(12, Math.min(35, vSi * 12)));
-              return { y, len };
-            });
+            const relRoughness = roughnessObj.roughnessMeters / (pipeD / 1000);
 
             return (
               <>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                      Schéma géométrique et profil de vitesse 1D (L = {pipeL} m, D = {pipeD} mm)
-                    </h2>
-                    <span className={`text-xs font-medium ${
-                      isTurb ? 'text-amber-600 dark:text-amber-400' : isTrans ? 'text-sky-600' : 'text-emerald-600 dark:text-emerald-400'
-                    }`}>
-                      {isTurb ? '▲ Régime turbulent (profil 1/7)' : isTrans ? '◆ Zone critique (transition)' : '● Régime laminaire (Poiseuille)'}
-                    </span>
-                  </div>
+                <PipeFlowSchematic
+                  diameterMm={pipeD}
+                  lengthM={pipeL}
+                  velocityMs={vSi}
+                  reynolds={re}
+                  headLossM={pipeResult.data.primaryResult.value}
+                  isGas={fluid.category === 'gaz'}
+                  useFrenchComma={settings.useFrenchComma}
+                />
 
-                  <svg viewBox="0 0 600 220" className="w-full h-auto rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    {/* Hydraulic Grade Line */}
-                    <line
-                      x1="50"
-                      y1="35"
-                      x2="550"
-                      y2={Math.min(78, 35 + hf * 3.5)}
-                      stroke="#0284c7"
-                      strokeWidth="2"
-                      strokeDasharray="6 4"
-                    />
-                    <text x="54" y="25" fontSize="11" fill="#0284c7" className="font-mono">
-                      Ligne piézométrique (ΔH = {fmt(pipeResult.data.primaryResult.value)} m)
-                    </text>
-
-                    {/* Pipe wall */}
-                    <rect
-                      x="50"
-                      y={pipeY}
-                      width="500"
-                      height={pipeVisualHeight}
-                      fill={fluid.category === 'gaz' ? 'rgba(56, 189, 248, 0.12)' : 'rgba(14, 165, 233, 0.16)'}
-                      stroke="#475569"
-                      strokeWidth="2"
-                    />
-                    {/* Centerline */}
-                    <line x1="50" y1="125" x2="550" y2="125" stroke="#94a3b8" strokeWidth="1" strokeDasharray="4 4" />
-
-                    {/* Calibrated Velocity Profile Envelope at x = 220 */}
-                    <path
-                      d={
-                        profilePoints
-                          .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${(220 + pt.len).toFixed(1)} ${pt.y.toFixed(1)}`)
-                          .join(' ')
-                      }
-                      fill="none"
-                      stroke="#0369a1"
-                      strokeWidth="2"
-                    />
-                    {profilePoints.filter((_, i) => i % 2 === 0).map((pt, idx) => (
-                      <line
-                        key={idx}
-                        x1="220"
-                        y1={pt.y}
-                        x2={220 + pt.len}
-                        y2={pt.y}
-                        stroke="#0284c7"
-                        strokeWidth="1.5"
-                      />
-                    ))}
-                    <text x="224" y={pipeY - 6} fontSize="10" fill="#0369a1" className="font-mono">
-                      {isTurb ? 'Profil turbulent u(r) ≈ u_max(1-r/R)^(1/7)' : 'Profil analytique parabolique u(r)'}
-                    </text>
-
-                    <text x="300" y="206" textAnchor="middle" fontSize="11" fill="#64748b" className="font-mono">
-                      v_moy = {fmt(vSi)} m/s · Re = {fmt(re, 0)} · f = {fmt(fVal, 4)} · Δp = {fmt(deltaP)} kPa
-                    </text>
-                  </svg>
-                </div>
+                <MoodyDiagram
+                  currentReynolds={re}
+                  currentFrictionFactor={fVal}
+                  relativeRoughness={relRoughness}
+                  useFrenchComma={settings.useFrenchComma}
+                />
 
                 <ScientificChart
                   title={`Courbe caractéristique résistante ΔH(Q) — D = ${pipeD} mm, L = ${pipeL} m`}
@@ -588,33 +526,6 @@ export function VirtualLabView({
                     },
                   ]}
                 />
-
-                <ScientificChart
-                  title={`Diagramme de Moody local f(Re) pour ε/D = ${fmt(roughnessObj.roughnessMeters / (pipeD / 1000), 4)}`}
-                  subtitle="Échelle X logarithmique ; survolez pour lire f et Re"
-                  xLabel="Nombre de Reynolds Re"
-                  yLabel="Facteur de frottement f"
-                  xUnit="-"
-                  yUnit="-"
-                  initialLogX
-                  exportFilePrefix="moody_local"
-                  series={[
-                    {
-                      id: 'moody_curve',
-                      name: 'f(Re) Poiseuille / Colebrook',
-                      color: '#0284c7',
-                      mode: 'line',
-                      points: moodyPlotPoints,
-                    },
-                    {
-                      id: 'moody_active',
-                      name: 'Point actif',
-                      color: '#dc2626',
-                      mode: 'scatter',
-                      points: [{ x: Math.max(300, re), y: fVal }],
-                    },
-                  ]}
-                />
               </>
             );
           })()}
@@ -636,41 +547,17 @@ export function VirtualLabView({
 
             return (
               <>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
-                    Schéma 1D à section et altitude variables (z₁ = 0 m → z₂ = {fmt(bernZ2, 2)} m)
-                  </h2>
-                  <svg viewBox="0 0 600 220" className="w-full h-auto rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <line x1="30" y1="190" x2="570" y2="190" stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1" />
-                    <text x="35" y="205" fontSize="10" fill="#64748b" className="font-mono">Plan de référence z = 0 m</text>
-
-                    {(() => {
-                      const r1 = Math.max(18, Math.min(40, bernD1 * 0.25));
-                      const r2 = Math.max(12, Math.min(36, bernD2 * 0.25));
-                      const y1c = 150;
-                      const y2c = 150 - bernZ2 * 14;
-                      return (
-                        <>
-                          <path
-                            d={`M 60 ${y1c - r1} L 220 ${y1c - r1} L 380 ${y2c - r2} L 540 ${y2c - r2} L 540 ${y2c + r2} L 380 ${y2c + r2} L 220 ${y1c + r1} L 60 ${y1c + r1} Z`}
-                            fill="rgba(14, 165, 233, 0.16)"
-                            stroke="#475569"
-                            strokeWidth="2"
-                          />
-                          <line x1="60" y1={y1c} x2="220" y2={y1c} stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4 3" />
-                          <line x1="220" y1={y1c} x2="380" y2={y2c} stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4 3" />
-                          <line x1="380" y1={y2c} x2="540" y2={y2c} stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4 3" />
-                          <text x="140" y={y1c - r1 - 10} textAnchor="middle" fontSize="11" fill="#0f172a" className="font-mono">
-                            (1) p₁={fmt(bernP1, 2)} kPa · v₁={fmt(v1)} m/s
-                          </text>
-                          <text x="455" y={y2c - r2 - 10} textAnchor="middle" fontSize="11" fill={p2 < 0 ? '#dc2626' : '#0f172a'} className="font-mono">
-                            (2) p₂={fmt(p2, 2)} kPa · v₂={fmt(v2)} m/s
-                          </text>
-                        </>
-                      );
-                    })()}
-                  </svg>
-                </div>
+                <BernoulliSchematic
+                  d1Mm={bernD1}
+                  d2Mm={bernD2}
+                  z2M={bernZ2}
+                  v1Ms={v1}
+                  v2Ms={v2}
+                  p1Kpa={bernP1}
+                  p2Kpa={p2}
+                  headLossM={bernLoss}
+                  useFrenchComma={settings.useFrenchComma}
+                />
 
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
@@ -708,8 +595,6 @@ export function VirtualLabView({
 
           {/* VENTURI EXPERIMENT */}
           {activeExperiment === 'venturi' && (() => {
-            const h1Col = 95;
-            const h2Col = Math.max(15, h1Col - Math.min(75, venturiComputed.dhWater * 18));
             const curvePts = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20].map((qTest) => {
               const D1 = ventD1 / 1000;
               const D2 = Math.min(ventD2, ventD1 - 5) / 1000;
@@ -722,30 +607,15 @@ export function VirtualLabView({
 
             return (
               <>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
-                    Tube de Venturi avec colonnes piézométriques différentielles
-                  </h2>
-                  <svg viewBox="0 0 600 240" className="w-full h-auto rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <rect x="120" y="25" width="16" height="115" fill="#ffffff" stroke="#64748b" strokeWidth="1.5" />
-                    <rect x="121" y={140 - h1Col} width="14" height={h1Col} fill="rgba(14, 165, 233, 0.55)" />
-
-                    <rect x="292" y="25" width="16" height="135" fill="#ffffff" stroke="#64748b" strokeWidth="1.5" />
-                    <rect x="293" y={160 - h2Col} width="14" height={h2Col} fill="rgba(14, 165, 233, 0.55)" />
-
-                    <path
-                      d="M 50 135 L 170 135 L 270 158 L 330 158 L 470 135 L 550 135 L 550 205 L 470 205 L 330 182 L 270 182 L 170 205 L 50 205 Z"
-                      fill="rgba(14, 165, 233, 0.16)"
-                      stroke="#334155"
-                      strokeWidth="2"
-                    />
-                    <line x1="65" y1="170" x2="535" y2="170" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="5 3" />
-
-                    <text x="155" y="22" fontSize="11" fill="#0f172a" className="font-mono">
-                      Δh = {fmt(venturiComputed.dhWater)} m · Δp = {fmt(venturiComputed.dpKpa)} kPa
-                    </text>
-                  </svg>
-                </div>
+                <VenturiSchematic
+                  d1Mm={ventD1}
+                  d2Mm={ventD2}
+                  v1Ms={venturiComputed.v1}
+                  v2Ms={venturiComputed.v2}
+                  dpKpa={venturiComputed.dpKpa}
+                  dhWaterM={venturiComputed.dhWater}
+                  useFrenchComma={settings.useFrenchComma}
+                />
 
                 <ScientificChart
                   title="Courbe d’étalonnage Δp(Q) du Venturimètre"
@@ -777,54 +647,15 @@ export function VirtualLabView({
           })()}
 
           {/* HYDROSTATICS EXPERIMENT */}
-          {activeExperiment === 'hydrostatics' && hydroResult.ok && (() => {
-            const pTotal = hydroResult.data.primaryResult.value;
-            const deltaP = hydroResult.data.secondaryResults[0]?.value ?? 0;
-            const probeY = 45 + (hydroH / 20) * 155;
-
-            return (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
-                  Colonne hydrostatique et sonde de pression (h = {fmt(hydroH, 2)} m)
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <svg viewBox="0 0 280 230" className="w-full h-auto rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <rect x="65" y="40" width="130" height="165" fill="rgba(14, 165, 233, 0.25)" stroke="#334155" strokeWidth="2" />
-                    <line x1="65" y1="40" x2="195" y2="40" stroke="#0284c7" strokeWidth="2" />
-                    <text x="130" y="28" textAnchor="middle" fontSize="10" fill="#475569" className="font-mono">
-                      p₀ = {fmt(hydroP0, 2)} kPa
-                    </text>
-                    <line x1="130" y1="10" x2="130" y2={probeY} stroke="#dc2626" strokeWidth="1.5" strokeDasharray="3 3" />
-                    <circle cx="130" cy={probeY} r="6" fill="#dc2626" />
-                    <text x="142" y={probeY + 4} fontSize="10" fill="#dc2626" className="font-mono font-semibold">
-                      h = {fmt(hydroH, 2)} m
-                    </text>
-                  </svg>
-
-                  <svg viewBox="0 0 280 230" className="w-full h-auto rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <line x1="45" y1="25" x2="45" y2="195" stroke="#94a3b8" strokeWidth="1" />
-                    <line x1="45" y1="195" x2="255" y2="195" stroke="#94a3b8" strokeWidth="1" />
-                    {(() => {
-                      const maxP = hydroP0 + (fluid.density * settings.gravity * 20) / 1000;
-                      const x0 = 45 + (hydroP0 / maxP) * 195;
-                      const x20 = 45 + 195;
-                      const xCur = 45 + (pTotal / maxP) * 195;
-                      const yCur = 35 + (hydroH / 20) * 150;
-                      return (
-                        <>
-                          <line x1={x0} y1="35" x2={x20} y2="185" stroke="#0284c7" strokeWidth="2.2" />
-                          <circle cx={xCur} cy={yCur} r="5" fill="#dc2626" />
-                          <text x="150" y="215" textAnchor="middle" fontSize="10" fill="#64748b" className="font-mono">
-                            p = {fmt(pTotal, 2)} kPa (Δp = {fmt(deltaP, 2)} kPa)
-                          </text>
-                        </>
-                      );
-                    })()}
-                  </svg>
-                </div>
-              </div>
-            );
-          })()}
+          {activeExperiment === 'hydrostatics' && hydroResult.ok && (
+            <HydrostaticsSchematic
+              depthM={hydroH}
+              p0Kpa={hydroP0}
+              pBottomKpa={hydroResult.data.primaryResult.value}
+              densityKgM3={fluid.density}
+              useFrenchComma={settings.useFrenchComma}
+            />
+          )}
         </div>
 
         {/* Right Controls & Telemetry Deck */}
@@ -833,22 +664,59 @@ export function VirtualLabView({
             Banc de commande des paramètres
           </h2>
 
-          <div>
-            <label htmlFor="lab-fluid" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Fluide d’essai
-            </label>
-            <select
-              id="lab-fluid"
-              value={fluidId}
-              onChange={(e) => setFluidId(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-            >
-              {FLUID_PRESETS.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name} (ρ={f.density} kg/m³)
-                </option>
-              ))}
-            </select>
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="lab-fluid" className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                Fluide d’essai
+              </label>
+              <div className="flex gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setFluidMode('preset')}
+                  className={`px-2 py-0.5 rounded cursor-pointer ${
+                    fluidMode === 'preset' ? 'bg-white dark:bg-slate-900 font-medium shadow-sm' : 'text-slate-500'
+                  }`}
+                >
+                  Catalogue
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFluidMode('temp')}
+                  className={`px-2 py-0.5 rounded cursor-pointer ${
+                    fluidMode === 'temp' ? 'bg-white dark:bg-slate-900 font-medium shadow-sm text-sky-700 dark:text-sky-400' : 'text-slate-500'
+                  }`}
+                >
+                  Corrélation f(T)
+                </button>
+              </div>
+            </div>
+
+            {fluidMode === 'preset' ? (
+              <select
+                id="lab-fluid"
+                value={fluidId}
+                onChange={(e) => setFluidId(e.target.value)}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              >
+                {FLUID_PRESETS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name} (ρ={f.density} kg/m³)
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <FluidTemperaturePicker
+                compact
+                onApplyFluid={(res) =>
+                  setCustomTempFluid({
+                    name: res.name,
+                    density: res.densityKgM3,
+                    dynamicViscosity: res.dynamicViscosityPaS,
+                    category: res.name.toLowerCase().includes('air') ? 'gaz' : 'liquide',
+                  })
+                }
+              />
+            )}
           </div>
 
           {activeExperiment === 'pipe_flow' && (
