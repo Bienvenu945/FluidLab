@@ -28,6 +28,7 @@ import {
   parseDelimitedText,
   parseUploadedTabularFile,
 } from '../../services/data/tabularImport';
+import { MathText } from '../../components/scientific/MathFormula';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 
@@ -686,15 +687,15 @@ export function DatasetsView({
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {[
-                      { label: 'Débit Q *', val: mapQ, set: setMapQ },
-                      { label: 'Hauteur H *', val: mapH, set: setMapH },
-                      { label: 'Puissance P_abs', val: mapP, set: setMapP },
-                      { label: 'Rendement η (%)', val: mapEta, set: setMapEta },
-                      { label: 'NPSHr (m)', val: mapNpshr, set: setMapNpshr },
+                      { label: 'Débit $Q$ *', val: mapQ, set: setMapQ },
+                      { label: 'Hauteur $H$ *', val: mapH, set: setMapH },
+                      { label: 'Puissance $P_{\\text{abs}}$', val: mapP, set: setMapP },
+                      { label: 'Rendement $\\eta$ (%)', val: mapEta, set: setMapEta },
+                      { label: '$\\mathrm{NPSH}_r$ (m)', val: mapNpshr, set: setMapNpshr },
                     ].map((field) => (
                       <div key={field.label}>
                         <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
-                          {field.label}
+                          <MathText text={field.label} />
                         </label>
                         <select
                           value={field.val}

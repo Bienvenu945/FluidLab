@@ -19,6 +19,7 @@ import { formatScientific } from '../../physics/units/units';
 import { exportNetworkReportToPdf } from '../../services/export/pdfReport';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
+import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 
 interface NetworkSolverViewProps {
   savedNetworks: SavedNetworkStudy[];
@@ -195,6 +196,17 @@ export function NetworkSolverView({
         ))}
       </div>
 
+      {/* Hardy–Cross Governing Equations */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <MathFormula
+          latex="\sum_{\text{nœud}} Q = 0, \qquad \sum_{\text{maille}} \Delta H = 0, \qquad \Delta Q = -\frac{\sum_i h_{f,i}}{2\sum_i \left|h_{f,i}/Q_i\right|}"
+          block
+          align="left"
+          caption="Lois de Kirchhoff hydrauliques et correction itérative de Hardy–Cross"
+          copyable
+        />
+      </div>
+
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
@@ -266,11 +278,11 @@ export function NetworkSolverView({
                 Schéma topologique équilibré · {network.name}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Sens d’écoulement réel après équilibrage, débits Q (L/s) et pression nodale (mCE)
+                <MathText text={"Sens d’écoulement réel après équilibrage, débits $Q$ (L/s) et pression nodale (mCE)"} />
               </p>
             </div>
             <span className="text-xs font-mono text-sky-700 dark:text-sky-400">
-              {network.fluidName} · g = {settings.gravity} m/s²
+              {network.fluidName} · <MathFormula latex="g" /> = {settings.gravity} m/s²
             </span>
           </div>
 
@@ -436,7 +448,7 @@ export function NetworkSolverView({
               onClick={() => setShowFluidTemp((v) => !v)}
               className="text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
             >
-              {showFluidTemp ? 'Masquer fluide f(T)' : 'Ajuster fluide f(T)'}
+              <MathText text={showFluidTemp ? 'Masquer fluide $f(T)$' : 'Ajuster fluide $f(T)$'} />
             </button>
           </div>
 
@@ -469,9 +481,9 @@ export function NetworkSolverView({
               <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500">
                 <tr>
                   <th className="py-2 px-2">Nœud</th>
-                  <th className="py-2 px-2">Cote z (m)</th>
-                  <th className="py-2 px-2">Demande q (L/s)</th>
-                  <th className="py-2 px-2">Charge H₀ (m)</th>
+                  <th className="py-2 px-2"><MathText text={"Cote $z$ (m)"} /></th>
+                  <th className="py-2 px-2"><MathText text={"Demande $q$ (L/s)"} /></th>
+                  <th className="py-2 px-2"><MathText text={"Charge $H_0$ (m)"} /></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
@@ -540,10 +552,10 @@ export function NetworkSolverView({
               <tr>
                 <th className="py-2 px-3">Tronçon</th>
                 <th className="py-2 px-3">Liaison</th>
-                <th className="py-2 px-3">Longueur L (m)</th>
-                <th className="py-2 px-3">Diamètre D (mm)</th>
-                <th className="py-2 px-3">Rugosité ε (mm)</th>
-                <th className="py-2 px-3">Singularités ΣK</th>
+                <th className="py-2 px-3"><MathText text={"Longueur $L$ (m)"} /></th>
+                <th className="py-2 px-3"><MathText text={"Diamètre $D$ (mm)"} /></th>
+                <th className="py-2 px-3"><MathText text={"Rugosité $\\varepsilon$ (mm)"} /></th>
+                <th className="py-2 px-3"><MathText text={"Singularités $\\sum K$"} /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
@@ -634,7 +646,7 @@ export function NetworkSolverView({
             ))}
           </div>
           <span className="text-xs text-slate-500">
-            Darcy–Weisbach + Colebrook–White · Tolérance 10⁻⁴ L/s
+            <MathText text={"Darcy–Weisbach + Colebrook–White · Tolérance $10^{-4}$ L/s"} />
           </span>
         </div>
 
@@ -645,11 +657,11 @@ export function NetworkSolverView({
                 <tr>
                   <th className="py-2 px-3">Conduite</th>
                   <th className="py-2 px-3">Sens orienté</th>
-                  <th className="py-2 px-3">Débit Q (L/s)</th>
-                  <th className="py-2 px-3">Vitesse v (m/s)</th>
-                  <th className="py-2 px-3">Reynolds Re</th>
-                  <th className="py-2 px-3">Facteur f</th>
-                  <th className="py-2 px-3">Perte ΔH (m)</th>
+                  <th className="py-2 px-3"><MathText text={"Débit $Q$ (L/s)"} /></th>
+                  <th className="py-2 px-3"><MathText text={"Vitesse $v$ (m/s)"} /></th>
+                  <th className="py-2 px-3"><MathText text={"Reynolds $Re$"} /></th>
+                  <th className="py-2 px-3"><MathText text={"Facteur $f$"} /></th>
+                  <th className="py-2 px-3"><MathText text={"Perte $\\Delta H$ (m)"} /></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
@@ -679,9 +691,9 @@ export function NetworkSolverView({
               <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500">
                 <tr>
                   <th className="py-2 px-3">Nœud</th>
-                  <th className="py-2 px-3">Cote z (m)</th>
-                  <th className="py-2 px-3">Demande (L/s)</th>
-                  <th className="py-2 px-3">Charge H (m)</th>
+                  <th className="py-2 px-3"><MathText text={"Cote $z$ (m)"} /></th>
+                  <th className="py-2 px-3"><MathText text={"Demande $q$ (L/s)"} /></th>
+                  <th className="py-2 px-3"><MathText text={"Charge $H$ (m)"} /></th>
                   <th className="py-2 px-3">Pression (mCE)</th>
                   <th className="py-2 px-3">Pression (kPa)</th>
                 </tr>
@@ -714,7 +726,7 @@ export function NetworkSolverView({
               <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500 sticky top-0">
                 <tr>
                   <th className="py-2 px-3">Itération</th>
-                  <th className="py-2 px-3">Correction max |ΔQ| (L/s)</th>
+                  <th className="py-2 px-3"><MathText text={"Correction max $|\\Delta Q|$ (L/s)"} /></th>
                   <th className="py-2 px-3">Résidu fermeture maille max (m)</th>
                 </tr>
               </thead>

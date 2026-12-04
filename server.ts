@@ -4,7 +4,6 @@ import http from 'http';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { getTutorStatusPayload, isOriginAllowedForApi, processTutorRequest } from './api/_tutorCore';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,39 +29,6 @@ async function createServer() {
     next();
   });
 
-  app.use('/api', express.json({ limit: '64kb' }));
-
-  // Handle malformed JSON payloads cleanly without stack traces
-  app.use('/api', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
-    if (err instanceof SyntaxError) {
-      res.status(400).json({ error: 'Format de requête JSON invalide.' });
-      return;
-    }
-    next(err);
-  });
-
-  app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
-    res.setHeader('Cache-Control', 'no-store');
-    next();
-  });
-
-  app.get('/api/tutor/status', (_req: Request, res: Response) => {
-    res.json(getTutorStatusPayload());
-  });
-
-  app.post('/api/tutor', async (req: Request, res: Response) => {
-    const effectiveHost = req.headers['x-forwarded-host'] || req.headers.host;
-    if (!isOriginAllowedForApi(req.headers.origin, effectiveHost)) {
-      res.status(403).json({ error: 'Origine de requête non autorisée.' });
-      return;
-    }
-    const { statusCode, payload } = await processTutorRequest({
-      body: req.body,
-      clientIp: req.ip || 'unknown',
-    });
-    res.status(statusCode).json(payload);
-  });
-
   if (!isProduction) {
     const disableHmr = process.env.DISABLE_HMR === 'true';
     const { createServer: createViteServer } = await import('vite');
@@ -70,7 +36,7 @@ async function createServer() {
       server: {
         middlewareMode: true,
         hmr: !disableHmr,
-        ws: { server: httpServer },
+        ws: disableHmr ? false : { server: httpServer },
         allowedHosts: ['.run.app', '.usercontent.goog'],
       },
       appType: 'spa',

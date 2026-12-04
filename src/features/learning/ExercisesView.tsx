@@ -1,27 +1,26 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, HelpCircle, MessageSquareText, XCircle } from 'lucide-react';
+import { CheckCircle2, HelpCircle, XCircle } from 'lucide-react';
 import {
   EXERCISES_BANK,
   ExerciseDifficulty,
   ExerciseItem,
 } from '../../data/exercises/exercisesData';
 import { formatScientific } from '../../physics/units/units';
-import { TutorContext } from '../../services/ai/tutorClient';
 import { ExerciseAttemptRecord, FluidLabSettings } from '../../services/storage/localStore';
-import { MathFormula } from '../../components/scientific/MathFormula';
+import { MathFormula, MathText, stripMathDelimiters } from '../../components/scientific/MathFormula';
 
 interface ExercisesViewProps {
   attempts: ExerciseAttemptRecord[];
   settings: FluidLabSettings;
   onRecordAttempt: (attempt: ExerciseAttemptRecord) => void;
-  onAskTutor: (ctx: TutorContext) => void;
+  onOpenHelp: () => void;
 }
 
 export function ExercisesView({
   attempts,
   settings,
   onRecordAttempt,
-  onAskTutor,
+  onOpenHelp,
 }: ExercisesViewProps) {
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | ExerciseDifficulty>('all');
   const [selectedId, setSelectedId] = useState(EXERCISES_BANK[0].id);
@@ -75,7 +74,7 @@ export function ExercisesView({
         chapterId: activeEx.chapterId,
         exerciseTitle: activeEx.title,
         isCorrect,
-        submittedAnswer: activeEx.options[selectedMcq],
+        submittedAnswer: stripMathDelimiters(activeEx.options[selectedMcq]),
         timestamp: new Date().toISOString(),
       });
       return;
@@ -202,23 +201,27 @@ export function ExercisesView({
           </div>
 
           <p className="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
-            {activeEx.statement}
+            <MathText text={activeEx.statement} />
           </p>
 
           <div>
             <button
               type="button"
               onClick={() => setShowHint((h) => !h)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+              className="press inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span>{showHint ? 'Masquer l’indice' : 'Afficher un indice méthodologique'}</span>
             </button>
             {showHint && (
-              <div className="mt-2 p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-300 space-y-2">
-                <p>{activeEx.hint}</p>
+              <div className="mt-2 p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2.5">
+                <p className="leading-relaxed">
+                  <MathText text={activeEx.hint} />
+                </p>
                 {activeEx.type === 'numeric' && activeEx.formulaHintLatex && (
-                  <MathFormula latex={activeEx.formulaHintLatex} />
+                  <div className="pt-1 border-t border-slate-200/80 dark:border-slate-800">
+                    <MathFormula latex={activeEx.formulaHintLatex} block align="left" copyable />
+                  </div>
                 )}
               </div>
             )}
@@ -243,7 +246,9 @@ export function ExercisesView({
                       onChange={() => setSelectedMcq(idx)}
                       className="mt-1 accent-sky-600"
                     />
-                    <span className="text-sm text-slate-800 dark:text-slate-200">{opt}</span>
+                    <span className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                      <MathText text={opt} />
+                    </span>
                   </label>
                 ))}
               </div>
@@ -278,17 +283,11 @@ export function ExercisesView({
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  onAskTutor({
-                    source: 'exercise',
-                    toolTitle: `Exercice : ${activeEx.title}`,
-                    assumptions: [`Énoncé : ${activeEx.statement}`, `Indice : ${activeEx.hint}`],
-                  })
-                }
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                onClick={onOpenHelp}
+                className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                <MessageSquareText className="w-4 h-4" />
-                <span>Demander de l’aide à l’assistant</span>
+                <HelpCircle className="w-4 h-4 text-[#0066CC] dark:text-sky-400" />
+                <span>Consulter le tutoriel</span>
               </button>
             </div>
           </form>
@@ -312,10 +311,12 @@ export function ExercisesView({
               </div>
 
               <div className="pt-2 border-t border-black/10 dark:border-white/10">
-                <div className="text-xs font-semibold mb-1">Correction détaillée</div>
-                <ol className="text-xs list-decimal pl-4 space-y-1">
+                <div className="text-xs font-semibold mb-1.5">Correction détaillée</div>
+                <ol className="text-xs sm:text-sm list-decimal pl-4 space-y-1.5 leading-relaxed">
                   {activeEx.correctionSteps.map((step, i) => (
-                    <li key={i}>{step}</li>
+                    <li key={i}>
+                      <MathText text={step} />
+                    </li>
                   ))}
                 </ol>
               </div>

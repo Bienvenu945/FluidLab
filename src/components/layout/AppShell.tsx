@@ -11,8 +11,8 @@ import {
   FolderKanban,
   Gauge,
   GraduationCap,
+  HelpCircle,
   Mail,
-  MessageSquareText,
   Network,
   Search,
   Settings,
@@ -34,7 +34,7 @@ export type NavSectionId =
   | 'tp'
   | 'history'
   | 'exercises'
-  | 'assistant'
+  | 'help'
   | 'settings';
 
 export interface ToastNotice {
@@ -82,9 +82,9 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     ],
   },
   {
-    title: 'Assistance & Espace',
+    title: 'Aide & Espace',
     items: [
-      { id: 'assistant', label: 'Assistant IA', icon: MessageSquareText },
+      { id: 'help', label: 'Aide & Tutoriel', icon: HelpCircle },
       { id: 'settings', label: 'Paramètres', icon: Settings },
     ],
   },
@@ -97,7 +97,7 @@ const MORE_SHEET_ITEMS: MoreSheetItem[] = [
   { id: 'library', label: 'Bibliothèque', icon: BookOpen },
   { id: 'tp', label: 'Rapports techniques', icon: FileSpreadsheet },
   { id: 'history', label: 'Projets & Historique', icon: FolderKanban },
-  { id: 'assistant', label: 'Assistant IA', icon: MessageSquareText },
+  { id: 'help', label: 'Aide & Tutoriel', icon: HelpCircle },
   { id: 'settings', label: 'Paramètres', icon: Settings },
 ];
 
@@ -112,7 +112,7 @@ const SECTION_LABELS: Record<NavSectionId, string> = {
   tp: 'Rapports',
   history: 'Projets',
   exercises: 'Apprendre',
-  assistant: 'Assistant IA',
+  help: 'Aide & Tutoriel',
   settings: 'Paramètres',
 };
 
@@ -156,31 +156,31 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--label)]">
-      {/* Sticky Translucent Top Bar */}
-      <header className="glass no-print sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 pt-[env(safe-area-inset-top)]">
+      {/* Surface 1/2 with backdrop-filter: Sticky Translucent Top Header */}
+      <header className="glass no-print sticky top-0 z-30 border-b border-[var(--separator)] pt-[env(safe-area-inset-top)]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => handleSelect('dashboard')}
-              className="press font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] cursor-pointer"
+              className="press min-h-[44px] inline-flex items-center font-display text-lg font-bold tracking-tight text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
             >
               FLUIDLAB
             </button>
-            <span className="lg:hidden text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
+            <span className="lg:hidden text-sm font-medium text-[var(--label-2)] truncate">
               {SECTION_LABELS[activeSection]}
             </span>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 min-w-0">
-            <span className="font-medium text-slate-800 dark:text-slate-100">
+          <div className="hidden lg:flex items-center gap-2 text-sm text-[var(--label-2)] min-w-0">
+            <span className="font-medium text-[var(--label)] whitespace-nowrap">
               {SECTION_LABELS[activeSection]}
             </span>
             <span aria-hidden="true">·</span>
             <button
               type="button"
               onClick={() => handleSelect('history')}
-              className="truncate max-w-[260px] hover:text-[#0066CC] dark:hover:text-sky-400 cursor-pointer"
+              className="press truncate max-w-[260px] hover:text-[var(--tint)] cursor-pointer"
             >
               {activeProjectName}
             </button>
@@ -191,42 +191,43 @@ export function AppShell({
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="Recherche rapide"
-              className="press min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="press min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-xs font-medium text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Search className="w-4 h-4 text-[#0066CC] dark:text-sky-400 shrink-0" />
+              <Search className="w-4 h-4 text-[var(--tint)] shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Rechercher</span>
-              <kbd className="hidden md:inline font-mono text-[10px] text-slate-500 dark:text-slate-400">
+              <kbd className="hidden md:inline font-mono text-[11px] text-[var(--label-2)]">
                 Ctrl+K
               </kbd>
             </button>
 
             <button
               type="button"
-              onClick={() => handleSelect('assistant')}
-              className={`press min-h-[40px] px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeSection === 'assistant'
-                  ? 'bg-[#004C99] text-white'
-                  : 'bg-[#0066CC] hover:bg-[#0052A3] text-white'
+              onClick={() => handleSelect('help')}
+              className={`press min-h-[44px] inline-flex items-center gap-1.5 px-3.5 text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeSection === 'help'
+                  ? 'bg-[#004C99] text-white dark:bg-[#2DA8C0] dark:text-slate-950'
+                  : 'bg-[#0066CC] hover:bg-[#0052A3] text-white dark:bg-[var(--tint)] dark:text-slate-950'
               }`}
             >
-              Assistant IA
+              <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Aide</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Floating Fixed Toast Capsule with Reversible Undo */}
+      {/* Fixed Top Toast Capsule (solid surface, reversible 6s Undo on deletions) */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className={`glass no-print fixed inset-x-4 top-[calc(env(safe-area-inset-top)+12px)] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border px-4 py-3 shadow-lg ${
+          className={`no-print fixed inset-x-4 top-[calc(env(safe-area-inset-top)+12px)] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border bg-[var(--surface)] px-4 py-2.5 shadow-xl ${
             toast.type === 'error'
-              ? 'border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200'
-              : 'border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white'
+              ? 'border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-200'
+              : 'border-[var(--separator)] text-[var(--label)]'
           }`}
         >
-          <span className="flex-1 text-sm font-medium">{toast.message}</span>
+          <span className="flex-1 text-sm font-medium leading-snug">{toast.message}</span>
           {toast.onUndo && (
             <button
               type="button"
@@ -234,7 +235,7 @@ export function AppShell({
                 toast.onUndo?.();
                 onDismissToast();
               }}
-              className="press min-h-[36px] px-2.5 text-sm font-semibold text-[#0066CC] dark:text-sky-400 cursor-pointer shrink-0"
+              className="press min-h-[44px] px-2.5 text-sm font-semibold text-[var(--tint)] whitespace-nowrap cursor-pointer shrink-0"
             >
               Annuler
             </button>
@@ -243,7 +244,7 @@ export function AppShell({
             type="button"
             onClick={onDismissToast}
             aria-label="Fermer la notification"
-            className="press min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+            className="press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -252,11 +253,11 @@ export function AppShell({
 
       {/* Main Workspace Shell */}
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
-        <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-slate-200/80 dark:border-slate-800 bg-white/75 dark:bg-slate-900/60 py-5 px-3">
+        <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-[var(--separator)] bg-[var(--surface)]/80 py-5 px-3">
           <nav aria-label="Espaces FLUIDLAB" className="space-y-5">
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">
-                <div className="px-3 pb-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                <div className="px-3 pb-1 text-xs font-semibold text-[var(--label-2)]">
                   {group.title}
                 </div>
                 {group.items.map((item) => {
@@ -268,10 +269,10 @@ export function AppShell({
                       type="button"
                       onClick={() => handleSelect(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`press w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`press w-full min-h-[44px] flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
                         isActive
-                          ? 'bg-sky-50 dark:bg-sky-950/60 text-[#0066CC] dark:text-sky-300'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-cyan-500/12 text-[var(--tint)]'
+                          : 'text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--label)]'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -283,22 +284,22 @@ export function AppShell({
             ))}
           </nav>
 
-          <div className="mt-auto pt-5 px-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="mt-auto pt-5 px-3 border-t border-[var(--separator)] space-y-3">
             <button
               type="button"
               onClick={() => handleSelect('history')}
-              className="press w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:border-sky-400 cursor-pointer"
+              className="press w-full min-h-[44px] text-left p-2.5 rounded-xl border border-[var(--separator)] bg-[var(--bg)] hover:border-[var(--tint)] cursor-pointer"
             >
-              <div className="text-[11px] text-slate-600 dark:text-slate-400">Projet actif</div>
-              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <div className="text-[11px] text-[var(--label-2)]">Projet actif</div>
+              <div className="text-xs font-semibold text-[var(--label)] truncate">
                 {activeProjectName}
               </div>
             </button>
 
-            <div className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              <ClipboardList className="w-4 h-4 shrink-0 mt-0.5 text-slate-500 dark:text-slate-400" />
+            <div className="flex items-start gap-2 text-xs text-[var(--label-2)] leading-relaxed">
+              <ClipboardList className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-medium text-slate-800 dark:text-slate-200">
+                <p className="font-medium text-[var(--label)]">
                   {isOnline ? 'Calculs hors connexion prêts' : 'Mode hors ligne actif'}
                 </p>
                 <p>Calculs, pompes, courbes et PDF disponibles sans réseau.</p>
@@ -309,7 +310,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={handleInstallAction}
-                className="press w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-[#0066CC] dark:text-sky-300 hover:bg-sky-100 cursor-pointer"
+                className="press w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[var(--tint)]/40 bg-cyan-500/10 text-[var(--tint)] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{installLabel}</span>
@@ -323,17 +324,17 @@ export function AppShell({
         </main>
       </div>
 
-      <footer className="no-print border-t border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 py-4 px-6 pb-[calc(49px+env(safe-area-inset-bottom)+16px)] lg:pb-4">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+      <footer className="no-print border-t border-[var(--separator)] bg-[var(--surface)] py-4 px-6 pb-[calc(49px+env(safe-area-inset-bottom)+16px)] lg:pb-4">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--label-2)]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-slate-800 dark:text-slate-100">FLUIDLAB</span>
+            <span className="font-semibold text-[var(--label)]">FLUIDLAB</span>
             <span>Logiciel scientifique de mécanique des fluides et machines hydrauliques</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span>Responsable projet : Bienvenu Kalenga</span>
             <a
               href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
-              className="inline-flex items-center gap-1.5 font-medium text-[#0066CC] dark:text-sky-400 hover:underline"
+              className="press inline-flex items-center gap-1.5 font-medium text-[var(--tint)] hover:underline"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>bienvenukalenga07@gmail.com</span>
@@ -342,7 +343,7 @@ export function AppShell({
         </div>
       </footer>
 
-      {/* Mobile Bottom TabBar + MoreSheet */}
+      {/* Surface 2/2 with backdrop-filter: Mobile Bottom TabBar + MoreSheet */}
       <TabBar
         activeSection={activeSection}
         moreOpen={moreSheetOpen}
@@ -383,12 +384,12 @@ export function AppShell({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 text-sm shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-5 space-y-4 text-sm shadow-2xl"
           >
-            <h3 id="ios-install-guide-title" className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 id="ios-install-guide-title" className="text-base font-semibold text-[var(--label)]">
               Installer FLUIDLAB sur iPhone / iPad
             </h3>
-            <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+            <p className="text-[var(--label-2)] leading-relaxed">
               1. Touchez le bouton <strong>Partager</strong> dans Safari.
               <br />
               2. Sélectionnez <strong>Sur l’écran d’accueil</strong> pour accéder aux calculateurs hors ligne et préserver vos données locales.
@@ -396,7 +397,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setShowIosGuide(false)}
-              className="press w-full min-h-[44px] py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-medium cursor-pointer"
+              className="press w-full min-h-[44px] py-2.5 rounded-xl bg-[var(--label)] text-[var(--bg)] font-medium cursor-pointer"
             >
               Fermer
             </button>

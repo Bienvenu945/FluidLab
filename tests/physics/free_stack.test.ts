@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { getTutorStatusPayload, processTutorRequest } from '../../api/_tutorCore';
 import { BibliographicSource } from '../../src/core/models';
 import { normalizeLatexForDisplay } from '../../src/components/scientific/MathFormula';
 import { fitPolynomial } from '../../src/physics/calculations/pumps';
@@ -123,11 +122,11 @@ describe('Local RAG documentary search engine (offline)', () => {
         },
         warnings: ['Rugosité supposée acier neuf (0,045 mm).'],
       },
-      reasonLabel: 'Quota gratuit épuisé',
+      reasonLabel: 'Base documentaire locale',
     });
 
     expect(res.answer).toContain('4.182 m');
-    expect(res.answer).toContain('Quota gratuit épuisé');
+    expect(res.answer).toContain('Base documentaire locale');
     expect(res.answer).toContain('Rugosité supposée acier neuf');
     expect(res.answer).toContain('$$');
     expect(res.hits.length).toBeGreaterThan(0);
@@ -174,40 +173,6 @@ describe('Offline PDF export text sanitizer & IndexedDB state hydration', () => 
     expect(hydrated?.settings.theme).toBe('dark');
     expect(hydrated?.settings.decimals).toBe(4);
     expect(hydrated?.projects[0].name).toBe(validProj.name);
-  });
-});
-
-describe('Vercel/Express shared Gemini tutor handler', () => {
-  it('validates empty or oversized prompts with 400 and exposes quota status safely', async () => {
-    const emptyRes = await processTutorRequest({ body: { question: '   ' }, clientIp: '127.0.0.1' });
-    expect(emptyRes.statusCode).toBe(400);
-
-    const hugeRes = await processTutorRequest({
-      body: { question: 'a'.repeat(2005) },
-      clientIp: '127.0.0.1',
-    });
-    expect(hugeRes.statusCode).toBe(400);
-
-    const status = getTutorStatusPayload();
-    expect(typeof status.dailyLimit).toBe('number');
-    expect(typeof status.dailyRemaining).toBe('number');
-  });
-
-  it('returns explicit 503 when GEMINI_API_KEY is absent instead of fabricating an AI answer', async () => {
-    const prevKey = process.env.GEMINI_API_KEY;
-    delete process.env.GEMINI_API_KEY;
-    try {
-      const res = await processTutorRequest({
-        body: { question: 'Explique Colebrook-White' },
-        clientIp: '10.0.0.1',
-      });
-      expect(res.statusCode).toBe(503);
-      expect(res.payload.answer).toBeUndefined();
-    } finally {
-      if (prevKey !== undefined) {
-        process.env.GEMINI_API_KEY = prevKey;
-      }
-    }
   });
 });
 

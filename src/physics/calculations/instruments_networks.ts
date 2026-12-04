@@ -16,10 +16,10 @@ export const MODEL_PITOT: ModelMetadata = {
   formulaLatex: 'v = C_p \\sqrt{\\frac{2\\,\\Delta p}{\\rho}}',
   assumptions: [
     'Écoulement incompressible et stationnaire le long de la ligne de courant d’arrêt.',
-    'Pour un gaz, validité limitée à Ma < 0,3 (au-delà, corrections de compressibilité isentropiques requises).',
+    'Pour un gaz, validité limitée à $Ma < 0{,}3$ (au-delà, corrections de compressibilité isentropiques requises).',
     'Axe de la sonde aligné parallèlement au vecteur vitesse local.',
   ],
-  validityDomain: 'Δp >= 0, ρ > 0, 0,8 ≤ Cp ≤ 1,05.',
+  validityDomain: '$\\Delta p \\ge 0$, $\\rho > 0$, $0{,}8 \\le C_p \\le 1{,}05$.',
   references: [
     'ISO 3966 — Mesurage du débit des fluides dans les conduites fermées : Méthode d’exploration du champ des vitesses au moyen de tubes de Pitot doubles',
     'Comolet, R. — Mécanique expérimentale des fluides, Tome 2',
@@ -73,20 +73,20 @@ export function calculatePitotVelocity(params: {
       toolTitle: 'Tube de Pitot / Prandtl',
       model: MODEL_PITOT,
       inputs: [
-        { id: 'deltaP', label: 'Pression dynamique Δp', symbol: '\\Delta p', value: checkDp.value!, unit: params.deltaPUnit, siValue: dp_si, siUnit: 'Pa' },
+        { id: 'deltaP', label: 'Pression dynamique $\\Delta p$', symbol: '\\Delta p', value: checkDp.value!, unit: params.deltaPUnit, siValue: dp_si, siUnit: 'Pa' },
         { id: 'density', label: 'Masse volumique', symbol: '\\rho', value: checkRho.value!, unit: params.densityUnit, siValue: rho_si, siUnit: 'kg/m³' },
         { id: 'cp', label: 'Coefficient d’étalonnage', symbol: 'C_p', value: cp, unit: '-', siValue: cp, siUnit: '-' },
       ],
       steps: [
         {
           title: 'Conversion en unités SI',
-          resultText: `Δp = ${formatScientific(dp_si)} Pa ; ρ = ${formatScientific(rho_si)} kg/m³`,
+          resultText: `$\\Delta p = ${formatScientific(dp_si)}\\text{ Pa}$ ; $\\rho = ${formatScientific(rho_si)}\\text{ kg/m}^3$`,
         },
         {
           title: 'Calcul de la vitesse locale',
           formulaLatex: 'v = C_p \\sqrt{\\frac{2\\Delta p}{\\rho}}',
           substitution: `v = ${cp} \\sqrt{\\frac{2 \\times ${formatScientific(dp_si)}}{${formatScientific(rho_si)}}}`,
-          resultText: `v = ${formatScientific(v_si)} m/s`,
+          resultText: `$v = ${formatScientific(v_si)}\\text{ m/s}$`,
         },
       ],
       primaryResult: {
@@ -115,7 +115,7 @@ export function calculatePitotVelocity(params: {
           siUnit: 'm',
         },
       ],
-      interpretation: `Pour une pression différentielle de ${formatScientific(dp_si)} Pa dans un fluide de masse volumique ${formatScientific(rho_si)} kg/m³, la vitesse locale au point de mesure vaut ${formatScientific(v_out)} ${outUnit}.`,
+      interpretation: `Pour une pression différentielle de $${formatScientific(dp_si)}\\text{ Pa}$ dans un fluide de masse volumique $${formatScientific(rho_si)}\\text{ kg/m}^3$, la vitesse locale au point de mesure vaut $${formatScientific(v_out)}\\text{ ${outUnit}}$.`,
       warnings,
       timestamp: new Date().toISOString(),
     },
@@ -133,10 +133,10 @@ export const MODEL_ORIFICE: ModelMetadata = {
     'Q = C_d \\frac{A_2}{\\sqrt{1 - \\beta^4}} \\sqrt{\\frac{2\\,\\Delta p}{\\rho}}, \\quad \\beta = \\frac{d}{D}',
   assumptions: [
     'Fluide incompressible et écoulement permanent en charge.',
-    'Coefficient de décharge Cd saisi par l’utilisateur (ordre de grandeur usuel ≈ 0,60–0,62 pour prises aux brides/D et D/2 en régime turbulent élevé, ou Reader-Harris/Gallagher ISO 5167-2).',
+    'Coefficient de décharge $C_d$ saisi par l’utilisateur (ordre de grandeur usuel $\\approx 0{,}60\\text{–}0{,}62$ pour prises aux brides/$D$ et $D/2$ en régime turbulent élevé, ou Reader-Harris/Gallagher ISO 5167-2).',
     'Longueurs droites amont et aval suffisantes pour un profil de vitesse établi.',
   ],
-  validityDomain: '0 < d < D, 0,20 ≤ β ≤ 0,75 recommandé (ISO 5167-2), Δp ≥ 0, Cd > 0.',
+  validityDomain: '$0 < d < D$, $0{,}20 \\le \\beta \\le 0{,}75$ recommandé (ISO 5167-2), $\\Delta p \\ge 0$, $C_d > 0$.',
   references: [
     'ISO 5167-2 — Mesure de débit des fluides au moyen d’appareils déprimogènes : Diaphragmes',
     'Çengel & Cimbala — Mécanique des fluides, chap. 8 (Mesure de débit)',
@@ -199,7 +199,7 @@ export function calculateOrificeFlow(params: {
   const warnings: string[] = [];
   if (beta < 0.2 || beta > 0.75) {
     warnings.push(
-      `Rapport des diamètres β = ${beta.toFixed(3)} hors plage usuelle ISO 5167-2 [0,20 ; 0,75] : Cd peut s’écarter significativement de la valeur saisie.`
+      `Rapport des diamètres $\\beta = ${beta.toFixed(3)}$ hors plage usuelle ISO 5167-2 $[0{,}20\\,;\\,0{,}75]$ : $C_d$ peut s’écarter significativement de la valeur saisie.`
     );
   }
 
@@ -211,22 +211,22 @@ export function calculateOrificeFlow(params: {
       toolTitle: 'Diaphragme (plaque à orifice)',
       model: MODEL_ORIFICE,
       inputs: [
-        { id: 'pipeDiameter', label: 'Diamètre conduite D', symbol: 'D', value: checkD.value!, unit: params.pipeDiameterUnit, siValue: D_si, siUnit: 'm' },
-        { id: 'orificeDiameter', label: 'Diamètre orifice d', symbol: 'd', value: checkd.value!, unit: params.orificeDiameterUnit, siValue: d_si, siUnit: 'm' },
-        { id: 'deltaP', label: 'Pression différentielle Δp', symbol: '\\Delta p', value: checkDp.value!, unit: params.deltaPUnit, siValue: dp_si, siUnit: 'Pa' },
-        { id: 'density', label: 'Masse volumique ρ', symbol: '\\rho', value: checkRho.value!, unit: params.densityUnit, siValue: rho_si, siUnit: 'kg/m³' },
-        { id: 'cd', label: 'Coefficient de décharge Cd', symbol: 'C_d', value: cd, unit: '-', siValue: cd, siUnit: '-' },
+        { id: 'pipeDiameter', label: 'Diamètre conduite $D$', symbol: 'D', value: checkD.value!, unit: params.pipeDiameterUnit, siValue: D_si, siUnit: 'm' },
+        { id: 'orificeDiameter', label: 'Diamètre orifice $d$', symbol: 'd', value: checkd.value!, unit: params.orificeDiameterUnit, siValue: d_si, siUnit: 'm' },
+        { id: 'deltaP', label: 'Pression différentielle $\\Delta p$', symbol: '\\Delta p', value: checkDp.value!, unit: params.deltaPUnit, siValue: dp_si, siUnit: 'Pa' },
+        { id: 'density', label: 'Masse volumique $\\rho$', symbol: '\\rho', value: checkRho.value!, unit: params.densityUnit, siValue: rho_si, siUnit: 'kg/m³' },
+        { id: 'cd', label: 'Coefficient de décharge $C_d$', symbol: 'C_d', value: cd, unit: '-', siValue: cd, siUnit: '-' },
       ],
       steps: [
         {
-          title: 'Rapport des diamètres β et section d’orifice',
+          title: 'Rapport des diamètres $\\beta$ et section d’orifice',
           formulaLatex: '\\beta = \\frac{d}{D}, \\quad A_2 = \\frac{\\pi d^2}{4}',
-          resultText: `β = ${beta.toFixed(4)} ; A₂ = ${formatScientific(A2)} m²`,
+          resultText: `$\\beta = ${beta.toFixed(4)}$ ; $A_2 = ${formatScientific(A2)}\\text{ m}^2$`,
         },
         {
           title: 'Calcul du débit volumique',
           formulaLatex: 'Q = C_d \\frac{A_2}{\\sqrt{1 - \\beta^4}} \\sqrt{\\frac{2\\Delta p}{\\rho}}',
-          resultText: `Q = ${formatScientific(Q_si)} m³/s`,
+          resultText: `$Q = ${formatScientific(Q_si)}\\text{ m}^3/\\text{s}$`,
         },
       ],
       primaryResult: {
@@ -236,13 +236,13 @@ export function calculateOrificeFlow(params: {
         unit: outUnit,
         siValue: Q_si,
         siUnit: 'm³/s',
-        categoryLabel: `β = ${beta.toFixed(3)}`,
+        categoryLabel: `$\\beta = ${beta.toFixed(3)}$`,
       },
       secondaryResults: [
         { label: 'Débit massique', symbol: '\\dot{m}', value: rho_si * Q_si, unit: 'kg/s', siValue: rho_si * Q_si, siUnit: 'kg/s' },
-        { label: 'Perte de charge permanente estimée', symbol: '\\Delta p_{perm}', value: permLossPa / 1000, unit: 'kPa', siValue: permLossPa, siUnit: 'Pa', note: `Environ ${(permLossRatio * 100).toFixed(0)} % de Δp (nettement plus élevée qu’un Venturi).` },
+        { label: 'Perte de charge permanente estimée', symbol: '\\Delta p_{\\text{perm}}', value: permLossPa / 1000, unit: 'kPa', siValue: permLossPa, siUnit: 'Pa', note: `Environ ${(permLossRatio * 100).toFixed(0)} % de $\\Delta p$ (nettement plus élevée qu’un Venturi).` },
       ],
-      interpretation: `Pour un diaphragme de rapport β = ${beta.toFixed(3)} et Δp = ${formatScientific(dp_si)} Pa, le débit vaut ${formatScientific(Q_out)} ${outUnit}, avec une perte de pression irréversible estimée à ${formatScientific(permLossPa / 1000)} kPa.`,
+      interpretation: `Pour un diaphragme de rapport $\\beta = ${beta.toFixed(3)}$ et $\\Delta p = ${formatScientific(dp_si)}\\text{ Pa}$, le débit vaut $${formatScientific(Q_out)}\\text{ ${outUnit}}$, avec une perte de pression irréversible estimée à $${formatScientific(permLossPa / 1000)}\\text{ kPa}$.`,
       warnings,
       timestamp: new Date().toISOString(),
     },
@@ -260,11 +260,11 @@ export const MODEL_PARALLEL_PIPES: ModelMetadata = {
     'Q_{tot} = Q_1 + Q_2, \\quad \\Delta H_1(Q_1) = \\Delta H_2(Q_2)',
   assumptions: [
     'Nœuds amont et aval communs aux deux branches.',
-    'Fluide newtonien incompressible à propriétés constantes (ρ, μ).',
-    'Pertes de charge calculées dans chaque branche par Darcy-Weisbach + Colebrook-White + singularités.',
+    'Fluide newtonien incompressible à propriétés constantes ($\\rho$, $\\mu$).',
+    'Pertes de charge calculées dans chaque branche par Darcy–Weisbach + Colebrook–White + singularités.',
   ],
-  validityDomain: 'Q_tot >= 0, D₁, D₂ > 0, L₁, L₂ >= 0.',
-  numericalMethod: 'Résolution par dichotomie sur Q₁ ∈ [0, Q_tot] (60 itérations, tolérance < 10⁻⁹ m³/s).',
+  validityDomain: '$Q_{\\text{tot}} \\ge 0$, $D_1, D_2 > 0$, $L_1, L_2 \\ge 0$.',
+  numericalMethod: 'Résolution par dichotomie sur $Q_1 \\in [0, Q_{\\text{tot}}]$ (60 itérations, tolérance $< 10^{-9}\\text{ m}^3/\\text{s}$).',
   references: [
     'Çengel & Cimbala — Mécanique des fluides, chap. 8 (Réseaux de conduites)',
     'White, F. M. — Fluid Mechanics, chap. 6 (Pipe Flow Networks)',
@@ -376,13 +376,13 @@ export function calculateParallelPipes(params: {
       ],
       steps: [
         {
-          title: 'Équilibre des pertes de charge ΔH₁(Q₁) = ΔH₂(Q_tot - Q₁)',
-          formulaLatex: '\\Delta H_1(Q_1) = \\Delta H_2(Q_2) \\quad \\text{et} \\quad Q_1 + Q_2 = Q_{tot}',
-          resultText: `Q₁ = ${formatScientific(Q1_out)} ${outUnit} (${frac1.toFixed(1)} %) ; Q₂ = ${formatScientific(Q2_out)} ${outUnit}`,
+          title: 'Équilibre des pertes de charge $\\Delta H_1(Q_1) = \\Delta H_2(Q_{\\text{tot}} - Q_1)$',
+          formulaLatex: '\\Delta H_1(Q_1) = \\Delta H_2(Q_2) \\quad \\text{et} \\quad Q_1 + Q_2 = Q_{\\text{tot}}',
+          resultText: `$Q_1 = ${formatScientific(Q1_out)}\\text{ ${outUnit}}$ (${frac1.toFixed(1)} %) ; $Q_2 = ${formatScientific(Q2_out)}\\text{ ${outUnit}}$`,
         },
         {
           title: 'Vérification de la perte de charge commune entre nœuds',
-          resultText: `ΔH₁ = ${formatScientific(b1.dh)} m ; ΔH₂ = ${formatScientific(b2.dh)} m`,
+          resultText: `$\\Delta H_1 = ${formatScientific(b1.dh)}\\text{ m}$ ; $\\Delta H_2 = ${formatScientific(b2.dh)}\\text{ m}$`,
         },
       ],
       primaryResult: {
@@ -392,15 +392,15 @@ export function calculateParallelPipes(params: {
         unit: outUnit,
         siValue: Q1_si,
         siUnit: 'm³/s',
-        categoryLabel: `${frac1.toFixed(1)} % de Q_tot · ΔH = ${formatScientific(b1.dh)} m`,
+        categoryLabel: `${frac1.toFixed(1)} % de $Q_{\\text{tot}}$ · $\\Delta H = ${formatScientific(b1.dh)}\\text{ m}$`,
       },
       secondaryResults: [
         { label: 'Débit dans la branche 2', symbol: 'Q_2', value: Q2_out, unit: outUnit, siValue: Q2_si, siUnit: 'm³/s' },
         { label: 'Perte de charge commune', symbol: '\\Delta H', value: b1.dh, unit: 'm', siValue: b1.dh, siUnit: 'm' },
-        { label: 'Vitesse branche 1 / branche 2', symbol: 'v_1 / v_2', value: b1.v, unit: 'm/s', siValue: b1.v, siUnit: 'm/s', note: `v₂ = ${formatScientific(b2.v)} m/s` },
-        { label: 'Reynolds branche 1 / branche 2', symbol: 'Re_1', value: b1.re, unit: '-', siValue: b1.re, siUnit: '-', note: `Re₂ = ${formatScientific(b2.re, 0)}` },
+        { label: 'Vitesse branche 1 / branche 2', symbol: 'v_1 / v_2', value: b1.v, unit: 'm/s', siValue: b1.v, siUnit: 'm/s', note: `$v_2 = ${formatScientific(b2.v)}\\text{ m/s}$` },
+        { label: 'Reynolds branche 1 / branche 2', symbol: 'Re_1', value: b1.re, unit: '-', siValue: b1.re, siUnit: '-', note: `$Re_2 = ${formatScientific(b2.re, 0)}$` },
       ],
-      interpretation: `Le débit total de ${formatScientific(checkQ.value!)} ${outUnit} se répartit en Q₁ = ${formatScientific(Q1_out)} ${outUnit} (${frac1.toFixed(1)} %) et Q₂ = ${formatScientific(Q2_out)} ${outUnit} sous une perte de charge commune de ${formatScientific(b1.dh)} m.`,
+      interpretation: `Le débit total de $${formatScientific(checkQ.value!)}\\text{ ${outUnit}}$ se répartit en $Q_1 = ${formatScientific(Q1_out)}\\text{ ${outUnit}}$ (${frac1.toFixed(1)} %) et $Q_2 = ${formatScientific(Q2_out)}\\text{ ${outUnit}}$ sous une perte de charge commune de $${formatScientific(b1.dh)}\\text{ m}$.`,
       warnings: [],
       timestamp: new Date().toISOString(),
     },
@@ -415,13 +415,13 @@ export const MODEL_NPSHA: ModelMetadata = {
   name: 'NPSH disponible (Net Positive Suction Head) et cavitation',
   version: '1.0.0',
   formulaLatex:
-    'NPSH_a = \\frac{p_{atm} + p_{rel,asp} - p_v(T)}{\\rho g} + z_{asp} - h_{f,asp}',
+    '\\mathrm{NPSH}_a = \\frac{p_{\\text{atm}} + p_{\\text{rel,asp}} - p_v(T)}{\\rho g} + z_{\\text{asp}} - h_{f,\\text{asp}}',
   assumptions: [
-    'z_asp > 0 si la pompe est en charge (réservoir au-dessus de l’axe de pompe), z_asp < 0 si elle est en aspiration.',
-    'h_f,asp ≥ 0 regroupe les pertes de charge régulières et singulières sur la ligne d’aspiration.',
-    'La marge de sécurité minimale usuelle est NPSHa ≥ NPSHr + 0,5 m.',
+    '$z_{\\text{asp}} > 0$ si la pompe est en charge (réservoir au-dessus de l’axe de pompe), $z_{\\text{asp}} < 0$ si elle est en aspiration.',
+    '$h_{f,\\text{asp}} \\ge 0$ regroupe les pertes de charge régulières et singulières sur la ligne d’aspiration.',
+    'La marge de sécurité minimale usuelle est $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$.',
   ],
-  validityDomain: 'ρ > 0, p_v ≥ 0, h_f,asp ≥ 0.',
+  validityDomain: '$\\rho > 0$, $p_v \\ge 0$, $h_{f,\\text{asp}} \\ge 0$.',
   references: [
     'ISO 9906 — Pompes rotodynamiques : Essais de fonctionnement hydraulique',
     'Karassik, I. J. — Pump Handbook',
@@ -475,17 +475,17 @@ export function calculateNpshaTool(params: {
     if (cReq.value !== undefined) {
       marginM = npsha - cReq.value;
       if (marginM < 0) {
-        categoryLabel = 'Cavitation certaine (NPSHa < NPSHr)';
-        warnings.push('NPSHa inférieur au NPSHr constructeur : cavitation immédiate, chute de hauteur et érosion de roue.');
+        categoryLabel = 'Cavitation certaine ($\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$)';
+        warnings.push('$\\mathrm{NPSH}_a$ inférieur au $\\mathrm{NPSH}_r$ constructeur : cavitation immédiate, chute de hauteur et érosion de roue.');
       } else if (marginM < 0.5) {
-        categoryLabel = 'Marge insuffisante (< 0,5 m)';
-        warnings.push('Marge de cavitation inférieure à 0,5 m : augmentez la charge à l’aspiration ou réduisez les pertes h_f,asp.');
+        categoryLabel = 'Marge insuffisante ($< 0{,}5\\text{ m}$)';
+        warnings.push('Marge de cavitation inférieure à $0{,}5\\text{ m}$ : augmentez la charge à l’aspiration ou réduisez les pertes $h_{f,\\text{asp}}$.');
       } else {
-        categoryLabel = `Marge satisfaisante (+${formatScientific(marginM, 2)} m)`;
+        categoryLabel = `Marge satisfaisante ($+${formatScientific(marginM, 2)}\\text{ m}$)`;
       }
     }
   } else if (npsha < 1) {
-    warnings.push('NPSHa très faible (< 1 m) : risque élevé de cavitation selon le NPSHr réel de la pompe.');
+    warnings.push('$\\mathrm{NPSH}_a$ très faible ($< 1\\text{ m}$) : risque élevé de cavitation selon le $\\mathrm{NPSH}_r$ réel de la pompe.');
   }
 
   return {
@@ -496,28 +496,28 @@ export function calculateNpshaTool(params: {
       toolTitle: 'NPSH disponible & Cavitation',
       model: MODEL_NPSHA,
       inputs: [
-        { id: 'pAtm', label: 'Pression atmosphérique', symbol: 'p_{atm}', value: cPatm.value!, unit: params.pAtmUnit, siValue: pAtmSi, siUnit: 'Pa' },
-        { id: 'pTankRel', label: 'Pression relative cuve', symbol: 'p_{rel}', value: cPtank.value!, unit: params.pTankRelUnit, siValue: pRelSi, siUnit: 'Pa' },
-        { id: 'pVapor', label: 'Pression de vapeur p_v', symbol: 'p_v', value: cPv.value!, unit: params.pVaporUnit, siValue: pvSi, siUnit: 'Pa' },
+        { id: 'pAtm', label: 'Pression atmosphérique', symbol: 'p_{\\text{atm}}', value: cPatm.value!, unit: params.pAtmUnit, siValue: pAtmSi, siUnit: 'Pa' },
+        { id: 'pTankRel', label: 'Pression relative cuve', symbol: 'p_{\\text{rel}}', value: cPtank.value!, unit: params.pTankRelUnit, siValue: pRelSi, siUnit: 'Pa' },
+        { id: 'pVapor', label: 'Pression de vapeur $p_v$', symbol: 'p_v', value: cPv.value!, unit: params.pVaporUnit, siValue: pvSi, siUnit: 'Pa' },
         { id: 'density', label: 'Masse volumique', symbol: '\\rho', value: cRho.value!, unit: params.densityUnit, siValue: rhoSi, siUnit: 'kg/m³' },
-        { id: 'zSuction', label: 'Cote aspiration z_asp', symbol: 'z_{asp}', value: cZ.value!, unit: params.zSuctionUnit, siValue: zSi, siUnit: 'm' },
-        { id: 'hfSuction', label: 'Pertes aspiration h_f,asp', symbol: 'h_{f,asp}', value: cHf.value!, unit: params.hfSuctionUnit, siValue: hfSi, siUnit: 'm' },
+        { id: 'zSuction', label: 'Cote aspiration $z_{\\text{asp}}$', symbol: 'z_{\\text{asp}}', value: cZ.value!, unit: params.zSuctionUnit, siValue: zSi, siUnit: 'm' },
+        { id: 'hfSuction', label: 'Pertes aspiration $h_{f,\\text{asp}}$', symbol: 'h_{f,\\text{asp}}', value: cHf.value!, unit: params.hfSuctionUnit, siValue: hfSi, siUnit: 'm' },
       ],
       steps: [
         {
           title: 'Hauteur de pression nette au-dessus de la pression de vapeur',
-          formulaLatex: 'h_{net} = \\frac{p_{atm} + p_{rel} - p_v}{\\rho g}',
-          resultText: `h_net = ${formatScientific((pAtmSi + pRelSi - pvSi) / (rhoSi * g))} m`,
+          formulaLatex: 'h_{\\text{net}} = \\frac{p_{\\text{atm}} + p_{\\text{rel}} - p_v}{\\rho g}',
+          resultText: `$h_{\\text{net}} = ${formatScientific((pAtmSi + pRelSi - pvSi) / (rhoSi * g))}\\text{ m}$`,
         },
         {
-          title: 'Calcul du NPSH disponible',
-          formulaLatex: 'NPSH_a = h_{net} + z_{asp} - h_{f,asp}',
-          resultText: `NPSHa = ${formatScientific(npsha)} m`,
+          title: 'Calcul du $\\mathrm{NPSH}_a$ disponible',
+          formulaLatex: '\\mathrm{NPSH}_a = h_{\\text{net}} + z_{\\text{asp}} - h_{f,\\text{asp}}',
+          resultText: `$\\mathrm{NPSH}_a = ${formatScientific(npsha)}\\text{ m}$`,
         },
       ],
       primaryResult: {
         label: 'NPSH disponible',
-        symbol: 'NPSH_a',
+        symbol: '\\mathrm{NPSH}_a',
         value: npsha,
         unit: 'm',
         siValue: npsha,
@@ -525,9 +525,9 @@ export function calculateNpshaTool(params: {
         categoryLabel,
       },
       secondaryResults: marginM !== null
-        ? [{ label: 'Marge de cavitation (NPSHa - NPSHr)', symbol: '\\Delta NPSH', value: marginM, unit: 'm', siValue: marginM, siUnit: 'm' }]
+        ? [{ label: 'Marge de cavitation ($\\mathrm{NPSH}_a - \\mathrm{NPSH}_r$)', symbol: '\\Delta \\mathrm{NPSH}', value: marginM, unit: 'm', siValue: marginM, siUnit: 'm' }]
         : [],
-      interpretation: `Le NPSH disponible à la bride d’aspiration vaut ${formatScientific(npsha)} m. ${marginM !== null ? `Comparé au NPSHr fourni, la marge nette est de ${formatScientific(marginM)} m.` : 'Comparez cette valeur au NPSHr(Q) constructeur au débit de fonctionnement.'}`,
+      interpretation: `Le $\\mathrm{NPSH}_a$ disponible à la bride d’aspiration vaut $${formatScientific(npsha)}\\text{ m}$. ${marginM !== null ? `Comparé au $\\mathrm{NPSH}_r$ fourni, la marge nette est de $${formatScientific(marginM)}\\text{ m}$.` : 'Comparez cette valeur au $\\mathrm{NPSH}_r(Q)$ constructeur au débit de fonctionnement.'}`,
       warnings,
       timestamp: new Date().toISOString(),
     },

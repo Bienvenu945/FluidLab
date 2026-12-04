@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Calculator,
+  ChevronRight,
   Database,
   FileSpreadsheet,
   FolderKanban,
@@ -14,6 +15,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { BIBLIOGRAPHIC_REGISTRY } from '../../data/formulas/libraryData';
 import { EXERCISES_BANK } from '../../data/exercises/exercisesData';
 import { calculateHeadLoss } from '../../physics/calculations/engine';
@@ -26,7 +28,7 @@ import {
 } from '../../services/rag/localRag';
 import { FluidLabState, getActiveProject } from '../../services/storage/localStore';
 import { NavSectionId } from '../../components/layout/AppShell';
-import { MathFormula } from '../../components/scientific/MathFormula';
+import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 
 interface DashboardViewProps {
   state: FluidLabState;
@@ -47,7 +49,7 @@ const QUICK_CALCULATORS: Array<{
     id: 'head_loss',
     title: 'Pertes de charge (Colebrook)',
     equationLatex: 'h_f = f\\,\\frac{L}{D}\\,\\frac{v^{2}}{2g}',
-    description: 'Régime laminaire/turbulent, singularités ΣK et Δp.',
+    description: 'Régime laminaire/turbulent, singularités $\\sum K$ et $\\Delta p$.',
   },
   {
     id: 'parallel_pipes',
@@ -81,6 +83,19 @@ const QUICK_CALCULATORS: Array<{
   },
 ];
 
+const STREAM_PARTICLES = [
+  { id: 'p1', laneY: 20, radialFactor: 1.28, phase: 0, waveAmp: 4.5, radius: 2.3 },
+  { id: 'p2', laneY: 20, radialFactor: 1.28, phase: 0.5, waveAmp: -4, radius: 2.1 },
+  { id: 'p3', laneY: 34, radialFactor: 0.9, phase: 0.12, waveAmp: 5.5, radius: 2.8 },
+  { id: 'p4', laneY: 34, radialFactor: 0.9, phase: 0.45, waveAmp: -5, radius: 2.6 },
+  { id: 'p5', laneY: 34, radialFactor: 0.9, phase: 0.78, waveAmp: 4.5, radius: 2.7 },
+  { id: 'p6', laneY: 48, radialFactor: 0.9, phase: 0.25, waveAmp: -5.5, radius: 2.8 },
+  { id: 'p7', laneY: 48, radialFactor: 0.9, phase: 0.6, waveAmp: 5, radius: 2.6 },
+  { id: 'p8', laneY: 48, radialFactor: 0.9, phase: 0.9, waveAmp: -4, radius: 2.7 },
+  { id: 'p9', laneY: 62, radialFactor: 1.28, phase: 0.3, waveAmp: 4, radius: 2.2 },
+  { id: 'p10', laneY: 62, radialFactor: 1.28, phase: 0.72, waveAmp: -4.5, radius: 2.3 },
+];
+
 export function DashboardView({
   state,
   onNavigate,
@@ -91,8 +106,8 @@ export function DashboardView({
 }: DashboardViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showAbout, setShowAbout] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
-  // Live Hydraulic Micro-Simulator state
   const [simFluidId, setSimFluidId] = useState('water_20');
   const [simRoughnessId, setSimRoughnessId] = useState('steel_new');
   const [simDiameterMm, setSimDiameterMm] = useState(100);
@@ -137,8 +152,9 @@ export function DashboardView({
     const vVal = (simFlowLs / 1000) / ((Math.PI * Math.pow(simDiameterMm / 1000, 2)) / 4);
     const hfPer100m = res.data.primaryResult.value;
     const regime = reVal < 2300 ? 'Laminaire' : reVal < 4000 ? 'Transition' : 'Turbulent';
-    const speedClass = vVal < 0.9 ? 'flow-slow' : vVal < 2.4 ? 'flow-med' : 'flow-fast';
-    return { fVal, reVal, vVal, hfPer100m, regime, speedClass };
+    // Base transit duration across the 360px conduit inversely tracks physical velocity v
+    const baseDurationSec = Math.max(0.45, Math.min(4.8, 2.2 / Math.max(vVal, 0.25)));
+    return { fVal, reVal, vVal, hfPer100m, regime, baseDurationSec };
   }, [simFluid, simRoughness, simDiameterMm, simFlowLs, state.settings.gravity]);
 
   const searchResults = useMemo(() => {
@@ -163,223 +179,382 @@ export function DashboardView({
 
   return (
     <div className="space-y-8">
-      {/* Steel-Blue Interactive Home Cockpit (Balanced 2-Column Hero) */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-8 space-y-6 shadow-xs">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Engineering Entry & Unified Search */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-medium text-[#0066CC] dark:text-sky-400">
-                Laboratoire numérique · {activeProject.name}
-              </div>
-              <div className="flex items-center gap-2">
-                {onOpenCommandPalette && (
-                  <button
-                    type="button"
-                    onClick={onOpenCommandPalette}
-                    className="press inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-sky-400 text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Search className="w-3.5 h-3.5 text-[#0066CC] dark:text-sky-400" />
-                    <span>Palette</span>
-                    <kbd className="hidden md:inline font-mono text-[10px] text-slate-500 dark:text-slate-400">Ctrl+K</kbd>
-                  </button>
-                )}
+      {/* Editorial Hero Header */}
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[14px] font-medium text-[var(--tint)]">
+            Laboratoire · {activeProject.name}
+          </div>
+          <div className="flex items-center gap-2">
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Search className="w-4 h-4 text-[var(--tint)]" />
+                <span>Palette</span>
+                <kbd className="hidden md:inline font-mono text-[12px] text-[var(--label-2)]">Ctrl+K</kbd>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowAbout(true)}
+              className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Info className="w-4 h-4 text-[var(--tint)]" />
+              <span>À propos</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight leading-[1.08] text-[var(--label)]">
+            Aujourd’hui dans FLUIDLAB
+          </h1>
+          <p className="text-[17px] text-[var(--label-2)] leading-snug max-w-2xl">
+            Dimensionnez vos conduites, équilibrez vos réseaux Hardy–Cross, analysez vos pompes et générez vos notes de calcul SI hors ligne.
+          </p>
+        </div>
+
+        {/* Unified RAG Search + Quick Module Triggers */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-1">
+          <div className="lg:col-span-6 relative">
+            <label htmlFor="global-search" className="sr-only">
+              Rechercher dans la base documentaire locale et le projet actif
+            </label>
+            <Search className="w-4 h-4 text-[var(--label-2)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="global-search"
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Rechercher : cavitation, Moody, Hardy-Cross…"
+              className="w-full min-h-[44px] pl-10 pr-4 text-[17px] sm:text-[15px] rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] placeholder:text-[var(--label-2)] focus:outline-none focus:border-[var(--tint)]"
+            />
+          </div>
+
+          <div className="lg:col-span-6 flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 lg:justify-end">
+            <button
+              type="button"
+              onClick={() => onOpenCalculatorTool('head_loss')}
+              className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Calculator className="w-4 h-4" />
+              <span>Calculateur SI</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('networks')}
+              className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Network className="w-4 h-4 text-[var(--tint)]" />
+              <span>Réseaux</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLabExperiment('pipe_flow')}
+              className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Activity className="w-4 h-4 text-[var(--tint)]" />
+              <span>Banc 1D</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('pumps')}
+              className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Gauge className="w-4 h-4 text-[var(--tint)]" />
+              <span>Pompes</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Live Unified Local RAG Search Results */}
+      {searchResults && (
+        <section className="space-y-2.5" aria-label="Résultats de recherche">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[15px] font-semibold text-[var(--label)]">
+              Résultats pour « {searchQuery} »
+            </h2>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="press min-h-[44px] px-2 text-[14px] font-medium text-[var(--tint)] cursor-pointer"
+            >
+              Effacer
+            </button>
+          </div>
+
+          {searchResults.ragHits.length === 0 && searchResults.exercises.length === 0 ? (
+            <div className="group-list p-4 text-[15px] text-[var(--label-2)]">
+              Aucun passage, fluide ou donnée de projet ne correspond à cette recherche.
+            </div>
+          ) : (
+            <div className="group-list">
+              {searchResults.ragHits.map((hit) => (
                 <button
+                  key={hit.id}
                   type="button"
-                  onClick={() => setShowAbout(true)}
-                  className="press inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-sky-400 text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => {
+                    if (hit.entryId) onOpenLibraryEntry(hit.entryId);
+                    else if (hit.opensPumpModule) onNavigate('pumps');
+                    else if (hit.calculatorTool) onOpenCalculatorTool(hit.calculatorTool);
+                    else onNavigate('library');
+                  }}
+                  className="group-row press w-full text-left items-start cursor-pointer"
                 >
-                  <Info className="w-3.5 h-3.5 text-[#0066CC] dark:text-sky-400" />
-                  <span>À propos</span>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 text-[13px] text-[var(--label-2)]">
+                      <span className="truncate">{hit.subtitle}</span>
+                      <span className="font-mono tabular-nums text-[var(--water)] font-semibold shrink-0">
+                        {hit.score} %
+                      </span>
+                    </div>
+                    <div className="text-[15px] font-semibold text-[var(--label)]">
+                      {hit.title}
+                    </div>
+                    <p className="text-[14px] text-[var(--label-2)] line-clamp-2">
+                      <MathText text={hit.excerpt} />
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[var(--label-2)] shrink-0 mt-1" />
                 </button>
+              ))}
+              {searchResults.exercises.map((ex) => (
+                <button
+                  key={ex.id}
+                  type="button"
+                  onClick={() => onNavigate('exercises')}
+                  className="group-row press w-full text-left items-start cursor-pointer"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="text-[13px] text-[var(--label-2)]">
+                      Exercice · {ex.difficulty}
+                    </div>
+                    <div className="text-[15px] font-semibold text-[var(--label)]">
+                      {ex.title}
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[var(--label-2)] shrink-0 mt-1" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Signature Animated Instrument: "Débit vivant" */}
+      {liveSim && (
+        <section
+          aria-label="Débit vivant — Simulateur hydraulique en direct"
+          className="bg-[var(--surface)] border border-[var(--separator)] rounded-[16px] overflow-hidden"
+        >
+          {/* Top Hero Readout + Live Telemetry */}
+          <div className="p-5 sm:p-6 border-b border-[var(--separator)] flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--label-2)]">
+                <span className="w-2 h-2 rounded-full bg-[var(--water)]" aria-hidden="true" />
+                <span>Débit vivant · Darcy–Weisbach &amp; Colebrook–White (100 m)</span>
+              </div>
+              <div className="flex items-baseline gap-3 flex-wrap pt-1">
+                <span className="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-[var(--water)]">
+                  {fmt(liveSim.vVal, 2)}
+                </span>
+                <span className="text-xl font-mono text-[var(--label-2)]">m/s</span>
+                <span className="text-[15px] font-medium text-[var(--label)]">
+                  · Régime {liveSim.regime.toLowerCase()}
+                </span>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Aujourd’hui dans FLUIDLAB
-              </h1>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                Dimensionnez vos conduites, équilibrez des réseaux maillés Hardy–Cross, tracez le point de fonctionnement de vos pompes et générez vos notes de calcul PDF hors ligne.
-              </p>
-            </div>
-
-            {/* Quick Resume Shortcuts */}
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => onOpenCalculatorTool('head_loss')}
-                className="press inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold rounded-lg bg-[#0066CC] hover:bg-[#0052A3] text-white whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Calculator className="w-3.5 h-3.5" />
-                <span>Calculateur SI</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('networks')}
-                className="press inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-sky-400 text-slate-800 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Network className="w-3.5 h-3.5 text-[#0066CC] dark:text-sky-400" />
-                <span>Réseaux Hardy–Cross</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenLabExperiment('pipe_flow')}
-                className="press inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-sky-400 text-slate-800 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Activity className="w-3.5 h-3.5 text-[#0066CC] dark:text-sky-400" />
-                <span>Banc 1D & Moody</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('pumps')}
-                className="press inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-sky-400 text-slate-800 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Gauge className="w-3.5 h-3.5 text-[#0066CC] dark:text-sky-400" />
-                <span>Pompes H(Q)</span>
-              </button>
-            </div>
-
-            {/* Unified RAG Search */}
-            <div className="pt-1">
-              <label htmlFor="global-search" className="sr-only">
-                Rechercher dans la base documentaire locale et le projet actif
-              </label>
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="global-search"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Recherche documentaire & projet : cavitation, Moody, Hardy-Cross…"
-                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0066CC]"
-                />
+            <div className="grid grid-cols-3 gap-4 sm:gap-6 font-mono tabular-nums shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-[var(--separator)]">
+              <div>
+                <div className="font-sans text-[12px] text-[var(--label-2)]">
+                  <MathText text={"Reynolds $Re$"} />
+                </div>
+                <div className="text-[19px] font-bold text-[var(--label)]">
+                  {Math.round(liveSim.reVal).toLocaleString('fr-FR')}
+                </div>
+              </div>
+              <div>
+                <div className="font-sans text-[12px] text-[var(--label-2)]">
+                  <MathText text={"Moody $f$"} />
+                </div>
+                <div className="text-[19px] font-bold text-[var(--label)]">
+                  {fmt(liveSim.fVal, 4)}
+                </div>
+              </div>
+              <div>
+                <div className="font-sans text-[12px] text-[var(--label-2)]">Perte 100 m</div>
+                <div className="text-[19px] font-bold text-[var(--water)]">
+                  {fmt(liveSim.hfPer100m, 2)} <span className="text-[13px] font-normal">mCE</span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Live Interactive Hydraulic Micro-Simulator with "Débit Vivant" conduit */}
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Simulateur express de conduite (100 m)
-                </h2>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Darcy–Weisbach + Colebrook–White en direct
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenLabExperiment('pipe_flow')}
-                className="press text-xs font-medium text-[#0066CC] dark:text-sky-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Banc 1D →
-              </button>
-            </div>
+          {/* Animated Motion Conduit */}
+          <div className="px-4 sm:px-6 py-5 bg-[var(--surface-2)] border-b border-[var(--separator)]">
+            <svg
+              viewBox="0 0 400 82"
+              className="w-full h-24 block"
+              role="img"
+              aria-label={`Écoulement ${liveSim.regime.toLowerCase()} à ${fmt(liveSim.vVal, 2)} mètres par seconde, Reynolds ${Math.round(liveSim.reVal)}`}
+            >
+              {/* Pipe interior & 1px wall boundaries */}
+              <rect
+                x="4"
+                y="10"
+                width="392"
+                height="62"
+                rx="10"
+                fill="var(--surface)"
+                stroke="var(--separator)"
+                strokeWidth="1.2"
+              />
+              <line x1="6" y1="12" x2="394" y2="12" stroke="var(--separator)" strokeWidth="1" />
+              <line x1="6" y1="70" x2="394" y2="70" stroke="var(--separator)" strokeWidth="1" />
 
-            {/* Live Hydraulic Flow Strip ("Débit vivant") */}
-            {liveSim && (
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
-                <div className="flex items-center justify-between text-[11px] mb-1">
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
-                    Écoulement en direct
-                  </span>
-                  <span
-                    className={`font-semibold ${
-                      liveSim.regime === 'Laminaire'
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : liveSim.regime === 'Transition'
-                          ? 'text-amber-700 dark:text-amber-400'
-                          : 'text-[#0066CC] dark:text-sky-400'
-                    }`}
-                  >
-                    Régime {liveSim.regime.toLowerCase()}
-                  </span>
-                </div>
-                <svg
-                  viewBox="0 0 320 44"
-                  className="w-full h-9 block"
-                  role="img"
-                  aria-label={`Animation du régime ${liveSim.regime} à ${fmt(liveSim.vVal, 2)} m/s`}
-                >
-                  <rect
-                    x="2"
-                    y="5"
-                    width="316"
-                    height="34"
-                    rx="8"
-                    className="fill-sky-50 dark:fill-slate-950 stroke-slate-300 dark:stroke-slate-700"
-                    strokeWidth="1.5"
+              {/* Velocity Profile Indicator (Parabolic Laminar vs Flattened Turbulent) */}
+              {liveSim.regime === 'Laminaire' ? (
+                <path
+                  d="M 18 14 Q 44 41 18 68"
+                  fill="none"
+                  stroke="var(--water)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.5"
+                />
+              ) : (
+                <path
+                  d="M 18 14 L 30 22 L 32 60 L 18 68"
+                  fill="none"
+                  stroke="var(--water)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.5"
+                />
+              )}
+
+              {/* Regime-specific Streamlines */}
+              {liveSim.regime === 'Laminaire' ? (
+                <>
+                  {[20, 34, 48, 62].map((yPos) => (
+                    <line
+                      key={yPos}
+                      x1="14"
+                      y1={yPos}
+                      x2="386"
+                      y2={yPos}
+                      stroke="var(--water)"
+                      strokeOpacity="0.24"
+                      strokeWidth="1.2"
+                      strokeDasharray="6 6"
+                    />
+                  ))}
+                </>
+              ) : (
+                <>
+                  {[20, 34, 48, 62].map((yPos, idx) => {
+                    const amp = liveSim.regime === 'Transition' ? 2.5 : 5;
+                    const sign = idx % 2 === 0 ? 1 : -1;
+                    const d = `M 14 ${yPos} Q 54 ${yPos + amp * sign} 94 ${yPos} T 174 ${yPos} T 254 ${yPos} T 334 ${yPos} L 386 ${yPos}`;
+                    return (
+                      <motion.path
+                        key={yPos}
+                        d={d}
+                        fill="none"
+                        stroke="var(--water)"
+                        strokeOpacity={liveSim.regime === 'Transition' ? 0.3 : 0.36}
+                        strokeWidth="1.3"
+                        strokeDasharray="8 6"
+                        animate={
+                          prefersReducedMotion
+                            ? undefined
+                            : { strokeDashoffset: [28, 0] }
+                        }
+                        transition={
+                          prefersReducedMotion
+                            ? undefined
+                            : {
+                                duration: Math.max(0.28, liveSim.baseDurationSec * 0.45),
+                                repeat: Infinity,
+                                ease: 'linear',
+                              }
+                        }
+                      />
+                    );
+                  })}
+                </>
+              )}
+
+              {/* Flow Particles driven by physical velocity v */}
+              {STREAM_PARTICLES.map((pt) => {
+                const isLaminar = liveSim.regime === 'Laminaire';
+                const particleDuration = isLaminar
+                  ? liveSim.baseDurationSec * pt.radialFactor
+                  : liveSim.baseDurationSec;
+                const staticX = 28 + pt.phase * 344;
+
+                if (prefersReducedMotion) {
+                  return (
+                    <circle
+                      key={pt.id}
+                      cx={staticX}
+                      cy={pt.laneY}
+                      r={pt.radius}
+                      fill="var(--water)"
+                    />
+                  );
+                }
+
+                const yKeyframes = isLaminar
+                  ? pt.laneY
+                  : [
+                      pt.laneY,
+                      pt.laneY + pt.waveAmp * (liveSim.regime === 'Transition' ? 0.45 : 1),
+                      pt.laneY - pt.waveAmp * (liveSim.regime === 'Transition' ? 0.45 : 0.85),
+                      pt.laneY,
+                    ];
+
+                return (
+                  <motion.circle
+                    key={`${pt.id}-${liveSim.regime}-${liveSim.baseDurationSec.toFixed(2)}`}
+                    r={pt.radius}
+                    fill="var(--water)"
+                    initial={{ cx: 14, cy: pt.laneY, opacity: 0 }}
+                    animate={{
+                      cx: [14, 386],
+                      cy: yKeyframes,
+                      opacity: [0, 1, 1, 0],
+                    }}
+                    transition={{
+                      duration: particleDuration,
+                      repeat: Infinity,
+                      ease: 'linear',
+                      delay: -pt.phase * particleDuration,
+                      times: [0, 0.08, 0.92, 1],
+                    }}
                   />
-                  {liveSim.regime === 'Laminaire' ? (
-                    <>
-                      <path
-                        d="M 10 14 L 310 14"
-                        fill="none"
-                        className={`stroke-emerald-600 dark:stroke-emerald-400 fluid-stream-line ${liveSim.speedClass}`}
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M 10 22 L 310 22"
-                        fill="none"
-                        className={`stroke-[#0066CC] dark:stroke-sky-400 fluid-stream-line ${liveSim.speedClass}`}
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M 10 30 L 310 30"
-                        fill="none"
-                        className={`stroke-emerald-600 dark:stroke-emerald-400 fluid-stream-line ${liveSim.speedClass}`}
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <path
-                        d="M 10 14 Q 45 9 80 14 T 150 14 T 220 14 T 290 14 L 310 14"
-                        fill="none"
-                        className={`stroke-sky-600 dark:stroke-sky-400 fluid-stream-line ${liveSim.speedClass}`}
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M 10 22 Q 45 27 80 22 T 150 22 T 220 22 T 290 22 L 310 22"
-                        fill="none"
-                        className={`${
-                          liveSim.regime === 'Transition'
-                            ? 'stroke-amber-600 dark:stroke-amber-400'
-                            : 'stroke-[#0066CC] dark:stroke-sky-300'
-                        } fluid-stream-line ${liveSim.speedClass}`}
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M 10 30 Q 45 25 80 30 T 150 30 T 220 30 T 290 30 L 310 30"
-                        fill="none"
-                        className={`stroke-sky-600 dark:stroke-sky-400 fluid-stream-line ${liveSim.speedClass}`}
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      />
-                    </>
-                  )}
-                </svg>
-              </div>
-            )}
+                );
+              })}
+            </svg>
+          </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div>
-                <label htmlFor="sim-fluid" className="block text-[11px] text-slate-600 dark:text-slate-300 mb-1">
+          {/* Interactive Conduit Controls in Grouped Rows */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--separator)]">
+            <div className="lg:col-span-6 divide-y divide-[var(--separator)]">
+              <div className="group-row">
+                <label htmlFor="sim-fluid" className="text-[15px] font-medium text-[var(--label)]">
                   Fluide
                 </label>
                 <select
                   id="sim-fluid"
                   value={simFluidId}
                   onChange={(e) => setSimFluidId(e.target.value)}
-                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  className="min-h-[44px] max-w-[230px] px-2.5 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
                 >
                   {FLUID_PRESETS.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -388,15 +563,15 @@ export function DashboardView({
                   ))}
                 </select>
               </div>
-              <div>
-                <label htmlFor="sim-roughness" className="block text-[11px] text-slate-600 dark:text-slate-300 mb-1">
+              <div className="group-row">
+                <label htmlFor="sim-roughness" className="text-[15px] font-medium text-[var(--label)]">
                   Matériau
                 </label>
                 <select
                   id="sim-roughness"
                   value={simRoughnessId}
                   onChange={(e) => setSimRoughnessId(e.target.value)}
-                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  className="min-h-[44px] max-w-[230px] px-2.5 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
                 >
                   {ROUGHNESS_PRESETS.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -407,13 +582,13 @@ export function DashboardView({
               </div>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div>
-                <div className="flex justify-between mb-1">
-                  <label htmlFor="sim-diameter" className="text-slate-700 dark:text-slate-300">
-                    Diamètre D
+            <div className="lg:col-span-6 divide-y divide-[var(--separator)]">
+              <div className="px-4 py-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="sim-diameter" className="text-[15px] font-medium text-[var(--label)]">
+                    <MathText text={"Diamètre intérieur $D$"} />
                   </label>
-                  <span className="font-mono tabular-nums font-semibold text-[#0066CC] dark:text-sky-400">
+                  <span className="font-mono tabular-nums text-[16px] font-semibold text-[var(--tint)]">
                     {simDiameterMm} mm
                   </span>
                 </div>
@@ -425,16 +600,16 @@ export function DashboardView({
                   step={5}
                   value={simDiameterMm}
                   onChange={(e) => setSimDiameterMm(Number(e.target.value))}
-                  className="w-full accent-[#0066CC] cursor-pointer"
+                  className="w-full min-h-[28px] accent-[var(--water)] cursor-pointer"
                 />
               </div>
 
-              <div>
-                <div className="flex justify-between mb-1">
-                  <label htmlFor="sim-flow" className="text-slate-700 dark:text-slate-300">
-                    Débit Q
+              <div className="px-4 py-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="sim-flow" className="text-[15px] font-medium text-[var(--label)]">
+                    <MathText text={"Débit volumique $Q$"} />
                   </label>
-                  <span className="font-mono tabular-nums font-semibold text-[#0066CC] dark:text-sky-400">
+                  <span className="font-mono tabular-nums text-[16px] font-semibold text-[var(--tint)]">
                     {simFlowLs.toFixed(1).replace('.', state.settings.useFrenchComma ? ',' : '.')} L/s
                   </span>
                 </div>
@@ -446,349 +621,222 @@ export function DashboardView({
                   step={0.5}
                   value={simFlowLs}
                   onChange={(e) => setSimFlowLs(Number(e.target.value))}
-                  className="w-full accent-[#0066CC] cursor-pointer"
+                  className="w-full min-h-[28px] accent-[var(--water)] cursor-pointer"
                 />
               </div>
             </div>
-
-            {liveSim && (
-              <div className="grid grid-cols-2 gap-2 pt-1 font-mono tabular-nums text-xs">
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="font-sans text-[11px] text-slate-600 dark:text-slate-300">Vitesse moyenne v</div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white">
-                    {fmt(liveSim.vVal, 2)} m/s
-                  </div>
-                </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="font-sans text-[11px] text-slate-600 dark:text-slate-300">Reynolds · Régime</div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white">
-                    {Math.round(liveSim.reVal).toLocaleString('fr-FR')} ·{' '}
-                    <span className="font-sans text-xs text-[#0066CC] dark:text-sky-400">{liveSim.regime}</span>
-                  </div>
-                </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="font-sans text-[11px] text-slate-600 dark:text-slate-300">Perte linéaire (100 m)</div>
-                  <div className="text-sm font-bold text-[#0066CC] dark:text-sky-400">
-                    {fmt(liveSim.hfPer100m, 2)} mCE
-                  </div>
-                </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="font-sans text-[11px] text-slate-600 dark:text-slate-300">Frottement Moody f</div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white">
-                    {fmt(liveSim.fVal, 4)}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
-        </div>
+        </section>
+      )}
 
-        {/* Live Unified Local RAG Search Results Panel */}
-        {searchResults && (
-          <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Recherche documentaire & projet (RAG locale) pour « {searchQuery} »
-              </h2>
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="press text-xs font-medium text-[#0066CC] dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                Effacer
-              </button>
-            </div>
-
-            {searchResults.ragHits.length === 0 && searchResults.exercises.length === 0 ? (
-              <p className="text-sm text-slate-600 dark:text-slate-300">
-                Aucun passage, fluide ou donnée de projet ne correspond à cette recherche.
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {searchResults.ragHits.map((hit) => (
-                  <button
-                    key={hit.id}
-                    type="button"
-                    onClick={() => {
-                      if (hit.entryId) onOpenLibraryEntry(hit.entryId);
-                      else if (hit.opensPumpModule) onNavigate('pumps');
-                      else if (hit.calculatorTool) onOpenCalculatorTool(hit.calculatorTool);
-                      else onNavigate('library');
-                    }}
-                    className="press text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-400 bg-slate-50 dark:bg-slate-950 flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
-                  >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
-                        <span className="truncate">{hit.subtitle}</span>
-                        <span className="font-mono px-1.5 py-0.5 rounded bg-sky-100/80 dark:bg-sky-950 text-[#0066CC] dark:text-sky-300 shrink-0">
-                          {hit.score} %
-                        </span>
-                      </div>
-                      <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {hit.title}
-                      </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
-                        {hit.excerpt}
-                      </p>
-                      {hit.formulaLatex && (
-                        <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto text-xs">
-                          <MathFormula latex={hit.formulaLatex} />
-                        </div>
-                      )}
-                    </div>
-                    <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
-                      {hit.citations[0] || hit.provenanceLabel}
-                    </div>
-                  </button>
-                ))}
-                {searchResults.exercises.map((ex) => (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    onClick={() => onNavigate('exercises')}
-                    className="press text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-400 bg-slate-50 dark:bg-slate-950 flex flex-col justify-between gap-2 cursor-pointer transition-colors"
-                  >
-                    <div>
-                      <div className="text-[11px] text-slate-600 dark:text-slate-300">Application · {ex.difficulty}</div>
-                      <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
-                        {ex.title}
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
-                        {ex.statement}
-                      </p>
-                    </div>
-                    <div className="text-[11px] text-[#0066CC] dark:text-sky-400 font-medium">
-                      Ouvrir dans Exercices →
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Active Project Quantitative Summary */}
-      <section aria-label="État réel du projet actif">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-            <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Jeux de données (CSV/XLSX)
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                {activeProject.datasets.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('datasets')}
-                className="press text-xs font-medium text-[#0066CC] dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                Importer / tracer
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-            <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Pompes & Réseaux maillés
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                {activeProject.pumpStudies.length} / {activeProject.networkStudies?.length ?? 0}
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('networks')}
-                className="press text-xs font-medium text-[#0066CC] dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                Ouvrir réseaux
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-            <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Calculs SI tracés
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                {activeProject.calculations.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('history')}
-                className="press text-xs font-medium text-[#0066CC] dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                Gérer projets
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-            <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Rapports & Sources vérifiées
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-                {state.tpReports.length} / {BIBLIOGRAPHIC_REGISTRY.length + state.customSources.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('tp')}
-                className="press text-xs font-medium text-[#0066CC] dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                Ouvrir rapports
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Core Engineering Workflows */}
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          {
-            title: 'Données & Qualité CSV/XLSX',
-            desc: 'Importer des mesures, détecter unités, valeurs manquantes et doublons, tracer et ajuster.',
-            icon: Database,
-            action: () => onNavigate('datasets'),
-            cta: 'Ouvrir l’atelier données',
-          },
-          {
-            title: 'Réseaux maillés (Hardy–Cross)',
-            desc: 'Équilibrage multi-mailles Darcy–Weisbach, sens d’écoulement, pressions nodales et note PDF.',
-            icon: Network,
-            action: () => onNavigate('networks'),
-            cta: 'Ouvrir le solveur réseau',
-          },
-          {
-            title: 'Machines hydrauliques & Pompes',
-            desc: 'Courbes H(Q), P(Q), η(Q), NPSHr, intersection réseau, affinité N/D, série/parallèle.',
-            icon: Gauge,
-            action: () => onNavigate('pumps'),
-            cta: 'Ouvrir le module Pompes',
-          },
-          {
-            title: 'Rapports PDF personnalisés',
-            desc: 'Synthèse méthodologique avec votre logo d’établissement, graphiques SVG/Canvas, CSV/XLSX.',
-            icon: FileSpreadsheet,
-            action: () => onNavigate('tp'),
-            cta: 'Créer un rapport',
-          },
-        ].map((card) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={card.title}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4"
+      {/* Active Project Counters + Core Engineering Workflows (iOS Grouped Lists) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section aria-label="État réel du projet actif" className="lg:col-span-5 space-y-2">
+          <h2 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
+            Projet actif
+          </h2>
+          <div className="group-list">
+            <button
+              type="button"
+              onClick={() => onNavigate('datasets')}
+              className="group-row press w-full text-left cursor-pointer"
             >
-              <div>
-                <Icon className="w-5 h-5 text-[#0066CC] dark:text-sky-400 mb-2.5" />
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">{card.title}</h2>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{card.desc}</p>
-              </div>
-              <button
-                type="button"
-                onClick={card.action}
-                className="press inline-flex items-center gap-1.5 min-h-[36px] text-xs font-semibold text-[#0066CC] dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                <span>{card.cta}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          );
-        })}
-      </section>
+              <span className="text-[15px] font-medium text-[var(--label)]">
+                Jeux de données (CSV/XLSX)
+              </span>
+              <span className="inline-flex items-center gap-2 font-mono tabular-nums text-[17px] font-semibold text-[var(--tint)]">
+                {activeProject.datasets.length}
+                <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('networks')}
+              className="group-row press w-full text-left cursor-pointer"
+            >
+              <span className="text-[15px] font-medium text-[var(--label)]">
+                Pompes &amp; Réseaux maillés
+              </span>
+              <span className="inline-flex items-center gap-2 font-mono tabular-nums text-[17px] font-semibold text-[var(--tint)]">
+                {activeProject.pumpStudies.length} / {activeProject.networkStudies?.length ?? 0}
+                <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('history')}
+              className="group-row press w-full text-left cursor-pointer"
+            >
+              <span className="text-[15px] font-medium text-[var(--label)]">
+                Calculs SI tracés
+              </span>
+              <span className="inline-flex items-center gap-2 font-mono tabular-nums text-[17px] font-semibold text-[var(--tint)]">
+                {activeProject.calculations.length}
+                <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('tp')}
+              className="group-row press w-full text-left cursor-pointer"
+            >
+              <span className="text-[15px] font-medium text-[var(--label)]">
+                Rapports &amp; Sources vérifiées
+              </span>
+              <span className="inline-flex items-center gap-2 font-mono tabular-nums text-[17px] font-semibold text-[var(--tint)]">
+                {state.tpReports.length} / {BIBLIOGRAPHIC_REGISTRY.length + state.customSources.length}
+                <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
+              </span>
+            </button>
+          </div>
+        </section>
 
-      {/* Deterministic Calculators Grid */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                Outils de calcul scientifique (12 modèles SI + f(T))
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Moteur déterministe avec propriétés thermophysiques selon T, diagramme de Moody et schémas animés
-              </p>
-            </div>
+        <section aria-label="Ateliers d’ingénierie" className="lg:col-span-7 space-y-2">
+          <h2 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
+            Ateliers d’ingénierie
+          </h2>
+          <div className="group-list">
+            {[
+              {
+                title: 'Données & Qualité CSV/XLSX',
+                desc: 'Import de mesures, détection d’unités, doublons et tracés.',
+                icon: Database,
+                action: () => onNavigate('datasets'),
+              },
+              {
+                title: 'Réseaux maillés Hardy–Cross',
+                desc: 'Équilibrage multi-mailles Darcy–Weisbach et pressions nodales.',
+                icon: Network,
+                action: () => onNavigate('networks'),
+              },
+              {
+                title: 'Machines hydrauliques & Pompes',
+                desc: 'Courbes $H(Q)$, $P(Q)$, $\\eta(Q)$, $\\mathrm{NPSH}_r$, série/parallèle et affinité.',
+                icon: Gauge,
+                action: () => onNavigate('pumps'),
+              },
+              {
+                title: 'Rapports PDF personnalisés',
+                desc: 'Synthèse méthodologique avec logo utilisateur et exports.',
+                icon: FileSpreadsheet,
+                action: () => onNavigate('tp'),
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={item.action}
+                  className="group-row press w-full text-left cursor-pointer"
+                >
+                  <div className="flex items-start gap-3 min-w-0 flex-1 pr-2">
+                    <Icon className="w-5 h-5 text-[var(--tint)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-semibold text-[var(--label)]">
+                        {item.title}
+                      </div>
+                      <div className="text-[14px] text-[var(--label-2)]">
+                        <MathText text={item.desc} />
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[var(--label-2)] shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* Deterministic Calculators + Honest Scope */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section className="lg:col-span-8 space-y-2">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[13px] font-medium text-[var(--label-2)]">
+              Accès direct aux 12 modèles SI
+            </h2>
             <button
               type="button"
               onClick={() => onNavigate('calculator')}
-              className="press inline-flex items-center gap-1.5 text-xs font-medium text-[#0066CC] dark:text-sky-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="press inline-flex items-center gap-1 min-h-[44px] px-2 text-[14px] font-medium text-[var(--tint)] cursor-pointer"
             >
               <span>Tous les outils</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="group-list divide-y divide-[var(--separator)]">
             {QUICK_CALCULATORS.map((tool) => (
               <button
                 key={tool.id}
                 type="button"
                 onClick={() => onOpenCalculatorTool(tool.id)}
-                className="press text-left p-4 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-600 bg-slate-50/70 dark:bg-slate-950/60 transition-colors cursor-pointer"
+                className="group-row press w-full text-left flex-col sm:flex-row sm:items-center items-stretch gap-3 cursor-pointer"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[15px] font-semibold text-[var(--label)]">
                     {tool.title}
-                  </span>
-                  <Calculator className="w-4 h-4 text-[#0066CC] dark:text-sky-400 shrink-0" />
+                  </div>
+                  <div className="text-[14px] text-[var(--label-2)]">
+                    <MathText text={tool.description} />
+                  </div>
                 </div>
-                <div className="mt-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-xs">
-                  <MathFormula latex={tool.equationLatex} />
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                  <div className="px-2.5 py-1 rounded-lg bg-[var(--surface-2)] border border-[var(--separator)] text-[13px] overflow-x-auto max-w-full">
+                    <MathFormula latex={tool.equationLatex} />
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[var(--label-2)] shrink-0" />
                 </div>
-                <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {tool.description}
-                </p>
               </button>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Scope & Honest Engineering Limitations */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-              <Info className="w-4 h-4 text-[#0066CC] dark:text-sky-400" />
-              <span>Périmètre technique et limites assumées</span>
-            </div>
-            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+        <section className="lg:col-span-4 space-y-2">
+          <h2 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
+            Périmètre technique et limites
+          </h2>
+          <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 space-y-4">
+            <div className="text-[14px] text-[var(--label-2)] space-y-2.5 leading-relaxed">
               <p>
-                <strong>Opérationnel :</strong> Hydrostatique, cinématique, Bernoulli, Reynolds, Darcy–Weisbach / Moody complet, 2 branches parallèles, réseaux maillés multi-boucles (Hardy–Cross), fluides f(T) (eau, air, MEG, eau de mer), Venturi, diaphragme (ISO 5167-2), Pitot (ISO 3966), pompes centrifuges H/P/η/NPSH, PDF avec logo utilisateur.
+                <strong className="text-[var(--label)]">Opérationnel :</strong>{' '}
+                <MathText text={"Hydrostatique, cinématique, Bernoulli, Reynolds, Darcy–Weisbach / Moody, 2 branches parallèles, Hardy–Cross multi-boucles, fluides $f(T)$, Venturi, ISO 5167-2, Pitot ISO 3966, pompes $H/P/\\eta/\\mathrm{NPSH}$, PDF avec logo."} />
               </p>
               <p>
-                <strong>Non implémenté :</strong> Solveur CFD 2D/3D Navier–Stokes maillé, coup de bélier transitoire par méthode des caractéristiques et écoulements compressibles supersoniques.
+                <strong className="text-[var(--label)]">Non implémenté :</strong> Solveur CFD 2D/3D Navier–Stokes maillé, coup de bélier transitoire et écoulements supersoniques.
               </p>
             </div>
-          </div>
 
-          <div className="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={() => onNavigate('library')}
-              className="press w-full min-h-[40px] flex items-center justify-between px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-sky-400 text-xs font-medium cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2">
-                <BookOpen className="w-3.5 h-3.5 text-[#0066CC] dark:text-sky-400" />
-                Consulter les sources & normes ISO
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('history')}
-              className="press w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium cursor-pointer"
-            >
-              <FolderKanban className="w-4 h-4" />
-              <span>Gérer ou exporter le projet (.json)</span>
-            </button>
+            <div className="group-list">
+              <button
+                type="button"
+                onClick={() => onNavigate('library')}
+                className="group-row press w-full text-left cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--label)]">
+                  <BookOpen className="w-4 h-4 text-[var(--tint)]" />
+                  <span>Sources &amp; normes ISO</span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('history')}
+                className="group-row press w-full text-left cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--tint)]">
+                  <FolderKanban className="w-4 h-4" />
+                  <span>Gérer ou exporter (.json)</span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
+              </button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
+      {/* About Modal */}
       {showAbout && (
         <div
           role="dialog"
@@ -799,16 +847,16 @@ export function DashboardView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 space-y-5 shadow-xl max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-xl rounded-[16px] border border-[var(--separator)] bg-[var(--surface)] p-6 sm:p-7 space-y-5 shadow-xl max-h-[90dvh] overflow-y-auto"
           >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--separator)]">
               <div>
-                <div className="text-xs font-medium text-[#0066CC] dark:text-sky-400">
+                <div className="text-[13px] font-medium text-[var(--tint)]">
                   À propos de l’application
                 </div>
                 <h2
                   id="fluidlab-about-title"
-                  className="text-xl font-bold text-slate-900 dark:text-white mt-0.5"
+                  className="text-[20px] font-bold text-[var(--label)] mt-0.5"
                 >
                   FLUIDLAB — Suite d’ingénierie des fluides
                 </h2>
@@ -817,64 +865,66 @@ export function DashboardView({
                 type="button"
                 onClick={() => setShowAbout(false)}
                 aria-label="Fermer la fenêtre À propos"
-                className="press p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="press min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[var(--label-2)] hover:bg-[var(--surface-2)] cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <div className="space-y-4 text-[15px] text-[var(--label-2)] leading-relaxed">
               <div>
-                <h3 className="font-semibold text-slate-900 dark:text-white mb-1">
+                <h3 className="font-semibold text-[var(--label)] mb-1">
                   À quoi sert FLUIDLAB ?
                 </h3>
                 <p>
-                  FLUIDLAB est un environnement professionnel gratuit et hors ligne de mécanique des fluides destiné aux étudiants avancés, enseignants, chercheurs et ingénieurs hydrauliciens. Il permet de travailler sur vos propres relevés, d’exécuter des calculs SI vérifiables et d’analyser des équipements réels.
+                  FLUIDLAB est un environnement gratuit et hors ligne de mécanique des fluides destiné aux étudiants, enseignants et ingénieurs hydrauliciens. Il permet d’analyser vos relevés, d’exécuter des calculs SI vérifiables et de dimensionner conduites, pompes et réseaux maillés.
                 </p>
               </div>
 
               <div>
-                <h3 className="font-semibold text-slate-900 dark:text-white mb-1">
+                <h3 className="font-semibold text-[var(--label)] mb-1">
                   Fonctions principales
                 </h3>
-                <ul className="list-disc pl-5 space-y-1 text-xs">
+                <ul className="list-disc pl-5 space-y-1 text-[14px]">
                   <li>
-                    <strong>Données réelles :</strong> import/export CSV & XLSX, contrôle qualité (unités, doublons, valeurs manquantes) et sauvegarde locale sans compte (IndexedDB).
+                    <strong className="text-[var(--label)]">Données réelles :</strong> import/export CSV &amp; XLSX, contrôle qualité et sauvegarde locale (IndexedDB).
                   </li>
                   <li>
-                    <strong>Moteur scientifique SI autonome :</strong> 12 calculateurs déterministes (Darcy-Weisbach / Colebrook-White, 2 branches parallèles, Venturi & diaphragme ISO 5167, Pitot ISO 3966, Bernoulli, NPSHa).
+                    <strong className="text-[var(--label)]">Moteur scientifique SI :</strong>{' '}
+                    <MathText text={"15 calculateurs déterministes (Darcy–Weisbach, 2 branches parallèles, Venturi, ISO 5167, Pitot, Bernoulli, $\\mathrm{NPSH}_a$, Poiseuille/Stokes, Mach)."} />
                   </li>
                   <li>
-                    <strong>Pompes & réseaux Hardy–Cross :</strong> courbes H(Q), P(Q), η(Q), NPSHr, intersection réseau, associations série/parallèle, affinité N/D et export PDF hors ligne.
+                    <strong className="text-[var(--label)]">Pompes &amp; Hardy–Cross :</strong>{' '}
+                    <MathText text={"courbes $H(Q)$, $P(Q)$, $\\eta(Q)$, $\\mathrm{NPSH}_r$, intersection réseau, affinité $N/D$ et export PDF hors ligne."} />
                   </li>
                   <li>
-                    <strong>Recherche documentaire & IA :</strong> bibliothèque sourcée, recherche RAG locale (0 quota) et assistant Gemini optionnel.
+                    <strong className="text-[var(--label)]">Documentation &amp; Tutoriel :</strong> bibliothèque sourcée, recherche documentaire locale et guide de prise en main pas à pas.
                   </li>
                 </ul>
               </div>
 
-              <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
-                <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                  Contact & Responsable du projet
+              <div className="p-4 rounded-[14px] border border-[var(--separator)] bg-[var(--surface-2)] space-y-2.5">
+                <div className="text-[15px] font-semibold text-[var(--label)]">
+                  Contact &amp; Responsable du projet
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Projet développé par <strong>Bienvenu Kalenga</strong>. Pour signaler une erreur de modèle, proposer une amélioration ou poser une question :
+                <p className="text-[14px] text-[var(--label-2)]">
+                  Projet développé par <strong className="text-[var(--label)]">Bienvenu Kalenga</strong>. Pour signaler une erreur de modèle ou proposer une amélioration :
                 </p>
                 <a
                   href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
-                  className="press inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0066CC] hover:bg-[#0052A3] text-white text-xs font-medium transition-colors"
+                  className="press inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 text-[14px] font-semibold"
                 >
-                  <Mail className="w-3.5 h-3.5" />
+                  <Mail className="w-4 h-4" />
                   <span>bienvenukalenga07@gmail.com</span>
                 </a>
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-[var(--separator)]">
               <button
                 type="button"
                 onClick={() => setShowAbout(false)}
-                className="press min-h-[40px] px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="press min-h-[44px] px-5 text-[15px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
               >
                 Fermer
               </button>

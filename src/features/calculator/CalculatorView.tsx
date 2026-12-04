@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { AlertTriangle, BookmarkCheck, Check, Copy, MessageSquareText, RotateCcw, Sparkles } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
   calculateBernoulli,
   calculateCircularArea,
@@ -9,7 +8,6 @@ import {
   calculateHydrostaticPressure,
   calculateReynolds,
   calculateVenturi,
-  solveFrictionFactor,
 } from '../../physics/calculations/engine';
 import {
   calculateNpshaTool,
@@ -17,19 +15,19 @@ import {
   calculateParallelPipes,
   calculatePitotVelocity,
 } from '../../physics/calculations/instruments_networks';
+import {
+  calculateCompressibleFlow,
+  calculateStokesPoiseuille,
+  calculateVolumetricPump,
+} from '../../physics/calculations/books_models';
 import { FLUID_PRESETS, ROUGHNESS_PRESETS } from '../../physics/fluids/fluids';
 import { CalculationOutput, CalculatorToolId, ValidationIssue } from '../../physics/types';
-import { formatScientific, getUnitsForQuantity } from '../../physics/units/units';
+import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
-import { MathFormula } from '../../components/scientific/MathFormula';
-import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
-import {
-  HydrostaticsSchematic,
-  PipeFlowSchematic,
-  VenturiSchematic,
-} from '../../components/scientific/HydraulicSchematics';
-import { MoodyDiagram } from '../../components/scientific/MoodyDiagram';
-import { TutorContext } from '../../services/ai/tutorClient';
+import { MathFormula, stripMathDelimiters } from '../../components/scientific/MathFormula';
+import { CALCULATOR_TOOLS } from './calculatorToolsMeta';
+import { CalculatorInputsForm } from './CalculatorInputsForm';
+import { CalculatorResultPanel } from './CalculatorResultPanel';
 
 interface CalculatorViewProps {
   activeTool: CalculatorToolId;
@@ -38,23 +36,8 @@ interface CalculatorViewProps {
   onClearReloaded: () => void;
   settings: FluidLabSettings;
   onSaveCalculation: (calc: CalculationOutput) => void;
-  onAskTutor: (ctx: TutorContext) => void;
+  onOpenHelp: () => void;
 }
-
-const TOOLS: Array<{ id: CalculatorToolId; label: string }> = [
-  { id: 'section', label: 'Section circulaire' },
-  { id: 'flow', label: 'Débit & Vitesse' },
-  { id: 'density', label: 'Masse volumique' },
-  { id: 'hydrostatics', label: 'Hydrostatique' },
-  { id: 'reynolds', label: 'Reynolds' },
-  { id: 'bernoulli', label: 'Bernoulli' },
-  { id: 'head_loss', label: 'Pertes de charge' },
-  { id: 'venturi', label: 'Venturimètre' },
-  { id: 'pitot', label: 'Tube de Pitot' },
-  { id: 'orifice', label: 'Diaphragme ISO 5167' },
-  { id: 'parallel_pipes', label: 'Conduites parallèles' },
-  { id: 'npsha', label: 'NPSHa / Cavitation' },
-];
 
 export function CalculatorView({
   activeTool,
@@ -63,7 +46,7 @@ export function CalculatorView({
   onClearReloaded,
   settings,
   onSaveCalculation,
-  onAskTutor,
+  onOpenHelp,
 }: CalculatorViewProps) {
   const [result, setResult] = useState<CalculationOutput | null>(null);
   const [errors, setErrors] = useState<ValidationIssue[]>([]);
@@ -134,7 +117,7 @@ export function CalculatorView({
   const [orificeSmallDUnit, setOrificeSmallDUnit] = useState('mm');
   const [orificeCd, setOrificeCd] = useState('0.61');
 
-  // Parallel pipes (branch 2; branch 1 uses d1 / l1 / eps1 / k1 or dedicated fields)
+  // Parallel pipes
   const [parL1, setParL1] = useState('80');
   const [parL1Unit, setParL1Unit] = useState('m');
   const [parEps1, setParEps1] = useState('0.045');
@@ -158,6 +141,35 @@ export function CalculatorView({
   const [hfSuction, setHfSuction] = useState('0.8');
   const [hfSuctionUnit, setHfSuctionUnit] = useState('m');
   const [npshrVal, setNpshrVal] = useState('3.2');
+
+  // Volumetric pump
+  const [volMode, setVolMode] = useState<'rotary' | 'piston'>('rotary');
+  const [volDisp, setVolDisp] = useState('75');
+  const [volDispUnit, setVolDispUnit] = useState('cm3');
+  const [pistonAction, setPistonAction] = useState('1');
+  const [pistonDiam, setPistonDiam] = useState('60');
+  const [pistonDiamUnit, setPistonDiamUnit] = useState('mm');
+  const [pistonStroke, setPistonStroke] = useState('80');
+  const [pistonStrokeUnit, setPistonStrokeUnit] = useState('mm');
+  const [pumpRpm, setPumpRpm] = useState('1500');
+  const [etaVol, setEtaVol] = useState('100');
+  const [pumpDp, setPumpDp] = useState('6');
+  const [pumpDpUnit, setPumpDpUnit] = useState('bar');
+  const [etaPump, setEtaPump] = useState('85');
+  const [etaTrans, setEtaTrans] = useState('98');
+  const [etaMotor, setEtaMotor] = useState('92');
+
+  // Poiseuille & Stokes
+  const [spMode, setSpMode] = useState<'poiseuille' | 'stokes'>('poiseuille');
+  const [particleRadius, setParticleRadius] = useState('0.2');
+  const [particleRadiusUnit, setParticleRadiusUnit] = useState('mm');
+  const [particleDensity, setParticleDensity] = useState('2500');
+  const [particleDensityUnit, setParticleDensityUnit] = useState('kg/m3');
+
+  // Compressible
+  const [compTempC, setCompTempC] = useState('20');
+  const [compGamma, setCompGamma] = useState('1.4');
+  const [compRs, setCompRs] = useState('287.058');
 
   // Hydrate form when reloading a calculation from HistoryView
   useEffect(() => {
@@ -313,6 +325,67 @@ export function CalculatorView({
       setHfSuctionUnit(hfSucInp.unit);
     }
 
+    // Hydrate volumetric pump inputs
+    const dispInp = getVal('displacement');
+    if (dispInp) {
+      setVolMode('rotary');
+      setVolDisp(String(dispInp.value));
+      setVolDispUnit(dispInp.unit.replace('cm³', 'cm3').replace('m³', 'm3').replace('/tr', ''));
+    }
+    const pActInp = getVal('pistonAction');
+    if (pActInp) {
+      setVolMode('piston');
+      setPistonAction(String(pActInp.value));
+    }
+    const pDiamInp = getVal('pistonDiameter');
+    if (pDiamInp) {
+      setPistonDiam(String(pDiamInp.value));
+      setPistonDiamUnit(pDiamInp.unit);
+    }
+    const pStrInp = getVal('pistonStroke');
+    if (pStrInp) {
+      setPistonStroke(String(pStrInp.value));
+      setPistonStrokeUnit(pStrInp.unit);
+    }
+    const rpmInp = getVal('speedRpm');
+    if (rpmInp) setPumpRpm(String(rpmInp.value));
+    const etaVInp = getVal('volumetricEfficiency');
+    if (etaVInp) setEtaVol(String(etaVInp.value));
+    const etaPInp = getVal('pumpEfficiency');
+    if (etaPInp) setEtaPump(String(etaPInp.value));
+    const etaTInp = getVal('transmissionEfficiency');
+    if (etaTInp) setEtaTrans(String(etaTInp.value));
+    const etaMInp = getVal('motorEfficiency');
+    if (etaMInp) setEtaMotor(String(etaMInp.value));
+
+    // Hydrate Stokes/Poiseuille
+    const radInp = getVal('particleRadius');
+    if (radInp) {
+      setSpMode('stokes');
+      setParticleRadius(String(radInp.value));
+      setParticleRadiusUnit(radInp.unit);
+    } else if (reloadedCalculation.toolId === 'stokes_poiseuille') {
+      setSpMode('poiseuille');
+    }
+    const rhosInp = getVal('particleDensity');
+    if (rhosInp) {
+      setParticleDensity(String(rhosInp.value));
+      setParticleDensityUnit(rhosInp.unit);
+    }
+
+    // Hydrate Compressible
+    const tempCInp = getVal('temperatureC');
+    if (tempCInp) setCompTempC(String(tempCInp.value));
+    const statPInp = getVal('staticPressure');
+    if (statPInp) {
+      setP0(String(statPInp.value));
+      setP0Unit(statPInp.unit);
+    }
+    const gammaInp = getVal('gamma');
+    if (gammaInp) setCompGamma(String(gammaInp.value));
+    const rsInp = getVal('specificGasConstant');
+    if (rsInp) setCompRs(String(rsInp.value));
+
     setResult(reloadedCalculation);
     setErrors([]);
     onClearReloaded();
@@ -427,15 +500,63 @@ export function CalculatorView({
       setPAtm('101.325');
       setPAtmUnit('kPa');
       setPTankRel('0');
-      setPVapor('2.339');
-      setDensity('998.2');
-      setZSuction('-2.2');
-      setHfSuction('0.85');
-      setNpshrVal('3.5');
+      setPVapor('1.7');
+      setPVaporUnit('kPa');
+      setDensity('1000');
+      setDensityUnit('kg/m3');
+      setZSuction('-6');
+      setZSuctionUnit('m');
+      setHfSuction('0.5');
+      setHfSuctionUnit('m');
+      setNpshrVal('3.0');
+    } else if (activeTool === 'volumetric_pump') {
+      setVolMode('rotary');
+      setVolDisp('75');
+      setVolDispUnit('cm3');
+      setPumpRpm('1500');
+      setEtaVol('100');
+      setPumpDp('6');
+      setPumpDpUnit('bar');
+      setEtaPump('85');
+      setEtaTrans('98');
+      setEtaMotor('92');
+      setFlowRateUnit('L/min');
+    } else if (activeTool === 'stokes_poiseuille') {
+      if (spMode === 'poiseuille') {
+        setDensity('1261');
+        setDensityUnit('kg/m3');
+        setViscosity('1410');
+        setViscosityUnit('mPa.s');
+        setDiameter('20');
+        setDiameterUnit('mm');
+        setPipeLength('12');
+        setPipeLengthUnit('m');
+        setVenturiDp('50');
+        setVenturiDpUnit('kPa');
+        setFlowRateUnit('L/s');
+      } else {
+        setDensity('998.2');
+        setDensityUnit('kg/m3');
+        setViscosity('1.002');
+        setViscosityUnit('mPa.s');
+        setParticleRadius('0.05');
+        setParticleRadiusUnit('mm');
+        setParticleDensity('2500');
+        setParticleDensityUnit('kg/m3');
+        setVelocityUnit('m/s');
+      }
+    } else if (activeTool === 'compressible') {
+      setCompTempC('20');
+      setP0('101.325');
+      setP0Unit('kPa');
+      setVelocity('240');
+      setVelocityUnit('m/s');
+      setCompGamma('1.4');
+      setCompRs('287.058');
     }
   };
 
-  const handleCompute = (e: React.FormEvent) => {
+  const handleCompute = (e: FormEvent) => {
     e.preventDefault();
     let res;
     switch (activeTool) {
@@ -614,6 +735,58 @@ export function CalculatorView({
           gravity: settings.gravity,
         });
         break;
+      case 'volumetric_pump':
+        res = calculateVolumetricPump({
+          mode: volMode,
+          displacement: volDisp,
+          displacementUnit: volDispUnit,
+          pistonAction,
+          pistonDiameter: pistonDiam,
+          pistonDiameterUnit: pistonDiamUnit,
+          pistonStroke: pistonStroke,
+          pistonStrokeUnit: pistonStrokeUnit,
+          speedRpm: pumpRpm,
+          volumetricEfficiency: etaVol,
+          deltaP: pumpDp,
+          deltaPUnit: pumpDpUnit,
+          pumpEfficiency: etaPump,
+          transmissionEfficiency: etaTrans,
+          motorEfficiency: etaMotor,
+          outputUnit: flowRateUnit,
+        });
+        break;
+      case 'stokes_poiseuille':
+        res = calculateStokesPoiseuille({
+          mode: spMode,
+          diameter,
+          diameterUnit,
+          length: pipeLength,
+          lengthUnit: pipeLengthUnit,
+          deltaP: venturiDp,
+          deltaPUnit: venturiDpUnit,
+          particleRadius,
+          particleRadiusUnit,
+          particleDensity,
+          particleDensityUnit,
+          density,
+          densityUnit,
+          viscosity,
+          viscosityUnit,
+          gravity: settings.gravity,
+          outputUnit: spMode === 'poiseuille' ? flowRateUnit : velocityUnit,
+        });
+        break;
+      case 'compressible':
+        res = calculateCompressibleFlow({
+          temperatureC: compTempC,
+          staticPressure: p0,
+          staticPressureUnit: p0Unit,
+          velocity,
+          velocityUnit,
+          gamma: compGamma,
+          specificGasConstant: compRs,
+        });
+        break;
     }
 
     if (res.ok) {
@@ -633,9 +806,9 @@ export function CalculatorView({
     if (!result) return;
     const summary = [
       `FLUIDLAB — ${result.toolTitle} (${result.model.name})`,
-      `Entrées : ${result.inputs.map((i) => `${i.label} = ${fmt(i.value)} ${i.unit} (${fmt(i.siValue)} ${i.siUnit})`).join(' | ')}`,
-      `Résultat : ${result.primaryResult.label} = ${fmt(result.primaryResult.value)} ${result.primaryResult.unit}`,
-      `Interprétation : ${result.interpretation}`,
+      `Entrées : ${result.inputs.map((i) => `${stripMathDelimiters(i.label)} = ${fmt(i.value)} ${i.unit} (${fmt(i.siValue)} ${i.siUnit})`).join(' | ')}`,
+      `Résultat : ${stripMathDelimiters(result.primaryResult.label)} = ${fmt(result.primaryResult.value)} ${result.primaryResult.unit}`,
+      `Interprétation : ${stripMathDelimiters(result.interpretation)}`,
     ].join('\n');
     try {
       await navigator.clipboard.writeText(summary);
@@ -646,862 +819,266 @@ export function CalculatorView({
     }
   };
 
-  const renderNumberWithUnit = (
-    id: string,
-    label: string,
-    value: string,
-    onChangeValue: (v: string) => void,
-    unitValue: string,
-    onChangeUnit: (u: string) => void,
-    quantity: Parameters<typeof getUnitsForQuantity>[0]
-  ) => {
-    const units = getUnitsForQuantity(quantity);
-    return (
-      <div>
-        <label htmlFor={id} className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-          {label}
-        </label>
-        <div className="flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-950 focus-within:ring-2 focus-within:ring-sky-600">
-          <input
-            id={id}
-            type="text"
-            inputMode="decimal"
-            value={value}
-            onChange={(e) => onChangeValue(e.target.value)}
-            className="flex-1 min-w-0 px-3 py-2 text-sm font-mono tabular-nums bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none"
-          />
-          <select
-            aria-label={`Unité pour ${label}`}
-            value={unitValue}
-            onChange={(e) => onChangeUnit(e.target.value)}
-            className="px-2.5 py-2 text-xs font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-l border-slate-200 dark:border-slate-700 focus:outline-none"
-          >
-            {units.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.symbol}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[var(--label)]">
             Calculateur scientifique
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-[15px] text-[var(--label-2)] mt-1">
             Calculs déterministes normalisés en unités SI, avec étapes intermédiaires et hypothèses vérifiables.
           </p>
         </div>
-        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-          g = {fmt(settings.gravity)} m/s²
+        <div className="text-[14px] font-mono tabular-nums text-[var(--label-2)] shrink-0">
+          <MathFormula latex="g" /> = {fmt(settings.gravity)} m/s²
         </div>
       </div>
 
-      {/* Tool Selector Tabs */}
-      <div className="flex flex-wrap gap-1.5 p-1.5 bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
-        {TOOLS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => {
-              onSelectTool(t.id);
-              setErrors([]);
-              setResult(null);
-            }}
-            className={`px-3 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activeTool === t.id
-                ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* Tool Selector Strip */}
+      <nav
+        aria-label="Modules de calcul"
+        className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+      >
+        {CALCULATOR_TOOLS.map((t) => {
+          const isActive = activeTool === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                onSelectTool(t.id);
+                setErrors([]);
+                setResult(null);
+              }}
+              className={`press min-h-[44px] px-3.5 rounded-xl border text-[14px] font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                isActive
+                  ? 'bg-[var(--surface)] border-[var(--tint)] text-[var(--tint)]'
+                  : 'bg-[var(--surface)] border-[var(--separator)] text-[var(--label-2)] hover:text-[var(--label)]'
+              }`}
+            >
+              <span className="text-[13px] opacity-85 whitespace-nowrap">
+                <MathFormula latex={t.symbol} />
+              </span>
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <form
+        <CalculatorInputsForm
+          activeTool={activeTool}
+          state={{
+            diameter,
+            diameterUnit,
+            areaOutUnit,
+            flowMode,
+            flowRate,
+            flowRateUnit,
+            velocity,
+            velocityUnit,
+            volumeVal,
+            volumeUnit,
+            timeVal,
+            timeUnit,
+            massVal,
+            massUnit,
+            density,
+            densityUnit,
+            viscosity,
+            viscosityUnit,
+            p0,
+            p0Unit,
+            depth,
+            depthUnit,
+            pressureOutUnit,
+            d1,
+            d1Unit,
+            d2,
+            d2Unit,
+            z1,
+            z2,
+            p1,
+            p1Unit,
+            bernLoss,
+            pipeLength,
+            pipeLengthUnit,
+            roughness,
+            roughnessUnit,
+            kSingular,
+            venturiDp,
+            venturiDpUnit,
+            venturiCd,
+            pitotDp,
+            pitotDpUnit,
+            pitotCp,
+            orificeD,
+            orificeDUnit,
+            orificeSmallD,
+            orificeSmallDUnit,
+            orificeCd,
+            parL1,
+            parL1Unit,
+            parEps1,
+            parEps1Unit,
+            parK1,
+            parL2,
+            parL2Unit,
+            parEps2,
+            parEps2Unit,
+            parK2,
+            pAtm,
+            pAtmUnit,
+            pTankRel,
+            pTankRelUnit,
+            pVapor,
+            pVaporUnit,
+            zSuction,
+            zSuctionUnit,
+            hfSuction,
+            hfSuctionUnit,
+            npshrVal,
+            volMode,
+            volDisp,
+            volDispUnit,
+            pistonAction,
+            pistonDiam,
+            pistonDiamUnit,
+            pistonStroke,
+            pistonStrokeUnit,
+            pumpRpm,
+            etaVol,
+            pumpDp,
+            pumpDpUnit,
+            etaPump,
+            etaTrans,
+            etaMotor,
+            spMode,
+            particleRadius,
+            particleRadiusUnit,
+            particleDensity,
+            particleDensityUnit,
+            compTempC,
+            compGamma,
+            compRs,
+          }}
+          setters={{
+            setDiameter,
+            setDiameterUnit,
+            setAreaOutUnit,
+            setFlowMode,
+            setFlowRate,
+            setFlowRateUnit,
+            setVelocity,
+            setVelocityUnit,
+            setVolumeVal,
+            setVolumeUnit,
+            setTimeVal,
+            setTimeUnit,
+            setMassVal,
+            setMassUnit,
+            setDensity,
+            setDensityUnit,
+            setViscosity,
+            setViscosityUnit,
+            setP0,
+            setP0Unit,
+            setDepth,
+            setDepthUnit,
+            setPressureOutUnit,
+            setD1,
+            setD1Unit,
+            setD2,
+            setD2Unit,
+            setZ1,
+            setZ2,
+            setP1,
+            setP1Unit,
+            setBernLoss,
+            setPipeLength,
+            setPipeLengthUnit,
+            setRoughness,
+            setRoughnessUnit,
+            setKSingular,
+            setVenturiDp,
+            setVenturiDpUnit,
+            setVenturiCd,
+            setPitotDp,
+            setPitotDpUnit,
+            setPitotCp,
+            setOrificeD,
+            setOrificeDUnit,
+            setOrificeSmallD,
+            setOrificeSmallDUnit,
+            setOrificeCd,
+            setParL1,
+            setParL1Unit,
+            setParEps1,
+            setParEps1Unit,
+            setParK1,
+            setParL2,
+            setParL2Unit,
+            setParEps2,
+            setParEps2Unit,
+            setParK2,
+            setPAtm,
+            setPAtmUnit,
+            setPTankRel,
+            setPTankRelUnit,
+            setPVapor,
+            setPVaporUnit,
+            setZSuction,
+            setZSuctionUnit,
+            setHfSuction,
+            setHfSuctionUnit,
+            setNpshrVal,
+            setVolMode,
+            setVolDisp,
+            setVolDispUnit,
+            setPistonAction,
+            setPistonDiam,
+            setPistonDiamUnit,
+            setPistonStroke,
+            setPistonStrokeUnit,
+            setPumpRpm,
+            setEtaVol,
+            setPumpDp,
+            setPumpDpUnit,
+            setEtaPump,
+            setEtaTrans,
+            setEtaMotor,
+            setSpMode,
+            setParticleRadius,
+            setParticleRadiusUnit,
+            setParticleDensity,
+            setParticleDensityUnit,
+            setCompTempC,
+            setCompGamma,
+            setCompRs,
+          }}
+          showFluidTemp={showFluidTemp}
+          onToggleFluidTemp={() => setShowFluidTemp((v) => !v)}
+          onApplyFluidPreset={applyFluidPreset}
+          onApplyRoughnessPreset={applyRoughnessPreset}
+          onLoadEngineeringPreset={loadEngineeringPreset}
+          onResetFeedback={() => {
+            setErrors([]);
+            setResult(null);
+          }}
           onSubmit={handleCompute}
-          className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Paramètres d’entrée
-            </h2>
-            <div className="flex items-center gap-3">
-              {['hydrostatics', 'reynolds', 'bernoulli', 'head_loss', 'venturi', 'pitot', 'orifice', 'parallel_pipes', 'npsha'].includes(activeTool) && (
-                <button
-                  type="button"
-                  onClick={loadEngineeringPreset}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Exemple type</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setErrors([]);
-                  setResult(null);
-                }}
-                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Effacer</span>
-              </button>
-            </div>
-          </div>
+          errors={errors}
+        />
 
-          {['hydrostatics', 'reynolds', 'bernoulli', 'head_loss', 'venturi', 'pitot', 'orifice', 'parallel_pipes', 'npsha'].includes(activeTool) && (
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="fluid-preset"
-                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
-                >
-                  Fluide de référence
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowFluidTemp((v) => !v)}
-                  className="text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
-                >
-                  {showFluidTemp ? 'Masquer f(T)' : 'Calculer selon T (°C)'}
-                </button>
-              </div>
-              <select
-                id="fluid-preset"
-                defaultValue=""
-                onChange={(e) => applyFluidPreset(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
-              >
-                <option value="" disabled>
-                  Choisir un fluide standard...
-                </option>
-                {FLUID_PRESETS.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name} (ρ = {f.density} kg/m³)
-                  </option>
-                ))}
-              </select>
-
-              {showFluidTemp && (
-                <FluidTemperaturePicker
-                  compact
-                  onApplyFluid={(f) => {
-                    setDensity(String(f.densityKgM3));
-                    setDensityUnit('kg/m3');
-                    setViscosity(String(Number((f.dynamicViscosityPaS * 1000).toPrecision(4))));
-                    setViscosityUnit('mPa.s');
-                    setPVapor(String(f.vaporPressureKpa));
-                    setPVaporUnit('kPa');
-                  }}
-                />
-              )}
-            </div>
-          )}
-
-          {activeTool === 'section' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-d', 'Diamètre intérieur (D)', diameter, setDiameter, diameterUnit, setDiameterUnit, 'length')}
-              <div>
-                <label htmlFor="area-out-unit" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Unité du résultat
-                </label>
-                <select
-                  id="area-out-unit"
-                  value={areaOutUnit}
-                  onChange={(e) => setAreaOutUnit(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                >
-                  {getUnitsForQuantity('area').map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.label} ({u.symbol})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'flow' && (
-            <div className="space-y-4">
-              <div>
-                <div className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  Grandeur recherchée
-                </div>
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-                  {[
-                    { id: 'find_velocity' as const, label: 'Vitesse v' },
-                    { id: 'find_flow' as const, label: 'Débit Q = A·v' },
-                    { id: 'volume_time' as const, label: 'Débit Q = V/t' },
-                  ].map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setFlowMode(m.id)}
-                      className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                        flowMode === m.id
-                          ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {flowMode === 'volume_time' ? (
-                <>
-                  {renderNumberWithUnit('calc-vol', 'Volume recueilli (V)', volumeVal, setVolumeVal, volumeUnit, setVolumeUnit, 'volume')}
-                  {renderNumberWithUnit('calc-t', 'Durée mesurée (t)', timeVal, setTimeVal, timeUnit, setTimeUnit, 'time')}
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Unité de débit souhaitée
-                    </label>
-                    <select
-                      value={flowRateUnit}
-                      onChange={(e) => setFlowRateUnit(e.target.value)}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                    >
-                      {getUnitsForQuantity('flowRate').map((u) => (
-                        <option key={u.id} value={u.id}>{u.label} ({u.symbol})</option>
-                      ))}
-                    </select>
-                  </div>
-                </>
-              ) : (
-                <>
-                  {renderNumberWithUnit('calc-d-flow', 'Diamètre intérieur (D)', diameter, setDiameter, diameterUnit, setDiameterUnit, 'length')}
-                  {flowMode === 'find_velocity'
-                    ? renderNumberWithUnit('calc-q-flow', 'Débit volumique (Q)', flowRate, setFlowRate, flowRateUnit, setFlowRateUnit, 'flowRate')
-                    : renderNumberWithUnit('calc-v-flow', 'Vitesse moyenne (v)', velocity, setVelocity, velocityUnit, setVelocityUnit, 'velocity')}
-                </>
-              )}
-            </div>
-          )}
-
-          {activeTool === 'density' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-m', 'Masse (m)', massVal, setMassVal, massUnit, setMassUnit, 'mass')}
-              {renderNumberWithUnit('calc-v-den', 'Volume (V)', volumeVal, setVolumeVal, volumeUnit, setVolumeUnit, 'volume')}
-              <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Unité de sortie
-                </label>
-                <select
-                  value={densityUnit}
-                  onChange={(e) => setDensityUnit(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                >
-                  {getUnitsForQuantity('density').map((u) => (
-                    <option key={u.id} value={u.id}>{u.label} ({u.symbol})</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'hydrostatics' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-p0', 'Pression en surface (p₀)', p0, setP0, p0Unit, setP0Unit, 'pressure')}
-              {renderNumberWithUnit('calc-rho-h', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              {renderNumberWithUnit('calc-h', 'Profondeur (h)', depth, setDepth, depthUnit, setDepthUnit, 'length')}
-              <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Unité de pression souhaitée
-                </label>
-                <select
-                  value={pressureOutUnit}
-                  onChange={(e) => setPressureOutUnit(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                >
-                  {getUnitsForQuantity('pressure').map((u) => (
-                    <option key={u.id} value={u.id}>{u.label} ({u.symbol})</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'reynolds' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-rho-re', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              {renderNumberWithUnit('calc-v-re', 'Vitesse moyenne (v)', velocity, setVelocity, velocityUnit, setVelocityUnit, 'velocity')}
-              {renderNumberWithUnit('calc-d-re', 'Diamètre intérieur (D)', diameter, setDiameter, diameterUnit, setDiameterUnit, 'length')}
-              {renderNumberWithUnit('calc-mu-re', 'Viscosité dynamique (μ)', viscosity, setViscosity, viscosityUnit, setViscosityUnit, 'dynamicViscosity')}
-            </div>
-          )}
-
-          {activeTool === 'bernoulli' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-rho-b', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              {renderNumberWithUnit('calc-q-b', 'Débit volumique (Q)', flowRate, setFlowRate, flowRateUnit, setFlowRateUnit, 'flowRate')}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {renderNumberWithUnit('calc-d1-b', 'Diamètre 1 (D₁)', d1, setD1, d1Unit, setD1Unit, 'length')}
-                {renderNumberWithUnit('calc-d2-b', 'Diamètre 2 (D₂)', d2, setD2, d2Unit, setD2Unit, 'length')}
-              </div>
-              {renderNumberWithUnit('calc-p1-b', 'Pression section 1 (p₁)', p1, setP1, p1Unit, setP1Unit, 'pressure')}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="calc-z1" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Altitude z₁ (m)
-                  </label>
-                  <input
-                    id="calc-z1"
-                    type="text"
-                    value={z1}
-                    onChange={(e) => setZ1(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="calc-z2" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Altitude z₂ (m)
-                  </label>
-                  <input
-                    id="calc-z2"
-                    type="text"
-                    value={z2}
-                    onChange={(e) => setZ2(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                  />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="calc-dh" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Perte de charge ΔH entre (1) et (2) (m)
-                </label>
-                <input
-                  id="calc-dh"
-                  type="text"
-                  value={bernLoss}
-                  onChange={(e) => setBernLoss(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                />
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'head_loss' && (
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="roughness-preset" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Matériau de conduite (rugosité ε)
-                </label>
-                <select
-                  id="roughness-preset"
-                  defaultValue=""
-                  onChange={(e) => applyRoughnessPreset(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                >
-                  <option value="" disabled>Choisir un matériau...</option>
-                  {ROUGHNESS_PRESETS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.material} (ε = {r.roughnessMeters * 1000} mm)
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {renderNumberWithUnit('calc-rho-hl', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              {renderNumberWithUnit('calc-mu-hl', 'Viscosité dynamique (μ)', viscosity, setViscosity, viscosityUnit, setViscosityUnit, 'dynamicViscosity')}
-              {renderNumberWithUnit('calc-d-hl', 'Diamètre intérieur (D)', diameter, setDiameter, diameterUnit, setDiameterUnit, 'length')}
-              {renderNumberWithUnit('calc-l-hl', 'Longueur droite (L)', pipeLength, setPipeLength, pipeLengthUnit, setPipeLengthUnit, 'length')}
-              {renderNumberWithUnit('calc-eps-hl', 'Rugosité absolue (ε)', roughness, setRoughness, roughnessUnit, setRoughnessUnit, 'roughness')}
-              {renderNumberWithUnit('calc-q-hl', 'Débit volumique (Q)', flowRate, setFlowRate, flowRateUnit, setFlowRateUnit, 'flowRate')}
-              <div>
-                <label htmlFor="calc-k-hl" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Somme des coefficients de pertes singulières (ΣK)
-                </label>
-                <input
-                  id="calc-k-hl"
-                  type="text"
-                  value={kSingular}
-                  onChange={(e) => setKSingular(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                />
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'venturi' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-d1-v', 'Diamètre amont (D₁)', d1, setD1, d1Unit, setD1Unit, 'length')}
-              {renderNumberWithUnit('calc-d2-v', 'Diamètre au col (D₂)', d2, setD2, d2Unit, setD2Unit, 'length')}
-              {renderNumberWithUnit('calc-dp-v', 'Pression différentielle (Δp = p₁ - p₂)', venturiDp, setVenturiDp, venturiDpUnit, setVenturiDpUnit, 'pressure')}
-              {renderNumberWithUnit('calc-rho-v', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              <div>
-                <label htmlFor="calc-cd-v" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Coefficient de décharge (Cd, entre 0 et 1)
-                </label>
-                <input
-                  id="calc-cd-v"
-                  type="text"
-                  value={venturiCd}
-                  onChange={(e) => setVenturiCd(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                />
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'pitot' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-dp-pitot', 'Pression dynamique (Δp = p_arrêt - p_stat)', pitotDp, setPitotDp, pitotDpUnit, setPitotDpUnit, 'pressure')}
-              {renderNumberWithUnit('calc-rho-pitot', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              <div>
-                <label htmlFor="calc-cp-pitot" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Coefficient de sonde (Cp, ≈ 0,98–1,00 pour Prandtl)
-                </label>
-                <input
-                  id="calc-cp-pitot"
-                  type="text"
-                  value={pitotCp}
-                  onChange={(e) => setPitotCp(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                />
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'orifice' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-d-orif', 'Diamètre de conduite (D)', orificeD, setOrificeD, orificeDUnit, setOrificeDUnit, 'length')}
-              {renderNumberWithUnit('calc-smalld-orif', 'Diamètre d’orifice (d)', orificeSmallD, setOrificeSmallD, orificeSmallDUnit, setOrificeSmallDUnit, 'length')}
-              {renderNumberWithUnit('calc-dp-orif', 'Pression différentielle (Δp)', venturiDp, setVenturiDp, venturiDpUnit, setVenturiDpUnit, 'pressure')}
-              {renderNumberWithUnit('calc-rho-orif', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              <div>
-                <label htmlFor="calc-cd-orif" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Coefficient de décharge Cd (≈ 0,60–0,62 ISO 5167-2)
-                </label>
-                <input
-                  id="calc-cd-orif"
-                  type="text"
-                  value={orificeCd}
-                  onChange={(e) => setOrificeCd(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                />
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'parallel_pipes' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-qtot-par', 'Débit total entrant (Q_tot)', flowRate, setFlowRate, flowRateUnit, setFlowRateUnit, 'flowRate')}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {renderNumberWithUnit('calc-rho-par', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-                {renderNumberWithUnit('calc-mu-par', 'Viscosité dynamique (μ)', viscosity, setViscosity, viscosityUnit, setViscosityUnit, 'dynamicViscosity')}
-              </div>
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-3">
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">Branche 1</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {renderNumberWithUnit('calc-d1-par', 'Diamètre D₁', d1, setD1, d1Unit, setD1Unit, 'length')}
-                  {renderNumberWithUnit('calc-l1-par', 'Longueur L₁', parL1, setParL1, parL1Unit, setParL1Unit, 'length')}
-                  {renderNumberWithUnit('calc-eps1-par', 'Rugosité ε₁', parEps1, setParEps1, parEps1Unit, setParEps1Unit, 'roughness')}
-                  <div>
-                    <label htmlFor="calc-k1-par" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Singularités ΣK₁
-                    </label>
-                    <input
-                      id="calc-k1-par"
-                      type="text"
-                      value={parK1}
-                      onChange={(e) => setParK1(e.target.value)}
-                      className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-3">
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">Branche 2</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {renderNumberWithUnit('calc-d2-par', 'Diamètre D₂', d2, setD2, d2Unit, setD2Unit, 'length')}
-                  {renderNumberWithUnit('calc-l2-par', 'Longueur L₂', parL2, setParL2, parL2Unit, setParL2Unit, 'length')}
-                  {renderNumberWithUnit('calc-eps2-par', 'Rugosité ε₂', parEps2, setParEps2, parEps2Unit, setParEps2Unit, 'roughness')}
-                  <div>
-                    <label htmlFor="calc-k2-par" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                      Singularités ΣK₂
-                    </label>
-                    <input
-                      id="calc-k2-par"
-                      type="text"
-                      value={parK2}
-                      onChange={(e) => setParK2(e.target.value)}
-                      className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTool === 'npsha' && (
-            <div className="space-y-4">
-              {renderNumberWithUnit('calc-patm-n', 'Pression atmosphérique (p_atm)', pAtm, setPAtm, pAtmUnit, setPAtmUnit, 'pressure')}
-              {renderNumberWithUnit('calc-prel-n', 'Pression relative réservoir (p_rel)', pTankRel, setPTankRel, pTankRelUnit, setPTankRelUnit, 'pressure')}
-              {renderNumberWithUnit('calc-pv-n', 'Pression de vapeur saturante p_v(T)', pVapor, setPVapor, pVaporUnit, setPVaporUnit, 'pressure')}
-              {renderNumberWithUnit('calc-rho-n', 'Masse volumique (ρ)', density, setDensity, densityUnit, setDensityUnit, 'density')}
-              {renderNumberWithUnit('calc-z-n', 'Cote aspiration z_asp (> 0 en charge, < 0 en aspiration)', zSuction, setZSuction, zSuctionUnit, setZSuctionUnit, 'length')}
-              {renderNumberWithUnit('calc-hf-n', 'Pertes de charge aspiration (h_f,asp)', hfSuction, setHfSuction, hfSuctionUnit, setHfSuctionUnit, 'length')}
-              <div>
-                <label htmlFor="calc-npshr-n" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  NPSHr constructeur à comparer (optionnel, en m)
-                </label>
-                <input
-                  id="calc-npshr-n"
-                  type="text"
-                  value={npshrVal}
-                  onChange={(e) => setNpshrVal(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
-                />
-              </div>
-            </div>
-          )}
-
-          {errors.length > 0 && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-800 dark:text-rose-200 space-y-1"
-            >
-              <div className="font-semibold">Erreurs de validation</div>
-              <ul className="list-disc pl-4 space-y-0.5">
-                {errors.map((err, i) => (
-                  <li key={`${err.field}-${i}`}>{err.message}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="w-full py-2.5 px-4 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium transition-colors cursor-pointer"
-          >
-            Calculer avec le moteur SI
-          </button>
-        </form>
-
-        {/* Right Result Column */}
-        <div className="lg:col-span-7 space-y-6">
-          {!result ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
-              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                Renseignez les grandeurs physiques à gauche puis cliquez sur « Calculer avec le moteur SI ».
-              </p>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Chaque calcul affiche les conversions normalisées, les hypothèses du modèle, la formule littérale, le détail des étapes, le résultat final et son interprétation physique.
-              </p>
-            </div>
-          ) : (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-                <div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
-                    {result.model.name} · v{result.model.version}
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                    {result.primaryResult.label}
-                  </h3>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-3xl font-bold font-mono tabular-nums text-sky-700 dark:text-sky-400">
-                      {fmt(result.primaryResult.value)}
-                    </span>
-                    <span className="text-sm font-mono text-slate-500 dark:text-slate-400">
-                      {result.primaryResult.unit}
-                    </span>
-                  </div>
-                  {result.primaryResult.categoryLabel && (
-                    <div className="mt-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                      ● {result.primaryResult.categoryLabel}
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleCopySummary()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap cursor-pointer"
-                  >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copied ? 'Copié' : 'Copier'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSaveCalculation(result)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 whitespace-nowrap cursor-pointer"
-                  >
-                    <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Enregistrer</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onAskTutor({
-                        source: 'calculator',
-                        toolTitle: result.toolTitle,
-                        formulaLatex: result.model.formulaLatex,
-                        assumptions: result.model.assumptions,
-                        inputs: result.inputs,
-                        result: result.primaryResult,
-                        warnings: result.warnings,
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap cursor-pointer"
-                  >
-                    <MessageSquareText className="w-3.5 h-3.5" />
-                    <span>Expliquer</span>
-                  </button>
-                </div>
-              </div>
-
-              {result.warnings.length > 0 && (
-                <div className="p-3.5 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-                  <div className="font-semibold flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4 shrink-0" />
-                    <span>Limites et avertissements</span>
-                  </div>
-                  <ul className="list-disc pl-5 space-y-0.5">
-                    {result.warnings.map((w, idx) => (
-                      <li key={idx}>{w}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                    Formule du modèle
-                  </h4>
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                    <MathFormula
-                      latex={result.model.formulaLatex}
-                      block
-                      caption="Relation théorique de référence"
-                      copyable
-                    />
-                  </div>
-                </div>
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                    Hypothèses & domaine de validité
-                  </h4>
-                  <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
-                    {result.model.assumptions.map((a, idx) => (
-                      <li key={idx}>{a}</li>
-                    ))}
-                    <li className="text-slate-500 dark:text-slate-400">
-                      Validité : {result.model.validityDomain}
-                    </li>
-                  </ul>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                  Données d’entrée et normalisation SI
-                </h4>
-                <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                      <tr>
-                        <th className="py-2 px-3 font-medium">Grandeur</th>
-                        <th className="py-2 px-3 font-medium">Saisie utilisateur</th>
-                        <th className="py-2 px-3 font-medium">Valeur normalisée (SI)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
-                      {result.inputs.map((inp) => (
-                        <tr key={inp.id}>
-                          <td className="py-2 px-3 font-sans text-slate-700 dark:text-slate-300">
-                            {inp.label}
-                          </td>
-                          <td className="py-2 px-3 text-slate-900 dark:text-white">
-                            {fmt(inp.value)} {inp.unit}
-                          </td>
-                          <td className="py-2 px-3 text-slate-600 dark:text-slate-400">
-                            {fmt(inp.siValue)} {inp.siUnit}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                  Étapes de résolution
-                </h4>
-                <ol className="space-y-3">
-                  {result.steps.map((step, i) => (
-                    <li
-                      key={i}
-                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 space-y-2"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-mono text-[11px] font-bold shrink-0">
-                          {i + 1}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          {step.title}
-                        </span>
-                      </div>
-                      {step.formulaLatex && (
-                        <div className="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto text-xs">
-                          <MathFormula latex={step.formulaLatex} />
-                        </div>
-                      )}
-                      {step.substitution && (
-                        <div className="px-3 py-1.5 rounded-lg bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-xs text-slate-700 dark:text-slate-300">
-                          <MathFormula latex={step.substitution} />
-                        </div>
-                      )}
-                      <div className="text-xs font-mono font-medium text-sky-700 dark:text-sky-400">
-                        {step.resultText}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              {result.secondaryResults.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                    Grandeurs dérivées
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {result.secondaryResults.map((sec, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3 rounded-lg border border-slate-200 dark:border-slate-800"
-                      >
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
-                          {sec.label}
-                        </div>
-                        <div className="mt-1 text-base font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-                          {fmt(sec.value)} <span className="text-xs font-normal text-slate-500">{sec.unit}</span>
-                        </div>
-                        {sec.note && (
-                          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                            {sec.note}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                  Interprétation physique
-                </h4>
-                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {result.interpretation}
-                </p>
-                <p className="mt-2 text-[11px] text-slate-400">
-                  Références : {result.model.references.join(' · ')}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Contextual Animated Schematics & Interactive Moody Diagram */}
-          {result && result.toolId === 'head_loss' && (() => {
-            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
-            const dM = getIn('diameter');
-            const lM = getIn('length');
-            const epsM = getIn('roughness');
-            const qM3S = getIn('flowRate');
-            const vMs = dM > 0 ? qM3S / ((Math.PI * dM * dM) / 4) : 0;
-            const reVal = result.secondaryResults.find((s) => s.symbol === 'Re')?.value ?? 0;
-            const fVal = result.secondaryResults.find((s) => s.symbol === 'f')?.value ?? 0;
-            const relRough = dM > 0 ? epsM / dM : 0.0005;
-            return (
-              <>
-                <PipeFlowSchematic
-                  diameterMm={dM * 1000}
-                  lengthM={lM}
-                  velocityMs={vMs}
-                  reynolds={reVal}
-                  headLossM={result.primaryResult.value}
-                  useFrenchComma={settings.useFrenchComma}
-                />
-                <MoodyDiagram
-                  currentReynolds={reVal}
-                  currentFrictionFactor={fVal}
-                  relativeRoughness={relRough}
-                  useFrenchComma={settings.useFrenchComma}
-                />
-              </>
-            );
-          })()}
-
-          {result && result.toolId === 'reynolds' && (() => {
-            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
-            const dM = getIn('diameter');
-            const reVal = result.primaryResult.value;
-            const relRough = dM > 0 ? 0.000045 / dM : 0.0005;
-            const fApprox = solveFrictionFactor(Math.max(100, reVal), relRough).f;
-            return (
-              <MoodyDiagram
-                currentReynolds={reVal}
-                currentFrictionFactor={fApprox}
-                relativeRoughness={relRough}
-                useFrenchComma={settings.useFrenchComma}
-              />
-            );
-          })()}
-
-          {result && result.toolId === 'venturi' && (() => {
-            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
-            const d1Mm = getIn('d1') * 1000;
-            const d2Mm = getIn('d2') * 1000;
-            const dpKpa = getIn('deltaP') / 1000;
-            const rho = getIn('density') || 998.2;
-            const qM3S = result.secondaryResults.find((s) => s.symbol === 'Q_{SI}')?.value ?? 0;
-            const v1 = d1Mm > 0 ? qM3S / ((Math.PI * Math.pow(d1Mm / 1000, 2)) / 4) : 0;
-            const v2 = d2Mm > 0 ? qM3S / ((Math.PI * Math.pow(d2Mm / 1000, 2)) / 4) : 0;
-            return (
-              <VenturiSchematic
-                d1Mm={d1Mm}
-                d2Mm={d2Mm}
-                v1Ms={v1}
-                v2Ms={v2}
-                dpKpa={dpKpa}
-                dhWaterM={(dpKpa * 1000) / (rho * settings.gravity)}
-                useFrenchComma={settings.useFrenchComma}
-              />
-            );
-          })()}
-
-          {result && result.toolId === 'hydrostatics' && (() => {
-            const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
-            const hM = getIn('depth');
-            const p0Kpa = getIn('p0') / 1000;
-            const rho = getIn('density') || 998.2;
-            const pBottomKpa = p0Kpa + (rho * settings.gravity * hM) / 1000;
-            return (
-              <HydrostaticsSchematic
-                depthM={hM}
-                p0Kpa={p0Kpa}
-                pBottomKpa={pBottomKpa}
-                densityKgM3={rho}
-                useFrenchComma={settings.useFrenchComma}
-              />
-            );
-          })()}
-        </div>
+        <CalculatorResultPanel
+          result={result}
+          settings={settings}
+          copied={copied}
+          onCopySummary={() => void handleCopySummary()}
+          onSaveCalculation={onSaveCalculation}
+          onOpenHelp={onOpenHelp}
+        />
       </div>
     </div>
   );

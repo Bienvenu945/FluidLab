@@ -5,11 +5,12 @@
 :root {
   --bg: #F2F2F7;
   --surface: #FFFFFF;
+  --surface-2: #F8FAFC;
   --label: #0F172A;
-  --label-2: rgb(51 65 85 / 0.85);
-  --separator: rgb(148 163 184 / 0.35);
+  --label-2: rgb(51 65 85 / 0.88);
+  --separator: rgb(60 60 67 / 0.18);
   --tint: #0066CC;
-  --water: #0284C7;
+  --water: #30B0C7;
   --warn: #C93400;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -17,14 +18,15 @@
 }
 
 :root.dark {
-  --bg: #020617;
-  --surface: #0F172A;
+  --bg: #000000;
+  --surface: #1C1C1E;
+  --surface-2: #2C2C2E;
   --label: #F8FAFC;
-  --label-2: rgb(203 213 225 / 0.85);
-  --separator: rgb(51 65 85 / 0.65);
-  --tint: #38BDF8;
-  --water: #38BDF8;
-  --warn: #FBBF24;
+  --label-2: rgb(235 235 245 / 0.74);
+  --separator: rgb(84 84 88 / 0.55);
+  --tint: #40C8E0;
+  --water: #40C8E0;
+  --warn: #FF9F0A;
 }
 
 @layer base {
@@ -34,9 +36,12 @@
   }
 
   body {
+    min-height: 100dvh;
     background: var(--bg);
     color: var(--label);
     font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.47;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -50,19 +55,35 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Prevent iOS Safari automatic zoom on all inputs/selects/textareas on touch devices */
+  /* Prevent iOS Safari auto-zoom everywhere; strictly enforce >= 16px on coarse pointers */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
   @media (pointer: coarse) {
-    input,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
     select,
     textarea {
       font-size: 16px !important;
     }
+
+    button,
+    [role="button"] {
+      min-height: 44px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
   }
 }
 
-/* Translucent chrome strictly reserved for sticky top header and bottom TabBar */
+/* Translucent chrome strictly reserved for the sticky top header and bottom TabBar */
 .glass {
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
 }
@@ -81,18 +102,18 @@
   }
 }
 
-/* Tactile active press feedback on touch & desktop */
+/* Tactile active press feedback across touch and pointer devices */
 .press {
-  transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
+  transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.16s ease;
   touch-action: manipulation;
 }
 
 .press:active {
   transform: scale(0.97);
-  opacity: 0.86;
+  opacity: 0.78;
 }
 
-/* Grouped list container with hairline separators */
+/* iOS grouped list with 1px hairline separators */
 .group-list {
   background: var(--surface);
   border-radius: 14px;
@@ -104,14 +125,32 @@
   border-top: 1px solid var(--separator);
 }
 
+.group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 16px;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Professional KaTeX formula typography */
+/* Scientific KaTeX typography */
 .katex {
   font-size: 1.04em;
   line-height: 1.35;
+}
+
+.math-text .katex {
+  font-size: 1em;
+  line-height: 1.2;
+}
+
+.math-inline .katex-html {
+  white-space: nowrap;
 }
 
 .formula-card .katex-display {
@@ -131,7 +170,7 @@
   height: 4px;
 }
 
-/* Custom hairline scrollbars */
+/* Hairline scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -147,7 +186,7 @@
   background: rgba(148, 163, 184, 0.6);
 }
 
-/* Hydraulic schematic compositor animations */
+/* Hydraulic flow streamline animations (Dashboard live conduit) */
 @keyframes fluidFlowDash {
   from {
     stroke-dashoffset: 36;
@@ -189,7 +228,7 @@
   animation: impellerRotate var(--spin-duration, 2.2s) linear infinite;
 }
 
-/* Print / PDF Export styling for Travaux Pratiques */
+/* Print / PDF export styling */
 @media print {
   body {
     background: #ffffff !important;

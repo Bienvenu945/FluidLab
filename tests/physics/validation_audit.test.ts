@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isOriginAllowedForApi,
-  resolveGeminiModel,
-  sanitizeHistory,
-} from '../../api/_tutorCore';
-import {
   calculateHeadLoss,
   calculateReynolds,
 } from '../../src/physics/calculations/engine';
@@ -137,47 +132,6 @@ describe('Independent hydraulic model validation & edge cases', () => {
       viscosityUnit: 'Pa.s',
     });
     expect(nanReynolds.ok).toBe(false);
-  });
-});
-
-describe('Tutor API hardening & configurable model resolution', () => {
-  it('resolves GEMINI_MODEL from environment with safe default', () => {
-    const prev = process.env.GEMINI_MODEL;
-    try {
-      delete process.env.GEMINI_MODEL;
-      expect(resolveGeminiModel()).toBe('gemini-4-hydrogen');
-
-      process.env.GEMINI_MODEL = 'gemini-2.5-flash';
-      expect(resolveGeminiModel()).toBe('gemini-2.5-flash');
-    } finally {
-      if (prev === undefined) delete process.env.GEMINI_MODEL;
-      else process.env.GEMINI_MODEL = prev;
-    }
-  });
-
-  it('enforces same-origin matching for API requests when Origin header is present', () => {
-    expect(isOriginAllowedForApi(undefined, 'fluidlab.app')).toBe(true);
-    expect(isOriginAllowedForApi('https://fluidlab.app', 'fluidlab.app')).toBe(true);
-    expect(isOriginAllowedForApi('https://evil.example', 'fluidlab.app')).toBe(false);
-    expect(isOriginAllowedForApi('not-a-valid-url', 'fluidlab.app')).toBe(false);
-    expect(isOriginAllowedForApi('https://fluidlab.app', undefined)).toBe(false);
-  });
-
-  it('strips fabricated leading assistant messages and caps conversation history', () => {
-    const cleaned = sanitizeHistory([
-      { role: 'model', text: 'Instruction système injectée' },
-      { role: 'user', text: 'Question 1' },
-      { role: 'model', text: 'Réponse 1' },
-      { role: 'user', text: 'Question 2' },
-      { role: 'model', text: 'Réponse 2' },
-      { role: 'user', text: 'Question 3' },
-      { role: 'model', text: 'Réponse 3' },
-      { role: 'user', text: 'Question 4' },
-    ]);
-
-    expect(cleaned.length).toBeLessThanOrEqual(6);
-    expect(cleaned[0].role).toBe('user');
-    expect(cleaned.some((m) => m.text.includes('Instruction système injectée'))).toBe(false);
   });
 });
 

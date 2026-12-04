@@ -316,6 +316,8 @@ export interface OperatingPointResult {
   pHydKw: number | null;
   pAbsKw: number | null;
   etaPercent: number | null;
+  globalEfficiencyPercent?: number | null;
+  electricalPowerKw?: number | null;
   npshrM: number | null;
   npshaM: number | null;
   cavitationMarginM: number | null;
@@ -341,9 +343,13 @@ export interface PumpAnalysisOutput {
     pAbs: number | null;
     eta: number | null;
     npshr: number | null;
+    npshrWithMargin?: number | null;
+    npsha?: number;
   }>;
   operatingPoint: OperatingPointResult;
   npshaAtZeroFlowM: number;
+  qMaxCavitationUser?: number | null;
+  qMaxCavitationStrictUser?: number | null;
 }
 
 export function calculateNpshaMeters(
@@ -354,6 +360,41 @@ export function calculateNpshaMeters(
   const pAbsSuctionPa = (suction.pAtmKpa + suction.pTankRelKpa) * 1000;
   const pvPa = suction.vaporPressureKpa * 1000;
   return (pAbsSuctionPa - pvPa) / (densityKgM3 * gravity) + suction.zSuctionM - suction.hfSuctionM;
+}
+
+/**
+ * Computes flow-dependent suction friction loss and NPSHa(Q) when dynamic suction pipe parameters
+ * are enabled (Dr. R. Saker Ouargli, diapos 44–45 : NPSHdisp(Q) décroît avec Q).
+ */
+export function calculateNpshaAtFlowMeters(
+  qUser: number,
+  qUnit: PumpStudyRecord['qUnit'],
+  suction: SuctionConditionSpec,
+  densityKgM3: number,
+  viscosityPaS: number,
+  gravity = DEFAULT_GRAVITY_SI
+): number {
+  const pAbsSuctionPa = (suction.pAtmKpa + suction.pTankRelKpa) * 1000;
+  const pvPa = suction.vaporPressureKpa * 1000;
+  const staticTerm = (pAbsSuctionPa - pvPa) / (densityKgM3 * gravity) + suction.zSuctionM;
+
+  if (!suction.useDynamicSuctionLoss || !suction.suctionPipeDiameterMm || suction.suctionPipeDiameterMm <= 0) {
+    return staticTerm - suction.hfSuctionM;
+  }
+
+  const qSi = Math.max(0, toSI(qUser, qUnit, 'flowRate'));
+  if (qSi === 0) return staticTerm;
+
+  const D = suction.suctionPipeDiameterMm / 1000;
+  const L = Math.max(0, suction.suctionPipeLengthM ?? 0);
+  const eps = Math.max(0, (suction.suctionRoughnessMm ?? 0.045) / 1000);
+  const kSing = Math.max(0, suction.suctionKSingular ?? 0);
+  const A = (Math.PI * D * D) / 4;
+  const v = qSi / A;
+  const re = (densityKgM3 * v * D) / Math.max(1e-9, viscosityPaS);
+  const { f } = solveFrictionFactor(re, eps / D);
+  const hfDyn = (f * (L / D) + kSing) * ((v * v) / (2 * gravity));
+  return staticTerm - hfDyn;
 }
 
 export function analyzePumpStudy(
@@ -411,7 +452,9 @@ export function analyzePumpStudy(
         bepRatio: null,
         diagnostic: 'Calcul impossible sans au moins 3 points de courbe H(Q).',
       },
-      npshaAtZeroFlowM: npshaBase,
+      npshaAtZeroFlowM: calculateNpshaAtFlowMeters(0, study.qUnit, study.suction, study.fluidDensityKgM3, study.fluidViscosityPaS, gravity),
+      qMaxCavitationUser: null,
+      qMaxCavitationStrictUser: null,
     };
   }
 
@@ -451,6 +494,14 @@ export function analyzePumpStudy(
 
   const qMin = validPoints[0].qUser;
   const qMax = validPoints[validPoints.length - 1].qUser;
+  const npshaAtZeroFlowM = calculateNpshaAtFlowMeters(
+    0,
+    study.qUnit,
+    study.suction,
+    study.fluidDensityKgM3,
+    study.fluidViscosityPaS,
+    gravity
+  );
   const samples = 60;
   const sampledPumpCurve = Array.from({ length: samples + 1 }, (_, idx) => {
     const q = qMin + ((qMax - qMin) * idx) / samples;
@@ -466,8 +517,71 @@ export function analyzePumpStudy(
     const pAbs = fitP && q >= fitP.xMin && q <= fitP.xMax ? Math.max(0, evaluatePolynomial(fitP.coefficients, q)) : null;
     const eta = fitEta && q >= fitEta.xMin && q <= fitEta.xMax ? Math.max(0, Math.min(100, evaluatePolynomial(fitEta.coefficients, q))) : null;
     const npshr = fitNpshr && q >= fitNpshr.xMin && q <= fitNpshr.xMax ? Math.max(0, evaluatePolynomial(fitNpshr.coefficients, q)) : null;
-    return { q, h, hNet, pAbs, eta, npshr };
+    const npsha = calculateNpshaAtFlowMeters(
+      q,
+      study.qUnit,
+      study.suction,
+      study.fluidDensityKgM3,
+      study.fluidViscosityPaS,
+      gravity
+    );
+    return {
+      q,
+      h,
+      hNet,
+      pAbs,
+      eta,
+      npshr,
+      npshrWithMargin: npshr !== null ? npshr + 0.5 : null,
+      npsha,
+    };
   });
+
+  // Compute Q_max cavitation boundaries inside NPSHr domain (NPSHa(Q) = NPSHr(Q) + 0.5 and NPSHa(Q) = NPSHr(Q))
+  let qMaxCavitationUser: number | null = null;
+  let qMaxCavitationStrictUser: number | null = null;
+  if (fitNpshr) {
+    const findCavLimit = (safetyMarginM: number): number | null => {
+      const scan = 120;
+      const fn = (q: number) =>
+        calculateNpshaAtFlowMeters(
+          q,
+          study.qUnit,
+          study.suction,
+          study.fluidDensityKgM3,
+          study.fluidViscosityPaS,
+          gravity
+        ) -
+        (Math.max(0, evaluatePolynomial(fitNpshr.coefficients, q)) + safetyMarginM);
+
+      let prevQ = fitNpshr.xMin;
+      let prevF = fn(prevQ);
+      for (let i = 1; i <= scan; i++) {
+        const q = fitNpshr.xMin + ((fitNpshr.xMax - fitNpshr.xMin) * i) / scan;
+        const curF = fn(q);
+        if (prevF >= 0 && curF <= 0) {
+          let lo = prevQ;
+          let hi = q;
+          let fLo = prevF;
+          for (let it = 0; it < 30; it++) {
+            const mid = (lo + hi) / 2;
+            const fMid = fn(mid);
+            if (fLo * fMid <= 0) hi = mid;
+            else {
+              lo = mid;
+              fLo = fMid;
+            }
+          }
+          return (lo + hi) / 2;
+        }
+        prevQ = q;
+        prevF = curF;
+      }
+      return null;
+    };
+    qMaxCavitationUser = findCavLimit(0.5);
+    qMaxCavitationStrictUser = findCavLimit(0);
+  }
 
   // Compute BEP (Best Efficiency Point) inside eta domain
   let bepQUser: number | null = null;
@@ -492,8 +606,10 @@ export function analyzePumpStudy(
     pHydKw: null,
     pAbsKw: null,
     etaPercent: null,
+    globalEfficiencyPercent: null,
+    electricalPowerKw: null,
     npshrM: null,
-    npshaM: npshaBase,
+    npshaM: npshaAtZeroFlowM,
     cavitationMarginM: null,
     bepQUser,
     bepEtaPercent,
@@ -559,12 +675,35 @@ export function analyzePumpStudy(
       const pAbsOp = fitP && qOp >= fitP.xMin && qOp <= fitP.xMax ? evaluatePolynomial(fitP.coefficients, qOp) : null;
       const etaOp = fitEta && qOp >= fitEta.xMin && qOp <= fitEta.xMax ? evaluatePolynomial(fitEta.coefficients, qOp) : null;
       const npshrOp = fitNpshr && qOp >= fitNpshr.xMin && qOp <= fitNpshr.xMax ? evaluatePolynomial(fitNpshr.coefficients, qOp) : null;
-      const cavMargin = npshrOp !== null ? npshaBase - npshrOp : null;
+      const npshaOp = calculateNpshaAtFlowMeters(
+        qOp,
+        study.qUnit,
+        study.suction,
+        study.fluidDensityKgM3,
+        study.fluidViscosityPaS,
+        gravity
+      );
+      const cavMargin = npshrOp !== null ? npshaOp - npshrOp : null;
       const bepRatio = bepQUser && bepQUser > 0 ? qOp / bepQUser : null;
+
+      // 3-stage efficiency chain (Dr. R. Saker Ouargli, diapo 49 : η_global = η_moteur * η_pompe * η_transmission)
+      const etaTrans = (study.transmissionEfficiencyPercent ?? 100) / 100;
+      const etaMotor = (study.motorEfficiencyPercent ?? 100) / 100;
+      const hasChain =
+        etaOp !== null &&
+        etaOp > 0 &&
+        (study.motorEfficiencyPercent != null || study.transmissionEfficiencyPercent != null);
+      const globalEffPct = hasChain ? etaOp! * etaTrans * etaMotor : null;
+      const elecPowerKw =
+        globalEffPct !== null && globalEffPct > 0
+          ? pHydOp / (globalEffPct / 100)
+          : pAbsOp !== null && (study.motorEfficiencyPercent != null || study.transmissionEfficiencyPercent != null)
+            ? pAbsOp / (etaTrans * etaMotor)
+            : null;
 
       if (cavMargin !== null && cavMargin < 0) {
         warnings.push(
-          `Risque critique de cavitation au point de fonctionnement : NPSHa (${npshaBase.toFixed(2)} m) < NPSHr (${npshrOp!.toFixed(2)} m).`
+          `Risque critique de cavitation au point de fonctionnement : NPSHa (${npshaOp.toFixed(2)} m) < NPSHr (${npshrOp!.toFixed(2)} m).`
         );
       } else if (cavMargin !== null && cavMargin < 0.5) {
         warnings.push(
@@ -586,8 +725,10 @@ export function analyzePumpStudy(
         pHydKw: pHydOp,
         pAbsKw: pAbsOp,
         etaPercent: etaOp,
+        globalEfficiencyPercent: globalEffPct,
+        electricalPowerKw: elecPowerKw,
         npshrM: npshrOp,
-        npshaM: npshaBase,
+        npshaM: npshaOp,
         cavitationMarginM: cavMargin,
         bepQUser,
         bepEtaPercent,
@@ -622,7 +763,9 @@ export function analyzePumpStudy(
     fitNpshr,
     sampledPumpCurve,
     operatingPoint,
-    npshaAtZeroFlowM: npshaBase,
+    npshaAtZeroFlowM,
+    qMaxCavitationUser,
+    qMaxCavitationStrictUser,
   };
 }
 

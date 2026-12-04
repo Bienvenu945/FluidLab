@@ -17,6 +17,7 @@ import {
   getActiveProject,
   parseImportedProjectJson,
 } from '../../services/storage/localStore';
+import { MathText } from '../../components/scientific/MathFormula';
 
 interface HistoryViewProps {
   state: FluidLabState;
@@ -362,13 +363,19 @@ export function HistoryView({
                     {calc.model.name} (v{calc.model.version}) · {new Date(calc.timestamp).toLocaleString('fr-FR')}
                   </div>
                   <div className="text-base font-semibold text-slate-900 dark:text-white">
-                    {calc.toolTitle} — {calc.primaryResult.label} :{' '}
+                    {calc.toolTitle} — <MathText text={calc.primaryResult.label} /> :{' '}
                     <span className="font-mono text-sky-700 dark:text-sky-400">
                       {fmt(calc.primaryResult.value)} {calc.primaryResult.unit}
                     </span>
                   </div>
-                  <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
-                    Entrées : {calc.inputs.map((i) => `${i.label}=${fmt(i.value)} ${i.unit}`).join(' · ')}
+                  <div className="text-xs font-mono text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>Entrées :</span>
+                    {calc.inputs.map((i, idx) => (
+                      <span key={i.id} className="inline-flex items-center gap-1">
+                        {idx > 0 && <span aria-hidden="true">·</span>}
+                        <MathText text={i.label} />={fmt(i.value)} {i.unit}
+                      </span>
+                    ))}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">

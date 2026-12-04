@@ -10,7 +10,16 @@ import {
 } from '../../data/formulas/libraryData';
 import { FLUID_PRESETS, ROUGHNESS_PRESETS } from '../../physics/fluids/fluids';
 import { CalculatorToolId } from '../../physics/types';
-import { TutorContext } from '../ai/tutorClient';
+
+export interface DocumentaryContext {
+  source: 'calculator' | 'lab' | 'library' | 'pump' | 'exercise' | 'general';
+  toolTitle?: string;
+  formulaLatex?: string;
+  assumptions?: string[];
+  inputs?: Array<{ label: string; symbol: string; value: number; unit: string }>;
+  result?: { label: string; symbol: string; value: number; unit: string; categoryLabel?: string };
+  warnings?: string[];
+}
 
 export type LocalRagDocKind =
   | 'library_sheet'
@@ -128,6 +137,18 @@ const QUERY_SYNONYMS: Record<string, string[]> = {
   reynolds: ['laminaire', 'turbulent', 'viscosite', 'transition', '2300'],
   hydrostatique: ['pression', 'profondeur', 'pascal', 'surface'],
   viscosite: ['reynolds', 'mu', 'nu', 'fluide', 'glycerine', 'huile'],
+  volumetrique: ['cylindree', 'piston', 'rotative', 'engrenage', 'palettes', 'saker', 'soupape'],
+  cylindree: ['volumetrique', 'piston', 'debit', 'tour', 'saker'],
+  piston: ['volumetrique', 'cylindree', 'course', 'effet', 'saker'],
+  rendement: ['global', 'moteur', 'transmission', 'pompe', 'puissance', 'electrique', 'saker'],
+  poiseuille: ['laminaire', 'parabolique', 'tube', 'landau', 'lifchitz', 'debit'],
+  stokes: ['sedimentation', 'sphere', 'traine', 'rampant', 'landau', 'lifchitz'],
+  sedimentation: ['stokes', 'sphere', 'vitesse', 'limite', 'traine'],
+  compressible: ['mach', 'son', 'isentropique', 'saint venant', 'arret', 'choc', 'landau'],
+  mach: ['compressible', 'son', 'isentropique', 'subsonique', 'supersonique', 'saint venant'],
+  kolmogorov: ['turbulence', 'cascade', 'dissipation', 'spectre', 'landau'],
+  landau: ['lifchitz', 'poiseuille', 'stokes', 'kolmogorov', 'compressible', 'mach'],
+  saker: ['pompe', 'volumetrique', 'hmt', 'npsh', 'cavitation', 'rendement'],
 };
 
 export function normalizeRagText(raw: string): string {
@@ -136,7 +157,7 @@ export function normalizeRagText(raw: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/['’`]/g, ' ')
-    .replace(/[-—–_/\\(){}[\],;:!?."“”«»=+*<>|]/g, ' ')
+    .replace(/[-—–_/\\(){}[\],;:!?."“”«»=+*<>|$^]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -498,7 +519,7 @@ export function buildLocalRagFallbackAnswer(
   options: {
     customSources?: BibliographicSource[];
     project?: EngineeringProject | null;
-    context?: TutorContext | null;
+    context?: DocumentaryContext | null;
     reasonLabel?: string;
   } = {}
 ): { answer: string; hits: LocalRagHit[] } {
@@ -515,7 +536,7 @@ export function buildLocalRagFallbackAnswer(
   const sections: string[] = [];
 
   sections.push(
-    `## Synthèse documentaire locale (RAG hors ligne · 0 quota IA)`
+    `## Synthèse documentaire locale (hors ligne)`
   );
   if (reasonLabel) {
     sections.push(`*Mode actif : ${reasonLabel}.*`);

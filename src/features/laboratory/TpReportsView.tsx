@@ -18,6 +18,7 @@ import {
   TpTrialRow,
 } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
+import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 
 export { createEmptyTpReport };
 
@@ -728,7 +729,22 @@ export function TpReportsView({
         </div>
 
         {draft.experimentType !== 'pump' && (
-          <section className="no-print grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+          <section className="no-print space-y-3 p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+            <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <MathFormula
+                latex={
+                  draft.experimentType === 'pipe_flow'
+                    ? '\\Delta H = f\\,\\frac{L}{D}\\,\\frac{v^2}{2g}'
+                    : draft.experimentType === 'hydrostatics'
+                      ? 'p(h) = p_0 + \\rho\\,g\\,h'
+                      : 'Q = C_d\\,A_2\\sqrt{\\frac{2\\,\\Delta p}{\\rho\\,(1 - \\beta^4)}}'
+                }
+                block
+                align="left"
+                caption="Relation analytique SI de référence"
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Modèle théorique de référence
@@ -745,7 +761,7 @@ export function TpReportsView({
             </div>
             <div>
               <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Masse volumique ρ (kg/m³)
+                <MathText text={"Masse volumique $\\rho$ (kg/m³)"} />
               </label>
               <input
                 type="number"
@@ -763,7 +779,7 @@ export function TpReportsView({
             {draft.experimentType !== 'hydrostatics' && (
               <div>
                 <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Diamètre D₁ (mm)
+                  <MathText text={"Diamètre $D_1$ (mm)"} />
                 </label>
                 <input
                   type="number"
@@ -781,7 +797,7 @@ export function TpReportsView({
             {draft.experimentType === 'pipe_flow' && (
               <div>
                 <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Longueur L (m)
+                  <MathText text={"Longueur $L$ (m)"} />
                 </label>
                 <input
                   type="number"
@@ -797,6 +813,7 @@ export function TpReportsView({
                 />
               </div>
             )}
+            </div>
           </section>
         )}
 
@@ -846,6 +863,13 @@ export function TpReportsView({
               <div className="text-xs text-slate-600 dark:text-slate-300 mb-3">
                 Source : {draft.pumpSnapshot.provenanceLabel} · Constructeur : {draft.pumpSnapshot.manufacturer} ({draft.pumpSnapshot.modelRef})
               </div>
+              <div className="mb-3 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <MathFormula
+                  latex="H_{\text{pompe}}(Q) = H_{\text{réseau}}(Q), \qquad \mathrm{NPSH}_a \ge \mathrm{NPSH}_r + 0{,}5\text{ m}"
+                  block
+                  align="left"
+                />
+              </div>
               {draft.pumpSnapshot.operatingPoint ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
                   <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
@@ -855,7 +879,7 @@ export function TpReportsView({
                     </div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="font-sans text-slate-500">Hauteur H_f</div>
+                    <div className="font-sans text-slate-500"><MathText text={"Hauteur $H_f$"} /></div>
                     <div className="font-bold text-slate-900 dark:text-white">
                       {fmt(draft.pumpSnapshot.operatingPoint.hM)} m
                     </div>
@@ -870,7 +894,7 @@ export function TpReportsView({
                     </div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="font-sans text-slate-500">Marge NPSHa - NPSHr</div>
+                    <div className="font-sans text-slate-500"><MathText text={"Marge $\\mathrm{NPSH}_a - \\mathrm{NPSH}_r$"} /></div>
                     <div className="font-bold text-slate-900 dark:text-white">
                       {draft.pumpSnapshot.operatingPoint.cavitationMarginM !== null
                         ? `${fmt(draft.pumpSnapshot.operatingPoint.cavitationMarginM)} m`
@@ -889,12 +913,12 @@ export function TpReportsView({
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500">
                   <tr>
-                    <th className="py-2 px-3">Q ({draft.pumpSnapshot.qUnit})</th>
-                    <th className="py-2 px-3">H pompe (m)</th>
-                    <th className="py-2 px-3">H réseau (m)</th>
-                    <th className="py-2 px-3">P abs (kW)</th>
-                    <th className="py-2 px-3">η (%)</th>
-                    <th className="py-2 px-3">NPSHr (m)</th>
+                    <th className="py-2 px-3"><MathText text={`$Q$ (${draft.pumpSnapshot.qUnit})`} /></th>
+                    <th className="py-2 px-3"><MathText text={"$H_{\\text{pompe}}$ (m)"} /></th>
+                    <th className="py-2 px-3"><MathText text={"$H_{\\text{réseau}}$ (m)"} /></th>
+                    <th className="py-2 px-3"><MathText text={"$P_{\\text{abs}}$ (kW)"} /></th>
+                    <th className="py-2 px-3"><MathText text={"$\\eta$ (%)"} /></th>
+                    <th className="py-2 px-3"><MathText text={"$\\mathrm{NPSH}_r$ (m)"} /></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">

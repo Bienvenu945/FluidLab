@@ -1,14 +1,15 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { AppShell, NavSectionId, ToastNotice } from './components/layout/AppShell';
 import { CommandPalette } from './components/layout/CommandPalette';
 import { EngineeringProject, MeasurementDataset, PumpStudyRecord, SavedNetworkStudy } from './core/models';
 import { LIBRARY_ENTRIES } from './data/formulas/libraryData';
 import { DashboardView } from './features/dashboard/DashboardView';
 import type { LabExperimentId } from './features/simulations/VirtualLabView';
+import type { HelpTopicId } from './features/help/HelpTutorialView';
 import { CalculationOutput, CalculatorToolId } from './physics/types';
 
-const AssistantView = lazy(() =>
-  import('./features/assistant/AssistantView').then((m) => ({ default: m.AssistantView }))
+const HelpTutorialView = lazy(() =>
+  import('./features/help/HelpTutorialView').then((m) => ({ default: m.HelpTutorialView }))
 );
 const CalculatorView = lazy(() =>
   import('./features/calculator/CalculatorView').then((m) => ({ default: m.CalculatorView }))
@@ -40,7 +41,6 @@ const SettingsView = lazy(() =>
 const VirtualLabView = lazy(() =>
   import('./features/simulations/VirtualLabView').then((m) => ({ default: m.VirtualLabView }))
 );
-import { TutorContext } from './services/ai/tutorClient';
 import {
   clearIndexedDbWorkspace,
   loadWorkspaceFromIndexedDb,
@@ -73,7 +73,7 @@ const SECTION_SLUGS: Record<NavSectionId, string> = {
   tp: '/rapports',
   history: '/projets',
   exercises: '/exercices',
-  assistant: '/assistant',
+  help: '/aide',
   settings: '/parametres',
 };
 
@@ -88,7 +88,7 @@ const SECTION_TITLES: Record<NavSectionId, string> = {
   tp: 'FLUIDLAB — Rapports techniques & PDF',
   history: 'FLUIDLAB — Projets & Historique',
   exercises: 'FLUIDLAB — Exercices corrigés',
-  assistant: 'FLUIDLAB — Assistant scientifique',
+  help: 'FLUIDLAB — Aide & Tutoriel',
   settings: 'FLUIDLAB — Paramètres',
 };
 
@@ -108,6 +108,49 @@ function getPathForSection(section: NavSectionId): string {
   return `${base}${slug}` || '/';
 }
 
+class ModuleErrorBoundary extends Component<
+  { resetKey: string; children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { resetKey: string; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center space-y-4">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            Le module n’a pas pu s’afficher correctement
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
+            Une mise à jour de ressource ou un incident de chargement est survenu. Rechargez la page pour réinitialiser le module.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="press min-h-[40px] px-4 py-2 text-xs font-semibold rounded-lg bg-[#0066CC] hover:bg-[#0052A3] text-white cursor-pointer"
+          >
+            Recharger FLUIDLAB
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [workspace, setWorkspace] = useState<FluidLabState>(() => loadWorkspaceState());
   const [activeSection, setActiveSection] = useState<NavSectionId>(() =>
@@ -116,7 +159,7 @@ export default function App() {
   const [activeTool, setActiveTool] = useState<CalculatorToolId>('reynolds');
   const [activeExperiment, setActiveExperiment] = useState<LabExperimentId>('pipe_flow');
   const [selectedLibraryId, setSelectedLibraryId] = useState<string>(LIBRARY_ENTRIES[0].id);
-  const [tutorContext, setTutorContext] = useState<TutorContext | null>(null);
+  const [helpTopic, setHelpTopic] = useState<HelpTopicId>('quickstart');
   const [reloadedCalculation, setReloadedCalculation] = useState<CalculationOutput | null>(null);
   const [seededTpDraft, setSeededTpDraft] = useState<TpReportRecord | null>(null);
   const [seededPumpStudy, setSeededPumpStudy] = useState<PumpStudyRecord | null>(null);
@@ -554,7 +597,6 @@ export default function App() {
     const empty = resetWorkspaceState();
     void clearIndexedDbWorkspace();
     setWorkspace(empty);
-    setTutorContext(null);
     setReloadedCalculation(null);
     setSeededTpDraft(null);
     setSeededPumpStudy(null);
@@ -576,9 +618,9 @@ export default function App() {
     navigateToSection('library');
   };
 
-  const openTutorWithContext = (ctx: TutorContext) => {
-    setTutorContext(ctx);
-    navigateToSection('assistant');
+  const openHelpTopic = (topic: HelpTopicId = 'quickstart') => {
+    setHelpTopic(topic);
+    navigateToSection('help');
   };
 
   return (
@@ -615,13 +657,14 @@ export default function App() {
         onOpenLibraryEntry={openLibraryEntry}
       />
 
-      <Suspense
-        fallback={
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-            Chargement du module d’ingénierie…
-          </div>
-        }
-      >
+      <ModuleErrorBoundary resetKey={activeSection}>
+        <Suspense
+          fallback={
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+              Chargement du module d’ingénierie…
+            </div>
+          }
+        >
         {activeSection === 'dashboard' && (
           <DashboardView
             state={workspace}
@@ -653,7 +696,7 @@ export default function App() {
             onSaveStudy={handleSavePumpStudy}
             onDeleteStudy={handleDeletePumpStudy}
             settings={workspace.settings}
-            onAskTutor={openTutorWithContext}
+            onOpenHelp={() => openHelpTopic('pumps')}
             onSendToReport={handleSendPumpToReport}
           />
         )}
@@ -666,7 +709,7 @@ export default function App() {
             onClearReloaded={() => setReloadedCalculation(null)}
             settings={workspace.settings}
             onSaveCalculation={handleSaveCalculation}
-            onAskTutor={openTutorWithContext}
+            onOpenHelp={() => openHelpTopic('calculators')}
           />
         )}
 
@@ -676,7 +719,7 @@ export default function App() {
             onSelectExperiment={setActiveExperiment}
             settings={workspace.settings}
             onSaveSnapshot={handleSaveSnapshot}
-            onAskTutor={openTutorWithContext}
+            onOpenHelp={() => openHelpTopic('lab')}
             onExportToTp={handleExportLabToTp}
           />
         )}
@@ -721,16 +764,17 @@ export default function App() {
             attempts={workspace.exerciseAttempts}
             settings={workspace.settings}
             onRecordAttempt={handleRecordAttempt}
-            onAskTutor={openTutorWithContext}
+            onOpenHelp={() => openHelpTopic('quickstart')}
           />
         )}
 
-        {activeSection === 'assistant' && (
-          <AssistantView
-            activeContext={tutorContext}
-            activeProject={activeProject}
-            customSources={workspace.customSources}
-            onClearContext={() => setTutorContext(null)}
+        {activeSection === 'help' && (
+          <HelpTutorialView
+            activeTopic={helpTopic}
+            onSelectTopic={setHelpTopic}
+            onNavigate={navigateToSection}
+            onOpenCalculator={openCalculatorTool}
+            onOpenLabExperiment={openLabExperiment}
           />
         )}
 
@@ -817,7 +861,8 @@ export default function App() {
             onResetAllData={handleResetAll}
           />
         )}
-      </Suspense>
+        </Suspense>
+      </ModuleErrorBoundary>
     </AppShell>
   );
 }

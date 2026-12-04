@@ -85,6 +85,11 @@ export interface SuctionConditionSpec {
   zSuctionM: number; // > 0 flooded suction, < 0 suction lift
   hfSuctionM: number;
   vaporPressureKpa: number;
+  useDynamicSuctionLoss?: boolean;
+  suctionPipeDiameterMm?: number;
+  suctionPipeLengthM?: number;
+  suctionRoughnessMm?: number;
+  suctionKSingular?: number;
 }
 
 export interface PumpStudyRecord {
@@ -102,6 +107,8 @@ export interface PumpStudyRecord {
   fluidName: string;
   fluidDensityKgM3: number;
   fluidViscosityPaS: number;
+  motorEfficiencyPercent?: number | null;
+  transmissionEfficiencyPercent?: number | null;
   points: PumpCurvePoint[];
   network: NetworkSystemSpec;
   suction: SuctionConditionSpec;

@@ -5,6 +5,7 @@ import {
   FLUID_FAMILY_META,
   FluidFamilyId,
 } from '../../physics/fluids/fluidCorrelations';
+import { MathFormula } from './MathFormula';
 
 interface FluidTemperaturePickerProps {
   onApplyFluid: (props: {
@@ -151,25 +152,33 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono tabular-nums text-[11px] pt-1">
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">Masse vol. ρ</div>
+          <div className="font-sans text-[10px] text-slate-500">
+            Masse vol. <MathFormula latex="\rho" />
+          </div>
           <div className="font-semibold text-slate-900 dark:text-white">
             {computed.densityKgM3.toFixed(1)} kg/m³
           </div>
         </div>
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">Viscosité dyn. μ</div>
+          <div className="font-sans text-[10px] text-slate-500">
+            Viscosité dyn. <MathFormula latex="\mu" />
+          </div>
           <div className="font-semibold text-slate-900 dark:text-white">
             {(computed.dynamicViscosityPaS * 1000).toFixed(3)} mPa·s
           </div>
         </div>
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">Viscosité cin. ν</div>
+          <div className="font-sans text-[10px] text-slate-500">
+            Viscosité cin. <MathFormula latex="\nu" />
+          </div>
           <div className="font-semibold text-slate-900 dark:text-white">
             {computed.kinematicViscosityM2S.toExponential(2)} m²/s
           </div>
         </div>
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">P. vapeur p_v</div>
+          <div className="font-sans text-[10px] text-slate-500">
+            P. vapeur <MathFormula latex="p_v" />
+          </div>
           <div className="font-semibold text-slate-900 dark:text-white">
             {computed.vaporPressureKpa.toFixed(2)} kPa
           </div>

@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BookCheck,
   BookMarked,
   Calculator,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Database,
   ExternalLink,
   Gauge,
@@ -26,7 +28,7 @@ import {
 } from '../../data/formulas/libraryData';
 import { CalculatorToolId } from '../../physics/types';
 import { searchLocalFluidKnowledge } from '../../services/rag/localRag';
-import { MathFormula } from '../../components/scientific/MathFormula';
+import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 import { LabExperimentId } from '../simulations/VirtualLabView';
 
 interface LibraryViewProps {
@@ -53,11 +55,12 @@ const CLASSIFICATION_LABELS: Record<ReferenceClassification, string> = {
 
 const RAG_QUICK_QUERIES = [
   'Colebrook-White rugosité acier',
-  'NPSHa cavitation pompe ISO 9906',
+  'NPSHa cavitation pompe Saker',
+  'Pompe volumétrique cylindrée rendement',
+  'Poiseuille Stokes sédimentation Landau',
+  'Compressible Mach Saint-Venant',
   'Lois affinité rognage 15%',
   'Venturi ISO 5167 diaphragme',
-  'Pitot ISO 3966 vitesse locale',
-  'Eau 80 °C pression vapeur',
 ];
 
 export function LibraryView({
@@ -74,12 +77,12 @@ export function LibraryView({
   onOpenPumpsModule,
 }: LibraryViewProps) {
   const [viewMode, setViewMode] = useState<'sheets' | 'rag' | 'registry'>('sheets');
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [chapterFilter, setChapterFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [ragQuery, setRagQuery] = useState('Colebrook-White rugosité');
   const [includeProjectInRag, setIncludeProjectInRag] = useState(true);
 
-  // Custom source form
   const [showAddSource, setShowAddSource] = useState(false);
   const [srcTitle, setSrcTitle] = useState('');
   const [srcAuthors, setSrcAuthors] = useState('');
@@ -88,6 +91,13 @@ export function LibraryView({
   const [srcUrl, setSrcUrl] = useState('');
   const [srcClass, setSrcClass] = useState<ReferenceClassification>('manufacturer_manual');
   const [srcNote, setSrcNote] = useState('');
+
+  // Open detail automatically on mobile if selectedEntryId changes from external navigation
+  useEffect(() => {
+    if (selectedEntryId !== LIBRARY_ENTRIES[0].id) {
+      setMobileShowDetail(true);
+    }
+  }, [selectedEntryId]);
 
   const filteredEntries = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -147,122 +157,122 @@ export function LibraryView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* Header & View Mode Switcher */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Base documentaire & Bibliothèque scientifique
+          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[var(--label)]">
+            Bibliothèque scientifique
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Modèles normalisés, hypothèses de validité et registre bibliographique vérifiable (sans copie d’ouvrages protégés).
+          <p className="text-[15px] text-[var(--label-2)] mt-1">
+            Modèles normalisés, domaines de validité et registre bibliographique vérifiable.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
             <button
               type="button"
               onClick={() => setViewMode('sheets')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+              className={`press min-h-[44px] px-3.5 text-[14px] font-medium rounded-lg cursor-pointer ${
                 viewMode === 'sheets'
-                  ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
               }`}
             >
-              Fiches modèles ({LIBRARY_ENTRIES.length})
+              Fiches ({LIBRARY_ENTRIES.length})
             </button>
             <button
               type="button"
               onClick={() => setViewMode('rag')}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+              className={`press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-lg cursor-pointer ${
                 viewMode === 'rag'
-                  ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Recherche RAG locale</span>
+              <Sparkles className="w-4 h-4" />
+              <span>RAG locale</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('registry')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+              className={`press min-h-[44px] px-3.5 text-[14px] font-medium rounded-lg cursor-pointer ${
                 viewMode === 'registry'
-                  ? 'bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
               }`}
             >
-              Registre des sources ({BIBLIOGRAPHIC_REGISTRY.length + customSources.length})
+              Sources ({BIBLIOGRAPHIC_REGISTRY.length + customSources.length})
             </button>
           </div>
-          <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+          <div className="text-[14px] font-mono tabular-nums text-[var(--label-2)]">
             {readLibraryIds.length}/{LIBRARY_ENTRIES.length} lues
           </div>
         </div>
       </div>
 
-      {/* Epistemological / Provenance Banner */}
-      <div className="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-4">
-        <span className="font-semibold text-slate-800 dark:text-slate-200">
-          Traçabilité FLUIDLAB :
-        </span>
+      {/* Epistemological / Provenance Strip */}
+      <div className="px-4 py-3 rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] text-[13px] text-[var(--label-2)] flex flex-wrap items-center gap-4">
+        <span className="font-semibold text-[var(--label)]">Traçabilité :</span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-600" />
+          <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" />
           {PROVENANCE_LABELS.reference_source}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-sky-600" />
+          <span className="w-2 h-2 rounded-full bg-[var(--water)]" aria-hidden="true" />
           {PROVENANCE_LABELS.calculated}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-amber-600" />
+          <span className="w-2 h-2 rounded-full bg-[var(--warn)]" aria-hidden="true" />
           {PROVENANCE_LABELS.manual_entry}
         </span>
       </div>
 
       {viewMode === 'rag' ? (
         <div className="space-y-5">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Moteur de recherche documentaire RAG locale (100 % hors ligne · 0 quota)
+                <h2 className="text-[17px] font-semibold text-[var(--label)]">
+                  Recherche documentaire RAG locale (hors ligne)
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Indexe les fiches modèles, les normes (ISO 5167, 3966, 9906), les fluides SI, la rugosité des parois, vos sources ajoutées et le projet actif.
+                <p className="text-[14px] text-[var(--label-2)]">
+                  Indexe fiches modèles, normes ISO (5167, 3966, 9906), fluides SI, rugosités, vos sources et le projet actif.
                 </p>
               </div>
               {activeProject && (
-                <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer shrink-0">
+                <label className="inline-flex items-center gap-2 min-h-[44px] text-[14px] text-[var(--label)] cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={includeProjectInRag}
                     onChange={(e) => setIncludeProjectInRag(e.target.checked)}
-                    className="accent-sky-600"
+                    className="w-4 h-4 accent-[var(--tint)]"
                   />
-                  <span>Inclure le projet actif ({activeProject.name})</span>
+                  <span>Inclure « {activeProject.name} »</span>
                 </label>
               )}
             </div>
 
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[var(--label-2)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
+                inputMode="search"
+                enterKeyHint="search"
                 value={ragQuery}
                 onChange={(e) => setRagQuery(e.target.value)}
-                placeholder="Rechercher un modèle, une norme, un fluide ou un résultat (ex: NPSHa, Colebrook, acier, Venturi)..."
-                className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-sky-600"
+                placeholder="Rechercher un modèle, une norme, un fluide (ex. NPSHa, Colebrook, Venturi)..."
+                className="w-full min-h-[44px] pl-10 pr-4 text-[17px] sm:text-[15px] rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] focus:outline-none focus:border-[var(--tint)]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-slate-500 mr-1">Requêtes rapides :</span>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
               {RAG_QUICK_QUERIES.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => setRagQuery(q)}
-                  className="px-2.5 py-1 text-[11px] rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 hover:border-sky-400 text-slate-700 dark:text-slate-300 cursor-pointer"
+                  className="press min-h-[44px] px-3 text-[13px] rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {q}
                 </button>
@@ -271,44 +281,46 @@ export function LibraryView({
           </div>
 
           {!ragQuery.trim() ? (
-            <div className="p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-500">
-              Saisissez des mots-clés techniques pour interroger instantanément la base documentaire locale sans connexion Internet.
+            <div className="p-8 text-center bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] text-[15px] text-[var(--label-2)]">
+              Saisissez des mots-clés techniques pour interroger la base documentaire locale.
             </div>
           ) : ragHits.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-500">
-              Aucun passage local ne correspond à « {ragQuery} ». Essayez un terme normalisé (Colebrook, NPSH, Venturi, Reynolds, Pitot, Eau).
+            <div className="p-8 text-center bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] text-[15px] text-[var(--label-2)]">
+              Aucun passage local ne correspond à « {ragQuery} ».
             </div>
           ) : (
             <div className="space-y-3">
               {ragHits.map((hit) => (
                 <div
                   key={hit.id}
-                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
+                  className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                        <span className="font-mono px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
-                          Pertinence {hit.score} %
+                      <div className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--label-2)]">
+                        <span className="font-mono tabular-nums font-semibold text-[var(--water)]">
+                          {hit.score} %
                         </span>
+                        <span>·</span>
                         <span>{hit.subtitle}</span>
                         <span>·</span>
                         <span>{hit.provenanceLabel}</span>
                       </div>
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1">
+                      <h3 className="text-[17px] font-bold text-[var(--label)] mt-1">
                         {hit.title}
                       </h3>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {hit.entryId && (
                         <button
                           type="button"
                           onClick={() => {
                             onSelectEntryId(hit.entryId!);
                             setViewMode('sheets');
+                            setMobileShowDetail(true);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          className="press inline-flex items-center gap-1 min-h-[44px] px-3 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
                         >
                           <span>Ouvrir la fiche</span>
                         </button>
@@ -317,9 +329,9 @@ export function LibraryView({
                         <button
                           type="button"
                           onClick={() => setViewMode('registry')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          className="press inline-flex items-center gap-1.5 min-h-[44px] px-3 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
                         >
-                          <Database className="w-3.5 h-3.5" />
+                          <Database className="w-4 h-4" />
                           <span>Registre</span>
                         </button>
                       )}
@@ -327,9 +339,9 @@ export function LibraryView({
                         <button
                           type="button"
                           onClick={onOpenPumpsModule}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 cursor-pointer"
+                          className="press inline-flex items-center gap-1.5 min-h-[44px] px-3 text-[14px] font-medium rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] text-[var(--tint)] cursor-pointer"
                         >
-                          <Gauge className="w-3.5 h-3.5" />
+                          <Gauge className="w-4 h-4" />
                           <span>Pompes</span>
                         </button>
                       )}
@@ -337,21 +349,21 @@ export function LibraryView({
                         <button
                           type="button"
                           onClick={() => onOpenCalculatorTool(hit.calculatorTool!)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                          className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 cursor-pointer"
                         >
-                          <Calculator className="w-3.5 h-3.5" />
+                          <Calculator className="w-4 h-4" />
                           <span>Calculer</span>
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {hit.excerpt}
+                  <p className="text-[15px] text-[var(--label)] leading-relaxed">
+                    <MathText text={hit.excerpt} />
                   </p>
 
                   {hit.formulaLatex && (
-                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div className="p-4 rounded-[12px] bg-[var(--surface-2)] border border-[var(--separator)]">
                       <MathFormula
                         latex={hit.formulaLatex}
                         block
@@ -362,18 +374,18 @@ export function LibraryView({
                   )}
 
                   {hit.validityDomain && (
-                    <div className="text-xs text-slate-600 dark:text-slate-400">
-                      <strong className="text-slate-800 dark:text-slate-200">Domaine de validité :</strong>{' '}
-                      {hit.validityDomain}
+                    <div className="text-[14px] text-[var(--label-2)]">
+                      <strong className="text-[var(--label)]">Domaine de validité :</strong>{' '}
+                      <MathText text={hit.validityDomain} />
                     </div>
                   )}
 
-                  <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">Sources :</span>
+                  <div className="pt-2 border-t border-[var(--separator)] flex flex-wrap items-center gap-2 text-[13px] text-[var(--label-2)]">
+                    <span className="font-semibold text-[var(--label)]">Sources :</span>
                     {hit.citations.map((c, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                        className="px-2 py-0.5 rounded-md bg-[var(--surface-2)] border border-[var(--separator)] text-[var(--label)]"
                       >
                         {c}
                       </span>
@@ -387,56 +399,59 @@ export function LibraryView({
       ) : viewMode === 'registry' ? (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-3xl">
-              Chaque source ci-dessous conserve l’auteur ou l’organisme, l’édition ou l’année, la section concernée et son identifiant ou lien. Les textes normatifs ISO et manuels protégés ne sont jamais recopiés ; seules les relations physiques publiques et vérifiables sont implémentées.
+            <p className="text-[14px] text-[var(--label-2)] max-w-3xl">
+              Chaque source conserve l’auteur ou l’organisme, l’édition ou l’année, la section concernée et son identifiant. Seules les relations physiques publiques et vérifiables sont implémentées.
             </p>
             <button
               type="button"
               onClick={() => setShowAddSource((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+              className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Ajouter une source utilisateur</span>
+              <Plus className="w-4 h-4" />
+              <span>Ajouter une source</span>
             </button>
           </div>
 
           {showAddSource && (
-            <form
-              onSubmit={handleCreateSource}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4"
-            >
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Enregistrer une référence documentaire personnelle (Notice constructeur, article, cours)
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-400 mb-1">Titre *</label>
+            <form onSubmit={handleCreateSource} className="space-y-4">
+              <div className="group-list">
+                <div className="group-row flex-col items-stretch sm:flex-row sm:items-center gap-2 py-2">
+                  <label htmlFor="src-title" className="text-[15px] font-medium text-[var(--label)] shrink-0">
+                    Titre *
+                  </label>
                   <input
+                    id="src-title"
                     type="text"
                     required
                     value={srcTitle}
                     onChange={(e) => setSrcTitle(e.target.value)}
                     placeholder="Ex. Catalogue pompe KSB Etanorm"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className="w-full sm:max-w-[320px] sm:ml-auto min-h-[44px] px-3 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-400 mb-1">Auteur / Organisme *</label>
+                <div className="group-row flex-col items-stretch sm:flex-row sm:items-center gap-2 py-2">
+                  <label htmlFor="src-authors" className="text-[15px] font-medium text-[var(--label)] shrink-0">
+                    Auteur / Organisme *
+                  </label>
                   <input
+                    id="src-authors"
                     type="text"
                     required
                     value={srcAuthors}
                     onChange={(e) => setSrcAuthors(e.target.value)}
                     placeholder="Ex. KSB SE & Co. KGaA"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className="w-full sm:max-w-[320px] sm:ml-auto min-h-[44px] px-3 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-400 mb-1">Type de source</label>
+                <div className="group-row flex-col items-stretch sm:flex-row sm:items-center gap-2 py-2">
+                  <label htmlFor="src-class" className="text-[15px] font-medium text-[var(--label)] shrink-0">
+                    Type de source
+                  </label>
                   <select
+                    id="src-class"
                     value={srcClass}
                     onChange={(e) => setSrcClass(e.target.value as ReferenceClassification)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className="w-full sm:max-w-[320px] sm:ml-auto min-h-[44px] px-3 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   >
                     {Object.entries(CLASSIFICATION_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>
@@ -445,34 +460,43 @@ export function LibraryView({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-400 mb-1">Édition / Date</label>
+                <div className="group-row flex-col items-stretch sm:flex-row sm:items-center gap-2 py-2">
+                  <label htmlFor="src-year" className="text-[15px] font-medium text-[var(--label)] shrink-0">
+                    Édition / Date
+                  </label>
                   <input
+                    id="src-year"
                     type="text"
                     value={srcYear}
                     onChange={(e) => setSrcYear(e.target.value)}
                     placeholder="Ex. Rév. 2024"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className="w-full sm:max-w-[320px] sm:ml-auto min-h-[44px] px-3 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-400 mb-1">Section / Page</label>
+                <div className="group-row flex-col items-stretch sm:flex-row sm:items-center gap-2 py-2">
+                  <label htmlFor="src-section" className="text-[15px] font-medium text-[var(--label)] shrink-0">
+                    Section / Page
+                  </label>
                   <input
+                    id="src-section"
                     type="text"
                     value={srcSection}
                     onChange={(e) => setSrcSection(e.target.value)}
                     placeholder="Ex. Courbe 80-250, p. 14"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className="w-full sm:max-w-[320px] sm:ml-auto min-h-[44px] px-3 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-400 mb-1">DOI / ISBN / URL</label>
+                <div className="group-row flex-col items-stretch sm:flex-row sm:items-center gap-2 py-2">
+                  <label htmlFor="src-url" className="text-[15px] font-medium text-[var(--label)] shrink-0">
+                    DOI / ISBN / URL
+                  </label>
                   <input
+                    id="src-url"
                     type="text"
                     value={srcUrl}
                     onChange={(e) => setSrcUrl(e.target.value)}
                     placeholder="https://... ou ISBN/réf"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    className="w-full sm:max-w-[320px] sm:ml-auto min-h-[44px] px-3 text-[17px] sm:text-[15px] rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
               </div>
@@ -480,50 +504,46 @@ export function LibraryView({
                 <button
                   type="button"
                   onClick={() => setShowAddSource(false)}
-                  className="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  className="press min-h-[44px] px-4 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-sky-600 text-white hover:bg-sky-700 cursor-pointer"
+                  className="press min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 cursor-pointer"
                 >
-                  Enregistrer la référence
+                  Enregistrer
                 </button>
               </div>
             </form>
           )}
 
           {customSources.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Sources ajoutées par l’utilisateur ({customSources.length})
+            <div className="space-y-2">
+              <h2 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
+                Sources ajoutées ({customSources.length})
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="group-list">
                 {customSources.map((src) => (
-                  <div
-                    key={src.id}
-                    className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 rounded-xl p-4 space-y-1.5 text-xs"
-                  >
+                  <div key={src.id} className="p-4 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-semibold text-amber-700 dark:text-amber-400">
+                      <span className="text-[13px] font-semibold text-[var(--warn)]">
                         Saisie utilisateur · {CLASSIFICATION_LABELS[src.classification]}
                       </span>
                       <button
                         type="button"
                         onClick={() => onDeleteCustomSource(src.id)}
-                        className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                        className="press min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center text-[var(--label-2)] hover:text-[var(--warn)] cursor-pointer"
                         aria-label="Supprimer cette source"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">{src.title}</div>
-                    <div className="text-slate-600 dark:text-slate-300">
-                      {src.authorsOrBody} · {src.editionOrYear}
+                    <div className="text-[16px] font-bold text-[var(--label)]">{src.title}</div>
+                    <div className="text-[14px] text-[var(--label-2)]">
+                      {src.authorsOrBody} · {src.editionOrYear} · {src.sectionOrPage}
                     </div>
-                    <div className="text-slate-500">Section/Page : {src.sectionOrPage}</div>
-                    <div className="font-mono text-sky-700 dark:text-sky-400 break-all">
+                    <div className="font-mono text-[13px] text-[var(--tint)] break-all">
                       {isSafeExternalUrl(src.identifierOrUrl) ? (
                         <a
                           href={src.identifierOrUrl}
@@ -532,7 +552,7 @@ export function LibraryView({
                           className="inline-flex items-center gap-1 hover:underline"
                         >
                           <span>{src.identifierOrUrl}</span>
-                          <ExternalLink className="w-3 h-3" />
+                          <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       ) : (
                         src.identifierOrUrl
@@ -544,32 +564,28 @@ export function LibraryView({
             </div>
           )}
 
-          <div className="space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Sources scientifiques et normatives vérifiables du logiciel ({BIBLIOGRAPHIC_REGISTRY.length})
+          <div className="space-y-2">
+            <h2 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
+              Sources scientifiques et normatives ({BIBLIOGRAPHIC_REGISTRY.length})
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="group-list">
               {BIBLIOGRAPHIC_REGISTRY.map((src) => (
-                <div
-                  key={src.id}
-                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1.5 text-xs"
-                >
+                <div key={src.id} className="p-4 sm:p-5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                      <BookMarked className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <BookMarked className="w-4 h-4" />
                       {CLASSIFICATION_LABELS[src.classification]}
                     </span>
-                    <span className="font-mono text-slate-400">{src.id}</span>
+                    <span className="font-mono text-[12px] text-[var(--label-2)]">{src.id}</span>
                   </div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white">{src.title}</div>
-                  <div className="text-slate-700 dark:text-slate-300">
+                  <div className="text-[16px] font-bold text-[var(--label)]">{src.title}</div>
+                  <div className="text-[14px] text-[var(--label)]">
                     {src.authorsOrBody} — {src.editionOrYear}
                   </div>
-                  <div className="text-slate-500 dark:text-slate-400">
-                    <strong>Portée :</strong> {src.sectionOrPage}
+                  <div className="text-[14px] text-[var(--label-2)]">
+                    <strong className="text-[var(--label)]">Portée :</strong> {src.sectionOrPage} · {src.verificationNote}
                   </div>
-                  <div className="text-slate-600 dark:text-slate-400">{src.verificationNote}</div>
-                  <div className="pt-1 font-mono text-sky-700 dark:text-sky-400 break-all">
+                  <div className="pt-0.5 font-mono text-[13px] text-[var(--tint)] break-all">
                     {isSafeExternalUrl(src.identifierOrUrl) ? (
                       <a
                         href={src.identifierOrUrl}
@@ -578,7 +594,7 @@ export function LibraryView({
                         className="inline-flex items-center gap-1 hover:underline"
                       >
                         <span>{src.identifierOrUrl}</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     ) : (
                       src.identifierOrUrl
@@ -592,17 +608,20 @@ export function LibraryView({
       ) : (
         <>
           {/* Filters & Search */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
               {LIBRARY_CHAPTERS.map((chap) => (
                 <button
                   key={chap.id}
                   type="button"
-                  onClick={() => setChapterFilter(chap.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                  onClick={() => {
+                    setChapterFilter(chap.id);
+                    setMobileShowDetail(false);
+                  }}
+                  className={`press min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border whitespace-nowrap shrink-0 cursor-pointer ${
                     chapterFilter === chap.id
-                      ? 'bg-sky-600 border-sky-600 text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-300'
+                      ? 'bg-[var(--surface)] border-[var(--tint)] text-[var(--tint)]'
+                      : 'bg-[var(--surface)] border-[var(--separator)] text-[var(--label-2)]'
                   }`}
                 >
                   {chap.label}
@@ -610,66 +629,109 @@ export function LibraryView({
               ))}
             </div>
 
-            <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative w-full md:w-72 shrink-0">
+              <Search className="w-4 h-4 text-[var(--label-2)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
+                inputMode="search"
+                enterKeyHint="search"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setMobileShowDetail(false);
+                }}
                 placeholder="Filtrer les fiches..."
-                className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                className="w-full min-h-[44px] pl-10 pr-3 text-[17px] sm:text-[15px] rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] focus:outline-none focus:border-[var(--tint)]"
               />
             </div>
           </div>
 
+          {/* True Master-Detail Split (iOS push on mobile, 2-column split on lg+) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-4 space-y-2.5">
+            {/* Master Column */}
+            <aside
+              aria-label="Liste des fiches"
+              className={`lg:col-span-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-11rem)] lg:overflow-y-auto ${
+                mobileShowDetail ? 'hidden lg:block' : 'block'
+              }`}
+            >
               {filteredEntries.length === 0 ? (
-                <div className="p-6 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-500">
+                <div className="p-6 text-center bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] text-[15px] text-[var(--label-2)]">
                   Aucune fiche ne correspond à votre filtre.
                 </div>
               ) : (
-                filteredEntries.map((entry) => {
-                  const selected = entry.id === activeEntry.id;
-                  const entryRead = readLibraryIds.includes(entry.id);
-                  return (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      onClick={() => onSelectEntryId(entry.id)}
-                      className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-sky-50/70 dark:bg-sky-950/30 border-sky-400 dark:border-sky-700'
-                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span>{entry.chapterTitle}</span>
-                        {entryRead && (
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                            ✓ Consultée
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
-                        {entry.title}
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
-                        {entry.summary}
-                      </p>
-                    </button>
-                  );
-                })
+                <div className="group-list">
+                  {filteredEntries.map((entry) => {
+                    const selected = entry.id === activeEntry.id;
+                    const entryRead = readLibraryIds.includes(entry.id);
+                    return (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectEntryId(entry.id);
+                          setMobileShowDetail(true);
+                        }}
+                        className={`group-row press w-full text-left items-center cursor-pointer transition-colors ${
+                          selected ? 'bg-[var(--surface-2)]' : ''
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 pr-2 space-y-0.5">
+                          <div className="flex items-center gap-2 text-[12px] text-[var(--label-2)]">
+                            <span className="truncate">{entry.chapterTitle}</span>
+                            {entryRead && (
+                              <span className="text-[var(--water)] font-semibold shrink-0">
+                                · Lue
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            className={`text-[15px] font-semibold ${
+                              selected ? 'text-[var(--tint)]' : 'text-[var(--label)]'
+                            }`}
+                          >
+                            {entry.title}
+                          </div>
+                          <p className="text-[13px] text-[var(--label-2)] line-clamp-1">
+                            <MathText text={entry.summary} />
+                          </p>
+                        </div>
+                        <ChevronRight
+                          className={`w-4 h-4 shrink-0 ${
+                            selected ? 'text-[var(--tint)]' : 'text-[var(--label-2)]'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-            </div>
+            </aside>
 
-            <article className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+            {/* Detail Column */}
+            <article
+              className={`lg:col-span-8 bg-[var(--surface)] border border-[var(--separator)] rounded-[16px] p-5 sm:p-7 space-y-6 ${
+                mobileShowDetail ? 'block' : 'hidden lg:block'
+              }`}
+            >
+              {/* Mobile Master-Detail Back Navigation */}
+              <div className="lg:hidden -mt-1 pb-3 border-b border-[var(--separator)]">
+                <button
+                  type="button"
+                  onClick={() => setMobileShowDetail(false)}
+                  className="press inline-flex items-center gap-1 min-h-[44px] px-2 -ml-2 text-[15px] font-medium text-[var(--tint)] cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                  <span>Toutes les fiches</span>
+                </button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--separator)]">
                 <div>
-                  <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
+                  <div className="text-[13px] font-medium text-[var(--tint)]">
                     Domaine · {activeEntry.chapterTitle}
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                  <h2 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[var(--label)] mt-1">
                     {activeEntry.title}
                   </h2>
                 </div>
@@ -677,31 +739,31 @@ export function LibraryView({
                 <button
                   type="button"
                   onClick={() => onToggleRead(activeEntry.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-medium rounded-xl border whitespace-nowrap shrink-0 cursor-pointer ${
                     isRead
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                      : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                      ? 'bg-[var(--surface-2)] border-[var(--water)] text-[var(--water)]'
+                      : 'border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]'
                   }`}
                 >
-                  {isRead ? <Check className="w-3.5 h-3.5" /> : <BookCheck className="w-3.5 h-3.5" />}
+                  {isRead ? <Check className="w-4 h-4" /> : <BookCheck className="w-4 h-4" />}
                   <span>{isRead ? 'Fiche marquée lue' : 'Marquer comme lue'}</span>
                 </button>
               </div>
 
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <h3 className="text-[13px] font-medium text-[var(--label-2)]">
                   Définition et sens physique
                 </h3>
-                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {activeEntry.definition}
+                <p className="text-[16px] text-[var(--label)] leading-relaxed">
+                  <MathText text={activeEntry.definition} />
                 </p>
               </section>
 
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <h3 className="text-[13px] font-medium text-[var(--label-2)]">
                   Relation mathématique de référence
                 </h3>
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div className="p-4 rounded-[14px] bg-[var(--surface-2)] border border-[var(--separator)]">
                   <MathFormula
                     latex={activeEntry.formulaLatex}
                     block
@@ -712,100 +774,94 @@ export function LibraryView({
               </section>
 
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <h3 className="text-[13px] font-medium text-[var(--label-2)]">
                   Symboles et unités SI
                 </h3>
-                <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                      <tr>
-                        <th className="py-2 px-3 font-medium">Symbole</th>
-                        <th className="py-2 px-3 font-medium">Signification</th>
-                        <th className="py-2 px-3 font-medium">Unité SI</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                      {activeEntry.symbols.map((sym, idx) => (
-                        <tr key={idx}>
-                          <td className="py-2 px-3 font-mono">
-                            <MathFormula latex={sym.symbol} />
-                          </td>
-                          <td className="py-2 px-3 text-slate-700 dark:text-slate-300">{sym.meaning}</td>
-                          <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-400">{sym.unit}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="group-list">
+                  {activeEntry.symbols.map((sym, idx) => (
+                    <div key={idx} className="group-row flex-wrap sm:flex-nowrap">
+                      <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
+                        <span className="font-mono min-w-[44px] text-[var(--label)]">
+                          <MathFormula latex={sym.symbol} />
+                        </span>
+                        <span className="text-[15px] text-[var(--label)]">
+                          <MathText text={sym.meaning} />
+                        </span>
+                      </div>
+                      <span className="font-mono tabular-nums text-[14px] text-[var(--label-2)] shrink-0 ml-auto">
+                        {sym.unit}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </section>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <section className="space-y-2">
-                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <h3 className="text-[13px] font-medium text-[var(--label-2)]">
                     Hypothèses d’application
                   </h3>
-                  <ul className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+                  <ul className="text-[14px] text-[var(--label)] space-y-1.5 list-disc pl-5">
                     {activeEntry.assumptions.map((a, i) => (
-                      <li key={i}>{a}</li>
+                      <li key={i}>
+                        <MathText text={a} />
+                      </li>
                     ))}
                   </ul>
                 </section>
-                <section className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
-                  <h3 className="font-semibold text-slate-500 dark:text-slate-400">
+                <section className="space-y-2 text-[14px] text-[var(--label)]">
+                  <h3 className="text-[13px] font-medium text-[var(--label-2)]">
                     Domaine de validité et conventions de signe
                   </h3>
                   <p>
-                    <strong>Domaine :</strong> {activeEntry.validityDomain}
+                    <strong>Domaine :</strong> <MathText text={activeEntry.validityDomain} />
                   </p>
                   <p>
-                    <strong>Conventions :</strong> {activeEntry.signConvention}
+                    <strong>Conventions :</strong> <MathText text={activeEntry.signConvention} />
                   </p>
                 </section>
               </div>
 
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <h3 className="text-[13px] font-medium text-[var(--label-2)]">
                   Démonstration synthétique
                 </h3>
-                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  {activeEntry.derivation}
+                <p className="text-[15px] text-[var(--label)] leading-relaxed">
+                  <MathText text={activeEntry.derivation} />
                 </p>
               </section>
 
-              <section className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2">
-                <h3 className="text-xs font-semibold text-sky-700 dark:text-sky-400">
+              <section className="p-4 sm:p-5 rounded-[14px] border border-[var(--separator)] bg-[var(--surface-2)] space-y-2.5">
+                <h3 className="text-[13px] font-semibold text-[var(--tint)]">
                   Exemple d’application calculé
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium">
-                  {activeEntry.solvedExample.statement}
+                <p className="text-[15px] text-[var(--label)] font-medium">
+                  <MathText text={activeEntry.solvedExample.statement} />
                 </p>
-                <ol className="text-xs text-slate-600 dark:text-slate-300 list-decimal pl-4 space-y-1">
+                <ol className="text-[14px] text-[var(--label-2)] list-decimal pl-5 space-y-1">
                   {activeEntry.solvedExample.solutionSteps.map((s, idx) => (
-                    <li key={idx}>{s}</li>
+                    <li key={idx}>
+                      <MathText text={s} />
+                    </li>
                   ))}
                 </ol>
-                <div className="pt-1 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                  Résultat : {activeEntry.solvedExample.finalAnswer}
+                <div className="pt-1 text-[16px] font-mono tabular-nums font-bold text-[var(--water)]">
+                  Résultat : <MathText text={activeEntry.solvedExample.finalAnswer} />
                 </div>
               </section>
 
-              {/* Verifiable Bibliographic Sources for this sheet */}
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Sources documentaires vérifiables associées
+                <h3 className="text-[13px] font-medium text-[var(--label-2)]">
+                  Sources documentaires associées
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="group-list">
                   {activeEntry.structuredSources.map((src) => (
-                    <div
-                      key={src.id}
-                      className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-xs space-y-0.5"
-                    >
-                      <div className="font-semibold text-slate-900 dark:text-white">{src.title}</div>
-                      <div className="text-slate-600 dark:text-slate-400">
-                        {src.authorsOrBody} · {src.editionOrYear}
+                    <div key={src.id} className="p-4 space-y-0.5">
+                      <div className="text-[15px] font-semibold text-[var(--label)]">{src.title}</div>
+                      <div className="text-[14px] text-[var(--label-2)]">
+                        {src.authorsOrBody} · {src.editionOrYear} · {src.sectionOrPage}
                       </div>
-                      <div className="text-slate-500">{src.sectionOrPage}</div>
-                      <div className="font-mono text-[11px] text-sky-700 dark:text-sky-400">
+                      <div className="font-mono text-[13px] text-[var(--tint)]">
                         {src.identifierOrUrl}
                       </div>
                     </div>
@@ -813,11 +869,11 @@ export function LibraryView({
                 </div>
               </section>
 
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <div className="pt-4 border-t border-[var(--separator)] flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setViewMode('registry')}
-                  className="text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                  className="press min-h-[44px] px-2 -ml-2 text-[14px] font-medium text-[var(--tint)] cursor-pointer"
                 >
                   Ouvrir le registre complet des sources →
                 </button>
@@ -826,19 +882,19 @@ export function LibraryView({
                     <button
                       type="button"
                       onClick={onOpenPumpsModule}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 cursor-pointer"
+                      className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
                     >
-                      <Gauge className="w-3.5 h-3.5" />
-                      <span>Ouvrir le module Pompes</span>
+                      <Gauge className="w-4 h-4 text-[var(--tint)]" />
+                      <span>Ouvrir Pompes</span>
                     </button>
                   )}
                   {activeEntry.calculatorTool && (
                     <button
                       type="button"
                       onClick={() => onOpenCalculatorTool(activeEntry.calculatorTool!)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                      className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 cursor-pointer"
                     >
-                      <Calculator className="w-3.5 h-3.5" />
+                      <Calculator className="w-4 h-4" />
                       <span>Tester dans le calculateur</span>
                     </button>
                   )}
@@ -846,10 +902,10 @@ export function LibraryView({
                     <button
                       type="button"
                       onClick={() => onOpenLabExperiment(activeEntry.labExperiment!)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
                     >
-                      <Activity className="w-3.5 h-3.5" />
-                      <span>Expérimenter au laboratoire</span>
+                      <Activity className="w-4 h-4 text-[var(--tint)]" />
+                      <span>Banc 1D</span>
                     </button>
                   )}
                 </div>

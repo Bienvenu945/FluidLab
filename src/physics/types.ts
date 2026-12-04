@@ -98,7 +98,10 @@ export type CalculatorToolId =
   | 'pitot'
   | 'orifice'
   | 'parallel_pipes'
-  | 'npsha';
+  | 'npsha'
+  | 'volumetric_pump'
+  | 'stokes_poiseuille'
+  | 'compressible';
 
 export interface ValidationIssue {
   field: string;
