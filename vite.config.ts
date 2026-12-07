@@ -118,12 +118,16 @@ export default defineConfig(() => {
         'read-excel-file/browser',
         'write-excel-file/browser',
         'motion/react',
+        'three',
       ],
     },
     build: {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            if (id.includes('node_modules/three')) {
+              return 'vendor-three';
+            }
             if (id.includes('node_modules/echarts') || id.includes('node_modules/zrender')) {
               return 'vendor-echarts';
             }

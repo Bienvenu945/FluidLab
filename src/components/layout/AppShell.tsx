@@ -13,7 +13,10 @@ import {
   GraduationCap,
   HelpCircle,
   Mail,
+  Menu,
   Network,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   WifiOff,
@@ -77,7 +80,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: 'Référence & Apprentissage',
     items: [
       { id: 'library', label: 'Bibliothèque', icon: BookOpen },
-      { id: 'lab', label: 'Écoulement 1D', icon: Activity },
+      { id: 'lab', label: 'Laboratoire 3D & Moody', icon: Activity },
       { id: 'exercises', label: 'Exercices', icon: GraduationCap },
     ],
   },
@@ -93,7 +96,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
 const MORE_SHEET_ITEMS: MoreSheetItem[] = [
   { id: 'datasets', label: 'Données CSV/XLSX', icon: Database },
   { id: 'networks', label: 'Réseaux de conduites', icon: Network },
-  { id: 'lab', label: 'Écoulement 1D & Moody', icon: Activity },
+  { id: 'lab', label: 'Laboratoire 3D & Moody', icon: Activity },
   { id: 'library', label: 'Bibliothèque', icon: BookOpen },
   { id: 'tp', label: 'Rapports techniques', icon: FileSpreadsheet },
   { id: 'history', label: 'Projets & Historique', icon: FolderKanban },
@@ -107,7 +110,7 @@ const SECTION_LABELS: Record<NavSectionId, string> = {
   pumps: 'Pompes',
   networks: 'Réseaux',
   calculator: 'Calculs',
-  lab: 'Écoulement 1D',
+  lab: 'Labo 3D & Moody',
   library: 'Bibliothèque',
   tp: 'Rapports',
   history: 'Projets',
@@ -126,22 +129,28 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [showIosGuide, setShowIosGuide] = useState(false);
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
   useEffect(() => {
-    if (!showIosGuide) return;
+    if (!showIosGuide && !drawerOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowIosGuide(false);
+      if (e.key === 'Escape') {
+        setShowIosGuide(false);
+        setDrawerOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showIosGuide]);
+  }, [showIosGuide, drawerOpen]);
 
   const handleSelect = (id: NavSectionId) => {
     onNavigate(id);
     setMoreSheetOpen(false);
+    setDrawerOpen(false);
   };
 
   const canShowInstall = !isInstalled && (isInstallable || isIOS);
@@ -155,11 +164,32 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--label)]">
+    <div className="min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--label)] overflow-x-hidden">
       {/* Surface 1/2 with backdrop-filter: Sticky Translucent Top Header */}
       <header className="glass no-print sticky top-0 z-30 border-b border-[var(--separator)] pt-[env(safe-area-inset-top)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Ouvrir le menu latéral"
+              aria-expanded={drawerOpen}
+              className="lg:hidden press min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDesktopSidebarOpen((v) => !v)}
+              aria-label={desktopSidebarOpen ? 'Replier la barre latérale' : 'Déplier la barre latérale'}
+              className="hidden lg:inline-flex press min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer shrink-0"
+            >
+              {desktopSidebarOpen ? (
+                <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
             <button
               type="button"
               onClick={() => handleSelect('dashboard')}
@@ -216,6 +246,89 @@ export function AppShell({
         </div>
       </header>
 
+      {/* Mobile & Tablet Collapsible Navigation Drawer (< lg) */}
+      {drawerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation FLUIDLAB"
+          onClick={() => setDrawerOpen(false)}
+          className="no-print lg:hidden fixed inset-0 z-50 flex bg-black/50"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-72 max-w-[85vw] h-full flex flex-col border-r border-[var(--separator)] bg-[var(--surface)] shadow-2xl overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          >
+            <div className="px-4 h-14 flex items-center justify-between border-b border-[var(--separator)] shrink-0">
+              <span className="font-display text-lg font-bold tracking-tight text-[var(--label)]">
+                FLUIDLAB
+              </span>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Fermer le menu"
+                className="press min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <nav aria-label="Menu principal mobile" className="p-3 space-y-5 flex-1">
+              {NAV_GROUPS.map((group) => (
+                <div key={group.title} className="space-y-1">
+                  <div className="px-3 pb-1 text-xs font-semibold text-[var(--label-2)]">
+                    {group.title}
+                  </div>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeSection === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelect(item.id)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`press w-full min-h-[44px] flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
+                          isActive
+                            ? 'bg-cyan-500/12 text-[var(--tint)]'
+                            : 'text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--label)]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+
+            <div className="p-4 border-t border-[var(--separator)] space-y-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleSelect('history')}
+                className="press w-full min-h-[44px] text-left p-2.5 rounded-xl border border-[var(--separator)] bg-[var(--bg)] hover:border-[var(--tint)] cursor-pointer"
+              >
+                <div className="text-[11px] text-[var(--label-2)]">Projet actif</div>
+                <div className="text-xs font-semibold text-[var(--label)] truncate">
+                  {activeProjectName}
+                </div>
+              </button>
+              {canShowInstall && (
+                <button
+                  type="button"
+                  onClick={handleInstallAction}
+                  className="press w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[var(--tint)]/40 bg-cyan-500/10 text-[var(--tint)] cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{installLabel}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Fixed Top Toast Capsule (solid surface, reversible 6s Undo on deletions) */}
       {toast && (
         <div
@@ -252,8 +365,9 @@ export function AppShell({
       )}
 
       {/* Main Workspace Shell */}
-      <div className="flex-1 max-w-[1440px] w-full mx-auto flex">
-        <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-[var(--separator)] bg-[var(--surface)]/80 py-5 px-3">
+      <div className="flex-1 max-w-[1440px] w-full mx-auto flex min-w-0">
+        {desktopSidebarOpen && (
+          <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-[var(--separator)] bg-[var(--surface)]/80 py-5 px-3">
           <nav aria-label="Espaces FLUIDLAB" className="space-y-5">
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">
@@ -318,8 +432,9 @@ export function AppShell({
             )}
           </div>
         </aside>
+        )}
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-[calc(49px+env(safe-area-inset-bottom)+24px)] lg:pb-8 print-container">
+        <main className="flex-1 min-w-0 overflow-x-hidden p-4 sm:p-6 lg:p-8 pb-[calc(49px+env(safe-area-inset-bottom)+24px)] lg:pb-8 print-container">
           {children}
         </main>
       </div>

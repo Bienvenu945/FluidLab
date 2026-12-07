@@ -21,16 +21,25 @@ import {
   LabSnapshotRecord,
   TpReportRecord,
 } from '../../services/storage/localStore';
+import {
+  FluidSourceMode,
+  CustomFluidSpec,
+  DEFAULT_CUSTOM_FLUID,
+  coupleViscosityAndDensity,
+  validateCustomFluidBounds,
+  FlowGeometryType,
+  computeHydraulicProfileSeries,
+} from '../../physics/fluids/customFluid';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
+import { HydraulicProfileChart } from '../../components/scientific/HydraulicProfileChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 import {
   BernoulliSchematic,
   HydrostaticsSchematic,
-  PipeFlowSchematic,
-  VenturiSchematic,
 } from '../../components/scientific/HydraulicSchematics';
 import { MoodyDiagram } from '../../components/scientific/MoodyDiagram';
 import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
+import { FluidFlow3DViewer } from '../../components/scientific/three/FluidFlow3DViewer';
 
 export type LabExperimentId = 'pipe_flow' | 'bernoulli' | 'venturi' | 'hydrostatics';
 type LabThemeFilter = 'all' | 'conduit_energy' | 'measurement_pressure';
@@ -139,8 +148,8 @@ export function VirtualLabView({
   const [themeFilter, setThemeFilter] = useState<LabThemeFilter>('all');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  // Shared Fluid State (presets or temperature-dependent correlation)
-  const [fluidMode, setFluidMode] = useState<'preset' | 'temp'>('preset');
+  // Shared Fluid State (presets, temperature correlation, or custom SI)
+  const [fluidMode, setFluidMode] = useState<FluidSourceMode>('preset');
   const [fluidId, setFluidId] = useState('water_20');
   const [customTempFluid, setCustomTempFluid] = useState<{
     name: string;
@@ -148,17 +157,58 @@ export function VirtualLabView({
     dynamicViscosity: number;
     category: 'liquide' | 'gaz';
   } | null>(null);
-  const presetFluid = FLUID_PRESETS.find((f) => f.id === fluidId) || FLUID_PRESETS[0];
-  const fluid =
-    fluidMode === 'temp' && customTempFluid
-      ? { ...presetFluid, ...customTempFluid }
-      : presetFluid;
+  const [customFluid, setCustomFluid] = useState<CustomFluidSpec>(DEFAULT_CUSTOM_FLUID);
+  const [customDensityUnit, setCustomDensityUnit] = useState<'kg/m3' | 'g/cm3'>('kg/m3');
+  const [customViscUnit, setCustomViscUnit] = useState<'mPa.s' | 'Pa.s'>('mPa.s');
+  const [customNuUnit, setCustomNuUnit] = useState<'mm2/s' | 'm2/s'>('mm2/s');
 
-  // Exp 1: Pipe Flow
+  const presetFluid = FLUID_PRESETS.find((f) => f.id === fluidId) || FLUID_PRESETS[0];
+  const fluidValidation = useMemo(() => validateCustomFluidBounds(customFluid), [customFluid]);
+
+  const fluid = useMemo(() => {
+    if (fluidMode === 'custom') {
+      return {
+        ...presetFluid,
+        name: customFluid.name.trim() || 'Fluide personnalisé',
+        category: customFluid.category,
+        density: Math.max(1e-4, customFluid.densityKgM3),
+        dynamicViscosity: Math.max(1e-8, customFluid.dynamicViscosityPaS),
+        colorHex: customFluid.colorHex,
+        opacity: customFluid.opacity,
+      };
+    }
+    if (fluidMode === 'temp' && customTempFluid) {
+      return {
+        ...presetFluid,
+        ...customTempFluid,
+        colorHex: customTempFluid.category === 'gaz' ? '#38bdf8' : '#0ea5e9',
+        opacity: customTempFluid.category === 'gaz' ? 0.55 : 0.78,
+      };
+    }
+    return {
+      ...presetFluid,
+      colorHex:
+        presetFluid.id.includes('glycerin')
+          ? '#f59e0b'
+          : presetFluid.id.includes('oil')
+            ? '#d97706'
+            : presetFluid.category === 'gaz'
+              ? '#7dd3fc'
+              : '#0ea5e9',
+      opacity: presetFluid.category === 'gaz' ? 0.55 : 0.78,
+    };
+  }, [fluidMode, presetFluid, customTempFluid, customFluid]);
+
+  // Exp 1: Pipe Flow & 3D Geometry
   const [pipeD, setPipeD] = useState(80);
+  const [pipeSecondaryD, setPipeSecondaryD] = useState(45);
   const [pipeQ, setPipeQ] = useState(12);
   const [pipeL, setPipeL] = useState(40);
+  const [pipePInKpa, setPipePInKpa] = useState(250);
+  const [flowGeometry, setFlowGeometry] = useState<FlowGeometryType>('straight');
+  const [roughnessMode, setRoughnessMode] = useState<'preset' | 'custom'>('preset');
   const [roughnessId, setRoughnessId] = useState('steel_new');
+  const [customRoughnessMm, setCustomRoughnessMm] = useState(0.045);
   const [kSing, setKSing] = useState(1.5);
 
   // Exp 2: Bernoulli
@@ -180,6 +230,10 @@ export function VirtualLabView({
   const [hydroP0, setHydroP0] = useState(101.3);
 
   const roughnessObj = ROUGHNESS_PRESETS.find((r) => r.id === roughnessId) || ROUGHNESS_PRESETS[1];
+  const activeRoughnessMm =
+    roughnessMode === 'custom'
+      ? Math.max(0, customRoughnessMm)
+      : roughnessObj.roughnessMeters * 1000;
 
   const visibleExperiments = useMemo(
     () =>
@@ -213,14 +267,47 @@ export function VirtualLabView({
       diameterUnit: 'mm',
       length: pipeL,
       lengthUnit: 'm',
-      roughness: roughnessObj.roughnessMeters * 1000,
+      roughness: activeRoughnessMm,
       roughnessUnit: 'mm_r',
       flowRate: pipeQ,
       flowRateUnit: 'L/s',
       kSingular: kSing,
       gravity: settings.gravity,
     });
-  }, [fluid, pipeD, pipeL, roughnessObj, pipeQ, kSing, settings.gravity]);
+  }, [fluid, pipeD, pipeL, activeRoughnessMm, pipeQ, kSing, settings.gravity]);
+
+  const pipeProfileSummary = useMemo(() => {
+    const secDiamM =
+      flowGeometry === 'sudden_expansion'
+        ? Math.max(pipeD * 1.25, pipeSecondaryD) / 1000
+        : Math.min(pipeD * 0.9, pipeSecondaryD) / 1000;
+    return computeHydraulicProfileSeries({
+      geometry: flowGeometry,
+      densityKgM3: fluid.density,
+      viscosityPaS: fluid.dynamicViscosity,
+      diameterM: pipeD / 1000,
+      secondaryDiameterM: secDiamM,
+      lengthM: pipeL,
+      roughnessM: activeRoughnessMm / 1000,
+      flowRateM3S: pipeQ / 1000,
+      pInletKpa: fluidMode === 'custom' ? customFluid.pressureKpa : pipePInKpa,
+      kSingular: kSing,
+      gravity: settings.gravity,
+    });
+  }, [
+    flowGeometry,
+    fluid,
+    fluidMode,
+    customFluid.pressureKpa,
+    pipeD,
+    pipeSecondaryD,
+    pipeL,
+    activeRoughnessMm,
+    pipeQ,
+    pipePInKpa,
+    kSing,
+    settings.gravity,
+  ]);
 
   const bernResult = useMemo(() => {
     return calculateBernoulli({
@@ -460,7 +547,7 @@ export function VirtualLabView({
           viscosity: fluid.dynamicViscosity,
           diameterMm: pipeD,
           lengthM: pipeL,
-          roughnessMm: roughnessObj.roughnessMeters * 1000,
+          roughnessMm: activeRoughnessMm,
         },
       });
     }
@@ -478,7 +565,7 @@ export function VirtualLabView({
         diameterUnit: 'mm',
         length: pipeL,
         lengthUnit: 'm',
-        roughness: roughnessObj.roughnessMeters * 1000,
+        roughness: activeRoughnessMm,
         roughnessUnit: 'mm_r',
         flowRate: q,
         flowRateUnit: 'L/s',
@@ -490,7 +577,7 @@ export function VirtualLabView({
         y: res.ok ? res.data.primaryResult.value : 0,
       };
     });
-  }, [fluid, pipeD, pipeL, roughnessObj, kSing, settings.gravity]);
+  }, [fluid, pipeD, pipeL, activeRoughnessMm, kSing, settings.gravity]);
 
   const activeMeta = EXPERIMENTS.find((e) => e.id === activeExperiment) || EXPERIMENTS[0];
   const faqList = LAB_FAQ_BY_EXP[activeExperiment] || [];
@@ -568,7 +655,7 @@ export function VirtualLabView({
         </div>
 
         {/* Clean Editorial Discovery Path */}
-        <ol className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs border-y border-slate-200 dark:border-slate-800 py-3.5">
+        <ol className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs border-y border-slate-200 dark:border-slate-800 py-3.5">
           <li className="text-slate-700 dark:text-slate-300">
             <span className="font-semibold text-[#0066CC] dark:text-sky-400">01. Montage</span>
             <span className="mx-1.5 text-slate-400">·</span>
@@ -623,7 +710,7 @@ export function VirtualLabView({
           </div>
         </div>
 
-        <div className={`grid grid-cols-1 sm:grid-cols-2 ${visibleExperiments.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-2'} gap-4`}>
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${visibleExperiments.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-2'} gap-4`}>
           {visibleExperiments.map((exp) => {
             const isSelected = activeExperiment === exp.id;
             return (
@@ -684,17 +771,38 @@ export function VirtualLabView({
             const re = pipeResult.data.secondaryResults.find((s) => s.symbol === 'Re')?.value ?? 0;
             const fVal = pipeResult.data.secondaryResults.find((s) => s.symbol === 'f')?.value ?? 0;
             const vSi = (pipeQ / 1000) / ((Math.PI * Math.pow(pipeD / 1000, 2)) / 4);
-            const relRoughness = roughnessObj.roughnessMeters / (pipeD / 1000);
+            const relRoughness = (activeRoughnessMm / 1000) / (pipeD / 1000);
+            const secDiamMm =
+              flowGeometry === 'sudden_expansion'
+                ? Math.max(pipeD * 1.25, pipeSecondaryD)
+                : Math.min(pipeD * 0.9, pipeSecondaryD);
 
             return (
               <>
-                <PipeFlowSchematic
+                <FluidFlow3DViewer
+                  geometry={flowGeometry}
+                  onChangeGeometry={(g) => {
+                    setFlowGeometry(g);
+                    if (g === 'venturi') setPipeSecondaryD(Math.round(pipeD * 0.55));
+                    else if (g === 'sudden_expansion') setPipeSecondaryD(Math.round(pipeD * 1.6));
+                  }}
                   diameterMm={pipeD}
+                  secondaryDiameterMm={secDiamMm}
                   lengthM={pipeL}
                   velocityMs={vSi}
                   reynolds={re}
-                  headLossM={pipeResult.data.primaryResult.value}
+                  headLossM={pipeProfileSummary.totalHeadLossM}
+                  deltaPressureKpa={pipeProfileSummary.deltaPressureKpa}
+                  piezometerHeadsM={pipeProfileSummary.piezometerHeadsM}
+                  piezometerLabels={pipeProfileSummary.piezometerLabels}
+                  fluidColorHex={fluid.colorHex}
+                  fluidOpacity={fluid.opacity}
                   isGas={fluid.category === 'gaz'}
+                  useFrenchComma={settings.useFrenchComma}
+                />
+
+                <HydraulicProfileChart
+                  points={pipeProfileSummary.points}
                   useFrenchComma={settings.useFrenchComma}
                 />
 
@@ -797,6 +905,28 @@ export function VirtualLabView({
                     ))}
                   </div>
                 </div>
+
+                <HydraulicProfileChart
+                  title="Profil axial Bernoulli — Ligne piézométrique (LP) & Ligne de charge totale (LCT)"
+                  points={
+                    computeHydraulicProfileSeries({
+                      geometry: bernD2 < bernD1 ? 'venturi' : bernD2 > bernD1 ? 'sudden_expansion' : 'straight',
+                      densityKgM3: fluid.density,
+                      viscosityPaS: fluid.dynamicViscosity,
+                      diameterM: bernD1 / 1000,
+                      secondaryDiameterM: bernD2 / 1000,
+                      lengthM: 12,
+                      roughnessM: 0.000045,
+                      flowRateM3S: bernQ / 1000,
+                      pInletKpa: bernP1,
+                      zInletM: 0,
+                      zOutletM: bernZ2,
+                      kSingular: 0,
+                      gravity: settings.gravity,
+                    }).points
+                  }
+                  useFrenchComma={settings.useFrenchComma}
+                />
               </>
             );
           })()}
@@ -813,15 +943,41 @@ export function VirtualLabView({
               return { x: qTest, y: dp };
             });
 
+            const ventProfile = computeHydraulicProfileSeries({
+              geometry: 'venturi',
+              densityKgM3: fluid.density,
+              viscosityPaS: fluid.dynamicViscosity,
+              diameterM: ventD1 / 1000,
+              secondaryDiameterM: Math.min(ventD2, ventD1 - 5) / 1000,
+              lengthM: 2.5,
+              roughnessM: 0.000045,
+              flowRateM3S: ventQ / 1000,
+              pInletKpa: 200,
+              gravity: settings.gravity,
+            });
+
             return (
               <>
-                <VenturiSchematic
-                  d1Mm={ventD1}
-                  d2Mm={ventD2}
-                  v1Ms={venturiComputed.v1}
-                  v2Ms={venturiComputed.v2}
-                  dpKpa={venturiComputed.dpKpa}
-                  dhWaterM={venturiComputed.dhWater}
+                <FluidFlow3DViewer
+                  geometry="venturi"
+                  diameterMm={ventD1}
+                  secondaryDiameterMm={Math.min(ventD2, ventD1 - 5)}
+                  lengthM={2.5}
+                  velocityMs={venturiComputed.v1}
+                  reynolds={ventProfile.reynolds}
+                  headLossM={venturiComputed.dhWater}
+                  deltaPressureKpa={venturiComputed.dpKpa}
+                  piezometerHeadsM={ventProfile.piezometerHeadsM}
+                  piezometerLabels={ventProfile.piezometerLabels}
+                  fluidColorHex={fluid.colorHex}
+                  fluidOpacity={fluid.opacity}
+                  isGas={fluid.category === 'gaz'}
+                  useFrenchComma={settings.useFrenchComma}
+                />
+
+                <HydraulicProfileChart
+                  title="Profil de dépression axiale — Tube de Venturi (LP & LCT)"
+                  points={ventProfile.points}
                   useFrenchComma={settings.useFrenchComma}
                 />
 
@@ -894,7 +1050,7 @@ export function VirtualLabView({
           </div>
 
           <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="lab-fluid" className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Fluide d’essai
               </label>
@@ -902,7 +1058,7 @@ export function VirtualLabView({
                 <button
                   type="button"
                   onClick={() => setFluidMode('preset')}
-                  className={`px-2.5 py-1 rounded cursor-pointer ${
+                  className={`px-2 py-1 rounded cursor-pointer ${
                     fluidMode === 'preset' ? 'bg-white dark:bg-slate-900 font-medium shadow-xs' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -911,16 +1067,25 @@ export function VirtualLabView({
                 <button
                   type="button"
                   onClick={() => setFluidMode('temp')}
-                  className={`px-2.5 py-1 rounded cursor-pointer ${
+                  className={`px-2 py-1 rounded cursor-pointer ${
                     fluidMode === 'temp' ? 'bg-white dark:bg-slate-900 font-medium shadow-xs text-[#0066CC] dark:text-sky-400' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  <MathText text={"Corrélation $f(T)$"} />
+                  <MathText text={"$f(T)$"} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFluidMode('custom')}
+                  className={`px-2 py-1 rounded cursor-pointer ${
+                    fluidMode === 'custom' ? 'bg-white dark:bg-slate-900 font-medium shadow-xs text-[#0066CC] dark:text-sky-400' : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Personnalisé
                 </button>
               </div>
             </div>
 
-            {fluidMode === 'preset' ? (
+            {fluidMode === 'preset' && (
               <select
                 id="lab-fluid"
                 value={fluidId}
@@ -933,7 +1098,9 @@ export function VirtualLabView({
                   </option>
                 ))}
               </select>
-            ) : (
+            )}
+
+            {fluidMode === 'temp' && (
               <FluidTemperaturePicker
                 compact
                 onApplyFluid={(res) =>
@@ -946,30 +1113,293 @@ export function VirtualLabView({
                 }
               />
             )}
+
+            {fluidMode === 'custom' && (
+              <div className="p-3 rounded-xl border border-sky-200 dark:border-sky-800/70 bg-sky-50/40 dark:bg-sky-950/20 space-y-2.5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+                      Nom / État fluide
+                    </label>
+                    <input
+                      type="text"
+                      value={customFluid.name}
+                      onChange={(e) => setCustomFluid((c) => ({ ...c, name: e.target.value }))}
+                      className="w-full min-h-[36px] px-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+                      Phase &amp; Teinte 3D
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <select
+                        value={customFluid.category}
+                        onChange={(e) =>
+                          setCustomFluid((c) => ({
+                            ...c,
+                            category: e.target.value as 'liquide' | 'gaz',
+                            opacity: e.target.value === 'gaz' ? 0.52 : 0.78,
+                          }))
+                        }
+                        className="flex-1 min-h-[36px] px-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      >
+                        <option value="liquide">Liquide</option>
+                        <option value="gaz">Gaz</option>
+                      </select>
+                      <input
+                        type="color"
+                        aria-label="Couleur du fluide 3D"
+                        value={customFluid.colorHex}
+                        onChange={(e) => setCustomFluid((c) => ({ ...c, colorHex: e.target.value }))}
+                        className="w-9 h-9 rounded border border-slate-200 dark:border-slate-700 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+                      <MathText text={"Masse volumique $\\rho$"} />
+                    </label>
+                    <div className="flex gap-1">
+                      <input
+                        type="number"
+                        step="any"
+                        value={
+                          customDensityUnit === 'g/cm3'
+                            ? Number((customFluid.densityKgM3 / 1000).toFixed(4))
+                            : Number(customFluid.densityKgM3.toFixed(2))
+                        }
+                        onChange={(e) => {
+                          const raw = Number(e.target.value);
+                          if (!Number.isFinite(raw)) return;
+                          const rhoSi = customDensityUnit === 'g/cm3' ? raw * 1000 : raw;
+                          const coupled = coupleViscosityAndDensity({
+                            driver: 'mu',
+                            densityKgM3: rhoSi,
+                            dynamicViscosityPaS: customFluid.dynamicViscosityPaS,
+                            kinematicViscosityM2S: customFluid.kinematicViscosityM2S,
+                          });
+                          setCustomFluid((c) => ({
+                            ...c,
+                            densityKgM3: rhoSi,
+                            kinematicViscosityM2S: coupled.valid ? coupled.kinematicViscosityM2S : c.kinematicViscosityM2S,
+                          }));
+                        }}
+                        className="w-full min-h-[36px] px-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                      <select
+                        value={customDensityUnit}
+                        onChange={(e) => setCustomDensityUnit(e.target.value as 'kg/m3' | 'g/cm3')}
+                        className="min-h-[36px] px-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+                      >
+                        <option value="kg/m3">kg/m³</option>
+                        <option value="g/cm3">g/cm³</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+                      <MathText text={"Température $T$ / Pression $P$"} />
+                    </label>
+                    <div className="flex gap-1">
+                      <input
+                        type="number"
+                        step="1"
+                        title="Température (°C)"
+                        value={customFluid.temperatureC}
+                        onChange={(e) =>
+                          setCustomFluid((c) => ({ ...c, temperatureC: Number(e.target.value) || 0 }))
+                        }
+                        className="w-1/2 min-h-[36px] px-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                      <input
+                        type="number"
+                        step="1"
+                        title="Pression d'entrée P (kPa)"
+                        value={customFluid.pressureKpa}
+                        onChange={(e) =>
+                          setCustomFluid((c) => ({ ...c, pressureKpa: Math.max(1, Number(e.target.value) || 101.3) }))
+                        }
+                        className="w-1/2 min-h-[36px] px-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+                      <MathText text={"Viscosité dynamique $\\mu$"} />
+                    </label>
+                    <div className="flex gap-1">
+                      <input
+                        type="number"
+                        step="any"
+                        value={
+                          customViscUnit === 'mPa.s'
+                            ? Number((customFluid.dynamicViscosityPaS * 1000).toFixed(4))
+                            : Number(customFluid.dynamicViscosityPaS.toPrecision(4))
+                        }
+                        onChange={(e) => {
+                          const raw = Number(e.target.value);
+                          if (!Number.isFinite(raw)) return;
+                          const muSi = customViscUnit === 'mPa.s' ? raw / 1000 : raw;
+                          const coupled = coupleViscosityAndDensity({
+                            driver: 'mu',
+                            densityKgM3: customFluid.densityKgM3,
+                            dynamicViscosityPaS: muSi,
+                            kinematicViscosityM2S: customFluid.kinematicViscosityM2S,
+                          });
+                          setCustomFluid((c) => ({
+                            ...c,
+                            dynamicViscosityPaS: muSi,
+                            kinematicViscosityM2S: coupled.valid ? coupled.kinematicViscosityM2S : c.kinematicViscosityM2S,
+                          }));
+                        }}
+                        className="w-full min-h-[36px] px-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                      <select
+                        value={customViscUnit}
+                        onChange={(e) => setCustomViscUnit(e.target.value as 'mPa.s' | 'Pa.s')}
+                        className="min-h-[36px] px-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+                      >
+                        <option value="mPa.s">mPa·s</option>
+                        <option value="Pa.s">Pa·s</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+                      <MathText text={"Viscosité cinématique $\\nu$"} />
+                    </label>
+                    <div className="flex gap-1">
+                      <input
+                        type="number"
+                        step="any"
+                        value={
+                          customNuUnit === 'mm2/s'
+                            ? Number((customFluid.kinematicViscosityM2S * 1e6).toFixed(4))
+                            : Number(customFluid.kinematicViscosityM2S.toPrecision(4))
+                        }
+                        onChange={(e) => {
+                          const raw = Number(e.target.value);
+                          if (!Number.isFinite(raw)) return;
+                          const nuSi = customNuUnit === 'mm2/s' ? raw * 1e-6 : raw;
+                          const coupled = coupleViscosityAndDensity({
+                            driver: 'nu',
+                            densityKgM3: customFluid.densityKgM3,
+                            dynamicViscosityPaS: customFluid.dynamicViscosityPaS,
+                            kinematicViscosityM2S: nuSi,
+                          });
+                          setCustomFluid((c) => ({
+                            ...c,
+                            kinematicViscosityM2S: nuSi,
+                            dynamicViscosityPaS: coupled.valid ? coupled.dynamicViscosityPaS : c.dynamicViscosityPaS,
+                          }));
+                        }}
+                        className="w-full min-h-[36px] px-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      />
+                      <select
+                        value={customNuUnit}
+                        onChange={(e) => setCustomNuUnit(e.target.value as 'mm2/s' | 'm2/s')}
+                        className="min-h-[36px] px-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
+                      >
+                        <option value="mm2/s">mm²/s</option>
+                        <option value="m2/s">m²/s</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {(fluidValidation.errors.length > 0 || fluidValidation.warnings.length > 0) && (
+                  <div className="space-y-1 text-[11px]">
+                    {fluidValidation.errors.map((err) => (
+                      <div key={err} className="text-rose-600 dark:text-rose-400 font-medium">{err}</div>
+                    ))}
+                    {fluidValidation.warnings.map((w) => (
+                      <div key={w} className="text-amber-600 dark:text-amber-400">{w}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {activeExperiment === 'pipe_flow' && (
             <div className="space-y-4">
               <SliderControl label={"Diamètre intérieur $D$"} value={pipeD} unit="mm" min={15} max={300} step={5} onChange={setPipeD} fmt={fmt} />
+              {(flowGeometry === 'venturi' || flowGeometry === 'sudden_expansion') && (
+                <SliderControl
+                  label={flowGeometry === 'venturi' ? "Diamètre col $D_2$" : "Diamètre élargi $D_2$"}
+                  value={pipeSecondaryD}
+                  unit="mm"
+                  min={flowGeometry === 'venturi' ? 10 : Math.round(pipeD * 1.2)}
+                  max={flowGeometry === 'venturi' ? Math.max(15, pipeD - 5) : Math.round(pipeD * 2.2)}
+                  step={5}
+                  onChange={setPipeSecondaryD}
+                  fmt={fmt}
+                />
+              )}
               <SliderControl label={"Débit volumique $Q$"} value={pipeQ} unit="L/s" min={0.25} max={60} step={0.25} onChange={setPipeQ} fmt={fmt} />
               <SliderControl label={"Longueur de conduite $L$"} value={pipeL} unit="m" min={5} max={200} step={5} onChange={setPipeL} fmt={fmt} />
+              <SliderControl label={"Pression amont $p_1$"} value={pipePInKpa} unit="kPa" min={50} max={600} step={10} onChange={setPipePInKpa} fmt={fmt} />
               <SliderControl label={"Pertes singulières $\\sum K$"} value={kSing} unit="-" min={0} max={15} step={0.5} onChange={setKSing} fmt={fmt} />
-              <div>
-                <label htmlFor="lab-roughness" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  <MathText text={"Matériau / Rugosité $\\varepsilon$"} />
-                </label>
-                <select
-                  id="lab-roughness"
-                  value={roughnessId}
-                  onChange={(e) => setRoughnessId(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-                >
-                  {ROUGHNESS_PRESETS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.material} ({r.roughnessMeters * 1000} mm)
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="lab-roughness" className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                    <MathText text={"Matériau / Rugosité $\\varepsilon$"} />
+                  </label>
+                  <div className="flex gap-1 p-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setRoughnessMode('preset')}
+                      className={`px-2 py-0.5 rounded cursor-pointer ${
+                        roughnessMode === 'preset' ? 'bg-white dark:bg-slate-900 font-medium shadow-xs' : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      Matériau
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRoughnessMode('custom')}
+                      className={`px-2 py-0.5 rounded cursor-pointer ${
+                        roughnessMode === 'custom' ? 'bg-white dark:bg-slate-900 font-medium shadow-xs text-[#0066CC] dark:text-sky-400' : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      Personnalisé
+                    </button>
+                  </div>
+                </div>
+                {roughnessMode === 'preset' ? (
+                  <select
+                    id="lab-roughness"
+                    value={roughnessId}
+                    onChange={(e) => setRoughnessId(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                  >
+                    {ROUGHNESS_PRESETS.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.material} ({r.roughnessMeters * 1000} mm)
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="lab-roughness"
+                      type="number"
+                      min="0"
+                      step="0.005"
+                      value={customRoughnessMm}
+                      onChange={(e) => setCustomRoughnessMm(Math.max(0, Number(e.target.value) || 0))}
+                      className="w-full min-h-[42px] px-3 py-2 text-sm font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+                    />
+                    <span className="text-xs font-mono text-slate-600 dark:text-slate-300 shrink-0">mm</span>
+                  </div>
+                )}
               </div>
             </div>
           )}

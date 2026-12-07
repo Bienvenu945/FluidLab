@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   calculateBernoulli,
   calculateCircularArea,
@@ -21,8 +21,13 @@ import {
   calculateVolumetricPump,
 } from '../../physics/calculations/books_models';
 import { FLUID_PRESETS, ROUGHNESS_PRESETS } from '../../physics/fluids/fluids';
+import {
+  coupleViscosityAndDensity,
+  FluidSourceMode,
+  validateCustomFluidBounds,
+} from '../../physics/fluids/customFluid';
 import { CalculationOutput, CalculatorToolId, ValidationIssue } from '../../physics/types';
-import { formatScientific } from '../../physics/units/units';
+import { formatScientific, fromSI, toSI } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { MathFormula, stripMathDelimiters } from '../../components/scientific/MathFormula';
 import { CALCULATOR_TOOLS } from './calculatorToolsMeta';
@@ -75,6 +80,14 @@ export function CalculatorView({
   const [densityUnit, setDensityUnit] = useState('kg/m3');
   const [viscosity, setViscosity] = useState('1.002');
   const [viscosityUnit, setViscosityUnit] = useState('mPa.s');
+  const [fluidSourceMode, setFluidSourceMode] = useState<FluidSourceMode>('preset');
+  const [fluidNameCustom, setFluidNameCustom] = useState('Fluide personnalisé');
+  const [kinematicViscosity, setKinematicViscosity] = useState('1.004');
+  const [kinematicViscosityUnit, setKinematicViscosityUnit] = useState('mm2/s');
+  const [fluidTempC, setFluidTempC] = useState('20');
+  const [fluidPressure, setFluidPressure] = useState('101.325');
+  const [fluidPressureUnit, setFluidPressureUnit] = useState('kPa');
+  const [liveAutoCalc, setLiveAutoCalc] = useState(true);
 
   const [p0, setP0] = useState('101.325');
   const [p0Unit, setP0Unit] = useState('kPa');
@@ -391,13 +404,126 @@ export function CalculatorView({
     onClearReloaded();
   }, [reloadedCalculation, onClearReloaded]);
 
+  const parseNum = (raw: string) => {
+    const n = Number(raw.trim().replace(',', '.'));
+    return raw.trim() !== '' && Number.isFinite(n) ? n : NaN;
+  };
+
+  const handleChangeDensityWithCoupling = (nextVal: string, nextUnit: string = densityUnit) => {
+    setDensity(nextVal);
+    setDensityUnit(nextUnit);
+    const rhoNum = parseNum(nextVal);
+    const muNum = parseNum(viscosity);
+    if (Number.isFinite(rhoNum) && rhoNum > 0 && Number.isFinite(muNum) && muNum > 0) {
+      const rhoSi = toSI(rhoNum, nextUnit, 'density');
+      const muSi = toSI(muNum, viscosityUnit, 'dynamicViscosity');
+      const coupled = coupleViscosityAndDensity({
+        driver: 'mu',
+        densityKgM3: rhoSi,
+        dynamicViscosityPaS: muSi,
+        kinematicViscosityM2S: muSi / rhoSi,
+      });
+      if (coupled.valid) {
+        const nuOut = fromSI(coupled.kinematicViscosityM2S, kinematicViscosityUnit, 'kinematicViscosity');
+        setKinematicViscosity(String(Number(nuOut.toPrecision(4))));
+      }
+    }
+  };
+
+  const handleChangeMuWithCoupling = (nextVal: string, nextUnit: string = viscosityUnit) => {
+    setViscosity(nextVal);
+    setViscosityUnit(nextUnit);
+    const rhoNum = parseNum(density);
+    const muNum = parseNum(nextVal);
+    if (Number.isFinite(rhoNum) && rhoNum > 0 && Number.isFinite(muNum) && muNum > 0) {
+      const rhoSi = toSI(rhoNum, densityUnit, 'density');
+      const muSi = toSI(muNum, nextUnit, 'dynamicViscosity');
+      const coupled = coupleViscosityAndDensity({
+        driver: 'mu',
+        densityKgM3: rhoSi,
+        dynamicViscosityPaS: muSi,
+        kinematicViscosityM2S: 0,
+      });
+      if (coupled.valid) {
+        const nuOut = fromSI(coupled.kinematicViscosityM2S, kinematicViscosityUnit, 'kinematicViscosity');
+        setKinematicViscosity(String(Number(nuOut.toPrecision(4))));
+      }
+    }
+  };
+
+  const handleChangeNuWithCoupling = (
+    nextVal: string,
+    nextUnit: string = kinematicViscosityUnit
+  ) => {
+    setKinematicViscosity(nextVal);
+    setKinematicViscosityUnit(nextUnit);
+    const rhoNum = parseNum(density);
+    const nuNum = parseNum(nextVal);
+    if (Number.isFinite(rhoNum) && rhoNum > 0 && Number.isFinite(nuNum) && nuNum > 0) {
+      const rhoSi = toSI(rhoNum, densityUnit, 'density');
+      const nuSi = toSI(nuNum, nextUnit, 'kinematicViscosity');
+      const coupled = coupleViscosityAndDensity({
+        driver: 'nu',
+        densityKgM3: rhoSi,
+        dynamicViscosityPaS: 0,
+        kinematicViscosityM2S: nuSi,
+      });
+      if (coupled.valid) {
+        const muOut = fromSI(coupled.dynamicViscosityPaS, viscosityUnit, 'dynamicViscosity');
+        setViscosity(String(Number(muOut.toPrecision(4))));
+      }
+    }
+  };
+
+  const fluidBounds = useMemo(() => {
+    if (fluidSourceMode !== 'custom') {
+      return { valid: true, errors: [] as string[], warnings: [] as string[] };
+    }
+    const rhoNum = parseNum(density);
+    const muNum = parseNum(viscosity);
+    const tNum = parseNum(fluidTempC);
+    const pNum = parseNum(fluidPressure);
+    const pvNum = parseNum(pVapor);
+    const rhoSi = Number.isFinite(rhoNum) ? toSI(rhoNum, densityUnit, 'density') : NaN;
+    const muSi = Number.isFinite(muNum) ? toSI(muNum, viscosityUnit, 'dynamicViscosity') : NaN;
+    const pKpa = Number.isFinite(pNum) ? toSI(pNum, fluidPressureUnit, 'pressure') / 1000 : NaN;
+    const pvKpa = Number.isFinite(pvNum) ? toSI(pvNum, pVaporUnit, 'pressure') / 1000 : 0;
+    return validateCustomFluidBounds({
+      name: fluidNameCustom || 'Fluide personnalisé',
+      category: Number.isFinite(rhoSi) && rhoSi < 20 ? 'gaz' : 'liquide',
+      densityKgM3: rhoSi,
+      dynamicViscosityPaS: muSi,
+      kinematicViscosityM2S: Number.isFinite(rhoSi) && rhoSi > 0 && Number.isFinite(muSi) ? muSi / rhoSi : NaN,
+      temperatureC: tNum,
+      pressureKpa: pKpa,
+      vaporPressureKpa: pvKpa,
+      colorHex: '#0ea5e9',
+      opacity: 0.78,
+    });
+  }, [
+    fluidSourceMode,
+    fluidNameCustom,
+    density,
+    densityUnit,
+    viscosity,
+    viscosityUnit,
+    fluidTempC,
+    fluidPressure,
+    fluidPressureUnit,
+    pVapor,
+    pVaporUnit,
+  ]);
+
   const applyFluidPreset = (fluidId: string) => {
     const preset = FLUID_PRESETS.find((f) => f.id === fluidId);
     if (!preset) return;
-    setDensity(String(preset.density));
-    setDensityUnit('kg/m3');
-    setViscosity(String(Number((preset.dynamicViscosity * 1000).toPrecision(4))));
+    handleChangeDensityWithCoupling(String(preset.density), 'kg/m3');
     setViscosityUnit('mPa.s');
+    const muStr = String(Number((preset.dynamicViscosity * 1000).toPrecision(4)));
+    setViscosity(muStr);
+    const nuMm2s = (preset.dynamicViscosity / preset.density) * 1e6;
+    setKinematicViscosity(String(Number(nuMm2s.toPrecision(4))));
+    setKinematicViscosityUnit('mm2/s');
   };
 
   const applyRoughnessPreset = (roughnessId: string) => {
@@ -556,8 +682,7 @@ export function CalculatorView({
     }
   };
 
-  const handleCompute = (e: FormEvent) => {
-    e.preventDefault();
+  const runActiveTool = useCallback(() => {
     let res;
     switch (activeTool) {
       case 'section':
@@ -797,6 +922,34 @@ export function CalculatorView({
       setErrors(res.errors);
       setResult(null);
     }
+  }, [
+    activeTool, diameter, diameterUnit, areaOutUnit, flowMode, flowRate, flowRateUnit,
+    velocity, velocityUnit, volumeVal, volumeUnit, timeVal, timeUnit, density, densityUnit,
+    massVal, massUnit, settings.gravity, p0, p0Unit, depth, depthUnit, pressureOutUnit,
+    viscosity, viscosityUnit, d1, d1Unit, z1, p1, p1Unit, d2, d2Unit, z2, bernLoss,
+    pipeLength, pipeLengthUnit, roughness, roughnessUnit, kSingular, venturiDp, venturiDpUnit,
+    venturiCd, pitotDp, pitotDpUnit, pitotCp, orificeD, orificeDUnit, orificeSmallD,
+    orificeSmallDUnit, orificeCd, parL1, parL1Unit, parEps1, parEps1Unit, parK1,
+    parL2, parL2Unit, parEps2, parEps2Unit, parK2, pAtm, pAtmUnit, pTankRel, pTankRelUnit,
+    pVapor, pVaporUnit, zSuction, zSuctionUnit, hfSuction, hfSuctionUnit, npshrVal,
+    volMode, volDisp, volDispUnit, pistonAction, pistonDiam, pistonDiamUnit,
+    pistonStroke, pistonStrokeUnit, pumpRpm, etaVol, pumpDp, pumpDpUnit,
+    etaPump, etaTrans, etaMotor, spMode, particleRadius, particleRadiusUnit,
+    particleDensity, particleDensityUnit, compTempC, compGamma, compRs,
+  ]);
+
+  // Debounced live SI recalculation when inputs change
+  useEffect(() => {
+    if (!liveAutoCalc) return;
+    const t = window.setTimeout(() => {
+      runActiveTool();
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [liveAutoCalc, runActiveTool]);
+
+  const handleCompute = (e: FormEvent) => {
+    e.preventDefault();
+    runActiveTool();
   };
 
   const fmt = (val: number) =>
@@ -889,6 +1042,16 @@ export function CalculatorView({
             densityUnit,
             viscosity,
             viscosityUnit,
+            fluidSourceMode,
+            fluidNameCustom,
+            kinematicViscosity,
+            kinematicViscosityUnit,
+            fluidTempC,
+            fluidPressure,
+            fluidPressureUnit,
+            liveAutoCalc,
+            fluidBoundErrors: fluidBounds.errors,
+            fluidBoundWarnings: fluidBounds.warnings,
             p0,
             p0Unit,
             depth,
@@ -983,6 +1146,15 @@ export function CalculatorView({
             setDensityUnit,
             setViscosity,
             setViscosityUnit,
+            setFluidSourceMode,
+            setFluidNameCustom,
+            onChangeDensityWithCoupling: handleChangeDensityWithCoupling,
+            onChangeMuWithCoupling: handleChangeMuWithCoupling,
+            onChangeNuWithCoupling: handleChangeNuWithCoupling,
+            setFluidTempC,
+            setFluidPressure,
+            setFluidPressureUnit,
+            setLiveAutoCalc,
             setP0,
             setP0Unit,
             setDepth,
@@ -1075,6 +1247,11 @@ export function CalculatorView({
           result={result}
           settings={settings}
           copied={copied}
+          pInletKpa={
+            Number.isFinite(parseNum(fluidPressure))
+              ? toSI(parseNum(fluidPressure), fluidPressureUnit, 'pressure') / 1000
+              : 200
+          }
           onCopySummary={() => void handleCopySummary()}
           onSaveCalculation={onSaveCalculation}
           onOpenHelp={onOpenHelp}

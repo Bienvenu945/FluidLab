@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { Image as ImageIcon, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import { solveFrictionFactor } from '../../physics/calculations/engine';
 import { echarts, FluidChartSeriesOption, FluidEChartsOption } from './echartsSetup';
 import { escapeChartHtml } from './ScientificChart';
@@ -26,11 +26,12 @@ export function MoodyDiagram({
   currentFrictionFactor,
   relativeRoughness,
   useFrenchComma = true,
-  height = 360,
+  height = 380,
 }: MoodyDiagramProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [zoomSpan, setZoomSpan] = useState<[number, number]>([0, 100]);
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
@@ -59,6 +60,7 @@ export function MoodyDiagram({
   }, [isMaximized]);
 
   const fmtNum = (val: number, decimals = 4) => {
+    if (!Number.isFinite(val)) return '—';
     const s = val >= 1000 ? val.toExponential(2) : val.toFixed(decimals);
     return useFrenchComma ? s.replace('.', ',') : s;
   };
@@ -68,7 +70,7 @@ export function MoodyDiagram({
     const gridColor = isDark ? 'rgba(51,65,85,0.45)' : 'rgba(148,163,184,0.35)';
     const axisColor = isDark ? '#475569' : '#94a3b8';
 
-    const laminarPoints = [500, 800, 1200, 1600, 2000, 2300].map((re) => [re, 64 / re]);
+    const laminarPoints = [500, 700, 1000, 1400, 1800, 2100].map((re) => [re, 64 / re]);
 
     const seriesList: FluidChartSeriesOption[] = [
       {
@@ -77,8 +79,42 @@ export function MoodyDiagram({
         type: 'line',
         data: laminarPoints,
         showSymbol: false,
-        lineStyle: { color: '#059669', width: 2.2 },
+        lineStyle: { color: '#059669', width: 2.5 },
         itemStyle: { color: '#059669' },
+        markArea: {
+          silent: true,
+          itemStyle: {
+            color: isDark ? 'rgba(245, 158, 11, 0.14)' : 'rgba(245, 158, 11, 0.11)',
+          },
+          label: {
+            show: true,
+            position: 'insideTop',
+            color: isDark ? '#fbbf24' : '#b45309',
+            fontSize: 10,
+            fontWeight: 600,
+            formatter: 'Transition\n2100–4000',
+          },
+          data: [[{ xAxis: 2100, yAxis: 0.008 }, { xAxis: 4000, yAxis: 0.1 }]],
+        },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: {
+            color: isDark ? 'rgba(251, 191, 36, 0.7)' : 'rgba(217, 119, 6, 0.65)',
+            type: 'dashed',
+            width: 1.2,
+          },
+          label: {
+            show: true,
+            position: 'insideEndTop',
+            color: isDark ? '#fbbf24' : '#b45309',
+            fontSize: 9,
+          },
+          data: [
+            { xAxis: 2100, name: 'Re=2100' },
+            { xAxis: 4000, name: 'Re=4000' },
+          ],
+        },
       },
       ...ROUGHNESS_BANDS.map((epsD): FluidChartSeriesOption => {
         const pts = RE_GRID.map((re) => [re, solveFrictionFactor(re, epsD).f]);
@@ -89,10 +125,16 @@ export function MoodyDiagram({
           data: pts,
           showSymbol: false,
           lineStyle: {
-            color: isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(71, 85, 105, 0.5)',
+            color: isDark ? 'rgba(148, 163, 184, 0.52)' : 'rgba(71, 85, 105, 0.48)',
             width: 1.15,
           },
           itemStyle: { color: '#64748b' },
+          endLabel: {
+            show: true,
+            formatter: () => `${useFrenchComma ? String(epsD).replace('.', ',') : epsD}`,
+            fontSize: 9,
+            color: isDark ? '#94a3b8' : '#64748b',
+          },
         };
       }),
     ];
@@ -109,8 +151,9 @@ export function MoodyDiagram({
         type: 'line',
         data: activeCurve,
         showSymbol: false,
-        lineStyle: { color: '#0284c7', width: 2.4 },
+        lineStyle: { color: '#0284c7', width: 2.6 },
         itemStyle: { color: '#0284c7' },
+        z: 12,
       });
     }
 
@@ -122,16 +165,30 @@ export function MoodyDiagram({
       Number.isFinite(currentFrictionFactor) &&
       currentFrictionFactor > 0.005
     ) {
+      const clampedRe = Math.min(1e8, Math.max(500, currentReynolds));
+      const clampedF = Math.min(0.1, Math.max(0.008, currentFrictionFactor));
       seriesList.push({
         id: 'operating_point_moody',
         name: 'Point de fonctionnement courant',
         type: 'scatter',
-        data: [[currentReynolds, currentFrictionFactor]],
-        symbolSize: 12,
+        data: [[clampedRe, clampedF]],
+        symbolSize: 13,
         itemStyle: {
           color: '#f59e0b',
           borderColor: isDark ? '#0f172a' : '#ffffff',
-          borderWidth: 2,
+          borderWidth: 2.5,
+        },
+        label: {
+          show: true,
+          position: 'top',
+          formatter: `Re=${fmtNum(currentReynolds, 0)} ; f=${fmtNum(currentFrictionFactor, 4)}`,
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+          fontSize: 10,
+          fontWeight: 700,
+          color: isDark ? '#fbbf24' : '#b45309',
+          backgroundColor: isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.9)',
+          padding: [2, 5],
+          borderRadius: 4,
         },
         z: 20,
       });
@@ -140,7 +197,7 @@ export function MoodyDiagram({
     return {
       animation: false,
       backgroundColor: 'transparent',
-      grid: { left: 58, right: 24, top: 26, bottom: 48 },
+      grid: { left: 60, right: 44, top: 28, bottom: 64 },
       tooltip: {
         trigger: 'item',
         backgroundColor: isDark ? 'rgba(15,23,42,0.95)' : 'rgba(255,255,255,0.96)',
@@ -161,9 +218,9 @@ export function MoodyDiagram({
         type: 'log',
         min: 500,
         max: 1e8,
-        name: 'Nombre de Reynolds Re (log)',
+        name: 'Nombre de Reynolds Re (échelle log)',
         nameLocation: 'middle',
-        nameGap: 28,
+        nameGap: 26,
         nameTextStyle: { color: textColor, fontSize: 11, fontWeight: 600 },
         axisLine: { lineStyle: { color: axisColor } },
         axisLabel: {
@@ -177,9 +234,9 @@ export function MoodyDiagram({
         type: 'log',
         min: 0.008,
         max: 0.1,
-        name: 'Facteur de frottement f (Darcy)',
+        name: 'Facteur de friction Darcy f (log)',
         nameLocation: 'middle',
-        nameGap: 42,
+        nameGap: 44,
         nameTextStyle: { color: textColor, fontSize: 11, fontWeight: 600 },
         axisLine: { lineStyle: { color: axisColor } },
         axisLabel: {
@@ -189,9 +246,27 @@ export function MoodyDiagram({
         },
         splitLine: { show: true, lineStyle: { color: gridColor } },
       },
+      dataZoom: [
+        {
+          type: 'inside',
+          xAxisIndex: 0,
+          start: zoomSpan[0],
+          end: zoomSpan[1],
+        },
+        {
+          type: 'slider',
+          xAxisIndex: 0,
+          height: 16,
+          bottom: 4,
+          start: zoomSpan[0],
+          end: zoomSpan[1],
+          borderColor: axisColor,
+          textStyle: { color: textColor, fontSize: 10 },
+        },
+      ],
       series: seriesList,
     };
-  }, [currentReynolds, currentFrictionFactor, relativeRoughness, isDark, useFrenchComma]);
+  }, [currentReynolds, currentFrictionFactor, relativeRoughness, isDark, useFrenchComma, zoomSpan]);
 
   const optionRef = useRef(option);
   optionRef.current = option;
@@ -218,6 +293,41 @@ export function MoodyDiagram({
     chartRef.current?.setOption(option, { notMerge: true });
   }, [option]);
 
+  const handleExportSvg = () => {
+    const tmpDiv = document.createElement('div');
+    const svgChart = echarts.init(tmpDiv, undefined, {
+      renderer: 'svg',
+      ssr: true,
+      width: 900,
+      height: Math.max(420, height),
+    });
+    svgChart.setOption(option);
+    const svgStr = svgChart.renderToSVGString();
+    svgChart.dispose();
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'diagramme_moody_fluidlab.svg';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportPng = () => {
+    if (!chartRef.current) return;
+    const dataUrl = chartRef.current.getDataURL({
+      type: 'png',
+      pixelRatio: 2,
+      backgroundColor: '#ffffff',
+    });
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'diagramme_moody_fluidlab.png';
+    a.click();
+  };
+
+  const isZoomed = zoomSpan[0] > 0 || zoomSpan[1] < 100;
+
   const cardContent = (
     <div
       onClick={isMaximized ? (e) => e.stopPropagation() : undefined}
@@ -230,24 +340,52 @@ export function MoodyDiagram({
       <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
-            Diagramme de Moody interactif (Poiseuille & Colebrook–White)
+            Diagramme de Moody complet (Poiseuille, Transition &amp; Colebrook–White)
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Courbes de rugosité relative ε/D de 10⁻⁵ à 0,05 · Point courant superposé en ambre
+            Échelle log–log · Zone de transition 2100 ≤ Re ≤ 4000 · Iso-rugosités ε/D (10⁻⁵ à 0,05)
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
-          {currentReynolds && currentFrictionFactor && (
-            <div className="text-xs font-mono tabular-nums text-sky-700 dark:text-sky-400">
+        <div className="no-print flex flex-wrap items-center gap-1.5 text-[11px] shrink-0">
+          {currentReynolds != null && currentFrictionFactor != null && Number.isFinite(currentReynolds) && (
+            <div className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 font-mono tabular-nums text-sky-700 dark:text-sky-300 font-semibold">
               Re = {fmtNum(currentReynolds, 0)} · f = {fmtNum(currentFrictionFactor, 4)}
             </div>
           )}
+          {isZoomed && (
+            <button
+              type="button"
+              onClick={() => setZoomSpan([0, 100])}
+              title="Réinitialiser le zoom"
+              className="press min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExportSvg}
+            title="Exporter le diagramme de Moody en SVG vectoriel"
+            className="press min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <span>SVG</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPng}
+            title="Exporter le diagramme de Moody en PNG haute résolution"
+            className="press min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <ImageIcon className="w-3.5 h-3.5" />
+            <span>PNG</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsMaximized((v) => !v)}
             title={isMaximized ? 'Réduire le diagramme' : 'Agrandir le diagramme de Moody'}
             aria-label={isMaximized ? 'Réduire le diagramme de Moody' : 'Agrandir le diagramme de Moody'}
-            className={`no-print press min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg border text-xs cursor-pointer ${
+            className={`press min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg border text-xs cursor-pointer ${
               isMaximized
                 ? 'bg-[#0066CC] border-[#0066CC] text-white dark:bg-[var(--tint)] dark:border-[var(--tint)] dark:text-slate-950 font-semibold'
                 : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'

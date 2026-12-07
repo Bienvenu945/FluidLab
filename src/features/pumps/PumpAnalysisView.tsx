@@ -22,12 +22,17 @@ import {
   computeNetworkHeadM,
 } from '../../physics/calculations/pumps';
 import { FLUID_PRESETS } from '../../physics/fluids/fluids';
+import {
+  computePumpEfficiencyHillSurface,
+  coupleViscosityAndDensity,
+} from '../../physics/fluids/customFluid';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
-import { PumpSystemSchematic } from '../../components/scientific/HydraulicSchematics';
 import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
+import { Pump3DMode, Pump3DViewer } from '../../components/scientific/three/Pump3DViewer';
+import { EfficiencyHill3DChart } from '../../components/scientific/three/EfficiencyHill3DChart';
 
 interface PumpAnalysisViewProps {
   studies: PumpStudyRecord[];
@@ -142,6 +147,12 @@ export function PumpAnalysisView({
 }: PumpAnalysisViewProps) {
   const [subTab, setSubTab] = useState<'operating' | 'affinity' | 'combine' | 'npsh'>('operating');
   const [showFluidTemp, setShowFluidTemp] = useState(false);
+  const [showCustomFluid, setShowCustomFluid] = useState(false);
+  const [pump3dMode, setPump3dMode] = useState<Pump3DMode>('cutaway');
+  const [combine3dMode, setCombine3dMode] = useState<'series' | 'parallel'>('parallel');
+  const [pumpDensityUnit, setPumpDensityUnit] = useState<'kg/m3' | 'g/cm3'>('kg/m3');
+  const [pumpViscUnit, setPumpViscUnit] = useState<'mPa.s' | 'Pa.s'>('mPa.s');
+  const [pumpNuUnit, setPumpNuUnit] = useState<'mm2/s' | 'm2/s'>('mm2/s');
 
   const [targetSpeedRpm, setTargetSpeedRpm] = useState(1750);
   const [targetDiameterMm, setTargetDiameterMm] = useState(250);
@@ -162,6 +173,16 @@ export function PumpAnalysisView({
     if (!study) return null;
     return analyzePumpStudy(study, settings.gravity);
   }, [study, settings.gravity]);
+
+  const efficiencyHillGrid = useMemo(() => {
+    if (!analysis?.fitEta || !study) return null;
+    const maxQ = analysis.points.reduce((m, p) => Math.max(m, p.qUser), 10);
+    return computePumpEfficiencyHillSurface({
+      fitEta: analysis.fitEta,
+      ratedSpeedRpm: study.ratedSpeedRpm || 1450,
+      qMax: maxQ,
+    });
+  }, [analysis, study]);
 
   const affinity = useMemo(() => {
     if (!study) return null;
@@ -442,8 +463,20 @@ export function PumpAnalysisView({
                     id="pump-fluid"
                     value={FLUID_PRESETS.find((f) => f.name === study.fluidName)?.id || 'custom'}
                     onChange={(e) => {
+                      if (e.target.value === 'custom') {
+                        setShowCustomFluid(true);
+                        onSaveStudy({
+                          ...study,
+                          fluidName:
+                            FLUID_PRESETS.some((f) => f.name === study.fluidName)
+                              ? 'Fluide personnalisé'
+                              : study.fluidName,
+                        });
+                        return;
+                      }
                       const fl = FLUID_PRESETS.find((f) => f.id === e.target.value);
                       if (!fl) return;
+                      setShowCustomFluid(false);
                       onSaveStudy({
                         ...study,
                         fluidName: fl.name,
@@ -464,19 +497,37 @@ export function PumpAnalysisView({
                 </div>
                 <div className="group-row">
                   <label htmlFor="pump-rho" className="text-[15px] font-medium text-[var(--label)]">
-                    <MathText text={"Masse volumique $\\rho$ (kg/m³)"} />
+                    <MathText text={"Masse volumique $\\rho$"} />
                   </label>
-                  <input
-                    id="pump-rho"
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    value={study.fluidDensityKgM3}
-                    onChange={(e) =>
-                      onSaveStudy({ ...study, fluidDensityKgM3: Number(e.target.value) || 998.2 })
-                    }
-                    className="w-28 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="pump-rho"
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      value={
+                        pumpDensityUnit === 'g/cm3'
+                          ? Number((study.fluidDensityKgM3 / 1000).toFixed(4))
+                          : Number(study.fluidDensityKgM3.toFixed(2))
+                      }
+                      onChange={(e) => {
+                        const raw = Number(e.target.value);
+                        if (!Number.isFinite(raw) || raw <= 0) return;
+                        const rhoSi = pumpDensityUnit === 'g/cm3' ? raw * 1000 : raw;
+                        onSaveStudy({ ...study, fluidDensityKgM3: rhoSi });
+                      }}
+                      className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <select
+                      aria-label="Unité masse volumique"
+                      value={pumpDensityUnit}
+                      onChange={(e) => setPumpDensityUnit(e.target.value as 'kg/m3' | 'g/cm3')}
+                      className="min-h-[44px] px-2 text-xs font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    >
+                      <option value="kg/m3">kg/m³</option>
+                      <option value="g/cm3">g/cm³</option>
+                    </select>
+                  </div>
                 </div>
                 <div className="group-row">
                   <label htmlFor="pump-patm" className="text-[15px] font-medium text-[var(--label)]">
@@ -543,23 +594,146 @@ export function PumpAnalysisView({
                     className="w-28 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowFluidTemp((v) => !v)}
-                  className="group-row press w-full text-left cursor-pointer"
-                >
-                  <span className="inline-flex items-center gap-2 text-[14px] text-[var(--label-2)]">
+                <div className="group-row flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowFluidTemp((v) => !v)}
+                    className="press inline-flex items-center gap-2 text-[14px] text-[var(--label-2)] cursor-pointer"
+                  >
                     <Thermometer className="w-4 h-4 text-[var(--water)]" />
                     <span className="font-mono tabular-nums">
                       <MathFormula latex="\mu" /> = {study.fluidViscosityPaS.toExponential(2)} Pa·s ·{' '}
                       <MathFormula latex="p_v" /> = {study.suction.vaporPressureKpa.toFixed(2)} kPa
                     </span>
-                  </span>
-                  <span className="text-[14px] font-medium text-[var(--tint)] shrink-0">
-                    {showFluidTemp ? 'Masquer' : <MathFormula latex="f(T)" />}
-                  </span>
-                </button>
+                  </button>
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomFluid((v) => !v)}
+                      className="text-[13px] font-medium text-[var(--tint)] cursor-pointer"
+                    >
+                      {showCustomFluid ? 'Masquer saisie SI' : 'Saisie SI'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowFluidTemp((v) => !v)}
+                      className="text-[13px] font-medium text-[var(--tint)] cursor-pointer"
+                    >
+                      {showFluidTemp ? 'Masquer f(T)' : <MathFormula latex="f(T)" />}
+                    </button>
+                  </div>
+                </div>
               </div>
+
+              {(showCustomFluid || !FLUID_PRESETS.some((f) => f.name === study.fluidName)) && (
+                <div className="p-3.5 rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] space-y-3 text-xs">
+                  <div className="font-semibold text-[var(--label)]">
+                    Propriétés SI personnalisées du fluide pompé
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] text-[var(--label-2)] mb-1">Nom du fluide</label>
+                      <input
+                        type="text"
+                        value={study.fluidName}
+                        onChange={(e) => onSaveStudy({ ...study, fluidName: e.target.value })}
+                        className="w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--label-2)] mb-1">
+                        <MathText text={"Tension de vapeur $p_v$ (kPa)"} />
+                      </label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        value={study.suction.vaporPressureKpa}
+                        onChange={(e) =>
+                          onSaveStudy({
+                            ...study,
+                            suction: {
+                              ...study.suction,
+                              vaporPressureKpa: Math.max(0, Number(e.target.value) || 0),
+                            },
+                          })
+                        }
+                        className="w-full min-h-[38px] px-2.5 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--label-2)] mb-1">
+                        <MathText text={"Viscosité dynamique $\\mu$"} />
+                      </label>
+                      <div className="flex gap-1">
+                        <input
+                          type="number"
+                          step="any"
+                          value={
+                            pumpViscUnit === 'mPa.s'
+                              ? Number((study.fluidViscosityPaS * 1000).toFixed(4))
+                              : Number(study.fluidViscosityPaS.toPrecision(4))
+                          }
+                          onChange={(e) => {
+                            const raw = Number(e.target.value);
+                            if (!Number.isFinite(raw) || raw <= 0) return;
+                            const muSi = pumpViscUnit === 'mPa.s' ? raw / 1000 : raw;
+                            onSaveStudy({ ...study, fluidViscosityPaS: muSi });
+                          }}
+                          className="w-full min-h-[38px] px-2 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                        />
+                        <select
+                          value={pumpViscUnit}
+                          onChange={(e) => setPumpViscUnit(e.target.value as 'mPa.s' | 'Pa.s')}
+                          className="min-h-[38px] px-1.5 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                        >
+                          <option value="mPa.s">mPa·s</option>
+                          <option value="Pa.s">Pa·s</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[var(--label-2)] mb-1">
+                        <MathText text={"Viscosité cinématique $\\nu$"} />
+                      </label>
+                      <div className="flex gap-1">
+                        <input
+                          type="number"
+                          step="any"
+                          value={
+                            pumpNuUnit === 'mm2/s'
+                              ? Number(((study.fluidViscosityPaS / Math.max(1, study.fluidDensityKgM3)) * 1e6).toFixed(4))
+                              : Number((study.fluidViscosityPaS / Math.max(1, study.fluidDensityKgM3)).toPrecision(4))
+                          }
+                          onChange={(e) => {
+                            const raw = Number(e.target.value);
+                            if (!Number.isFinite(raw) || raw <= 0) return;
+                            const nuSi = pumpNuUnit === 'mm2/s' ? raw * 1e-6 : raw;
+                            const coupled = coupleViscosityAndDensity({
+                              driver: 'nu',
+                              densityKgM3: study.fluidDensityKgM3,
+                              dynamicViscosityPaS: study.fluidViscosityPaS,
+                              kinematicViscosityM2S: nuSi,
+                            });
+                            if (coupled.valid) {
+                              onSaveStudy({ ...study, fluidViscosityPaS: coupled.dynamicViscosityPaS });
+                            }
+                          }}
+                          className="w-full min-h-[38px] px-2 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                        />
+                        <select
+                          value={pumpNuUnit}
+                          onChange={(e) => setPumpNuUnit(e.target.value as 'mm2/s' | 'm2/s')}
+                          className="min-h-[38px] px-1.5 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                        >
+                          <option value="mm2/s">mm²/s</option>
+                          <option value="m2/s">m²/s</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {showFluidTemp && (
                 <FluidTemperaturePicker
@@ -1042,17 +1216,22 @@ export function PumpAnalysisView({
                 </div>
               </div>
 
-              {/* Charts & Synoptic Column */}
+              {/* Charts & 3D Synoptic Column */}
               <div className="lg:col-span-8 space-y-6">
-                <PumpSystemSchematic
+                <Pump3DViewer
+                  mode={pump3dMode}
+                  onChangeMode={setPump3dMode}
                   pumpName={study.name}
+                  ratedRpm={study.ratedSpeedRpm}
+                  impellerDiameterMm={study.impellerDiameterMm}
                   qDisplay={analysis.operatingPoint.found ? analysis.operatingPoint.qUser : null}
                   qUnit={study.qUnit}
                   hOpM={analysis.operatingPoint.found ? analysis.operatingPoint.hM : null}
-                  ratedRpm={study.ratedSpeedRpm}
-                  npshaM={analysis.operatingPoint.npshaM}
+                  npshaM={analysis.operatingPoint.npshaM ?? analysis.npshaAtZeroFlowM}
                   npshrM={analysis.operatingPoint.npshrM}
-                  zSuctionM={study.suction.zSuctionM}
+                  combineMode={combine3dMode}
+                  onChangeCombineMode={setCombine3dMode}
+                  secondPumpName={secondStudy?.name}
                   useFrenchComma={settings.useFrenchComma}
                 />
 
@@ -1182,6 +1361,54 @@ export function PumpAnalysisView({
                           />
                         )}
                       </div>
+                    )}
+
+                    {analysis.fitNpshr && (
+                      <ScientificChart
+                        title="Courbe de NPSH requis NPSHr(Q) et seuil NPSHa(Q)"
+                        xLabel="Débit Q"
+                        xUnit={study.qUnit}
+                        yLabel="NPSH"
+                        yUnit="m"
+                        height={250}
+                        series={[
+                          {
+                            id: 'op_npshr',
+                            name: 'NPSHr(Q) requis',
+                            points: analysis.sampledPumpCurve
+                              .filter((p) => p.npshr !== null)
+                              .map((p) => ({ x: p.q, y: p.npshr! })),
+                            color: '#dc2626',
+                            mode: 'line',
+                          },
+                          {
+                            id: 'op_npsha',
+                            name: 'NPSHa(Q) installation',
+                            points: analysis.sampledPumpCurve.map((p) => ({
+                              x: p.q,
+                              y: p.npsha ?? analysis.npshaAtZeroFlowM,
+                            })),
+                            color: '#059669',
+                            mode: 'line',
+                          },
+                        ]}
+                        allowRegression={false}
+                        useFrenchComma={settings.useFrenchComma}
+                        exportFilePrefix="pompe_npshr_Q"
+                      />
+                    )}
+
+                    {efficiencyHillGrid && (
+                      <EfficiencyHill3DChart
+                        grid={efficiencyHillGrid}
+                        qUnit={study.qUnit}
+                        operatingPoint={{
+                          q: analysis.operatingPoint.qUser,
+                          speedRpm: study.ratedSpeedRpm,
+                          etaPercent: analysis.operatingPoint.etaPercent,
+                        }}
+                        useFrenchComma={settings.useFrenchComma}
+                      />
                     )}
                   </>
                 )}
@@ -1384,6 +1611,23 @@ export function PumpAnalysisView({
                   {w}
                 </div>
               ))}
+
+              <Pump3DViewer
+                mode="series_parallel"
+                combineMode={combine3dMode}
+                onChangeCombineMode={setCombine3dMode}
+                pumpName={study.name}
+                secondPumpName={secondStudy?.name}
+                ratedRpm={study.ratedSpeedRpm}
+                impellerDiameterMm={study.impellerDiameterMm}
+                qDisplay={analysis.operatingPoint.found ? analysis.operatingPoint.qUser : null}
+                qUnit={study.qUnit}
+                hOpM={analysis.operatingPoint.found ? analysis.operatingPoint.hM : null}
+                npshaM={analysis.operatingPoint.npshaM ?? analysis.npshaAtZeroFlowM}
+                npshrM={analysis.operatingPoint.npshrM}
+                useFrenchComma={settings.useFrenchComma}
+                height={340}
+              />
 
               <ScientificChart
                 title="Comparaison et associations en série / parallèle"
@@ -1711,7 +1955,21 @@ export function PumpAnalysisView({
                 </div>
               </div>
 
-              <div className="lg:col-span-8">
+              <div className="lg:col-span-8 space-y-6">
+                <Pump3DViewer
+                  mode="cavitation"
+                  pumpName={study.name}
+                  ratedRpm={study.ratedSpeedRpm}
+                  impellerDiameterMm={study.impellerDiameterMm}
+                  qDisplay={analysis.operatingPoint.found ? analysis.operatingPoint.qUser : null}
+                  qUnit={study.qUnit}
+                  hOpM={analysis.operatingPoint.found ? analysis.operatingPoint.hM : null}
+                  npshaM={analysis.operatingPoint.npshaM ?? analysis.npshaAtZeroFlowM}
+                  npshrM={analysis.operatingPoint.npshrM}
+                  useFrenchComma={settings.useFrenchComma}
+                  height={330}
+                />
+
                 {!analysis.fitNpshr ? (
                   <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-10 text-center text-[15px] text-[var(--label-2)]">
                     Saisissez au moins 3 valeurs de NPSHr constructeur dans le tableau pour tracer la comparaison NPSHr(Q) vs NPSHa(Q).

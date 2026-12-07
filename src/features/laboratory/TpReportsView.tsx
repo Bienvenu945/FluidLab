@@ -744,7 +744,7 @@ export function TpReportsView({
                 caption="Relation analytique SI de référence"
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <div>
               <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Modèle théorique de référence
@@ -871,7 +871,7 @@ export function TpReportsView({
                 />
               </div>
               {draft.pumpSnapshot.operatingPoint ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs font-mono">
                   <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     <div className="font-sans text-slate-500">Débit fonctionnement</div>
                     <div className="font-bold text-sky-700 dark:text-sky-400">
@@ -958,7 +958,7 @@ export function TpReportsView({
               <h2 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Ajouter une mesure expérimentale
               </h2>
-              <form onSubmit={handleAddTrial} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <form onSubmit={handleAddTrial} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
                 <div>
                   <label className="block text-[11px] text-slate-500 mb-1">
                     Paramètre ({draft.parameterUnit})
