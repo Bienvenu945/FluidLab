@@ -10,7 +10,10 @@ import {
   disposeObject3D,
   scheduleAfterDraw,
   setupStudioEnvironment,
+  setupStudioLightingAndStage,
 } from './threeUtils';
+import { createBoltedFlange } from './machine/cadPrimitives';
+import { createCastIronBumpMap } from './machine/cadMaterials';
 
 export interface FluidFlow3DViewerProps {
   geometry: FlowGeometryType;
@@ -281,11 +284,15 @@ export function FluidFlow3DViewer({
     renderer.domElement.style.display = 'block';
 
     const scene = new THREE.Scene();
-    const bgHex = isDark ? 0x0b1220 : 0xf1f5f9;
-    scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.FogExp2(bgHex, 0.028);
-
     const envTexture = setupStudioEnvironment(renderer, scene);
+    setupStudioLightingAndStage(scene, {
+      isDark,
+      isSoftwareGl,
+      floorY: -1.25,
+      contactScale: [9.5, 4.5],
+      gridSize: 18,
+      gridDivisions: 24,
+    });
 
     const camera = new THREE.PerspectiveCamera(42, width / h, 0.1, 100);
     camera.position.set(0.4, 3.1, 8.5);
@@ -299,44 +306,6 @@ export function FluidFlow3DViewer({
     controls.addEventListener('start', () => {
       cameraTargetPresetRef.current.active = false;
     });
-
-    // Studio 3-point warm/cool lighting rig
-    const hemi = new THREE.HemisphereLight(0xdbeafe, isDark ? 0x0f172a : 0xcbd5e1, 1.05);
-    scene.add(hemi);
-
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
-    keyLight.position.set(6, 10, 7);
-    if (!isSoftwareGl) {
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
-      keyLight.shadow.camera.left = -6;
-      keyLight.shadow.camera.right = 6;
-      keyLight.shadow.camera.top = 5;
-      keyLight.shadow.camera.bottom = -5;
-      keyLight.shadow.bias = -0.0005;
-    }
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.8);
-    rimLight.position.set(-7, 4, -6);
-    scene.add(rimLight);
-
-    // Grounded lab bench & grid
-    const benchGeo = new THREE.PlaneGeometry(24, 16);
-    benchGeo.rotateX(-Math.PI / 2);
-    const benchMat = new THREE.MeshStandardMaterial({
-      color: isDark ? 0x0f172a : 0xe2e8f0,
-      roughness: 0.88,
-      metalness: 0.08,
-    });
-    const benchMesh = new THREE.Mesh(benchGeo, benchMat);
-    benchMesh.position.y = -1.25;
-    benchMesh.receiveShadow = !isSoftwareGl;
-    scene.add(benchMesh);
-
-    const gridHelper = new THREE.GridHelper(16, 24, isDark ? 0x334155 : 0x94a3b8, isDark ? 0x1e293b : 0xcbd5e1);
-    gridHelper.position.y = -1.23;
-    scene.add(gridHelper);
 
     // CAD hierarchy groups
     const conduitGroup = new THREE.Group();
@@ -596,16 +565,32 @@ export function FluidFlow3DViewer({
       depthWrite: false,
     });
 
-    const flangeMat = new THREE.MeshStandardMaterial({
-      color: isDark ? 0x64748b : 0x475569,
+    const castBump = createCastIronBumpMap();
+    const flangeMat = new THREE.MeshPhysicalMaterial({
+      color: isDark ? 0x475569 : 0x334155,
       metalness: 0.85,
-      roughness: 0.28,
+      roughness: 0.34,
+      bumpMap: castBump,
+      bumpScale: 0.008,
+      clearcoat: 0.2,
+    });
+    const boltMat = new THREE.MeshPhysicalMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.94,
+      roughness: 0.18,
+    });
+    const gasketMat = new THREE.MeshPhysicalMaterial({
+      color: 0x10b981,
+      metalness: 0.05,
+      roughness: 0.74,
     });
 
-    const standMat = new THREE.MeshStandardMaterial({
-      color: isDark ? 0x334155 : 0x64748b,
-      metalness: 0.55,
-      roughness: 0.55,
+    const standMat = new THREE.MeshPhysicalMaterial({
+      color: isDark ? 0x263244 : 0x475569,
+      metalness: 0.65,
+      roughness: 0.52,
+      bumpMap: castBump,
+      bumpScale: 0.01,
     });
 
     // Build Primary Pipe Shell + Inner Fluid Core
@@ -625,23 +610,41 @@ export function FluidFlow3DViewer({
       conduitGroup.add(innerMesh, outerMesh);
       ctx.fluidMesh = innerMesh;
 
-      // Inlet flange at (-4, 0, -1.4), outlet flange at (+1.0, 0, +3.6)
-      const f1 = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.14, 24), flangeMat);
-      f1.rotation.z = Math.PI / 2;
+      const f1 = createBoltedFlange({
+        innerR: 0.6,
+        outerR: 0.88,
+        thickness: 0.11,
+        boltCount: 8,
+        axis: 'x',
+        matFlange: flangeMat,
+        matBolt: boltMat,
+        matGasket: gasketMat,
+      });
+      f1.rotation.y = -Math.PI / 2;
       f1.position.set(-4.0, 0, -1.4);
-      const f2 = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.14, 24), flangeMat);
-      f2.rotation.x = Math.PI / 2;
+      const f2 = createBoltedFlange({
+        innerR: 0.6,
+        outerR: 0.88,
+        thickness: 0.11,
+        boltCount: 8,
+        axis: 'z',
+        matFlange: flangeMat,
+        matBolt: boltMat,
+        matGasket: gasketMat,
+      });
       f2.position.set(1.0, 0, 3.6);
       conduitGroup.add(f1, f2);
 
-      // Grounded cradles
-      const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.72, 0.9), standMat);
+      const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.86), standMat);
       s1.position.set(-3.1, -0.89, -1.4);
-      const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.72, 0.32), standMat);
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 1.04), flangeMat);
+      p1.position.set(-3.1, -1.21, -1.4);
+      const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.72, 0.28), standMat);
       s2.position.set(1.0, -0.89, 2.7);
-      conduitGroup.add(s1, s2);
+      const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 0.48), flangeMat);
+      p2.position.set(1.0, -1.21, 2.7);
+      conduitGroup.add(s1, p1, s2, p2);
     } else {
-      // LatheGeometry revolved along Y then rotated onto X axis (-4 to +4)
       const latheOuter: THREE.Vector2[] = [];
       const latheInner: THREE.Vector2[] = [];
       const segs = 48;
@@ -664,41 +667,42 @@ export function FluidFlow3DViewer({
       conduitGroup.add(innerMesh, outerMesh);
       ctx.fluidMesh = innerMesh;
 
-      // Inlet & Outlet Bolted Flanges
       const rIn = computeLocalRadius(activeGeometry, 0, ratioD2D1);
       const rOut = computeLocalRadius(activeGeometry, 1, ratioD2D1);
-      const f1 = new THREE.Mesh(new THREE.CylinderGeometry(rIn + 0.24, rIn + 0.24, 0.14, 24), flangeMat);
-      f1.rotation.z = Math.PI / 2;
+      const f1 = createBoltedFlange({
+        innerR: rIn,
+        outerR: rIn + 0.25,
+        thickness: 0.11,
+        boltCount: 8,
+        axis: 'x',
+        matFlange: flangeMat,
+        matBolt: boltMat,
+        matGasket: gasketMat,
+      });
+      f1.rotation.y = -Math.PI / 2;
       f1.position.set(-4.0, 0, 0);
-      const f2 = new THREE.Mesh(new THREE.CylinderGeometry(rOut + 0.24, rOut + 0.24, 0.14, 24), flangeMat);
-      f2.rotation.z = Math.PI / 2;
+
+      const f2 = createBoltedFlange({
+        innerR: rOut,
+        outerR: rOut + 0.25,
+        thickness: 0.11,
+        boltCount: 8,
+        axis: 'x',
+        matFlange: flangeMat,
+        matBolt: boltMat,
+        matGasket: gasketMat,
+      });
       f2.position.set(4.0, 0, 0);
       conduitGroup.add(f1, f2);
 
-      // Bolt heads around flanges (InstancedMesh)
-      const boltGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.2, 8);
-      boltGeo.rotateZ(Math.PI / 2);
-      const bolts = new THREE.InstancedMesh(boltGeo, flangeMat, 16);
-      const bDummy = new THREE.Object3D();
-      for (let b = 0; b < 8; b++) {
-        const ang = (b / 8) * Math.PI * 2;
-        bDummy.position.set(-4.0, Math.cos(ang) * (rIn + 0.14), Math.sin(ang) * (rIn + 0.14));
-        bDummy.updateMatrix();
-        bolts.setMatrixAt(b, bDummy.matrix);
-        bDummy.position.set(4.0, Math.cos(ang) * (rOut + 0.14), Math.sin(ang) * (rOut + 0.14));
-        bDummy.updateMatrix();
-        bolts.setMatrixAt(b + 8, bDummy.matrix);
-      }
-      bolts.instanceMatrix.needsUpdate = true;
-      conduitGroup.add(bolts);
-
-      // Grounded Support Saddles (flush with y = -1.25 floor)
       [-2.8, 2.8].forEach((xPos, idx) => {
         const rLocal = idx === 0 ? rIn : rOut;
         const hCol = Math.max(0.2, 1.25 - rLocal);
-        const colMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, hCol, 0.72), standMat);
+        const colMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, hCol, 0.68), standMat);
         colMesh.position.set(xPos, -1.25 + hCol / 2, 0);
-        conduitGroup.add(colMesh);
+        const footPad = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.92), flangeMat);
+        footPad.position.set(xPos, -1.215, 0);
+        conduitGroup.add(colMesh, footPad);
       });
 
       // Geometry-specific internal accent: sphere obstacle or step collar

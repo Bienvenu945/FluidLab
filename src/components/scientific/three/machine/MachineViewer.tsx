@@ -10,6 +10,7 @@ import {
   disposeObject3D,
   scheduleAfterDraw,
   setupStudioEnvironment,
+  setupStudioLightingAndStage,
 } from '../threeUtils';
 import { captureMachineCanvasWithHotspots } from './captureMachineSnapshot';
 import { ExplodedController, ExplodeMode } from './ExplodedController';
@@ -272,8 +273,8 @@ export function MachineViewer({
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(isDark ? 0x0b1220 : 0xf1f5f9);
     const envTex = setupStudioEnvironment(renderer, scene);
+    setupStudioLightingAndStage(scene, { isDark, isSoftwareGl });
 
     const camera = new THREE.PerspectiveCamera(42, width / viewHeight, 0.1, 80);
     camera.position.set(...cameraPoseRef.current.position);
@@ -289,45 +290,6 @@ export function MachineViewer({
     };
     controls.target.set(...cameraPoseRef.current.target);
     controls.update();
-
-    const hemi = new THREE.HemisphereLight(0xf8fafc, isDark ? 0x0f172a : 0xcbd5e1, 1.0);
-    scene.add(hemi);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-    keyLight.position.set(4.5, 6.5, 5.2);
-    if (!isSoftwareGl) {
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
-    }
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.0);
-    rimLight.position.set(-4.5, 2.5, -3.5);
-    scene.add(rimLight);
-
-    const floorGroup = new THREE.Group();
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(18, 14),
-      new THREE.MeshStandardMaterial({
-        color: isDark ? 0x0f172a : 0xe2e8f0,
-        roughness: 0.9,
-        metalness: 0.05,
-      })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1.35;
-    floor.receiveShadow = !isSoftwareGl;
-    floorGroup.add(floor);
-
-    const grid = new THREE.GridHelper(
-      16,
-      16,
-      isDark ? 0x334155 : 0x94a3b8,
-      isDark ? 0x1e293b : 0xcbd5e1
-    );
-    grid.position.y = -1.34;
-    floorGroup.add(grid);
-    scene.add(floorGroup);
 
     const registry = new PartRegistry();
     const exploded = new ExplodedController();

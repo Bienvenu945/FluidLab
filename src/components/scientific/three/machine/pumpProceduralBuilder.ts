@@ -1,5 +1,16 @@
 import * as THREE from 'three';
 import { sampleHydraulicColor } from '../threeUtils';
+import { createIndustrialMaterials } from './cadMaterials';
+import {
+  createBallBearing,
+  createBoltedFlange,
+  createCentrifugalBladeGeo,
+  createFinnedMotor,
+  createJawCoupling,
+  createMachinedSkid,
+  createSteppedShaftGeo,
+  createVariableTubeGeo,
+} from './cadPrimitives';
 import type { ProceduralBuildOutput } from './loadMachineModel';
 
 export type Pump3DMode = 'cutaway' | 'cavitation' | 'series_parallel';
@@ -45,11 +56,36 @@ function makePartGroup(id: string): THREE.Group {
   return g;
 }
 
+function buildHandwheelValve(
+  matBody: THREE.Material,
+  matStem: THREE.Material,
+  matWheel: THREE.Material
+): THREE.Group {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.24, 20), matBody);
+  const bonnet = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.24, 18), matBody);
+  bonnet.position.y = 0.2;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 12), matStem);
+  stem.position.y = 0.4;
+  const wheelRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.028, 10, 24), matWheel);
+  wheelRim.rotation.x = Math.PI / 2;
+  wheelRim.position.y = 0.54;
+  g.add(body, bonnet, stem, wheelRim);
+  for (let i = 0; i < 3; i++) {
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.42, 8), matWheel);
+    spoke.rotation.z = Math.PI / 2;
+    spoke.rotation.y = (i * Math.PI) / 3;
+    spoke.position.y = 0.54;
+    g.add(spoke);
+  }
+  return g;
+}
+
 /**
- * Builds an anatomical 21-part centrifugal pump assembly matching Annexe A.1 `PART_<id>` names
+ * Builds an anatomical 21-part centrifugal pump CAD assembly matching Annexe A.1 `PART_<id>` names
  * (compatible with `PartRegistry`, `ExplodedController`, and `SectionPlaneController`), plus
- * flow vectors, recycled liquid particle `InstancedMesh`, cavitation vapor bubbles, and optional
- * dual-pump series/parallel test bench.
+ * variable-section volute, 3D double-curved Francis impeller vanes, TEFC finned motor, ANSI flanges,
+ * deep-groove ball bearings, and dual-pump test bench.
  */
 export function buildPumpProceduralRig(options: {
   mode: Pump3DMode;
@@ -62,62 +98,15 @@ export function buildPumpProceduralRig(options: {
   const root = new THREE.Group();
   root.name = 'pump_procedural_root';
 
-  const metalDarkMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
-    metalness: 0.72,
-    roughness: 0.34,
-  });
-  const steelMat = new THREE.MeshStandardMaterial({
-    color: 0x64748b,
-    metalness: 0.78,
-    roughness: 0.28,
-  });
-  const inoxMat = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    metalness: 0.85,
-    roughness: 0.22,
-  });
-  const bronzeMat = new THREE.MeshStandardMaterial({
-    color: 0xd97706,
-    metalness: 0.76,
-    roughness: 0.25,
-    side: THREE.DoubleSide,
-  });
-  const sealMat = new THREE.MeshStandardMaterial({
-    color: 0x0f172a,
-    metalness: 0.2,
-    roughness: 0.65,
-  });
-  const ceramicMat = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0,
-    metalness: 0.15,
-    roughness: 0.3,
-  });
-  const gasketMat = new THREE.MeshStandardMaterial({
-    color: 0x10b981,
-    metalness: 0.05,
-    roughness: 0.8,
-  });
-  const motorBlueMat = new THREE.MeshStandardMaterial({
-    color: 0x1d4ed8,
-    metalness: 0.45,
-    roughness: 0.42,
-  });
-  const glassVoluteMat = new THREE.MeshStandardMaterial({
-    color: isDark ? 0x7dd3fc : 0x38bdf8,
-    transparent: true,
-    opacity: 0.26,
-    roughness: 0.14,
-    metalness: 0.12,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
+  const mats = createIndustrialMaterials({ isDark, isSoftwareGl });
+  const wearRingMat = mats.bronze.clone();
+  wearRingMat.emissive = new THREE.Color(0x000000);
 
-  const wearRingMat = new THREE.MeshStandardMaterial({
-    color: 0xd97706,
-    metalness: 0.72,
+  const wheelRedMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdc2626,
+    metalness: 0.32,
     roughness: 0.28,
-    emissive: new THREE.Color(0x000000),
+    clearcoat: 0.78,
   });
 
   const rotatingGroups: THREE.Object3D[] = [];
@@ -135,141 +124,250 @@ export function buildPumpProceduralRig(options: {
 
     // 1. Baseplate skid (PART_baseplate)
     const baseplate = wrapPart('baseplate');
-    const skid = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.16, 3.25), metalDarkMat);
-    skid.position.set(0, -1.25, -0.35);
-    skid.castShadow = !isSoftwareGl;
-    const pumpLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.34), metalDarkMat);
-    pumpLeg.position.set(0, -0.92, 0.15);
-    const motorFoot = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.35, 1.0), metalDarkMat);
-    motorFoot.position.set(0, -1.0, -1.35);
-    baseplate.add(skid, pumpLeg, motorFoot);
+    const skid = createMachinedSkid({
+      width: 2.15,
+      height: 0.22,
+      length: 3.32,
+      matIron: mats.castIron,
+      matSteel: mats.stainless,
+      isSoftwareGl,
+    });
+    skid.position.set(0, -1.24, -0.35);
 
-    // 2. Motor body (PART_motor)
+    const pumpPedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.34, 0.52, 20),
+      mats.castIron
+    );
+    pumpPedestal.position.set(0, -0.9, 0.15);
+    const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.42), mats.castIron);
+    gusset.position.set(0, -0.94, 0.15);
+
+    const motorRiser = createMachinedSkid({
+      width: 0.96,
+      height: 0.34,
+      length: 1.04,
+      matIron: mats.castIron,
+      matSteel: mats.forgedSteel,
+      isSoftwareGl,
+    });
+    motorRiser.position.set(0, -1.0, -1.42);
+    baseplate.add(skid, pumpPedestal, gusset, motorRiser);
+
+    // 2. TEFC Finned Electric Motor (PART_motor)
     const motorPart = wrapPart('motor');
-    const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 1.25, 24), motorBlueMat);
-    motorBody.rotation.x = Math.PI / 2;
-    motorBody.position.set(0, -0.05, -1.45);
-    motorBody.castShadow = !isSoftwareGl;
-    const terminalBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.36), metalDarkMat);
-    terminalBox.position.set(0, 0.58, -1.45);
-    motorPart.add(motorBody, terminalBox);
+    const motorAsm = createFinnedMotor({
+      radius: 0.56,
+      length: 1.24,
+      matBody: mats.motorEnamel,
+      matFin: mats.motorEnamel,
+      matDark: mats.castIron,
+      matSteel: mats.stainless,
+      matCopper: mats.copper,
+      isSoftwareGl,
+    });
+    motorAsm.position.set(0, -0.02, -1.46);
+    motorPart.add(motorAsm);
 
-    // 3. Coupling (PART_coupling)
+    // 3. Elastomeric Jaw Coupling (PART_coupling)
     const couplingPart = wrapPart('coupling');
-    const couplingHub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.26, 20), steelMat);
-    couplingHub.rotation.x = Math.PI / 2;
-    couplingHub.position.set(0, 0, -0.78);
-    const couplingSpider = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 12), bronzeMat);
-    couplingSpider.rotation.x = Math.PI / 2;
-    couplingSpider.position.set(0, 0, -0.78);
-    couplingPart.add(couplingHub, couplingSpider);
+    const jaw = createJawCoupling({
+      radius: 0.23,
+      length: 0.28,
+      matSteel: mats.forgedSteel,
+      matElastomer: mats.epdm,
+    });
+    jaw.position.set(0, 0, -0.78);
+    couplingPart.add(jaw);
     rotatingGroups.push(couplingPart);
 
-    // 4. Drive shaft (PART_shaft)
+    // 4. Stepped Machined Drive Shaft (PART_shaft)
     const shaftPart = wrapPart('shaft');
-    const shaftMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 1.4, 18), steelMat);
-    shaftMesh.rotation.x = Math.PI / 2;
-    shaftMesh.position.set(0, 0, -0.2);
+    const shaftGeo = createSteppedShaftGeo([
+      { r: 0.092, zStart: -0.92, zEnd: -0.68, chamfer: 0.012 },
+      { r: 0.118, zStart: -0.68, zEnd: -0.18, chamfer: 0.01 },
+      { r: 0.105, zStart: -0.18, zEnd: 0.26, chamfer: 0.012 },
+    ]);
+    const shaftMesh = new THREE.Mesh(shaftGeo, mats.stainless);
     shaftPart.add(shaftMesh);
     rotatingGroups.push(shaftPart);
 
-    // 5. Bearing housing & bearings (PART_bearing_housing, PART_bearing_drive, PART_bearing_thrust)
+    // 5. Bearing housing & deep-groove ball bearings
     const bearingHousingPart = wrapPart('bearing_housing');
-    const bHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.55, 22, 1, true), metalDarkMat);
-    bHousing.rotation.x = Math.PI / 2;
+    const bhPts = [
+      new THREE.Vector2(0.24, -0.3),
+      new THREE.Vector2(0.35, -0.3),
+      new THREE.Vector2(0.35, -0.18),
+      new THREE.Vector2(0.31, -0.16),
+      new THREE.Vector2(0.31, 0.16),
+      new THREE.Vector2(0.35, 0.18),
+      new THREE.Vector2(0.35, 0.3),
+      new THREE.Vector2(0.24, 0.3),
+    ];
+    const bhGeo = new THREE.LatheGeometry(bhPts, 28);
+    bhGeo.rotateX(Math.PI / 2);
+    const bHousing = new THREE.Mesh(bhGeo, mats.castIron);
     bHousing.position.set(0, 0, -0.45);
-    const bFoot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.9, 0.38), metalDarkMat);
-    bFoot.position.set(0, -0.72, -0.45);
-    bearingHousingPart.add(bHousing, bFoot);
+    const bFoot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.88, 0.36), mats.castIron);
+    bFoot.position.set(0, -0.7, -0.45);
+    const oilCap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8), mats.brass);
+    oilCap.position.set(0, 0.38, -0.45);
+    bearingHousingPart.add(bHousing, bFoot, oilCap);
 
     const bearingDrivePart = wrapPart('bearing_drive');
-    const bDrive = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 12, 24), steelMat);
+    const bDrive = createBallBearing({
+      innerR: 0.12,
+      outerR: 0.24,
+      width: 0.09,
+      ballsCount: 12,
+      matSteel: mats.stainless,
+      matBrass: mats.brass,
+    });
     bDrive.position.set(0, 0, -0.24);
     bearingDrivePart.add(bDrive);
 
     const bearingThrustPart = wrapPart('bearing_thrust');
-    const bThrust = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 12, 24), steelMat);
+    const bThrust = createBallBearing({
+      innerR: 0.12,
+      outerR: 0.24,
+      width: 0.09,
+      ballsCount: 12,
+      matSteel: mats.stainless,
+      matBrass: mats.brass,
+    });
     bThrust.position.set(0, 0, -0.62);
     bearingThrustPart.add(bThrust);
 
-    // 6. Gland housing, Mechanical seal, O-ring, Gasket, Shaft sleeve
+    // 6. Gland housing, Mechanical seal, O-ring, Shaft sleeve, Gasket
     const glandPart = wrapPart('gland_housing');
-    const gland = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 20), inoxMat);
-    gland.rotation.x = Math.PI / 2;
+    const gland = createBoltedFlange({
+      innerR: 0.16,
+      outerR: 0.31,
+      neckR: 0.22,
+      thickness: 0.08,
+      boltCount: 4,
+      matFlange: mats.stainless,
+      matBolt: mats.forgedSteel,
+    });
     gland.position.set(0, 0, -0.14);
     glandPart.add(gland);
 
     const mechSealPart = wrapPart('mechanical_seal');
-    const sealRing = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.12, 20), ceramicMat);
+    const sealRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.185, 0.185, 0.07, 24),
+      mats.ceramic
+    );
     sealRing.rotation.x = Math.PI / 2;
-    sealRing.position.set(0, 0, -0.04);
-    mechSealPart.add(sealRing);
+    sealRing.position.set(0, 0, -0.02);
+    const springCollar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.165, 0.165, 0.06, 20),
+      mats.stainless
+    );
+    springCollar.rotation.x = Math.PI / 2;
+    springCollar.position.set(0, 0, -0.08);
+    mechSealPart.add(sealRing, springCollar);
 
     const oRingPart = wrapPart('o_ring');
-    const oRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 10, 24), sealMat);
+    const oRing = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.022, 12, 28), mats.epdm);
     oRing.position.set(0, 0, -0.09);
     oRingPart.add(oRing);
 
     const sleevePart = wrapPart('shaft_sleeve');
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.32, 18), inoxMat);
+    const sleeve = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.126, 0.126, 0.3, 24),
+      mats.stainless
+    );
     sleeve.rotation.x = Math.PI / 2;
     sleeve.position.set(0, 0, -0.05);
     sleevePart.add(sleeve);
 
     const gasketPart = wrapPart('gasket');
-    const gasket = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.022, 8, 32), gasketMat);
-    gasket.position.set(0, 0, 0.0);
+    const gasket = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.022, 10, 36), mats.gasket);
     gasketPart.add(gasket);
 
-    // 7. Back & Front Wear rings
+    // 7. Back & Front Wear rings (turned profile)
     const wearBackPart = wrapPart('wear_ring_back');
-    const wrBack = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.032, 10, 28), wearRingMat);
+    const wrBack = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.032, 12, 32), wearRingMat);
     wrBack.position.set(0, 0, 0.02);
     wearBackPart.add(wrBack);
 
     const wearFrontPart = wrapPart('wear_ring_front');
-    const wrFront = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.034, 10, 28), wearRingMat);
+    const wrFront = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.034, 12, 32), wearRingMat);
     wrFront.position.set(0, 0, 0.31);
     wearFrontPart.add(wrFront);
 
-    // 8. Key & Impeller nut (PART_key, PART_impeller_nut)
+    // 8. Key & Impeller nose nut (PART_key, PART_impeller_nut)
     const keyPart = wrapPart('key');
-    const keyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.22), steelMat);
+    const keyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.048, 0.22), mats.forgedSteel);
     keyMesh.position.set(0, 0.11, 0.15);
     keyPart.add(keyMesh);
 
     const nutPart = wrapPart('impeller_nut');
-    const nutMesh = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.22, 6), inoxMat);
-    nutMesh.rotation.x = Math.PI / 2;
-    nutMesh.position.set(0, 0, 0.34);
+    const nutProfile = [
+      new THREE.Vector2(0, 0.12),
+      new THREE.Vector2(0.06, 0.11),
+      new THREE.Vector2(0.135, -0.04),
+      new THREE.Vector2(0.145, -0.1),
+      new THREE.Vector2(0, -0.1),
+    ];
+    const nutGeo = new THREE.LatheGeometry(nutProfile, 6);
+    nutGeo.rotateX(Math.PI / 2);
+    const nutMesh = new THREE.Mesh(nutGeo, mats.stainless);
+    nutMesh.position.set(0, 0, 0.35);
     nutPart.add(nutMesh);
 
-    // 9. Impeller (PART_impeller)
+    // 9. Impeller (PART_impeller) — children[0] MUST remain trimmable rotor group
     const impellerPart = wrapPart('impeller');
     const impellerRotor = new THREE.Group();
     impellerRotor.position.set(0, 0, 0.15);
 
-    const backShroud = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.06, 32), bronzeMat);
-    backShroud.rotation.x = Math.PI / 2;
-    backShroud.position.z = -0.14;
+    const shroudPts = [
+      new THREE.Vector2(0.13, -0.16),
+      new THREE.Vector2(0.35, -0.16),
+      new THREE.Vector2(0.84, -0.14),
+      new THREE.Vector2(0.85, -0.1),
+      new THREE.Vector2(0.32, -0.11),
+      new THREE.Vector2(0.13, 0.04),
+    ];
+    const backShroudGeo = new THREE.LatheGeometry(shroudPts, 36);
+    backShroudGeo.rotateX(Math.PI / 2);
+    backShroudGeo.computeVertexNormals();
+    const backShroud = new THREE.Mesh(backShroudGeo, mats.bronze);
     impellerRotor.add(backShroud);
 
-    const hub = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.36, 20), bronzeMat);
-    hub.rotation.x = Math.PI / 2;
-    hub.position.z = 0.05;
-    impellerRotor.add(hub);
+    // Eye shroud ring for realistic closed impeller cutaway
+    const eyeShroud = new THREE.Mesh(
+      new THREE.RingGeometry(0.38, 0.84, 36),
+      mats.bronze
+    );
+    eyeShroud.position.z = 0.13;
+    impellerRotor.add(eyeShroud);
 
-    const bladeShape = new THREE.Shape();
-    bladeShape.moveTo(0.24, -0.02);
-    bladeShape.quadraticCurveTo(0.55, 0.12, 0.82, 0.38);
-    bladeShape.lineTo(0.79, 0.44);
-    bladeShape.quadraticCurveTo(0.50, 0.19, 0.22, 0.04);
-    bladeShape.closePath();
-    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.24, bevelEnabled: false });
-    bladeGeo.translate(0, 0, -0.12);
+    // Balance holes around back shroud
+    const holeGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.07, 12);
+    holeGeo.rotateX(Math.PI / 2);
+    const holes = new THREE.InstancedMesh(holeGeo, mats.castIron, 7);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < 7; i++) {
+      const a = ((i + 0.5) / 7) * Math.PI * 2;
+      dummy.position.set(0.28 * Math.cos(a), 0.28 * Math.sin(a), -0.135);
+      dummy.updateMatrix();
+      holes.setMatrixAt(i, dummy.matrix);
+    }
+    holes.instanceMatrix.needsUpdate = true;
+    impellerRotor.add(holes);
+
+    const bladeGeo = createCentrifugalBladeGeo({
+      rHub: 0.21,
+      rTip: 0.82,
+      widthInlet: 0.22,
+      widthOutlet: 0.18,
+      sweepAngleRad: 0.88,
+      twistRad: 0.44,
+      thickness: 0.032,
+    });
     const bladeCount = 7;
     for (let i = 0; i < bladeCount; i++) {
-      const blade = new THREE.Mesh(bladeGeo, bronzeMat);
+      const blade = new THREE.Mesh(bladeGeo, mats.bronze);
       blade.rotation.z = (i / bladeCount) * Math.PI * 2;
       impellerRotor.add(blade);
     }
@@ -277,50 +375,72 @@ export function buildPumpProceduralRig(options: {
     rotatingGroups.push(impellerRotor);
     if (tagParts) trimmableImpellers.push(impellerRotor);
 
-    // 10. Spiral volute casing (PART_casing_volute)
+    // 10. Variable-radius expanding spiral volute casing (PART_casing_volute)
     const volutePart = wrapPart('casing_volute');
     const volutePts: THREE.Vector3[] = [];
-    const nArc = 36;
+    const nArc = 40;
     for (let i = 0; i <= nArc; i++) {
       const u = i / nArc;
-      const ang = u * Math.PI * 1.9;
-      const rad = 0.92 + 0.34 * u;
+      const ang = u * Math.PI * 1.92;
+      const rad = 0.88 + 0.38 * u;
       volutePts.push(new THREE.Vector3(rad * Math.cos(ang), rad * Math.sin(ang), 0.15));
     }
-    volutePts.push(new THREE.Vector3(1.24, 1.35, 0.15));
+    volutePts.push(new THREE.Vector3(1.24, 1.38, 0.15));
     volutePts.push(new THREE.Vector3(1.24, 2.02, 0.15));
-    const voluteCurve = new THREE.CatmullRomCurve3(volutePts);
-    const voluteShell = new THREE.Mesh(
-      new THREE.TubeGeometry(voluteCurve, 44, 0.28, 18, false),
-      glassVoluteMat
+
+    const voluteGeo = createVariableTubeGeo(
+      volutePts,
+      (u) => (u < 0.84 ? 0.14 + 0.21 * (u / 0.84) : 0.35 - 0.04 * ((u - 0.84) / 0.16)),
+      52,
+      22
     );
+    const voluteShell = new THREE.Mesh(voluteGeo, mats.glass);
+    voluteShell.renderOrder = 4;
     volutePart.add(voluteShell);
 
-    // 11. Discharge Flange (PART_discharge_flange)
+    // 11. ANSI Bolted Discharge Flange (PART_discharge_flange)
     const dischFlangePart = wrapPart('discharge_flange');
-    const dischFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.09, 24), metalDarkMat);
+    const dischFlange = createBoltedFlange({
+      innerR: 0.28,
+      outerR: 0.46,
+      thickness: 0.09,
+      boltCount: 8,
+      axis: 'y',
+      matFlange: mats.castIron,
+      matBolt: mats.stainless,
+      matGasket: mats.gasket,
+    });
     dischFlange.position.set(1.24, 2.05, 0.15);
     dischFlangePart.add(dischFlange);
 
-    // 12. Front Casing Cover & Suction Pipe (PART_casing_cover)
+    // 12. Front Casing Cover & Suction Bell Pipe (PART_casing_cover)
     const coverPart = wrapPart('casing_cover');
-    const suctionPipe = new THREE.Mesh(
-      new THREE.TubeGeometry(
-        new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 1.92), new THREE.Vector3(0, 0, 0.38)]),
-        12,
-        0.38,
-        22,
-        false
-      ),
-      glassVoluteMat
-    );
-    const frontRing = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.05, 10, 32), glassVoluteMat);
-    frontRing.position.set(0, 0, 0.35);
-    coverPart.add(suctionPipe, frontRing);
+    const coverPts = [
+      new THREE.Vector2(0.37, 1.92),
+      new THREE.Vector2(0.37, 0.54),
+      new THREE.Vector2(0.45, 0.42),
+      new THREE.Vector2(0.88, 0.35),
+      new THREE.Vector2(0.92, 0.35),
+      new THREE.Vector2(0.92, 0.3),
+    ];
+    const coverGeo = new THREE.LatheGeometry(coverPts, 36);
+    coverGeo.rotateX(Math.PI / 2);
+    const coverMesh = new THREE.Mesh(coverGeo, mats.glass);
+    coverMesh.renderOrder = 4;
+    coverPart.add(coverMesh);
 
-    // 13. Suction Flange (PART_suction_flange)
+    // 13. ANSI Bolted Suction Flange (PART_suction_flange)
     const suctionFlangePart = wrapPart('suction_flange');
-    const suctionFlange = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 12, 24), metalDarkMat);
+    const suctionFlange = createBoltedFlange({
+      innerR: 0.34,
+      outerR: 0.54,
+      thickness: 0.09,
+      boltCount: 8,
+      axis: 'z',
+      matFlange: mats.castIron,
+      matBolt: mats.stainless,
+      matGasket: mats.gasket,
+    });
     suctionFlange.position.set(0, 0, 1.95);
     suctionFlangePart.add(suctionFlange);
 
@@ -340,25 +460,26 @@ export function buildPumpProceduralRig(options: {
   };
 
   const pipeColorSample = new THREE.Color();
-  let pressureZoneMat: THREE.MeshStandardMaterial | null = null;
+  let pressureZoneMat: THREE.MeshPhysicalMaterial | null = null;
 
   if (mode === 'cutaway') {
     buildSingleUnit(root, 1.0, true);
-    addArrow(root, new THREE.Vector3(0, 0.08, 2.35), new THREE.Vector3(0, 0, -1), 0.85, 0x0ea5e9);
-    addArrow(root, new THREE.Vector3(-0.14, -0.08, 2.35), new THREE.Vector3(0, 0, -1), 0.72, 0x0ea5e9);
-    addArrow(root, new THREE.Vector3(1.24, 2.15, 0.15), new THREE.Vector3(0, 1, 0), 0.95, 0x10b981);
-    addArrow(root, new THREE.Vector3(1.08, 2.15, 0.25), new THREE.Vector3(0, 1, 0), 0.78, 0x10b981);
+    addArrow(root, new THREE.Vector3(0, 0.08, 2.38), new THREE.Vector3(0, 0, -1), 0.85, 0x0ea5e9);
+    addArrow(root, new THREE.Vector3(-0.14, -0.08, 2.38), new THREE.Vector3(0, 0, -1), 0.72, 0x0ea5e9);
+    addArrow(root, new THREE.Vector3(1.24, 2.18, 0.15), new THREE.Vector3(0, 1, 0), 0.95, 0x10b981);
+    addArrow(root, new THREE.Vector3(1.08, 2.18, 0.25), new THREE.Vector3(0, 1, 0), 0.78, 0x10b981);
   } else if (mode === 'cavitation') {
     buildSingleUnit(root, 1.05, true);
-    pressureZoneMat = new THREE.MeshStandardMaterial({
+    pressureZoneMat = new THREE.MeshPhysicalMaterial({
       color: 0x0ea5e9,
       transparent: true,
       opacity: 0.28,
-      roughness: 0.2,
+      roughness: 0.14,
+      clearcoat: 0.7,
       depthWrite: false,
     });
     const eyeRing = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.41, 0.41, 0.55, 24, 1, true),
+      new THREE.CylinderGeometry(0.41, 0.41, 0.55, 28, 1, true),
       pressureZoneMat
     );
     eyeRing.rotation.x = Math.PI / 2;
@@ -366,20 +487,23 @@ export function buildPumpProceduralRig(options: {
     root.add(eyeRing);
   } else {
     const isSeries = combineMode === 'series';
-    const suctionMat = new THREE.MeshStandardMaterial({
+    const suctionMat = new THREE.MeshPhysicalMaterial({
       color: sampleHydraulicColor(0.12, pipeColorSample).clone(),
-      roughness: 0.3,
-      metalness: 0.35,
+      roughness: 0.24,
+      metalness: 0.6,
+      clearcoat: 0.4,
     });
-    const interstageMat = new THREE.MeshStandardMaterial({
+    const interstageMat = new THREE.MeshPhysicalMaterial({
       color: sampleHydraulicColor(isSeries ? 0.52 : 0.58, pipeColorSample).clone(),
-      roughness: 0.3,
-      metalness: 0.35,
+      roughness: 0.24,
+      metalness: 0.6,
+      clearcoat: 0.4,
     });
-    const dischargeMat = new THREE.MeshStandardMaterial({
+    const dischargeMat = new THREE.MeshPhysicalMaterial({
       color: sampleHydraulicColor(isSeries ? 0.94 : 0.62, pipeColorSample).clone(),
-      roughness: 0.3,
-      metalness: 0.35,
+      roughness: 0.24,
+      metalness: 0.6,
+      clearcoat: 0.4,
     });
 
     const pumpA = buildSingleUnit(root, 0.72, false);
@@ -389,7 +513,7 @@ export function buildPumpProceduralRig(options: {
 
     const addPipe = (pts: THREE.Vector3[], r: number, mat: THREE.Material) => {
       const curve = new THREE.CatmullRomCurve3(pts);
-      root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, r, 16, false), mat));
+      root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 18, false), mat));
     };
 
     if (isSeries) {
@@ -439,11 +563,12 @@ export function buildPumpProceduralRig(options: {
         0.2,
         interstageMat
       );
-      const valveGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.22, 16);
-      const valveA = new THREE.Mesh(valveGeo, metalDarkMat);
+      const valveA = buildHandwheelValve(mats.castIron, mats.stainless, wheelRedMat);
       valveA.position.set(-1.21, 1.45, 0.11);
-      const valveB = new THREE.Mesh(valveGeo, metalDarkMat);
+      valveA.rotation.z = Math.PI / 2;
+      const valveB = buildHandwheelValve(mats.castIron, mats.stainless, wheelRedMat);
       valveB.position.set(2.99, 1.45, 0.11);
+      valveB.rotation.z = Math.PI / 2;
       root.add(valveA, valveB);
       addArrow(root, new THREE.Vector3(3.5, 1.85, 0.11), new THREE.Vector3(1, 0, 0), 1.05, 0x10b981);
     }
@@ -451,8 +576,8 @@ export function buildPumpProceduralRig(options: {
 
   // Recycled InstancedMesh for fluid particles
   const particleMesh = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.042, 8, 8),
-    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.1 }),
+    new THREE.SphereGeometry(0.04, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.1 }),
     FLOW_PARTICLE_COUNT
   );
   particleMesh.frustumCulled = false;
@@ -564,9 +689,9 @@ export function buildPumpProceduralRig(options: {
         _scale.setScalar(1.0);
       } else {
         const sc = curMode === 'cavitation' ? 1.05 : 1.0;
-        const isWearLeakParticle = wearFrac > 0.05 && i % Math.max(3, Math.round(14 - 10 * wearFrac)) === 0;
+        const isWearLeakParticle =
+          wearFrac > 0.05 && i % Math.max(3, Math.round(14 - 10 * wearFrac)) === 0;
         if (isWearLeakParticle) {
-          // Recirculation loop leaking back across front wear ring
           const u = p.t;
           const rad = sc * (0.37 + 0.42 * (1 - u));
           const ang = p.theta0 + nowMs * 0.002;
