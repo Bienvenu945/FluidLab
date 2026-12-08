@@ -197,6 +197,69 @@ export const MACHINE_PHYSICS_FORMULAS: Record<string, MachinePhysicsFormulaSpec>
       'Turgo : jet oblique latéral ; Michell–Banki : tambour à double impulsion radiale et distributeur compartimenté 1/3 + 2/3',
     unitSi: '-',
   },
+  comp_isentropic: {
+    id: 'comp_isentropic',
+    titleFr: 'Compression isentropique d’un gaz parfait',
+    formulaLatex:
+      'r = \\frac{p_2}{p_1}, \\quad T_{2s} = T_1 \\, r^{\\frac{\\gamma - 1}{\\gamma}}, \\quad w_s = c_p (T_{2s} - T_1), \\quad \\eta_s = \\frac{w_s}{w_{\\text{gaz}}}',
+    variablesFr:
+      'r : taux de compression, \\gamma = c_p / c_v : exposant adiabatique (1,40 air), w_s : travail spécifique isentropique (J/kg)',
+    unitSi: 'J/kg',
+  },
+  comp_polytropic: {
+    id: 'comp_polytropic',
+    titleFr: 'Évolution polytropique réelle & bilan thermique cylindre',
+    formulaLatex:
+      'p v^n = \\text{cte}, \\quad T_2 = T_1 \\, r^{\\frac{n - 1}{n}}, \\quad w_n = \\frac{n}{n - 1} r_s T_1 \\left(r^{\\frac{n - 1}{n}} - 1\\right)',
+    variablesFr:
+      'n : exposant polytropique (n < \\gamma avec refroidissement, n > \\gamma avec irréversibilités), r_s = R / M : constante massique du gaz',
+    unitSi: 'J/kg',
+  },
+  comp_clearance_volumetric: {
+    id: 'comp_clearance_volumetric',
+    titleFr: 'Rendement volumétrique & espace mort d’un compresseur à piston',
+    formulaLatex:
+      '\\varepsilon_0 = \\frac{V_0}{V_{\\text{cyl}}}, \\qquad \\eta_{v,\\text{th}} = 1 - \\varepsilon_0 \\left(r_{\\text{étage}}^{1/n} - 1\\right)',
+    variablesFr:
+      'V_0 : volume mort résiduel au PMH, V_cyl : cylindrée unitaire (\\pi D^2 L_c / 4), \\eta_v : chute dès que r croît',
+    unitSi: '-',
+  },
+  comp_multistage: {
+    id: 'comp_multistage',
+    titleFr: 'Compression étagée & refroidissement intermédiaire optimal',
+    formulaLatex:
+      'r_{\\text{étage, opt}} = r^{\\frac{1}{N_{\\text{ét}}}}, \\qquad P_{s,\\text{tot}} = N_{\\text{ét}} \\, \\dot{m} \\, c_p T_1 \\left(r^{\\frac{\\gamma - 1}{\\gamma N_{\\text{ét}}}} - 1\\right)',
+    variablesFr:
+      'N_ét : nombre d’étages, refroidissement parfait ramené à T_1 entre étages pour minimiser le travail absorbé',
+    unitSi: 'W',
+  },
+  comp_screw_volume_ratio: {
+    id: 'comp_screw_volume_ratio',
+    titleFr: 'Compresseur à vis : rapport volumétrique interne V_i & tiroir',
+    formulaLatex:
+      'r_i = V_i^n, \\qquad w_{V_i} = r_s T_1 \\left(\\frac{V_i^{n-1} - 1}{n - 1} + \\frac{r}{V_i} - 1\\right)',
+    variablesFr:
+      'V_i : rapport géométrique des volumes aspiration/refoulement ; pertes de sur/sous-compression nulles lorsque r = V_i^n',
+    unitSi: 'J/kg',
+  },
+  comp_centrifugal_surge_choke: {
+    id: 'comp_centrifugal_surge_choke',
+    titleFr: 'Compresseur centrifuge : débit réduit, pompage (surge) & blocage (choke)',
+    formulaLatex:
+      'Q_{\\text{corr}} = Q \\sqrt{\\frac{T_{\\text{réf}}}{T_1}} \\frac{p_{\\text{réf}}}{p_1}, \\quad \\Delta h_s \\propto N^2, \\quad Q_{\\text{surge}} \\le Q_{\\text{corr}} \\le Q_{\\text{choke}}',
+    variablesFr:
+      'Q_surge : limite instable de pompage (retour de flux), Q_choke : blocage sonique (Ma → 1) à fort débit',
+    unitSi: '-',
+  },
+  comp_piston_faults: {
+    id: 'comp_piston_faults',
+    titleFr: 'Défauts d’étanchéité (segments & clapets)',
+    formulaLatex:
+      '\\eta_{v,\\text{réel}} = \\eta_{v,\\text{th}} (1 - \\delta_{\\text{seg}} - \\delta_{\\text{clapet}}), \\quad \\dot{m}_{\\text{réel}} = \\rho_1 \\, Q_{\\text{bal}} \\, \\eta_{v,\\text{réel}}',
+    variablesFr:
+      '\\delta_seg : fuite aux segments vers le carter ; \\delta_clapet : défaut de fermeture clapet aspiration/refoulement',
+    unitSi: 'kg/s',
+  },
 };
 
 export function computeAffinityRatios(

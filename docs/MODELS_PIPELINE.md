@@ -43,3 +43,10 @@ Ce document formalise la convention CAO → glTF appliquée aux machines hydraul
 
 ## 6. Traçabilité des licences
 Tout modèle tiers ou CAO ajouté dans `public/models/` doit être renseigné au préalable dans `public/models/LICENSES.md` (fichier, auteur, source, licence compatible MIT/BSD/Apache/CC-BY/CC0). Tout modèle à usage non commercial ou interdisant l’intégration applicative est refusé.
+
+## 7. Import libre utilisateur (`.glb` en IndexedDB & éclatement automatique — Phase 6)
+1. Dans l’espace **Modèles 3D personnalisés** (`/modeles-3d`), l’utilisateur peut déposer par glisser-déposer n’importe quel assemblage glTF binaire (`.glb`) issu de SolidWorks, Autodesk Fusion ou Blender, même sans métadonnées `PART_<id>` préparées à l’avance.
+2. **Validation & persistance hors ligne** : `validateGlbBinaryBuffer` vérifie l’en-tête binaire glTF v2 et les limites (`<= 5 Mo` / `<= 150 000` triangles recommandés ; plafond WebGL strict `15 Mo` / `250 000` triangles) avant stockage dans la base IndexedDB `fluidlab_custom_models_db`.
+3. **Normalisation & éclatement automatique (`autoExplodeGlb.ts`)** : la scène est normalisée autour de l’origine (`~2,4 m`), chaque nœud logique reçoit un identifiant déterministe, puis `computeAutoExplodeForNodes` calcule l’éclatement selon les centroïdes (`auto`, `radial`, `axial_z`, `axial_y`) dans le repère parent de chaque pièce.
+4. **Édition & échange JSON** : l’utilisateur peut renommer les pièces, modifier le groupe, le rôle et le vecteur `[X, Y, Z]`, exporter/réimporter la configuration JSON et générer un rapport technique PDF Courier avec nomenclature BOM.
+

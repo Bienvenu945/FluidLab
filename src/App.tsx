@@ -7,13 +7,19 @@ import {
 } from './app/routing';
 import { AppShell, NavSectionId } from './components/layout/AppShell';
 import { CommandPalette } from './components/layout/CommandPalette';
+import type { PumpFamilyType } from './components/scientific/three/LazyThreeViewers';
 import { MeasurementDataset, PumpStudyRecord } from './core/models';
 import { LIBRARY_ENTRIES } from './data/formulas/libraryData';
 import { DashboardView } from './features/dashboard/DashboardView';
 import type { HelpTopicId } from './features/help/HelpTutorialView';
+import type { ExercisesLearningTab } from './features/learning/ExercisesView';
 import type { LabExperimentId } from './features/simulations/VirtualLabView';
 import { useFluidLabWorkspace } from './hooks/useFluidLabWorkspace';
-import { CalculationOutput, CalculatorToolId } from './physics/types';
+import { I18nProvider } from './i18n/I18nContext';
+import { scrollToPageTop } from './components/motion';
+import type { CompressorType } from './physics/machines/compressors';
+import type { TurbineType } from './physics/machines/turbines';
+import { CalculationOutput, CalculatorToolId, MachineDefinition } from './physics/types';
 import { TpReportRecord } from './services/storage/localStore';
 
 const HelpTutorialView = lazy(() =>
@@ -47,6 +53,14 @@ const TurbineAnalysisView = lazy(() =>
   import('./features/turbines/TurbineAnalysisView').then((m) => ({
     default: m.TurbineAnalysisView,
   }))
+);
+const CompressorAnalysisView = lazy(() =>
+  import('./features/compressors/CompressorAnalysisView').then((m) => ({
+    default: m.CompressorAnalysisView,
+  }))
+);
+const CustomModelsView = lazy(() =>
+  import('./features/models/CustomModelsView').then((m) => ({ default: m.CustomModelsView }))
 );
 const SettingsView = lazy(() =>
   import('./features/settings/SettingsView').then((m) => ({ default: m.SettingsView }))
@@ -100,6 +114,17 @@ export default function App() {
   const [reloadedCalculation, setReloadedCalculation] = useState<CalculationOutput | null>(null);
   const [seededTpDraft, setSeededTpDraft] = useState<TpReportRecord | null>(null);
   const [seededPumpStudy, setSeededPumpStudy] = useState<PumpStudyRecord | null>(null);
+  const [requestedExercisesTab, setRequestedExercisesTab] = useState<ExercisesLearningTab | null>(
+    null
+  );
+  const [requestedPumpType, setRequestedPumpType] = useState<
+    'centrifugal' | PumpFamilyType | null
+  >(null);
+  const [requestedTurbineType, setRequestedTurbineType] = useState<TurbineType | null>(null);
+  const [requestedCompressorType, setRequestedCompressorType] = useState<CompressorType | null>(
+    null
+  );
+  const [requestedCustomModelId, setRequestedCustomModelId] = useState<string | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -129,6 +154,7 @@ export default function App() {
 
   const navigateToSection = (section: NavSectionId) => {
     setActiveSection(section);
+    scrollToPageTop(true);
     if (typeof window !== 'undefined') {
       const targetPath = getPathForSection(section);
       if (window.location.pathname !== targetPath) {
@@ -149,10 +175,38 @@ export default function App() {
     navigateToSection('pumps');
   };
 
-  const handleSendPumpToReport = (study: PumpStudyRecord) => {
+  const handleSendPumpToReport = (
+    study: PumpStudyRecord,
+    captures?: { assembled?: string | null; exploded?: string | null }
+  ) => {
     setSeededPumpStudy(study);
+    setSeededTpDraft(null);
+    if (captures?.assembled || captures?.exploded) {
+      import('./features/laboratory/tpReportHelpers').then(({ buildPumpTechnicalReport }) => {
+        const built = buildPumpTechnicalReport(study, workspace.settings);
+        if (built.machineSnapshot) {
+          built.machineSnapshot = {
+            ...built.machineSnapshot,
+            assembledImageDataUrl: captures.assembled ?? null,
+            explodedImageDataUrl: captures.exploded ?? null,
+          };
+        }
+        setSeededPumpStudy(null);
+        setSeededTpDraft(built);
+        navigateToSection('tp');
+      });
+      showToast('info', `Étude « ${study.name} » et captures 3D transmises au rapport PDF.`);
+      return;
+    }
     navigateToSection('tp');
     showToast('info', `Étude « ${study.name} » transmise au générateur de rapports techniques.`);
+  };
+
+  const handleSendMachineDraftToReport = (draft: TpReportRecord) => {
+    setSeededPumpStudy(null);
+    setSeededTpDraft(draft);
+    navigateToSection('tp');
+    showToast('info', `Rapport « ${draft.title} » prêt pour export PDF Courier.`);
   };
 
   const handleExportLabToTp = (draft: TpReportRecord) => {
@@ -188,39 +242,72 @@ export default function App() {
     navigateToSection('help');
   };
 
+  const openCatalogMachine = (machine: MachineDefinition) => {
+    if (machine.family === 'pump') {
+      const pType =
+        machine.type === 'gear' || machine.type === 'piston' || machine.type === 'axial'
+          ? machine.type
+          : 'centrifugal';
+      setRequestedPumpType(pType);
+      navigateToSection('pumps');
+      return;
+    }
+    if (machine.family === 'turbine') {
+      const tType: TurbineType =
+        machine.type === 'pelton' || machine.type === 'kaplan' ? machine.type : 'francis';
+      setRequestedTurbineType(tType);
+      navigateToSection('turbines');
+      return;
+    }
+    const cType: CompressorType =
+      machine.type === 'screw' || machine.type === 'centrifugal' ? machine.type : 'piston';
+    setRequestedCompressorType(cType);
+    navigateToSection('compressors');
+  };
+
+  const openCustomModel = (modelId: string) => {
+    setRequestedCustomModelId(modelId);
+    navigateToSection('models');
+  };
+
   return (
-    <AppShell
-      activeSection={activeSection}
-      activeProjectName={activeProject.name}
-      onNavigate={navigateToSection}
-      onOpenCommandPalette={() => setCommandPaletteOpen(true)}
-      toast={toast}
-      onDismissToast={dismissToast}
-    >
-      <CommandPalette
-        isOpen={commandPaletteOpen}
-        onClose={() => setCommandPaletteOpen(false)}
-        activeProject={activeProject}
-        theme={
-          workspace.settings.theme === 'system'
-            ? typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-              ? 'dark'
-              : 'light'
-            : workspace.settings.theme
-        }
-        onToggleTheme={() => {
-          const currentlyDark =
-            typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
-          handleUpdateSettings({
-            ...workspace.settings,
-            theme: currentlyDark ? 'light' : 'dark',
-          });
-        }}
+    <I18nProvider locale={workspace.settings.locale ?? 'fr'}>
+      <AppShell
+        activeSection={activeSection}
+        activeProjectName={activeProject.name}
         onNavigate={navigateToSection}
-        onOpenCalculator={openCalculatorTool}
-        onOpenLabExperiment={openLabExperiment}
-        onOpenLibraryEntry={openLibraryEntry}
-      />
+        onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+        toast={toast}
+        onDismissToast={dismissToast}
+      >
+        <CommandPalette
+          isOpen={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+          activeProject={activeProject}
+          theme={
+            workspace.settings.theme === 'system'
+              ? typeof document !== 'undefined' &&
+                document.documentElement.classList.contains('dark')
+                ? 'dark'
+                : 'light'
+              : workspace.settings.theme
+          }
+          onToggleTheme={() => {
+            const currentlyDark =
+              typeof document !== 'undefined' &&
+              document.documentElement.classList.contains('dark');
+            handleUpdateSettings({
+              ...workspace.settings,
+              theme: currentlyDark ? 'light' : 'dark',
+            });
+          }}
+          onNavigate={navigateToSection}
+          onOpenCalculator={openCalculatorTool}
+          onOpenLabExperiment={openLabExperiment}
+          onOpenLibraryEntry={openLibraryEntry}
+          onOpenCatalogMachine={openCatalogMachine}
+          onOpenCustomModel={openCustomModel}
+        />
 
       <ModuleErrorBoundary resetKey={activeSection}>
         <Suspense
@@ -260,6 +347,8 @@ export default function App() {
               onDeleteStudy={handleDeletePumpStudy}
               settings={workspace.settings}
               onOpenHelp={() => openHelpTopic('pumps')}
+              requestedPumpType={requestedPumpType}
+              onClearRequestedPumpType={() => setRequestedPumpType(null)}
               onSendToReport={handleSendPumpToReport}
             />
           )}
@@ -268,6 +357,29 @@ export default function App() {
             <TurbineAnalysisView
               settings={workspace.settings}
               onOpenHelp={() => openHelpTopic('pumps')}
+              requestedTurbineType={requestedTurbineType}
+              onClearRequestedTurbineType={() => setRequestedTurbineType(null)}
+              onSendToReport={handleSendMachineDraftToReport}
+            />
+          )}
+
+          {activeSection === 'compressors' && (
+            <CompressorAnalysisView
+              settings={workspace.settings}
+              onOpenHelp={() => openHelpTopic('pumps')}
+              requestedCompressorType={requestedCompressorType}
+              onClearRequestedCompressorType={() => setRequestedCompressorType(null)}
+              onSendToReport={handleSendMachineDraftToReport}
+            />
+          )}
+
+          {activeSection === 'models' && (
+            <CustomModelsView
+              settings={workspace.settings}
+              requestedModelId={requestedCustomModelId}
+              onClearRequestedModelId={() => setRequestedCustomModelId(null)}
+              onSendToReport={handleSendMachineDraftToReport}
+              onNotify={showToast}
             />
           )}
 
@@ -316,6 +428,10 @@ export default function App() {
               onOpenCalculatorTool={openCalculatorTool}
               onOpenLabExperiment={openLabExperiment}
               onOpenPumpsModule={() => navigateToSection('pumps')}
+              onOpenGuidedTp={() => {
+                setRequestedExercisesTab('tp_guided');
+                navigateToSection('exercises');
+              }}
             />
           )}
 
@@ -323,8 +439,14 @@ export default function App() {
             <ExercisesView
               attempts={workspace.exerciseAttempts}
               settings={workspace.settings}
+              requestedTab={requestedExercisesTab}
+              onClearRequestedTab={() => setRequestedExercisesTab(null)}
               onRecordAttempt={handleRecordAttempt}
               onOpenHelp={() => openHelpTopic('quickstart')}
+              onNavigate={navigateToSection}
+              onOpenLabExperiment={openLabExperiment}
+              onOpenLibraryEntry={openLibraryEntry}
+              onCreateTpFromScenario={handleSendMachineDraftToReport}
             />
           )}
 
@@ -362,6 +484,14 @@ export default function App() {
               onReloadCalculation={handleReloadCalculation}
               onDeleteCalculation={handleDeleteCalculation}
               onDeleteSnapshot={handleDeleteSnapshot}
+              onOpenPumpStudy={(studyId) => {
+                selectPumpStudyId(studyId);
+                navigateToSection('pumps');
+              }}
+              onOpenTpReport={(report) => {
+                setSeededTpDraft(report);
+                navigateToSection('tp');
+              }}
             />
           )}
 
@@ -378,5 +508,6 @@ export default function App() {
         </Suspense>
       </ModuleErrorBoundary>
     </AppShell>
+    </I18nProvider>
   );
 }

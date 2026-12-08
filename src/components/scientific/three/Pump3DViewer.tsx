@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CENTRIFUGAL_PUMP_DEFINITION } from '../../../data/machines/catalog';
 import { detectSoftwareGl } from './threeUtils';
-import { MachineViewer, MachineViewerCameraPose } from './machine/MachineViewer';
+import {
+  MachineViewer,
+  MachineViewerCameraPose,
+  MachineViewerHandle,
+} from './machine/MachineViewer';
 import {
   buildPumpProceduralRig,
   Pump3DMode,
@@ -29,6 +33,7 @@ export interface Pump3DViewerProps {
   airIngressPercent?: number;
   useFrenchComma?: boolean;
   height?: number;
+  viewerActionsRef?: MutableRefObject<MachineViewerHandle | null>;
 }
 
 const MODE_OPTIONS: Array<{ id: Pump3DMode; label: string }> = [
@@ -56,6 +61,7 @@ export function Pump3DViewer({
   airIngressPercent = 0,
   useFrenchComma = true,
   height = 410,
+  viewerActionsRef,
 }: Pump3DViewerProps) {
   const [localMode, setLocalMode] = useState<Pump3DMode>(mode);
 
@@ -236,6 +242,7 @@ export function Pump3DViewer({
       enableSection={isSinglePumpMode}
       enablePartsInspector={isSinglePumpMode}
       height={height}
+      viewerActionsRef={viewerActionsRef}
     />
   );
 }

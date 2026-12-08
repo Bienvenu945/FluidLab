@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { MutableRefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   FRANCIS_TURBINE_DEFINITION,
   KAPLAN_TURBINE_DEFINITION,
   PELTON_TURBINE_DEFINITION,
 } from '../../../data/machines/catalog';
 import type { TurbineType } from '../../../physics/machines/turbines';
-import { MachineViewer, MachineViewerCameraPose } from './machine/MachineViewer';
+import {
+  MachineViewer,
+  MachineViewerCameraPose,
+  MachineViewerHandle,
+} from './machine/MachineViewer';
 import {
   buildFrancisTurbineRig,
   buildKaplanTurbineRig,
@@ -18,6 +22,7 @@ export interface Turbine3DViewerProps {
   liveParams: TurbineLiveParams;
   telemetrySummary: string;
   height?: number;
+  viewerActionsRef?: MutableRefObject<MachineViewerHandle | null>;
 }
 
 export function Turbine3DViewer({
@@ -25,6 +30,7 @@ export function Turbine3DViewer({
   liveParams,
   telemetrySummary,
   height = 420,
+  viewerActionsRef,
 }: Turbine3DViewerProps) {
   const paramsRef = useRef<TurbineLiveParams>(liveParams);
 
@@ -69,6 +75,7 @@ export function Turbine3DViewer({
       enableSection
       enablePartsInspector
       height={height}
+      viewerActionsRef={viewerActionsRef}
     />
   );
 }

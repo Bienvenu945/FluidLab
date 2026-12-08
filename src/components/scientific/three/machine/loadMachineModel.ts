@@ -3,6 +3,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MachineDefinition } from '../../../../physics/types';
+import {
+  collectNormalizedGlbPartNodes,
+  normalizeAndCenterGlbScene,
+} from './autoExplodeGlb';
 
 export interface ProceduralBuildOutput {
   root: THREE.Group;
@@ -42,19 +46,29 @@ export function countTriangles(root: THREE.Object3D): number {
 }
 
 /**
- * Loads a machine `.glb` asset with local Draco & Meshopt decoders (zero CDN).
+ * Loads a machine `.glb` asset from either a user-imported IndexedDB buffer or `definition.modelUrl`
+ * with local Draco & Meshopt decoders (zero CDN).
  * Automatically falls back to the deterministic procedural builder if `modelUrl` is
  * missing, unreachable offline, or fails to parse.
  */
 export async function loadMachineModel(options: {
   definition: MachineDefinition;
   buildProcedural: () => ProceduralBuildOutput;
+  customGlbBuffer?: ArrayBuffer | null;
+  normalizeLoadedRoot?: boolean;
   onProgress?: (percent: number) => void;
   signal?: AbortSignal;
 }): Promise<LoadedMachineResult> {
-  const { definition, buildProcedural, onProgress, signal } = options;
+  const {
+    definition,
+    buildProcedural,
+    customGlbBuffer,
+    normalizeLoadedRoot = false,
+    onProgress,
+    signal,
+  } = options;
 
-  if (!definition.modelUrl) {
+  if (!customGlbBuffer && !definition.modelUrl) {
     const procedural = buildProcedural();
     onProgress?.(100);
     return {
@@ -67,12 +81,18 @@ export async function loadMachineModel(options: {
 
   let dracoLoader: DRACOLoader | null = null;
   try {
-    const response = await fetch(definition.modelUrl, { signal });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    let buffer: ArrayBuffer;
+    if (customGlbBuffer) {
+      buffer = customGlbBuffer.slice(0);
+      onProgress?.(55);
+    } else {
+      const response = await fetch(definition.modelUrl!, { signal });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      buffer = await response.arrayBuffer();
+      onProgress?.(60);
     }
-    const buffer = await response.arrayBuffer();
-    onProgress?.(60);
 
     const gltfLoader = new GLTFLoader();
     dracoLoader = new DRACOLoader();
@@ -90,12 +110,18 @@ export async function loadMachineModel(options: {
       gltfLoader.parse(buffer, '', resolve, reject);
     });
 
-    const sceneRoot = gltf.scene;
+    const triangleCount = countTriangles(gltf.scene);
+    let sceneRoot: THREE.Group = gltf.scene;
+    if (normalizeLoadedRoot) {
+      sceneRoot = normalizeAndCenterGlbScene(gltf.scene);
+      collectNormalizedGlbPartNodes(sceneRoot);
+    }
+
     onProgress?.(100);
     return {
       root: sceneRoot,
       source: 'gltf',
-      triangleCount: countTriangles(sceneRoot),
+      triangleCount,
     };
   } catch (err) {
     if (signal?.aborted) {

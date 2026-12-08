@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import {
   AxialPumpSpec,
@@ -19,10 +19,23 @@ import { PumpFamiliesCharts } from './PumpFamiliesCharts';
 
 interface PumpFamiliesTabProps {
   settings: FluidLabSettings;
+  requestedFamily?: PumpFamilyType | null;
+  onClearRequestedFamily?: () => void;
 }
 
-export function PumpFamiliesTab({ settings }: PumpFamiliesTabProps) {
-  const [family, setFamily] = useState<PumpFamilyType>('gear');
+export function PumpFamiliesTab({
+  settings,
+  requestedFamily,
+  onClearRequestedFamily,
+}: PumpFamiliesTabProps) {
+  const [family, setFamily] = useState<PumpFamilyType>(requestedFamily ?? 'gear');
+
+  useEffect(() => {
+    if (requestedFamily) {
+      setFamily(requestedFamily);
+      onClearRequestedFamily?.();
+    }
+  }, [requestedFamily, onClearRequestedFamily]);
 
   const [gearSpec, setGearSpec] = useState<GearPumpSpec>({
     displacementCm3PerRev: 25,

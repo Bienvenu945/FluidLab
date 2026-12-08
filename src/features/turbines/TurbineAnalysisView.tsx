@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { HelpCircle, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FileSpreadsheet, HelpCircle, RotateCcw } from 'lucide-react';
 import {
   evaluateFrancisTurbine,
   evaluateKaplanTurbine,
@@ -9,10 +9,14 @@ import {
   PeltonSpec,
   TurbineType,
 } from '../../physics/machines/turbines';
-import { FluidLabSettings } from '../../services/storage/localStore';
+import { FluidLabSettings, TpReportRecord } from '../../services/storage/localStore';
 import { formatScientific } from '../../physics/units/units';
 import { MathText } from '../../components/scientific/MathFormula';
-import { LazyTurbine3DViewer } from '../../components/scientific/three/LazyThreeViewers';
+import {
+  LazyTurbine3DViewer,
+  MachineViewerHandle,
+} from '../../components/scientific/three/LazyThreeViewers';
+import { buildTurbineTechnicalReport } from '../laboratory/tpReportHelpers';
 import { TurbineControlsPanel } from './TurbineControlsPanel';
 import { TurbineVelocityTriangleCard } from './TurbineVelocityTriangleCard';
 import { TurbineChartsPanel } from './TurbineChartsPanel';
@@ -22,6 +26,9 @@ import { MicroHydroPanel } from './MicroHydroPanel';
 interface TurbineAnalysisViewProps {
   settings: FluidLabSettings;
   onOpenHelp: () => void;
+  requestedTurbineType?: TurbineType | null;
+  onClearRequestedTurbineType?: () => void;
+  onSendToReport?: (draft: TpReportRecord) => void;
 }
 
 const DEFAULT_PELTON: PeltonSpec = {
@@ -72,11 +79,25 @@ const DEFAULT_KAPLAN: KaplanSpec = {
   vaporPressureKpa: 2.34,
 };
 
-export function TurbineAnalysisView({ settings, onOpenHelp }: TurbineAnalysisViewProps) {
-  const [turbineType, setTurbineType] = useState<TurbineType>('francis');
+export function TurbineAnalysisView({
+  settings,
+  onOpenHelp,
+  requestedTurbineType,
+  onClearRequestedTurbineType,
+  onSendToReport,
+}: TurbineAnalysisViewProps) {
+  const viewerRef = useRef<MachineViewerHandle | null>(null);
+  const [turbineType, setTurbineType] = useState<TurbineType>(requestedTurbineType ?? 'francis');
   const [peltonSpec, setPeltonSpec] = useState<PeltonSpec>(DEFAULT_PELTON);
   const [francisSpec, setFrancisSpec] = useState<FrancisSpec>(DEFAULT_FRANCIS);
   const [kaplanSpec, setKaplanSpec] = useState<KaplanSpec>(DEFAULT_KAPLAN);
+
+  useEffect(() => {
+    if (requestedTurbineType) {
+      setTurbineType(requestedTurbineType);
+      onClearRequestedTurbineType?.();
+    }
+  }, [requestedTurbineType, onClearRequestedTurbineType]);
 
   const fmt = (val: number, d: number = settings.decimals) =>
     formatScientific(val, d, settings.useFrenchComma);
@@ -152,6 +173,30 @@ export function TurbineAnalysisView({ settings, onOpenHelp }: TurbineAnalysisVie
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {onSendToReport && (
+            <button
+              type="button"
+              onClick={() => {
+                const assembled = viewerRef.current?.captureSnapshot({
+                  explodeFactor: 0,
+                  includeHotspots: false,
+                });
+                const exploded = viewerRef.current?.captureSnapshot({
+                  explodeFactor: 0.85,
+                  includeHotspots: true,
+                });
+                const draft = buildTurbineTechnicalReport(turbineType, activeMetrics, settings, {
+                  assembled,
+                  exploded,
+                });
+                onSendToReport(draft);
+              }}
+              className="press min-h-[40px] px-3 rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-xs font-medium text-[var(--label)] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--tint)]" />
+              <span>Rapport PDF</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleResetActive}
@@ -261,6 +306,7 @@ export function TurbineAnalysisView({ settings, onOpenHelp }: TurbineAnalysisVie
             liveParams={liveParams}
             telemetrySummary={telemetrySummary}
             height={440}
+            viewerActionsRef={viewerRef}
           />
         </div>
       </div>

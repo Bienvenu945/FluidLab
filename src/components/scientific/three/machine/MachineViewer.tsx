@@ -11,6 +11,7 @@ import {
   scheduleAfterDraw,
   setupStudioEnvironment,
 } from '../threeUtils';
+import { captureMachineCanvasWithHotspots } from './captureMachineSnapshot';
 import { ExplodedController, ExplodeMode } from './ExplodedController';
 import { HotspotLayer, ProjectedHotspot } from './HotspotLayer';
 import { loadMachineModel, ProceduralBuildOutput } from './loadMachineModel';
@@ -20,10 +21,18 @@ import { MachineWebGLFallback } from './MachineWebGLFallback';
 import { PartInfoPanel } from './PartInfoPanel';
 import { PartRegistry } from './PartRegistry';
 import { SectionPlaneConfig, SectionPlaneController } from './SectionPlane';
+import type { MutableRefObject } from 'react';
 
 export interface MachineViewerCameraPose {
   position: [number, number, number];
   target: [number, number, number];
+}
+
+export interface MachineViewerHandle {
+  captureSnapshot: (options?: {
+    explodeFactor?: number;
+    includeHotspots?: boolean;
+  }) => string | null;
 }
 
 export interface MachineViewerProps {
@@ -40,6 +49,16 @@ export interface MachineViewerProps {
   enablePartsInspector?: boolean;
   defaultHotspotsEnabled?: boolean;
   height?: number;
+  viewerActionsRef?: MutableRefObject<MachineViewerHandle | null>;
+  controlledSelectedPartId?: string | null;
+  onPartSelect?: (partId: string | null) => void;
+  controlledHiddenPartIds?: ReadonlySet<string>;
+  controlledIsolatedPartId?: string | null;
+  controlledExplodeFactor?: number;
+  controlledExplodeMode?: ExplodeMode;
+  hidePartsTreeAndSelectionCard?: boolean;
+  customGlbBuffer?: ArrayBuffer | null;
+  normalizeLoadedRoot?: boolean;
 }
 
 const DEFAULT_CAMERA: MachineViewerCameraPose = {
@@ -71,6 +90,16 @@ export function MachineViewer({
   enablePartsInspector = true,
   defaultHotspotsEnabled = false,
   height = 390,
+  viewerActionsRef,
+  controlledSelectedPartId,
+  onPartSelect,
+  controlledHiddenPartIds,
+  controlledIsolatedPartId,
+  controlledExplodeFactor,
+  controlledExplodeMode,
+  hidePartsTreeAndSelectionCard = false,
+  customGlbBuffer = null,
+  normalizeLoadedRoot = false,
 }: MachineViewerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const registryRef = useRef<PartRegistry | null>(null);
@@ -78,14 +107,16 @@ export function MachineViewer({
   const sectionRef = useRef<SectionPlaneController | null>(null);
   const buildProceduralRef = useRef(buildProcedural);
   buildProceduralRef.current = buildProcedural;
+  const onPartSelectRef = useRef(onPartSelect);
+  onPartSelectRef.current = onPartSelect;
 
   const [isMaximized, setIsMaximized] = useState(false);
   const [hudExpanded, setHudExpanded] = useState(true);
   const [resetTick, setResetTick] = useState(0);
   const [reducedMotion, setReducedMotion] = useState<boolean>(readReducedMotionPreference);
 
-  const [explodeFactor, setExplodeFactor] = useState(0);
-  const [explodeMode, setExplodeMode] = useState<ExplodeMode>('simultaneous');
+  const [explodeFactorState, setExplodeFactorState] = useState(0);
+  const [explodeModeState, setExplodeModeState] = useState<ExplodeMode>('simultaneous');
   const [sectionConfig, setSectionConfig] = useState<SectionPlaneConfig>({
     enabled: false,
     axis: 'x',
@@ -93,14 +124,27 @@ export function MachineViewer({
     inverted: false,
   });
 
-  const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
+  const [selectedPartIdState, setSelectedPartIdState] = useState<string | null>(null);
   const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
-  const [isolatedPartId, setIsolatedPartId] = useState<string | null>(null);
+  const [isolatedPartIdState, setIsolatedPartIdState] = useState<string | null>(null);
   const [ghostMode, setGhostMode] = useState(false);
-  const [hiddenPartIds, setHiddenPartIds] = useState<Set<string>>(() => new Set());
+  const [hiddenPartIdsState, setHiddenPartIdsState] = useState<Set<string>>(() => new Set());
   const [partsTreeOpen, setPartsTreeOpen] = useState(false);
   const [hotspotsEnabled, setHotspotsEnabled] = useState(defaultHotspotsEnabled);
   const [projectedHotspots, setProjectedHotspots] = useState<ProjectedHotspot[]>([]);
+
+  const explodeFactor = controlledExplodeFactor ?? explodeFactorState;
+  const explodeMode = controlledExplodeMode ?? explodeModeState;
+  const selectedPartId =
+    controlledSelectedPartId !== undefined ? controlledSelectedPartId : selectedPartIdState;
+  const isolatedPartId =
+    controlledIsolatedPartId !== undefined ? controlledIsolatedPartId : isolatedPartIdState;
+  const hiddenPartIds = controlledHiddenPartIds ?? hiddenPartIdsState;
+
+  const setSelectedPartId = useCallback((nextId: string | null) => {
+    setSelectedPartIdState(nextId);
+    onPartSelectRef.current?.(nextId);
+  }, []);
 
   const [loadingProgress, setLoadingProgress] = useState<number>(100);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
@@ -293,6 +337,58 @@ export function MachineViewer({
     explodedRef.current = exploded;
     sectionRef.current = section;
 
+    if (viewerActionsRef) {
+      viewerActionsRef.current = {
+        captureSnapshot: (options) => {
+          const prevFactor = exploded.getFactor();
+          const prevTarget = exploded.getTarget();
+          const prevMode = uiStateRef.current.explodeMode;
+          const prevSelected = uiStateRef.current.selectedPartId;
+          const prevIso = uiStateRef.current.isolatedPartId;
+          const prevHidden = uiStateRef.current.hiddenPartIds;
+
+          if (options?.explodeFactor !== undefined) {
+            exploded.setMode('simultaneous');
+            exploded.snapTo(options.explodeFactor);
+          }
+
+          registry.applyVisualStates({
+            selectedPartId: null,
+            hoveredPartId: null,
+            isolatedPartId: null,
+            ghostMode: false,
+            hiddenPartIds: new Set(),
+            clippingPlanes: section.getActivePlanes(),
+          });
+
+          const dataUrl = captureMachineCanvasWithHotspots({
+            renderer,
+            scene,
+            camera,
+            registry,
+            definition,
+            includeHotspots: Boolean(options?.includeHotspots),
+          });
+
+          if (options?.explodeFactor !== undefined) {
+            exploded.setMode(prevMode);
+            exploded.snapTo(prevFactor);
+            exploded.setTarget(prevTarget);
+          }
+          registry.applyVisualStates({
+            selectedPartId: prevSelected,
+            hoveredPartId: null,
+            isolatedPartId: prevIso,
+            ghostMode: uiStateRef.current.ghostMode,
+            hiddenPartIds: prevHidden,
+            clippingPlanes: section.getActivePlanes(),
+          });
+          renderer.render(scene, camera);
+          return dataUrl;
+        },
+      };
+    }
+
     const abortController = new AbortController();
     let machineRoot: THREE.Group | null = null;
     let updateAnim: ((dt: number, nowMs: number) => void) | undefined;
@@ -303,6 +399,8 @@ export function MachineViewer({
     loadMachineModel({
       definition,
       buildProcedural: () => buildProceduralRef.current(),
+      customGlbBuffer,
+      normalizeLoadedRoot,
       onProgress: (p) => setLoadingProgress(p),
       signal: abortController.signal,
     })
@@ -496,6 +594,9 @@ export function MachineViewer({
       registryRef.current = null;
       explodedRef.current = null;
       sectionRef.current = null;
+      if (viewerActionsRef) {
+        viewerActionsRef.current = null;
+      }
       if (machineRoot) {
         scene.remove(machineRoot);
       }
@@ -505,10 +606,21 @@ export function MachineViewer({
       disposeObject3D(scene);
       renderer.dispose();
     };
-  }, [definition, sceneKey, height, isMaximized, resetTick, enablePartsInspector, enableExplode]);
+  }, [
+    definition,
+    sceneKey,
+    height,
+    isMaximized,
+    resetTick,
+    enablePartsInspector,
+    enableExplode,
+    viewerActionsRef,
+    customGlbBuffer,
+    normalizeLoadedRoot,
+  ]);
 
   const handleToggleHide = useCallback((partId: string) => {
-    setHiddenPartIds((prev) => {
+    setHiddenPartIdsState((prev) => {
       const next = new Set(prev);
       if (next.has(partId)) next.delete(partId);
       else next.add(partId);
@@ -517,12 +629,12 @@ export function MachineViewer({
   }, []);
 
   const handleToggleIsolate = useCallback((partId: string) => {
-    setIsolatedPartId((prev) => (prev === partId ? null : partId));
+    setIsolatedPartIdState((prev) => (prev === partId ? null : partId));
   }, []);
 
   const handleResetVisibility = useCallback(() => {
-    setHiddenPartIds(new Set());
-    setIsolatedPartId(null);
+    setHiddenPartIdsState(new Set());
+    setIsolatedPartIdState(null);
     setGhostMode(false);
   }, []);
 
@@ -597,45 +709,47 @@ export function MachineViewer({
 
             <HotspotLayer
               items={projectedHotspots}
-              enabled={hotspotsEnabled && enablePartsInspector}
+              enabled={hotspotsEnabled && enablePartsInspector && !hidePartsTreeAndSelectionCard}
               selectedPartId={selectedPartId}
               onSelectPart={(id) => setSelectedPartId(id)}
             />
 
             {/* Corner Drawer for Hierarchical Parts List or Selected Part Card */}
-            {enablePartsInspector && (partsTreeOpen || selectedPart) && (
-              <div className="absolute top-2.5 right-2.5 bottom-24 z-25 w-[min(320px,calc(100%-20px))] pointer-events-none flex flex-col gap-2">
-                {selectedPart && (
-                  <div className="pointer-events-auto max-h-[60%] flex flex-col">
-                    <PartInfoPanel
-                      part={selectedPart}
-                      isHidden={hiddenPartIds.has(selectedPart.id)}
-                      isIsolated={isolatedPartId === selectedPart.id}
-                      ghostMode={ghostMode}
-                      onToggleHide={handleToggleHide}
-                      onToggleIsolate={handleToggleIsolate}
-                      onToggleGhost={() => setGhostMode((v) => !v)}
-                      onClose={() => setSelectedPartId(null)}
-                    />
-                  </div>
-                )}
+            {enablePartsInspector &&
+              !hidePartsTreeAndSelectionCard &&
+              (partsTreeOpen || selectedPart) && (
+                <div className="absolute top-2.5 right-2.5 bottom-24 z-25 w-[min(320px,calc(100%-20px))] pointer-events-none flex flex-col gap-2">
+                  {selectedPart && (
+                    <div className="pointer-events-auto max-h-[60%] flex flex-col">
+                      <PartInfoPanel
+                        part={selectedPart}
+                        isHidden={hiddenPartIds.has(selectedPart.id)}
+                        isIsolated={isolatedPartId === selectedPart.id}
+                        ghostMode={ghostMode}
+                        onToggleHide={handleToggleHide}
+                        onToggleIsolate={handleToggleIsolate}
+                        onToggleGhost={() => setGhostMode((v) => !v)}
+                        onClose={() => setSelectedPartId(null)}
+                      />
+                    </div>
+                  )}
 
-                {partsTreeOpen && (
-                  <div className="pointer-events-auto flex-1 min-h-0 flex flex-col">
-                    <MachinePartsTree
-                      parts={definition.parts}
-                      selectedPartId={selectedPartId}
-                      isolatedPartId={isolatedPartId}
-                      hiddenPartIds={hiddenPartIds}
-                      onSelectPart={(id) => setSelectedPartId(id)}
-                      onToggleHide={handleToggleHide}
-                      onResetVisibility={handleResetVisibility}
-                      onClose={() => setPartsTreeOpen(false)}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
+                  {partsTreeOpen && (
+                    <div className="pointer-events-auto flex-1 min-h-0 flex flex-col">
+                      <MachinePartsTree
+                        parts={definition.parts}
+                        selectedPartId={selectedPartId}
+                        isolatedPartId={isolatedPartId}
+                        hiddenPartIds={hiddenPartIds}
+                        onSelectPart={(id) => setSelectedPartId(id)}
+                        onToggleHide={handleToggleHide}
+                        onResetVisibility={handleResetVisibility}
+                        onClose={() => setPartsTreeOpen(false)}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
             <MachineDockControls
               title={effectiveTitle}
@@ -643,13 +757,13 @@ export function MachineViewer({
               onToggleHud={() => setHudExpanded((v) => !v)}
               enableExplode={enableExplode}
               explodeFactor={explodeFactor}
-              onChangeExplodeFactor={setExplodeFactor}
+              onChangeExplodeFactor={setExplodeFactorState}
               explodeMode={explodeMode}
-              onChangeExplodeMode={setExplodeMode}
+              onChangeExplodeMode={setExplodeModeState}
               enableSection={enableSection}
               sectionConfig={sectionConfig}
               onChangeSectionConfig={setSectionConfig}
-              enablePartsInspector={enablePartsInspector}
+              enablePartsInspector={enablePartsInspector && !hidePartsTreeAndSelectionCard}
               hotspotsEnabled={hotspotsEnabled}
               onToggleHotspots={() => setHotspotsEnabled((v) => !v)}
               partsTreeOpen={partsTreeOpen}
@@ -657,7 +771,7 @@ export function MachineViewer({
               ghostMode={ghostMode}
               onToggleGhostMode={() => setGhostMode((v) => !v)}
               isolatedPartId={isolatedPartId}
-              onClearIsolation={() => setIsolatedPartId(null)}
+              onClearIsolation={() => setIsolatedPartIdState(null)}
               telemetryContent={telemetryContent}
               modelSource={modelSource}
               triangleCount={triangleCount}

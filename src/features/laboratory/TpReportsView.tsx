@@ -10,6 +10,7 @@ import {
   TpTrialRow,
 } from '../../services/storage/localStore';
 import { TpExperimentalSection } from './TpExperimentalSection';
+import { TpMachineBomSection } from './TpMachineBomSection';
 import { TpPumpReportSection } from './TpPumpReportSection';
 import {
   buildExampleTpReport,
@@ -124,7 +125,7 @@ export function TpReportsView({
   };
 
   const handleExperimentTypeChange = (type: TpReportRecord['experimentType']) => {
-    if (type === 'pump') return;
+    if (type === 'pump' || type === 'turbine' || type === 'compressor') return;
     setIsExampleLoaded(false);
     if (type === 'pipe_flow') {
       setDraft((d) => ({
@@ -468,7 +469,7 @@ export function TpReportsView({
             pumpChartCaptureRef={pumpChartCaptureRef}
             fmt={fmt}
           />
-        ) : (
+        ) : draft.experimentType === 'turbine' || draft.experimentType === 'compressor' ? null : (
           <TpExperimentalSection
             draft={draft}
             paramInput={paramInput}
@@ -486,6 +487,17 @@ export function TpReportsView({
             onAddTrial={handleAddTrial}
           />
         )}
+
+        <TpMachineBomSection
+          machineSnapshot={draft.machineSnapshot}
+          onUpdateMachineSnapshot={(next) =>
+            setDraft((prev) => ({
+              ...prev,
+              machineSnapshot: next,
+              updatedAt: new Date().toISOString(),
+            }))
+          }
+        />
 
         <section className="space-y-2">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  Box,
   Calculator,
   CornerDownLeft,
   Database,
@@ -14,13 +15,20 @@ import {
   Search,
   Settings,
   Sun,
+  Wind,
   X,
 } from 'lucide-react';
 import { EngineeringProject } from '../../core/models';
 import { LIBRARY_ENTRIES } from '../../data/formulas/libraryData';
+import { MACHINE_CATALOG } from '../../data/machines/catalog';
 import { FLUID_PRESETS } from '../../physics/fluids/fluids';
-import { CalculatorToolId } from '../../physics/types';
+import { CalculatorToolId, MachineDefinition } from '../../physics/types';
 import { normalizeRagText } from '../../services/rag/localRag';
+import {
+  CustomGlbModelRecord,
+  listCustomGlbModels,
+  subscribeCustomGlbUpdates,
+} from '../../services/storage/customGlbStore';
 import { NavSectionId } from './AppShell';
 import { LabExperimentId } from '../../features/simulations/VirtualLabView';
 
@@ -44,6 +52,8 @@ interface CommandPaletteProps {
   onOpenCalculator: (toolId: CalculatorToolId) => void;
   onOpenLabExperiment: (expId: LabExperimentId) => void;
   onOpenLibraryEntry: (entryId: string) => void;
+  onOpenCatalogMachine?: (machine: MachineDefinition) => void;
+  onOpenCustomModel?: (modelId: string) => void;
 }
 
 const CALCULATOR_ACTIONS: Array<{ id: CalculatorToolId; title: string; subtitle: string; keywords: string }> = [
@@ -74,10 +84,28 @@ export function CommandPalette({
   onOpenCalculator,
   onOpenLabExperiment,
   onOpenLibraryEntry,
+  onOpenCatalogMachine,
+  onOpenCustomModel,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [customModels, setCustomModels] = useState<CustomGlbModelRecord[]>([]);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const load = () => {
+      void listCustomGlbModels().then((rows) => {
+        if (active) setCustomModels(rows);
+      });
+    };
+    load();
+    const unsub = subscribeCustomGlbUpdates(load);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -115,6 +143,24 @@ export function CommandPalette({
         keywords: 'turbine pelton francis kaplan euler cavitation thoma triangle vitesses',
         icon: Fan,
         onRun: () => onNavigate('turbines'),
+      },
+      {
+        id: 'nav_compressors',
+        category: 'Navigation',
+        title: 'Compresseurs 3D (Piston, Vis, Centrifuge)',
+        subtitle: 'Cycles P–V / T–s, espace mort, étagement & ligne de pompage (surge)',
+        keywords: 'compresseur piston vis centrifuge isentropique polytropique pv ts pompage surge choke',
+        icon: Wind,
+        onRun: () => onNavigate('compressors'),
+      },
+      {
+        id: 'nav_models',
+        category: 'Navigation',
+        title: 'Modèles 3D utilisateur (.glb) & Éclatement automatique',
+        subtitle: 'Glisser-déposer SolidWorks / Fusion .glb, IndexedDB et éditeur de vecteurs',
+        keywords: 'glb gltf solidworks fusion modele 3d custom eclatement automatique import indexeddb',
+        icon: Box,
+        onRun: () => onNavigate('models'),
       },
       {
         id: 'nav_datasets',
@@ -242,16 +288,69 @@ export function CommandPalette({
         icon: Calculator,
         onRun: () => onOpenCalculator('reynolds'),
       })),
+      ...MACHINE_CATALOG.map((machine) => {
+        const familyIcon =
+          machine.family === 'turbine' ? Fan : machine.family === 'compressor' ? Wind : Gauge;
+        const familyLabel =
+          machine.family === 'turbine'
+            ? 'Turbine 3D'
+            : machine.family === 'compressor'
+              ? 'Compresseur 3D'
+              : 'Pompe 3D';
+        return {
+          id: `catalog_${machine.id}`,
+          category: 'Catalogue machines 3D',
+          title: machine.labelFr,
+          subtitle: `${familyLabel} · ${machine.parts.length} pièces éclatées`,
+          keywords: `${machine.id} ${machine.family} ${machine.type} ${machine.parts
+            .map((p) => `${p.labelFr} ${p.meshName}`)
+            .join(' ')}`,
+          icon: familyIcon,
+          onRun: () => {
+            if (onOpenCatalogMachine) {
+              onOpenCatalogMachine(machine);
+            } else {
+              onNavigate(
+                machine.family === 'turbine'
+                  ? 'turbines'
+                  : machine.family === 'compressor'
+                    ? 'compressors'
+                    : 'pumps'
+              );
+            }
+          },
+        };
+      }),
+      ...customModels.map((model) => ({
+        id: `custom_glb_${model.id}`,
+        category: 'Modèles 3D utilisateur (.glb)',
+        title: model.name,
+        subtitle: `${model.fileName} · ${model.definition.parts.length} pièces · ${model.triangleCount.toLocaleString('fr-FR')} triangles`,
+        keywords: `${model.name} ${model.fileName} ${model.family} ${model.explodeStrategy} ${model.definition.parts
+          .map((p) => p.labelFr)
+          .join(' ')}`,
+        icon: Box,
+        onRun: () => {
+          if (onOpenCustomModel) {
+            onOpenCustomModel(model.id);
+          } else {
+            onNavigate('models');
+          }
+        },
+      })),
     ];
     return list;
   }, [
     activeProject,
+    customModels,
     theme,
     onToggleTheme,
     onNavigate,
     onOpenCalculator,
     onOpenLabExperiment,
     onOpenLibraryEntry,
+    onOpenCatalogMachine,
+    onOpenCustomModel,
   ]);
 
   const filtered = useMemo(() => {
@@ -309,7 +408,7 @@ export function CommandPalette({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Aller à un calculateur, Moody, Hardy-Cross, fluide, rapport PDF…"
+            placeholder="Aller à une machine 3D, calculateur, .glb, fluide, rapport PDF…"
             className="flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
           />
           <button

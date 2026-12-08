@@ -1,29 +1,61 @@
-import { useMemo, useState } from 'react';
-import { CheckCircle2, HelpCircle, XCircle } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, CheckCircle2, ClipboardList, HelpCircle, Wrench, XCircle } from 'lucide-react';
+import type { NavSectionId } from '../../components/layout/AppShell';
 import {
   EXERCISES_BANK,
   ExerciseDifficulty,
   ExerciseItem,
 } from '../../data/exercises/exercisesData';
 import { formatScientific } from '../../physics/units/units';
-import { ExerciseAttemptRecord, FluidLabSettings } from '../../services/storage/localStore';
+import {
+  ExerciseAttemptRecord,
+  FluidLabSettings,
+  TpReportRecord,
+} from '../../services/storage/localStore';
 import { MathFormula, MathText, stripMathDelimiters } from '../../components/scientific/MathFormula';
+import type { LabExperimentId } from '../simulations/VirtualLabView';
+import { GuidedTpScenariosPanel } from './GuidedTpScenariosPanel';
+import { MachineDisassemblyQuizPanel } from './MachineDisassemblyQuizPanel';
+
+export type ExercisesLearningTab = 'exercises' | 'tp_guided' | 'disassembly';
 
 interface ExercisesViewProps {
   attempts: ExerciseAttemptRecord[];
   settings: FluidLabSettings;
+  requestedTab?: ExercisesLearningTab | null;
+  onClearRequestedTab?: () => void;
   onRecordAttempt: (attempt: ExerciseAttemptRecord) => void;
   onOpenHelp: () => void;
+  onNavigate?: (section: NavSectionId) => void;
+  onOpenLabExperiment?: (expId: LabExperimentId) => void;
+  onOpenLibraryEntry?: (entryId: string) => void;
+  onCreateTpFromScenario?: (draft: TpReportRecord) => void;
 }
 
 export function ExercisesView({
   attempts,
   settings,
+  requestedTab = null,
+  onClearRequestedTab,
   onRecordAttempt,
   onOpenHelp,
+  onNavigate = () => undefined,
+  onOpenLabExperiment = () => undefined,
+  onOpenLibraryEntry = () => undefined,
+  onCreateTpFromScenario = () => undefined,
 }: ExercisesViewProps) {
+  const [learningTab, setLearningTab] = useState<ExercisesLearningTab>(
+    requestedTab ?? 'exercises'
+  );
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | ExerciseDifficulty>('all');
   const [selectedId, setSelectedId] = useState(EXERCISES_BANK[0].id);
+
+  useEffect(() => {
+    if (requestedTab) {
+      setLearningTab(requestedTab);
+      onClearRequestedTab?.();
+    }
+  }, [requestedTab, onClearRequestedTab]);
 
   const [numericAnswer, setNumericAnswer] = useState('');
   const [selectedMcq, setSelectedMcq] = useState<number | null>(null);
@@ -80,7 +112,6 @@ export function ExercisesView({
       return;
     }
 
-    // Numeric exercise deterministic evaluation with explicit tolerance
     const parsed = Number(numericAnswer.trim().replace(',', '.'));
     if (!numericAnswer.trim() || !Number.isFinite(parsed)) {
       setEvaluation({
@@ -92,7 +123,9 @@ export function ExercisesView({
 
     const expected = activeEx.expectedValue;
     const relErrorPct =
-      expected === 0 ? Math.abs(parsed) * 100 : (Math.abs(parsed - expected) / Math.abs(expected)) * 100;
+      expected === 0
+        ? Math.abs(parsed) * 100
+        : (Math.abs(parsed - expected) / Math.abs(expected)) * 100;
     const isCorrect = relErrorPct <= activeEx.relativeTolerancePercent;
 
     const fmtExpected = formatScientific(expected, settings.decimals, settings.useFrenchComma);
@@ -116,7 +149,6 @@ export function ExercisesView({
     });
   };
 
-  // Real progress per exercise
   const solvedIds = useMemo(
     () => new Set(attempts.filter((a) => a.isCorrect).map((a) => a.exerciseId)),
     [attempts]
@@ -124,39 +156,93 @@ export function ExercisesView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Espace d’exercices et d’apprentissage
+            Espace d’apprentissage, TP guidés &amp; Démontage 3D
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            QCM et problèmes numériques évalués de manière déterministe selon des tolérances explicites.
+            QCM et calculs vérifiés, scénarios de travaux pratiques pas à pas et quiz de reconnaissance des pièces 3D.
           </p>
         </div>
-        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-          Exercices réussis : {solvedIds.size} / {EXERCISES_BANK.length}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
+            <button
+              type="button"
+              onClick={() => setLearningTab('exercises')}
+              className={`press inline-flex items-center gap-1.5 min-h-[40px] px-3 text-[13px] font-medium rounded-lg cursor-pointer ${
+                learningTab === 'exercises'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Exercices ({solvedIds.size}/{EXERCISES_BANK.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLearningTab('tp_guided')}
+              className={`press inline-flex items-center gap-1.5 min-h-[40px] px-3 text-[13px] font-medium rounded-lg cursor-pointer ${
+                learningTab === 'tp_guided'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
+              }`}
+            >
+              <ClipboardList className="w-4 h-4" />
+              <span>TP Guidés (4)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLearningTab('disassembly')}
+              className={`press inline-flex items-center gap-1.5 min-h-[40px] px-3 text-[13px] font-medium rounded-lg cursor-pointer ${
+                learningTab === 'disassembly'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
+              }`}
+            >
+              <Wrench className="w-4 h-4" />
+              <span>Démontage 3D &amp; Quiz</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Difficulty Segmented Filter */}
-      <div className="flex flex-wrap gap-1.5">
-        {(['all', 'Fondamental', 'Intermédiaire', 'Avancé'] as const).map((lvl) => (
-          <button
-            key={lvl}
-            type="button"
-            onClick={() => setDifficultyFilter(lvl)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-              difficultyFilter === lvl
-                ? 'bg-sky-600 border-sky-600 text-white'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            {lvl === 'all' ? 'Tous niveaux' : lvl}
-          </button>
-        ))}
-      </div>
+      {learningTab === 'tp_guided' && (
+        <GuidedTpScenariosPanel
+          settings={settings}
+          onNavigate={onNavigate}
+          onOpenLabExperiment={onOpenLabExperiment}
+          onOpenLibraryEntry={onOpenLibraryEntry}
+          onCreateTpReport={onCreateTpFromScenario}
+        />
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {learningTab === 'disassembly' && (
+        <MachineDisassemblyQuizPanel onRecordAttempt={onRecordAttempt} />
+      )}
+
+      {learningTab === 'exercises' && (
+        <>
+          {/* Difficulty Segmented Filter */}
+          <div className="flex flex-wrap gap-1.5">
+            {(['all', 'Fondamental', 'Intermédiaire', 'Avancé'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setDifficultyFilter(lvl)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                  difficultyFilter === lvl
+                    ? 'bg-sky-600 border-sky-600 text-white'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                {lvl === 'all' ? 'Tous niveaux' : lvl}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Exercise List */}
         <div className="lg:col-span-4 space-y-2.5">
           {filteredList.map((ex) => {
@@ -324,6 +410,8 @@ export function ExercisesView({
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

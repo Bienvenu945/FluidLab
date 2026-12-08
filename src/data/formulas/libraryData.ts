@@ -700,4 +700,42 @@ export const LIBRARY_ENTRIES: LibraryEntry[] = [
     structuredSources: pickSources(['src_landau_lifchitz']),
     calculatorTool: 'compressible',
   },
+  {
+    id: 'lib_compressors',
+    chapterId: 'pumps',
+    chapterTitle: 'Pompes & Turbomachines',
+    title: 'Compresseurs volumétriques & centrifuges (P–V, T–s, espace mort & pompage)',
+    summary: 'Compression isentropique et polytropique des gaz parfaits, rendement volumétrique à espace mort, étagement inter-refroidi et carte de pompage centrifuge.',
+    definition:
+      'Pour un gaz parfait de constante massique $r_s = R/M$ et rapport $\\gamma = c_p/c_v$, le travail massique idéal de compression vaut $w_s = c_p(T_{2s}-T_1)$ avec $T_{2s} = T_1\\,r^{(\\gamma-1)/\\gamma}$. Dans un compresseur à piston muni d’un espace mort $\\varepsilon_0 = V_0/V_{\\text{cyl}}$, la ré-expansion réduit le rendement volumétrique selon $\\eta_v = 1 - \\varepsilon_0(r^{1/n}-1)$, d’où l’intérêt d’un étagement optimal $r_{\\text{ét}} = r^{1/N}$ avec refroidissement intermédiaire.',
+    formulaLatex:
+      'T_{2s} = T_1 r^{\\frac{\\gamma-1}{\\gamma}}, \\quad w_n = \\frac{n}{n-1} r_s T_1\\!\\left(r^{\\frac{n-1}{n}}-1\\right), \\quad \\eta_{v,\\text{th}} = 1 - \\varepsilon_0\\!\\left(r_{\\text{ét}}^{1/n}-1\\right)',
+    symbols: [
+      { symbol: 'r', meaning: 'Rapport de pression total $p_2 / p_1$', unit: '-' },
+      { symbol: '\\gamma, n', meaning: 'Exposants adiabatique et polytropique réel', unit: '-' },
+      { symbol: '\\varepsilon_0', meaning: 'Fraction d’espace mort au PMH ($V_0 / V_{\\text{cyl}}$)', unit: '-' },
+      { symbol: 'V_i', meaning: 'Rapport volumétrique interne (compresseur à vis)', unit: '-' },
+      { symbol: 'Q_{\\text{corr}}', meaning: 'Débit réduit centrifuge borné entre pompage (surge) et blocage (choke)', unit: 'm³/h' },
+    ],
+    assumptions: [
+      'Gaz parfait calorifiquement constant ($c_p$, $c_v$, $\\gamma$ constants sur la plage de température).',
+      'Refroidissement intermédiaire idéal ramené à $T_1$ : le travail minimal est atteint à rapport égal par étage $r^{1/N}$.',
+      'En centrifuge, le débit corrigé doit rester entre la limite de pompage ($Q_{\\text{surge}}$) et le blocage sonique ($Q_{\\text{choke}}$).',
+    ],
+    validityDomain: 'Gaz secs ou mélanges assimilables à des gaz parfaits ($Z \\approx 1$).',
+    signConvention: '$w > 0$ fourni par l’arbre au gaz ; $r = p_2 / p_1 \\ge 1$.',
+    derivation:
+      'L’intégration du travail technique ouvert $\\int_1^2 v\\,dp$ le long d’une polytrope $p\\,v^n = \\text{cte}$ conduit à $w_n = \\frac{n}{n-1} r_s T_1 (r^{(n-1)/n} - 1)$, dont la limite $n \\to 1$ donne la compression isotherme minimale $r_s T_1 \\ln r$.',
+    solvedExample: {
+      statement:
+        'Air sec ($\\gamma = 1{,}4$, $c_p = 1\\,004{,}5\\text{ J/(kg}\\cdot\\text{K)}$) comprimé de $p_1 = 1\\text{ bar}$, $T_1 = 293{,}15\\text{ K}$ ($20\\,^\\circ\\text{C}$) jusqu’à $p_2 = 6\\text{ bar}$ ($r = 6$) :',
+      solutionSteps: [
+        '$T_{2s} = 293{,}15 \\times 6^{0{,}4/1{,}4} = 489{,}1\\text{ K}$ ($216{,}0\\,^\\circ\\text{C}$).',
+        '$w_s = 1\\,004{,}5 \\times (489{,}1 - 293{,}15) = 196{,}8\\text{ kJ/kg}$. En 2 étages refroidis ($r_{\\text{ét}} = \\sqrt{6} = 2{,}449$), $w_{s,2} = 171{,}1\\text{ kJ/kg}$ ($-13{,}1\\,\\%$).',
+      ],
+      finalAnswer: '$T_{2s} = 489{,}1\\text{ K}$ ; $w_s = 196{,}8\\text{ kJ/kg}$ (1 étage)',
+    },
+    references: ['Çengel & Boles — Thermodynamics', 'White, F. M. — Fluid Mechanics (Turbomachines)'],
+    structuredSources: pickSources(['src_cengel', 'src_white']),
+  },
 ];

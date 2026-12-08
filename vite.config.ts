@@ -44,6 +44,11 @@ export default defineConfig(() => {
               short_name: 'Réseaux',
               url: `${normalizedBase}reseaux`,
             },
+            {
+              name: 'Modèles 3D (.glb)',
+              short_name: 'Modèles 3D',
+              url: `${normalizedBase}modeles-3d`,
+            },
           ],
           icons: [
             {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Beaker,
@@ -19,6 +19,10 @@ import { computePumpEfficiencyHillSurface } from '../../physics/fluids/customFlu
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { MathText } from '../../components/scientific/MathFormula';
+import type {
+  MachineViewerHandle,
+  PumpFamilyType,
+} from '../../components/scientific/three/LazyThreeViewers';
 import type { Pump3DMode } from '../../components/scientific/three/Pump3DViewer';
 import { createBlankPumpStudy, createReferenceExamplePumpStudy } from './pumpPresets';
 import { PumpSetupPanel } from './PumpSetupPanel';
@@ -38,7 +42,12 @@ interface PumpAnalysisViewProps {
   onDeleteStudy: (id: string) => void;
   settings: FluidLabSettings;
   onOpenHelp: () => void;
-  onSendToReport: (study: PumpStudyRecord) => void;
+  requestedPumpType?: 'centrifugal' | PumpFamilyType | null;
+  onClearRequestedPumpType?: () => void;
+  onSendToReport: (
+    study: PumpStudyRecord,
+    captures?: { assembled?: string | null; exploded?: string | null }
+  ) => void;
 }
 
 export function PumpAnalysisView({
@@ -49,11 +58,27 @@ export function PumpAnalysisView({
   onDeleteStudy,
   settings,
   onOpenHelp,
+  requestedPumpType,
+  onClearRequestedPumpType,
   onSendToReport,
 }: PumpAnalysisViewProps) {
+  const pumpViewerRef = useRef<MachineViewerHandle | null>(null);
   const [subTab, setSubTab] = useState<'operating' | 'affinity' | 'combine' | 'npsh' | 'families'>('operating');
+  const [requestedFamily, setRequestedFamily] = useState<PumpFamilyType | null>(null);
   const [pump3dMode, setPump3dMode] = useState<Pump3DMode>('cutaway');
   const [combine3dMode, setCombine3dMode] = useState<'series' | 'parallel'>('parallel');
+
+  useEffect(() => {
+    if (!requestedPumpType) return;
+    if (requestedPumpType === 'centrifugal') {
+      setSubTab('operating');
+      onClearRequestedPumpType?.();
+    } else {
+      setRequestedFamily(requestedPumpType);
+      setSubTab('families');
+      onClearRequestedPumpType?.();
+    }
+  }, [requestedPumpType, onClearRequestedPumpType]);
 
   const [targetSpeedRpm, setTargetSpeedRpm] = useState(1750);
   const [targetDiameterMm, setTargetDiameterMm] = useState(250);
@@ -181,7 +206,17 @@ export function PumpAnalysisView({
             <>
               <button
                 type="button"
-                onClick={() => onSendToReport(study)}
+                onClick={() => {
+                  const assembled = pumpViewerRef.current?.captureSnapshot({
+                    explodeFactor: 0,
+                    includeHotspots: false,
+                  });
+                  const exploded = pumpViewerRef.current?.captureSnapshot({
+                    explodeFactor: 0.85,
+                    includeHotspots: true,
+                  });
+                  onSendToReport(study, { assembled, exploded });
+                }}
                 className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[var(--tint)]" />
@@ -329,6 +364,7 @@ export function PumpAnalysisView({
               settings={settings}
               fmt={fmt}
               onSaveStudy={onSaveStudy}
+              pump3dViewerRef={pumpViewerRef}
             />
           )}
 
@@ -372,7 +408,13 @@ export function PumpAnalysisView({
             />
           )}
 
-          {subTab === 'families' && <PumpFamiliesTab settings={settings} />}
+          {subTab === 'families' && (
+            <PumpFamiliesTab
+              settings={settings}
+              requestedFamily={requestedFamily}
+              onClearRequestedFamily={() => setRequestedFamily(null)}
+            />
+          )}
         </div>
       )}
     </div>

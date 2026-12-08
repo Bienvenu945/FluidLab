@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Gauge,
   Search,
   Sparkles,
@@ -15,6 +16,7 @@ import {
   EngineeringProject,
   PROVENANCE_LABELS,
 } from '../../core/models';
+import { GUIDED_TP_SCENARIOS } from '../../data/exercises/tpScenariosData';
 import {
   BIBLIOGRAPHIC_REGISTRY,
   LIBRARY_CHAPTERS,
@@ -39,6 +41,7 @@ interface LibraryViewProps {
   onOpenCalculatorTool: (toolId: CalculatorToolId) => void;
   onOpenLabExperiment: (expId: LabExperimentId) => void;
   onOpenPumpsModule: () => void;
+  onOpenGuidedTp?: () => void;
 }
 
 export function LibraryView({
@@ -53,6 +56,7 @@ export function LibraryView({
   onOpenCalculatorTool,
   onOpenLabExperiment,
   onOpenPumpsModule,
+  onOpenGuidedTp,
 }: LibraryViewProps) {
   const [viewMode, setViewMode] = useState<'sheets' | 'rag' | 'registry'>('sheets');
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
@@ -498,6 +502,17 @@ export function LibraryView({
                       <span>Banc 1D</span>
                     </button>
                   )}
+                  {onOpenGuidedTp &&
+                    GUIDED_TP_SCENARIOS.some((s) => s.libraryEntryId === activeEntry.id) && (
+                      <button
+                        type="button"
+                        onClick={onOpenGuidedTp}
+                        className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
+                      >
+                        <ClipboardList className="w-4 h-4 text-[var(--tint)]" />
+                        <span>TP Guidé</span>
+                      </button>
+                    )}
                 </div>
               </div>
             </article>

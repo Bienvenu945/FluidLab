@@ -362,6 +362,29 @@ export function SettingsView({
 
         <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
           <div>
+            <div className="text-sm font-medium text-slate-900 dark:text-white">Langue de l’interface (i18n)</div>
+            <div className="text-xs text-slate-600 dark:text-slate-300">
+              Français par défaut · bascule vers l’anglais technique
+            </div>
+          </div>
+          <select
+            aria-label="Langue de l’interface"
+            value={settings.locale ?? 'fr'}
+            onChange={(e) =>
+              onUpdateSettings({
+                ...settings,
+                locale: e.target.value === 'en' ? 'en' : 'fr',
+              })
+            }
+            className="min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+          >
+            <option value="fr">Français (défaut)</option>
+            <option value="en">English (Technical)</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <div>
             <div className="text-sm font-medium text-slate-900 dark:text-white">Précision d’affichage</div>
             <div className="text-xs text-slate-600 dark:text-slate-300">
               Nombre de décimales affichées (les calculs internes restent en double précision 64 bits)

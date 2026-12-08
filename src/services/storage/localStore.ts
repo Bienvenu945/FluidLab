@@ -71,13 +71,40 @@ export interface TpPumpReportSnapshot {
   }>;
 }
 
+export interface TpMachineBomRow {
+  index: number;
+  partId: string;
+  meshName: string;
+  labelFr: string;
+  group: string;
+  role: string;
+  material: string;
+  physicsLinks: string[];
+}
+
+export interface TpMachineReportSnapshot {
+  machineId: string;
+  machineLabelFr: string;
+  family: 'pump' | 'turbine' | 'compressor';
+  telemetrySummary?: string;
+  keyMetrics?: Array<{ label: string; value: string }>;
+  assembledImageDataUrl?: string | null;
+  explodedImageDataUrl?: string | null;
+  bomRows: TpMachineBomRow[];
+}
+
 export interface TpReportRecord {
   id: string;
   title: string;
   author: string;
   date: string;
-  reportKind?: 'experimental_tp' | 'pump_engineering';
-  experimentType: 'hydrostatics' | 'pipe_flow' | 'venturi' | 'pump';
+  reportKind?:
+    | 'experimental_tp'
+    | 'pump_engineering'
+    | 'turbine_engineering'
+    | 'compressor_engineering'
+    | 'guided_tp';
+  experimentType: 'hydrostatics' | 'pipe_flow' | 'venturi' | 'pump' | 'turbine' | 'compressor';
   fluidName: string;
   objective: string;
   protocol: string;
@@ -100,12 +127,14 @@ export interface TpReportRecord {
   };
   trials: TpTrialRow[];
   pumpSnapshot?: TpPumpReportSnapshot;
+  machineSnapshot?: TpMachineReportSnapshot;
   comments: string;
   updatedAt: string;
 }
 
 export interface FluidLabSettings {
   theme: 'system' | 'light' | 'dark';
+  locale?: 'fr' | 'en';
   decimals: 2 | 3 | 4;
   useFrenchComma: boolean;
   gravity: 9.81 | 9.80665;
@@ -140,6 +169,7 @@ export const DEFAULT_PDF_BRANDING: PdfBrandingSettings = {
 
 export const DEFAULT_SETTINGS: FluidLabSettings = {
   theme: 'system',
+  locale: 'fr',
   decimals: 3,
   useFrenchComma: true,
   gravity: 9.81,
@@ -252,6 +282,7 @@ function sanitizeSettings(raw: unknown): FluidLabSettings {
   const s = raw as Record<string, unknown>;
   const theme: FluidLabSettings['theme'] =
     s.theme === 'dark' ? 'dark' : s.theme === 'light' ? 'light' : 'system';
+  const locale: 'fr' | 'en' = s.locale === 'en' ? 'en' : 'fr';
   const decimals = s.decimals === 2 || s.decimals === 3 || s.decimals === 4 ? s.decimals : 3;
   const useFrenchComma = typeof s.useFrenchComma === 'boolean' ? s.useFrenchComma : true;
   const gravity = s.gravity === 9.80665 ? 9.80665 : 9.81;
@@ -262,7 +293,7 @@ function sanitizeSettings(raw: unknown): FluidLabSettings {
       : 'Étudiant';
   const pdfBranding = sanitizePdfBranding(s.pdfBranding);
 
-  return { theme, decimals, useFrenchComma, gravity, userName, userRole, pdfBranding };
+  return { theme, locale, decimals, useFrenchComma, gravity, userName, userRole, pdfBranding };
 }
 
 function isValidCalculation(item: unknown): item is CalculationOutput {

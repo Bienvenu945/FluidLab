@@ -1,3 +1,4 @@
+import { MutableRefObject } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { PumpStudyRecord } from '../../core/models';
 import { CentrifugalLiveSimulation } from '../../physics/machines/pumps';
@@ -9,6 +10,7 @@ import type { Pump3DMode } from '../../components/scientific/three/Pump3DViewer'
 import {
   LazyEfficiencyHill3DChart,
   LazyPump3DViewer,
+  MachineViewerHandle,
 } from '../../components/scientific/three/LazyThreeViewers';
 import { PumpLiveSimulationCard } from './PumpLiveSimulationCard';
 import { PumpNetworkResistanceCard } from './PumpNetworkResistanceCard';
@@ -25,6 +27,7 @@ interface PumpOperatingTabProps {
   settings: FluidLabSettings;
   fmt: (val: number | null, d?: number) => string;
   onSaveStudy: (study: PumpStudyRecord) => void;
+  pump3dViewerRef?: MutableRefObject<MachineViewerHandle | null>;
 }
 
 export function PumpOperatingTab({
@@ -39,6 +42,7 @@ export function PumpOperatingTab({
   settings,
   fmt,
   onSaveStudy,
+  pump3dViewerRef,
 }: PumpOperatingTabProps) {
   const analysis = simulation.effective;
   const baseline = simulation.baseline;
@@ -211,6 +215,7 @@ export function PumpOperatingTab({
           onChangeCombineMode={onChangeCombine3dMode}
           secondPumpName={secondPumpName}
           useFrenchComma={settings.useFrenchComma}
+          viewerActionsRef={pump3dViewerRef}
         />
 
         {analysis.canAnalyze && (

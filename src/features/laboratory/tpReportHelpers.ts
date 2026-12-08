@@ -5,7 +5,19 @@ import {
   calculateHydrostaticPressure,
   calculateVenturi,
 } from '../../physics/calculations/engine';
+import {
+  CENTRIFUGAL_COMPRESSOR_DEFINITION,
+  CENTRIFUGAL_PUMP_DEFINITION,
+  FRANCIS_TURBINE_DEFINITION,
+  KAPLAN_TURBINE_DEFINITION,
+  PELTON_TURBINE_DEFINITION,
+  PISTON_COMPRESSOR_DEFINITION,
+  SCREW_COMPRESSOR_DEFINITION,
+} from '../../data/machines/catalog';
+import { CompressorMetrics, CompressorType } from '../../physics/machines/compressors';
+import { TurbineCommonMetrics, TurbineType } from '../../physics/machines/turbines';
 import { analyzePumpStudy, computeNetworkHeadM } from '../../physics/calculations/pumps';
+import { buildMachineBomRows } from '../../services/export/bomExport';
 import {
   createEmptyTpReport,
   FluidLabSettings,
@@ -13,6 +25,85 @@ import {
   TpReportRecord,
   TpTrialRow,
 } from '../../services/storage/localStore';
+import type { CustomGlbModelRecord } from '../../services/storage/customGlbStore';
+
+export function buildCustomMachineTechnicalReport(
+  record: CustomGlbModelRecord,
+  settings: FluidLabSettings,
+  captures?: { assembled?: string | null; exploded?: string | null }
+): TpReportRecord {
+  const famLabel =
+    record.family === 'turbine'
+      ? 'Turbine hydraulique'
+      : record.family === 'compressor'
+        ? 'Compresseur'
+        : 'Pompe / Machine hydraulique';
+
+  return {
+    id: `rep_custom_${Date.now()}`,
+    title: `Dossier CAO & nomenclature 3D — ${record.name}`,
+    author: settings.userName || 'Ingénieur FLUIDLAB',
+    date: new Date().toISOString().slice(0, 10),
+    reportKind:
+      record.family === 'turbine'
+        ? 'turbine_engineering'
+        : record.family === 'compressor'
+          ? 'compressor_engineering'
+          : 'pump_engineering',
+    experimentType:
+      record.family === 'turbine'
+        ? 'turbine'
+        : record.family === 'compressor'
+          ? 'compressor'
+          : 'pump',
+    fluidName: famLabel,
+    objective: `Documenter l’assemblage CAO glTF binaire « ${record.name} » (${record.fileName}), valider sa vue éclatée automatique (${record.explodeStrategy}) et exporter la nomenclature complète des ${record.definition.parts.length} organes.`,
+    protocol: `Fichier source : ${record.fileName} (${(record.byteLength / 1024).toFixed(1)} Ko · ${record.triangleCount.toLocaleString('fr-FR')} triangles · ${record.meshCount} maillages).`,
+    hypotheses:
+      'Normalisation géométrique centrée à l’origine (~2,4 m) et calcul automatique des vecteurs d’éclatement à partir des centroïdes de chaque sous-ensemble.',
+    methodDescription:
+      'Analyse topologique glTF 2.0 hors ligne, attribution déterministe des nœuds PART_<id>, calcul des vecteurs d’éclatement et projection Canvas2D des repères numérotés.',
+    limitsAndWarnings:
+      record.warnings.length > 0
+        ? record.warnings.join(' | ')
+        : 'Modèle conforme aux seuils de performance WebGL (Annexe B).',
+    bibliographyRefs: [
+      'Khronos Group — glTF 2.0 Binary (.glb) Specification.',
+      'FLUIDLAB Annexe B — Pipeline CAO SolidWorks / Fusion / Blender vers glTF.',
+    ],
+    parameterUnit: 'm',
+    measuredLabel: 'Déplacement éclatement',
+    measuredUnit: 'm',
+    fixedParams: {
+      density: 998.2,
+      viscosity: 0.001002,
+      diameterMm: 100,
+      lengthM: 1,
+      roughnessMm: 0.045,
+      d2Mm: 100,
+      cd: 1,
+      p0Kpa: 101.325,
+    },
+    trials: [],
+    machineSnapshot: {
+      machineId: record.definition.id,
+      machineLabelFr: record.name,
+      family: record.family,
+      telemetrySummary: `${record.definition.parts.length} pièces · ${record.triangleCount.toLocaleString('fr-FR')} triangles · Éclatement ${record.explodeStrategy}`,
+      keyMetrics: [
+        { label: 'Fichier glTF binaire', value: record.fileName },
+        { label: 'Taille stockage IndexedDB', value: `${(record.byteLength / 1024).toFixed(1)} Ko` },
+        { label: 'Maillages / Triangles', value: `${record.meshCount} / ${record.triangleCount.toLocaleString('fr-FR')}` },
+        { label: 'Stratégie d’éclatement', value: record.explodeStrategy },
+      ],
+      assembledImageDataUrl: captures?.assembled ?? null,
+      explodedImageDataUrl: captures?.exploded ?? null,
+      bomRows: buildMachineBomRows(record.definition),
+    },
+    comments: record.description,
+    updatedAt: new Date().toISOString(),
+  };
+}
 
 export function buildPumpTechnicalReport(
   study: PumpStudyRecord,
@@ -103,6 +194,15 @@ export function buildPumpTechnicalReport(
     },
     trials: [],
     pumpSnapshot: snapshot,
+    machineSnapshot: {
+      machineId: CENTRIFUGAL_PUMP_DEFINITION.id,
+      machineLabelFr: CENTRIFUGAL_PUMP_DEFINITION.labelFr,
+      family: 'pump',
+      telemetrySummary: opFound
+        ? `Q_op = ${analysis.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} · H_op = ${analysis.operatingPoint.hM!.toFixed(2)} m · N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`
+        : `N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`,
+      bomRows: buildMachineBomRows(CENTRIFUGAL_PUMP_DEFINITION),
+    },
     comments: opFound
       ? `Point de fonctionnement calculé à Q = ${analysis.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} et H = ${analysis.operatingPoint.hM!.toFixed(2)} m.${
           analysis.operatingPoint.cavitationMarginM !== null
@@ -110,6 +210,142 @@ export function buildPumpTechnicalReport(
             : ''
         }`
       : analysis.operatingPoint.diagnostic,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function buildTurbineTechnicalReport(
+  turbineType: TurbineType,
+  metrics: TurbineCommonMetrics,
+  settings: FluidLabSettings,
+  captures?: { assembled?: string | null; exploded?: string | null }
+): TpReportRecord {
+  const def =
+    turbineType === 'pelton'
+      ? PELTON_TURBINE_DEFINITION
+      : turbineType === 'francis'
+        ? FRANCIS_TURBINE_DEFINITION
+        : KAPLAN_TURBINE_DEFINITION;
+
+  return {
+    id: `rep_turbine_${Date.now()}`,
+    title: `Note de calcul turbine — ${def.labelFr}`,
+    author: settings.userName || 'Ingénieur FLUIDLAB',
+    date: new Date().toISOString().slice(0, 10),
+    reportKind: 'turbine_engineering',
+    experimentType: 'turbine',
+    fluidName: 'Eau pure (20 °C)',
+    objective: `Analyser le fonctionnement hydraulique de la turbine ${def.labelFr}, vérifier le bilan d’énergie entre chute nette H_n et hauteur utile H_u (Euler) et contrôler le critère de cavitation de Thoma.`,
+    protocol: `Régime réglé : N = ${metrics.speedRpm.toFixed(1)} tr/min, chute nette H_n = ${metrics.headNetM.toFixed(2)} m, débit turbiné Q_v = ${metrics.qM3s.toFixed(3)} m³/s.`,
+    hypotheses: `Modèle de turbomachine hydraulique Grévesse (pp. 146–191) ; écoulement permanent incompressible ; g = ${settings.gravity} m/s².`,
+    methodDescription:
+      'Calcul du triangle des vitesses (U₁, c₁, w₁, U₂, c₂, w₂), rendement hydraulique d’Euler, pertes volumétriques et mécaniques, vitesse spécifique métrique n_q / n_s.',
+    limitsAndWarnings: metrics.warnings.join(' | ') || 'Aucune anomalie de cavitation détectée.',
+    bibliographyRefs: [
+      'Grévesse — Mécanique Appliquée : Turbines hydrauliques (pp. 146–191).',
+      'CEI 60193 — Turbines hydrauliques, pompes d’accumulation et pompes-turbines : essais de réception sur modèle.',
+    ],
+    parameterUnit: 'm³/s',
+    measuredLabel: 'Puissance utile P_u',
+    measuredUnit: 'kW',
+    fixedParams: {
+      density: 998.2,
+      viscosity: 0.001002,
+      diameterMm: 1400,
+      lengthM: 10,
+      roughnessMm: 0.045,
+      d2Mm: 1000,
+      cd: 0.98,
+      p0Kpa: 101.325,
+    },
+    trials: [],
+    machineSnapshot: {
+      machineId: def.id,
+      machineLabelFr: def.labelFr,
+      family: 'turbine',
+      telemetrySummary: `Q_v = ${metrics.qM3s.toFixed(3)} m³/s · H_n = ${metrics.headNetM.toFixed(1)} m · P_u = ${metrics.shaftPowerKw.toFixed(1)} kW · η_g = ${metrics.efficiencyPercent.toFixed(1)} %`,
+      keyMetrics: [
+        { label: 'Débit turbiné Q_v', value: `${metrics.qM3s.toFixed(3)} m³/s` },
+        { label: 'Chute nette H_n / Hauteur utile H_u', value: `${metrics.headNetM.toFixed(2)} m / ${metrics.usefulHeadM.toFixed(2)} m` },
+        { label: 'Puissance utile sur l’arbre P_u', value: `${metrics.shaftPowerKw.toFixed(2)} kW` },
+        { label: 'Couple moteur M', value: `${(metrics.torqueNm / 1000).toFixed(3)} kN·m` },
+        { label: 'Rendement global η_g', value: `${metrics.efficiencyPercent.toFixed(2)} %` },
+        { label: 'Vitesse spécifique n_q / n_s', value: `${metrics.nqMetric.toFixed(1)} / ${metrics.nsKwMetric.toFixed(0)}` },
+        { label: 'Sécurité cavitation (Thoma)', value: metrics.cavitationSafe ? 'Régime sain' : 'Risque de cavitation' },
+      ],
+      assembledImageDataUrl: captures?.assembled ?? null,
+      explodedImageDataUrl: captures?.exploded ?? null,
+      bomRows: buildMachineBomRows(def),
+    },
+    comments: `Puissance utile calculée : ${metrics.shaftPowerKw.toFixed(1)} kW à η_g = ${metrics.efficiencyPercent.toFixed(1)} %.`,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function buildCompressorTechnicalReport(
+  compressorType: CompressorType,
+  metrics: CompressorMetrics,
+  settings: FluidLabSettings,
+  captures?: { assembled?: string | null; exploded?: string | null }
+): TpReportRecord {
+  const def =
+    compressorType === 'piston'
+      ? PISTON_COMPRESSOR_DEFINITION
+      : compressorType === 'screw'
+        ? SCREW_COMPRESSOR_DEFINITION
+        : CENTRIFUGAL_COMPRESSOR_DEFINITION;
+
+  return {
+    id: `rep_comp_${Date.now()}`,
+    title: `Note thermodynamique compresseur — ${def.labelFr}`,
+    author: settings.userName || 'Ingénieur FLUIDLAB',
+    date: new Date().toISOString().slice(0, 10),
+    reportKind: 'compressor_engineering',
+    experimentType: 'compressor',
+    fluidName: `${metrics.gas.gas.labelFr} (${metrics.gas.gas.formula}, γ = ${metrics.gas.gamma.toFixed(3)})`,
+    objective: `Évaluer les performances thermodynamiques du compresseur ${def.labelFr}, tracer les cycles P–V / T–s et vérifier la fermeture du bilan énergétique du 1er principe.`,
+    protocol: `Rapport de pression total r = ${metrics.pressureRatioTotal.toFixed(2)} · Régime N = ${metrics.speedRpm.toFixed(0)} tr/min · Débit aspiré Q₁ = ${metrics.suctionFlowM3h.toFixed(1)} m³/h.`,
+    hypotheses: `Gaz parfait à chaleurs spécifiques constantes (γ = ${metrics.gas.gamma.toFixed(3)}), compression polytropique et transformation de référence isentropique.`,
+    methodDescription:
+      'Calcul du travail isentropique spécifique, températures de refoulement T₂s / T₂, rendement volumétrique avec espace mort (ou rapport Vi) et bilan enthalpique fermé.',
+    limitsAndWarnings:
+      metrics.warnings.join(' | ') || 'Fonctionnement dans la plage thermodynamique nominale.',
+    bibliographyRefs: [
+      'ISO 1217 — Compresseurs volumétriques : Essais de réception.',
+      'Çengel, Y. A. & Boles, M. A. — Thermodynamique : Approche d’ingénierie.',
+    ],
+    parameterUnit: 'bar',
+    measuredLabel: 'Puissance arbre P_arbre',
+    measuredUnit: 'kW',
+    fixedParams: {
+      density: 1.204,
+      viscosity: 0.0000182,
+      diameterMm: 110,
+      lengthM: 1,
+      roughnessMm: 0.015,
+      d2Mm: 95,
+      cd: 0.98,
+      p0Kpa: 101.325,
+    },
+    trials: [],
+    machineSnapshot: {
+      machineId: def.id,
+      machineLabelFr: def.labelFr,
+      family: 'compressor',
+      telemetrySummary: `r = ${metrics.pressureRatioTotal.toFixed(2)} · T₂ = ${(metrics.t2ActualStageK - 273.15).toFixed(1)} °C · Q₁ = ${metrics.suctionFlowM3h.toFixed(1)} m³/h · P_arbre = ${metrics.energyBalance.shaftPowerKw.toFixed(2)} kW`,
+      keyMetrics: [
+        { label: 'Rapport de pression total r / par étage', value: `${metrics.pressureRatioTotal.toFixed(2)} / ${metrics.pressureRatioPerStage.toFixed(2)}` },
+        { label: 'Température refoulement T₂ (réelle / isentropique)', value: `${(metrics.t2ActualStageK - 273.15).toFixed(1)} °C / ${(metrics.t2IsentropicStageK - 273.15).toFixed(1)} °C` },
+        { label: 'Débit aspiré Q₁ / Débit massique ṁ', value: `${metrics.suctionFlowM3h.toFixed(1)} m³/h / ${metrics.massFlowKgS.toFixed(4)} kg/s` },
+        { label: 'Rendement volumétrique η_v / isentropique η_s', value: `${metrics.volumetricEfficiencyPct.toFixed(1)} % / ${metrics.isentropicEfficiencyPct.toFixed(1)} %` },
+        { label: 'Puissance arbre totale P_arbre', value: `${metrics.energyBalance.shaftPowerKw.toFixed(2)} kW` },
+        { label: 'Résidu bilan 1er principe Δ', value: `${metrics.energyBalance.energyBalanceResidualKw.toExponential(1)} kW` },
+      ],
+      assembledImageDataUrl: captures?.assembled ?? null,
+      explodedImageDataUrl: captures?.exploded ?? null,
+      bomRows: buildMachineBomRows(def),
+    },
+    comments: `Puissance arbre absorbée : ${metrics.energyBalance.shaftPowerKw.toFixed(2)} kW (rendement isentropique ${metrics.isentropicEfficiencyPct.toFixed(1)} %).`,
     updatedAt: new Date().toISOString(),
   };
 }

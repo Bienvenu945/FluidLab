@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import {
+  ArrowUpRight,
   CheckCircle2,
+  Cog,
   Download,
+  FileText,
   FolderKanban,
   Plus,
   RotateCw,
@@ -16,6 +19,7 @@ import {
   FluidLabState,
   getActiveProject,
   parseImportedProjectJson,
+  TpReportRecord,
 } from '../../services/storage/localStore';
 import { MathText } from '../../components/scientific/MathFormula';
 
@@ -29,6 +33,8 @@ interface HistoryViewProps {
   onReloadCalculation: (calc: CalculationOutput) => void;
   onDeleteCalculation: (id: string) => void;
   onDeleteSnapshot: (id: string) => void;
+  onOpenPumpStudy?: (studyId: string) => void;
+  onOpenTpReport?: (report: TpReportRecord) => void;
 }
 
 export function HistoryView({
@@ -41,8 +47,10 @@ export function HistoryView({
   onReloadCalculation,
   onDeleteCalculation,
   onDeleteSnapshot,
+  onOpenPumpStudy,
+  onOpenTpReport,
 }: HistoryViewProps) {
-  const [tab, setTab] = useState<'projects' | 'calculations' | 'snapshots' | 'attempts'>('projects');
+  const [tab, setTab] = useState<'projects' | 'machines' | 'calculations' | 'snapshots' | 'attempts'>('projects');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newAuthor, setNewAuthor] = useState(state.settings.userName || '');
@@ -118,6 +126,10 @@ export function HistoryView({
       <div className="flex flex-wrap gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl w-fit">
         {[
           { id: 'projects' as const, label: `Projets (${state.projects.length})` },
+          {
+            id: 'machines' as const,
+            label: `Machines & Rapports (${activeProject.pumpStudies.length + state.tpReports.length})`,
+          },
           { id: 'calculations' as const, label: `Calculs (${state.calculations.length})` },
           { id: 'snapshots' as const, label: `Relevés banc (${state.labSnapshots.length})` },
           { id: 'attempts' as const, label: `Exercices (${state.exerciseAttempts.length})` },
@@ -345,6 +357,84 @@ export function HistoryView({
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {tab === 'machines' && (
+        <div className="space-y-5">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="px-5 py-3.5 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+              <Cog className="w-4 h-4 text-sky-600" />
+              <span>Études de pompes rattachées à « {activeProject.name} »</span>
+            </div>
+            {activeProject.pumpStudies.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500">
+                Aucune étude de pompe enregistrée dans ce projet.
+              </div>
+            ) : (
+              activeProject.pumpStudies.map((p) => (
+                <div key={p.id} className="p-4 flex items-center justify-between gap-4">
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {p.name}
+                    </div>
+                    <div className="text-xs text-slate-500 font-mono">
+                      {p.manufacturer || 'Constructeur N/C'} · {p.points.length} points ·{' '}
+                      {p.ratedSpeedRpm ?? 'N/C'} tr/min
+                    </div>
+                  </div>
+                  {onOpenPumpStudy && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenPumpStudy(p.id)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 cursor-pointer"
+                    >
+                      <span>Ouvrir</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="px-5 py-3.5 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+              <FileText className="w-4 h-4 text-sky-600" />
+              <span>Rapports techniques, Turbines, Compresseurs &amp; TP sauvegardés</span>
+            </div>
+            {state.tpReports.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500">
+                Aucun rapport technique archivé pour le moment.
+              </div>
+            ) : (
+              state.tpReports.map((rep) => (
+                <div key={rep.id} className="p-4 flex items-center justify-between gap-4">
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {rep.title}
+                    </div>
+                    <div className="text-xs text-slate-500 font-mono">
+                      {rep.experimentType} · {rep.date}
+                      {rep.machineSnapshot
+                        ? ` · Machine 3D : ${rep.machineSnapshot.machineLabelFr} (${rep.machineSnapshot.bomRows.length} pièces)`
+                        : ''}
+                    </div>
+                  </div>
+                  {onOpenTpReport && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenTpReport(rep)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 cursor-pointer"
+                    >
+                      <span>Ouvrir le dossier</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
