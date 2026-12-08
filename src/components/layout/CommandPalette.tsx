@@ -5,6 +5,7 @@ import {
   Calculator,
   CornerDownLeft,
   Database,
+  Fan,
   FileSpreadsheet,
   Gauge,
   HelpCircle,
@@ -105,6 +106,15 @@ export function CommandPalette({
         keywords: 'pompe courbe hmt rendement npsh affinite',
         icon: Gauge,
         onRun: () => onNavigate('pumps'),
+      },
+      {
+        id: 'nav_turbines',
+        category: 'Navigation',
+        title: 'Turbines hydrauliques 3D (Pelton, Francis, Kaplan)',
+        subtitle: 'Triangles des vitesses, Euler, cavitation Thoma et assistant H/Q/ns',
+        keywords: 'turbine pelton francis kaplan euler cavitation thoma triangle vitesses',
+        icon: Fan,
+        onRun: () => onNavigate('turbines'),
       },
       {
         id: 'nav_datasets',

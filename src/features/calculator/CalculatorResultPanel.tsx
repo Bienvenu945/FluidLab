@@ -12,7 +12,7 @@ import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 import { HydrostaticsSchematic } from '../../components/scientific/HydraulicSchematics';
 import { HydraulicProfileChart } from '../../components/scientific/HydraulicProfileChart';
 import { MoodyDiagram } from '../../components/scientific/MoodyDiagram';
-import { FluidFlow3DViewer } from '../../components/scientific/three/FluidFlow3DViewer';
+import { LazyFluidFlow3DViewer } from '../../components/scientific/three/LazyThreeViewers';
 
 interface CalculatorResultPanelProps {
   result: CalculationOutput | null;
@@ -304,7 +304,7 @@ export function CalculatorResultPanel({
 
         return (
           <>
-            <FluidFlow3DViewer
+            <LazyFluidFlow3DViewer
               geometry={flowGeom}
               onChangeGeometry={setFlowGeom}
               diameterMm={dM * 1000}
@@ -374,7 +374,7 @@ export function CalculatorResultPanel({
         });
         return (
           <>
-            <FluidFlow3DViewer
+            <LazyFluidFlow3DViewer
               geometry="venturi"
               diameterMm={d1M * 1000}
               secondaryDiameterMm={d2M * 1000}

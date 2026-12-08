@@ -69,6 +69,37 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/*.glb', '**/*.gltf', '**/*.bin', '**/models/**', '**/decoders/**'],
+          runtimeCaching: [
+            {
+              urlPattern: /\/models\/.*\.(?:glb|gltf|bin)$|\.(?:glb|gltf|bin)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'fluidlab-3d-models',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/decoders\/.*\.(?:js|wasm)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'fluidlab-3d-decoders',
+                expiration: {
+                  maxEntries: 12,
+                  maxAgeSeconds: 60 * 60 * 24 * 180,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
         },
         devOptions: {
           enabled: false,

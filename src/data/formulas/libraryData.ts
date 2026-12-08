@@ -153,6 +153,16 @@ export const BIBLIOGRAPHIC_REGISTRY: BibliographicSource[] = [
     classification: 'textbook',
     verificationNote: 'Traité théorique de référence pour les écoulements visqueux analytiques, la cascade de Kolmogorov et la dynamique des gaz.',
   },
+  {
+    id: 'src_grevesse',
+    title: 'Mécanique Appliquée — Turbines hydrauliques & Micro-centrales hydro-électriques',
+    authorsOrBody: 'Grévesse',
+    editionOrYear: 'Imprimerie Saint-Paul, Dépôt légal n° 046/85, 1985',
+    sectionOrPage: 'pp. 146–191 (Hauteurs H/Hn/Hu, Pelton, Francis, Diffuseur, Kaplan, Tableau ns p. 182, Turgo & Michell-Banki) ; QCM pp. 276–283',
+    identifierOrUrl: '/assets/aistudio/m_canique_appliquer_Grevesse__1__3c57b84b.pdf',
+    classification: 'textbook',
+    verificationNote: 'Ouvrage de référence francophone pilotant le module Turbines hydrauliques : tableau exact ns (p. 182), critères D/d ≥ 9 (Pelton) et D/d ≥ 4 (Turgo), diffuseur W_{2-3} et micro-centrales.',
+  },
 ];
 
 export const LIBRARY_CHAPTERS = [
@@ -569,6 +579,49 @@ export const LIBRARY_ENTRIES: LibraryEntry[] = [
     structuredSources: pickSources(['src_saker_pompes', 'src_karassik']),
     calculatorTool: 'volumetric_pump',
     opensPumpModule: true,
+  },
+  {
+    id: 'lib_turbines_hydrauliques',
+    chapterId: 'pumps',
+    chapterTitle: 'Pompes & Turbomachines',
+    title: 'Turbines hydrauliques (Pelton, Francis, Kaplan) & Micro-centrales (Grévesse)',
+    summary: 'Cascade des chutes ($H$, $H_n$, $H_u$), équation d’Euler, choix par vitesse spécifique $n_s$ (tableau Grévesse p. 182), diffuseur $W_{2-3}$ et micro-turbines Turgo / Michell–Banki.',
+    definition:
+      'Une turbine hydraulique transforme l’énergie potentielle et de pression d’une chute nette $H_n = H - \\frac{Y}{g}$ en puissance mécanique sur l’arbre $P_u = \\eta_g \\rho g Q_v H_n = \\frac{\\pi n M}{30}$ avec $\\eta_g = \\eta_h \\cdot \\eta_m$ et $H_u = \\eta_g H_n$. Le choix de la famille repose sur $n_s = \\frac{n\\sqrt{P_{\\text{kW}}}}{H_n^{5/4}}$ selon le tableau de Grévesse (p. 182) : Pelton $[2 ; 62]$, Francis $[50 ; 800]$ et Kaplan $[500 ; 1000+]$.',
+    formulaLatex:
+      'H_n = H - \\frac{Y}{g}, \\quad P_u = \\eta_h \\eta_m \\rho g Q_v H_n, \\quad n_s = \\frac{n\\sqrt{P_{\\text{kW}}}}{H_n^{5/4}}, \\quad W_{2-3} = g H_{\\text{AV}} + \\frac{v_2^2 - v_3^2}{2}',
+    symbols: [
+      { symbol: 'H, H_n, H_u', meaning: 'Chutes brute, nette et utile', unit: 'm' },
+      { symbol: '\\eta_h, \\eta_m, \\eta_g', meaning: 'Rendements hydraulique, mécanique (~0,98) et global', unit: '-' },
+      { symbol: 'n_s', meaning: 'Vitesse spécifique métrique en kW (tableau Grévesse p. 182)', unit: '-' },
+      { symbol: 'v_3, U', meaning: 'Vitesse absolue du jet Pelton ($\\sqrt{2gH_n}$) et vitesse périphérique ($U_{\\text{opt}} = v_3/2$)', unit: 'm/s' },
+      { symbol: 'W_{2-3}', meaning: 'Travail massique récupéré par le diffuseur Francis', unit: 'J/kg' },
+    ],
+    assumptions: [
+      'Haute chute ($H > 300\\text{ m}$) : Pelton ($D/d \\ge 9$, angle de fuite $\\alpha = 5^\\circ\\text{–}10^\\circ$, déflecteur anti-coup de bélier).',
+      'Moyenne chute ($20 < H < 300\\text{ m}$) : Francis avec diffuseur récupérant $W_{2-3}$ (risque de cavitation Thoma à l’entrée du diffuseur).',
+      'Basse chute ($H < 20\\text{ m}$) : Kaplan à double réglage conjugué (directrices + pales) ou micro-centrales Turgo ($D/d \\ge 4$) / Michell–Banki ($1/3 + 2/3$).',
+    ],
+    validityDomain: 'Écoulement incompressible ; micro-centrales jusqu’à $1\\,000\\text{–}2\\,000\\text{ kW}$.',
+    signConvention: '$H_{\\text{AV}} > 0$ lorsque la roue Francis est placée au-dessus du bief aval (engendre une dépression $\\frac{p_a - p_2}{\\rho}$).',
+    derivation:
+      'Pour Pelton, la déviation symétrique dans les augets ($U = v_3/2$) donne le travail spécifique $W = \\frac{v_3^2 - v_4^2}{2}$. Pour Francis, l’équation de Bernoulli appliquée entre la sortie de roue (2) et le bief aval (3) montre que le diffuseur crée une dépression $\\frac{p_a - p_2}{\\rho} = \\frac{v_2^2}{2} + g H_{\\text{AV}} - Y_{2-3}$ tout en réduisant la perte de sortie à $v_3^2/2$.',
+    solvedExample: {
+      statement:
+        'Pelton (Grévesse p. 169) : $Q_v = 0{,}8\\text{ m}^3\\text{/s}$, chute brute $H = 640\\text{ m}$, pertes conduite $Y/g = 51{,}2\\text{ m}$, $g = 9{,}8\\text{ m/s}^2$, $\\eta_g = 0{,}80$ :',
+      solutionSteps: [
+        '$H_n = 640 - 51{,}2 = 588{,}8\\text{ m}$ ; $v_3 = \\sqrt{2 \\times 9{,}8 \\times 588{,}8} = 107{,}4\\text{ m/s}$ ; $U_{\\text{opt}} = 53{,}7\\text{ m/s}$.',
+        'Section du jet : $S = \\frac{0{,}8}{107{,}4} = 7{,}45\\times 10^{-3}\\text{ m}^2 = 74{,}5\\text{ cm}^2$.',
+        'Puissance utile : $P_u = 9\\,800 \\times 0{,}8 \\times 588{,}8 \\times 0{,}80 \\approx 3\\,693\\text{ kW}$.',
+      ],
+      finalAnswer: '$v_3 = 107{,}4\\text{ m/s}$ ; $S = 74{,}5\\text{ cm}^2$ ; $P_u \\approx 3\\,693\\text{ kW}$',
+    },
+    references: [
+      'Grévesse — Mécanique Appliquée (pp. 146–191)',
+      'White — Fluid Mechanics (Ch. 11)',
+      'Comolet — Tome 2 (Turbomachines)',
+    ],
+    structuredSources: pickSources(['src_grevesse', 'src_white', 'src_comolet']),
   },
   {
     id: 'lib_stokes_poiseuille',

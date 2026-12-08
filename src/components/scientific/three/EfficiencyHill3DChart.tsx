@@ -12,7 +12,7 @@ import {
   setupStudioEnvironment,
 } from './threeUtils';
 
-interface EfficiencyHill3DChartProps {
+export interface EfficiencyHill3DChartProps {
   grid: EfficiencyHillGrid;
   qUnit: string;
   operatingPoint?: {

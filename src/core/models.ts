@@ -92,6 +92,11 @@ export interface SuctionConditionSpec {
   suctionKSingular?: number;
 }
 
+export interface PumpFaultSpec {
+  wearRingWearPercent: number; // 0 = état neuf, 100 = usure sévère des bagues
+  airIngressPercent: number; // 0 = amorcée, 100 = désamorçage complet
+}
+
 export interface PumpStudyRecord {
   id: string;
   name: string;
@@ -104,6 +109,9 @@ export interface PumpStudyRecord {
   pUnit: 'kW' | 'W';
   ratedSpeedRpm: number | null;
   impellerDiameterMm: number | null;
+  liveSpeedRpm?: number | null;
+  liveImpellerDiameterMm?: number | null;
+  faults?: PumpFaultSpec;
   fluidName: string;
   fluidDensityKgM3: number;
   fluidViscosityPaS: number;

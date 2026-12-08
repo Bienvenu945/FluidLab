@@ -7,6 +7,7 @@ import {
   Compass,
   Database,
   Download,
+  Fan,
   FileSpreadsheet,
   FolderKanban,
   Gauge,
@@ -30,6 +31,7 @@ export type NavSectionId =
   | 'dashboard'
   | 'datasets'
   | 'pumps'
+  | 'turbines'
   | 'networks'
   | 'calculator'
   | 'lab'
@@ -70,6 +72,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { id: 'dashboard', label: 'Vue d’ensemble', icon: Compass },
       { id: 'datasets', label: 'Données CSV/XLSX', icon: Database },
       { id: 'pumps', label: 'Pompes & Machines', icon: Gauge },
+      { id: 'turbines', label: 'Turbines hydrauliques', icon: Fan },
       { id: 'networks', label: 'Réseaux de conduites', icon: Network },
       { id: 'calculator', label: 'Calculs SI', icon: Calculator },
       { id: 'tp', label: 'Rapports techniques', icon: FileSpreadsheet },
@@ -94,6 +97,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
 ];
 
 const MORE_SHEET_ITEMS: MoreSheetItem[] = [
+  { id: 'turbines', label: 'Turbines hydrauliques', icon: Fan },
   { id: 'datasets', label: 'Données CSV/XLSX', icon: Database },
   { id: 'networks', label: 'Réseaux de conduites', icon: Network },
   { id: 'lab', label: 'Laboratoire 3D & Moody', icon: Activity },
@@ -108,6 +112,7 @@ const SECTION_LABELS: Record<NavSectionId, string> = {
   dashboard: 'Aujourd’hui',
   datasets: 'Données',
   pumps: 'Pompes',
+  turbines: 'Turbines',
   networks: 'Réseaux',
   calculator: 'Calculs',
   lab: 'Labo 3D & Moody',

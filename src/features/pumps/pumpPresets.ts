@@ -1,0 +1,91 @@
+import { PumpStudyRecord } from '../../core/models';
+
+export function createBlankPumpStudy(): PumpStudyRecord {
+  return {
+    id: `pump_${Date.now()}`,
+    name: 'Nouvelle pompe (saisie manuelle)',
+    manufacturer: '',
+    modelRef: '',
+    provenance: 'manual_entry',
+    sourceNote: 'Données constructeur ou d’essai à saisir par l’utilisateur',
+    qUnit: 'm3/h',
+    hUnit: 'm',
+    pUnit: 'kW',
+    ratedSpeedRpm: 1450,
+    impellerDiameterMm: 220,
+    fluidName: 'Eau pure (20 °C)',
+    fluidDensityKgM3: 998.2,
+    fluidViscosityPaS: 1.002e-3,
+    points: [
+      { id: `pt_${Date.now()}_1`, q: null, h: null, pAbs: null, etaPercent: null, npshr: null, provenance: 'manual_entry' },
+      { id: `pt_${Date.now()}_2`, q: null, h: null, pAbs: null, etaPercent: null, npshr: null, provenance: 'manual_entry' },
+      { id: `pt_${Date.now()}_3`, q: null, h: null, pAbs: null, etaPercent: null, npshr: null, provenance: 'manual_entry' },
+    ],
+    network: {
+      mode: 'physical_pipe',
+      staticHeadM: 18,
+      deltaPressureKpa: 0,
+      pipeDiameterMm: 100,
+      pipeLengthM: 120,
+      roughnessMm: 0.045,
+      kSingular: 4,
+      quadCoeffK: 0.003,
+      customPoints: [],
+    },
+    suction: {
+      pAtmKpa: 101.325,
+      pTankRelKpa: 0,
+      zSuctionM: 1.5,
+      hfSuctionM: 0.6,
+      vaporPressureKpa: 2.339,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function createReferenceExamplePumpStudy(): PumpStudyRecord {
+  return {
+    id: `pump_ex_${Date.now()}`,
+    name: 'Exemple pompe centrifuge — DN 80 (1450 tr/min)',
+    manufacturer: 'Données de démonstration pédagogique',
+    modelRef: 'Jeu de test synthétique pour démonstration',
+    provenance: 'reference_source',
+    sourceNote: 'Jeu de démonstration interne FLUIDLAB (remplacer par vos courbes constructeur ISO 9906 ou banc d’essai)',
+    qUnit: 'm3/h',
+    hUnit: 'm',
+    pUnit: 'kW',
+    ratedSpeedRpm: 1450,
+    impellerDiameterMm: 250,
+    fluidName: 'Eau pure (20 °C)',
+    fluidDensityKgM3: 998.2,
+    fluidViscosityPaS: 1.002e-3,
+    points: [
+      { id: 'ex_1', q: 0, h: 48.5, pAbs: 5.1, etaPercent: null, npshr: 1.3, provenance: 'reference_source' },
+      { id: 'ex_2', q: 20, h: 47.8, pAbs: 6.4, etaPercent: null, npshr: 1.4, provenance: 'reference_source' },
+      { id: 'ex_3', q: 40, h: 45.6, pAbs: 8.1, etaPercent: null, npshr: 1.7, provenance: 'reference_source' },
+      { id: 'ex_4', q: 60, h: 41.8, pAbs: 9.6, etaPercent: null, npshr: 2.2, provenance: 'reference_source' },
+      { id: 'ex_5', q: 80, h: 36.2, pAbs: 10.9, etaPercent: null, npshr: 3.1, provenance: 'reference_source' },
+      { id: 'ex_6', q: 100, h: 28.5, pAbs: 11.7, etaPercent: null, npshr: 4.6, provenance: 'reference_source' },
+      { id: 'ex_7', q: 120, h: 18.4, pAbs: 12.0, etaPercent: null, npshr: 6.8, provenance: 'reference_source' },
+    ],
+    network: {
+      mode: 'physical_pipe',
+      staticHeadM: 18,
+      deltaPressureKpa: 0,
+      pipeDiameterMm: 110,
+      pipeLengthM: 160,
+      roughnessMm: 0.045,
+      kSingular: 5.5,
+      quadCoeffK: 0.0028,
+      customPoints: [],
+    },
+    suction: {
+      pAtmKpa: 101.325,
+      pTankRelKpa: 0,
+      zSuctionM: 1.5,
+      hfSuctionM: 0.6,
+      vaporPressureKpa: 2.339,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}

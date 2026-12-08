@@ -111,3 +111,44 @@ export interface ValidationIssue {
 export type EngineResult<T> =
   | { ok: true; data: T }
   | { ok: false; errors: ValidationIssue[] };
+
+export type MachineFamily = 'pump' | 'turbine' | 'compressor';
+
+export type MachinePartGroup =
+  | 'rotor'
+  | 'stator'
+  | 'seal'
+  | 'bearing'
+  | 'casing'
+  | 'fastener'
+  | 'auxiliary';
+
+export interface MachinePart {
+  id: string;
+  labelFr: string;
+  role: string;
+  group: MachinePartGroup;
+  meshName: string;
+  explodeVector: [number, number, number];
+  explodeDistance: number;
+  explodeOrder: number;
+  material?: string;
+  physicsLinks?: string[];
+}
+
+export interface MachineHotspot {
+  partId: string;
+  textFr: string;
+}
+
+export interface MachineDefinition {
+  id: string;
+  family: MachineFamily;
+  type: string;
+  labelFr: string;
+  modelUrl?: string;
+  proceduralBuilder?: string;
+  parts: MachinePart[];
+  hotspots: MachineHotspot[];
+}
+
