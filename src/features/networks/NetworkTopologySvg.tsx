@@ -24,14 +24,14 @@ export function NetworkTopologySvg({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-            Schéma topologique équilibré · {network.name}
+            Schéma topologique équilibré — {network.name}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             <MathText text={"Sens d’écoulement réel après équilibrage, débits $Q$ (L/s) et pression nodale (mCE)"} />
           </p>
         </div>
         <span className="text-xs font-mono text-sky-700 dark:text-sky-400">
-          {network.fluidName} · <MathFormula latex="g" /> = {gravity} m/s²
+          {network.fluidName} | <MathFormula latex="g" /> = {gravity} m/s²
         </span>
       </div>
 
@@ -122,7 +122,7 @@ export function NetworkTopologySvg({
                 fill="#0f172a"
                 className="font-mono font-semibold"
               >
-                {p.id} · {fmt(p.absFlowLs, 1)} L/s
+                {p.id}: {fmt(p.absFlowLs, 1)} L/s
               </text>
             </g>
           );

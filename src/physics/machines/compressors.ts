@@ -1,6 +1,6 @@
 export type CompressorType = 'piston' | 'screw' | 'centrifugal';
 
-export type GasPresetId = 'air' | 'n2' | 'co2' | 'ch4' | 'he';
+export type GasPresetId = 'air' | 'n2' | 'co2' | 'ch4' | 'he' | 'custom';
 
 export interface GasSpec {
   id: GasPresetId;
@@ -48,6 +48,13 @@ export const GAS_PRESETS: Record<GasPresetId, GasSpec> = {
     molarMassKgMol: 0.0040026,
     gamma: 1.667,
   },
+  custom: {
+    id: 'custom',
+    labelFr: 'Gaz personnalisé (saisie libre)',
+    formula: 'Gaz',
+    molarMassKgMol: 0.02897,
+    gamma: 1.4,
+  },
 };
 
 export interface GasThermoConstants {
@@ -61,6 +68,9 @@ export interface GasThermoConstants {
 
 export interface CommonCompressorInputs {
   gasId: GasPresetId;
+  customGasLabel?: string;
+  customMolarMassKgMol?: number; // kg/mol
+  customGamma?: number; // cp / cv
   p1Bar: number; // absolute suction pressure (bar)
   p2Bar: number; // absolute discharge pressure (bar)
   t1Celsius: number; // suction temperature (°C)
@@ -204,9 +214,24 @@ export interface CompressorMetrics {
 export function computeGasConstants(
   gasId: GasPresetId,
   p1Bar: number,
-  t1Celsius: number
+  t1Celsius: number,
+  customGas?: {
+    label?: string;
+    molarMassKgMol?: number;
+    gamma?: number;
+  }
 ): GasThermoConstants {
-  const gas = GAS_PRESETS[gasId] ?? GAS_PRESETS.air;
+  const baseGas = GAS_PRESETS[gasId] ?? GAS_PRESETS.air;
+  const gas: GasSpec =
+    gasId === 'custom'
+      ? {
+          id: 'custom',
+          labelFr: customGas?.label?.trim() || baseGas.labelFr,
+          formula: customGas?.label?.trim() || baseGas.formula,
+          molarMassKgMol: Math.max(0.002, Math.min(0.25, customGas?.molarMassKgMol ?? baseGas.molarMassKgMol)),
+          gamma: Math.max(1.05, Math.min(1.75, customGas?.gamma ?? baseGas.gamma)),
+        }
+      : baseGas;
   const rSpecificJKgK = UNIVERSAL_GAS_CONSTANT_J_MOL_K / gas.molarMassKgMol;
   const gamma = gas.gamma;
   const cvJKgK = rSpecificJKgK / (gamma - 1);
@@ -381,7 +406,11 @@ export function evaluatePistonCyclePoint(
 ): PistonCyclePoint {
   const twoPi = Math.PI * 2;
   const theta = ((thetaRadRaw % twoPi) + twoPi) % twoPi;
-  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius);
+  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius, {
+    label: spec.customGasLabel,
+    molarMassKgMol: spec.customMolarMassKgMol,
+    gamma: spec.customGamma,
+  });
   const t1K = Math.max(150, spec.t1Celsius + 273.15);
   const p1Bar = Math.max(0.1, spec.p1Bar);
   const p2Bar = Math.max(p1Bar * 1.01, spec.p2Bar);
@@ -500,7 +529,11 @@ export function evaluatePistonCyclePoint(
 
 export function evaluatePistonCompressor(spec: PistonCompressorSpec): CompressorMetrics {
   const warnings: string[] = [];
-  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius);
+  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius, {
+    label: spec.customGasLabel,
+    molarMassKgMol: spec.customMolarMassKgMol,
+    gamma: spec.customGamma,
+  });
   const t1K = Math.max(150, spec.t1Celsius + 273.15);
   const p1Bar = Math.max(0.1, spec.p1Bar);
   const p2Bar = Math.max(p1Bar * 1.01, spec.p2Bar);
@@ -678,7 +711,11 @@ export function evaluatePistonCompressor(spec: PistonCompressorSpec): Compressor
 
 export function evaluateScrewCompressor(spec: ScrewCompressorSpec): CompressorMetrics {
   const warnings: string[] = [];
-  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius);
+  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius, {
+    label: spec.customGasLabel,
+    molarMassKgMol: spec.customMolarMassKgMol,
+    gamma: spec.customGamma,
+  });
   const t1K = Math.max(150, spec.t1Celsius + 273.15);
   const p1Bar = Math.max(0.1, spec.p1Bar);
   const p2Bar = Math.max(p1Bar * 1.01, spec.p2Bar);
@@ -920,7 +957,11 @@ export function evaluateCentrifugalCompressor(
   spec: CentrifugalCompressorSpec
 ): CompressorMetrics {
   const warnings: string[] = [];
-  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius);
+  const gas = computeGasConstants(spec.gasId, spec.p1Bar, spec.t1Celsius, {
+    label: spec.customGasLabel,
+    molarMassKgMol: spec.customMolarMassKgMol,
+    gamma: spec.customGamma,
+  });
   const t1K = Math.max(150, spec.t1Celsius + 273.15);
   const p1Bar = Math.max(0.1, spec.p1Bar);
   const nNom = Math.max(2000, spec.nominalSpeedRpm);

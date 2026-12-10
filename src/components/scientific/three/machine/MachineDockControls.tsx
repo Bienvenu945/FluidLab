@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Layers, ListTree, MapPin, Scissors, X } from 'lucide-react';
+import { RangeWithSteppers } from '../../../ui/RangeWithSteppers';
 import type { ExplodeMode } from './ExplodedController';
 import type { SectionAxis, SectionPlaneConfig } from './SectionPlane';
 
@@ -63,7 +64,7 @@ export function MachineDockControls({
               {title}
             </span>
             <span className="hidden sm:inline text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-              {modelSource === 'gltf' ? 'glTF' : 'Procédural'} · {triangleCount.toLocaleString('fr-FR')} tri.
+              {modelSource === 'gltf' ? 'glTF' : 'Procédural'} / {triangleCount.toLocaleString('fr-FR')} tri.
             </span>
           </div>
 
@@ -150,15 +151,17 @@ export function MachineDockControls({
                     >
                       Éclaté ({Math.round(explodeFactor * 100)} %)
                     </label>
-                    <input
+                    <RangeWithSteppers
                       id="machine-explode-slider"
-                      type="range"
+                      compact
+                      ariaLabel="Facteur d'éclatement"
                       min={0}
                       max={1}
-                      step={0.01}
+                      step={0.05}
                       value={explodeFactor}
-                      onChange={(e) => onChangeExplodeFactor(Number(e.target.value))}
-                      className="flex-1 min-w-[90px] accent-sky-600 cursor-pointer"
+                      onChange={onChangeExplodeFactor}
+                      accentClassName="accent-sky-600"
+                      className="flex-1 min-w-[130px]"
                     />
                     <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden">
                       {(['simultaneous', 'sequential'] as const).map((m) => (
@@ -215,20 +218,21 @@ export function MachineDockControls({
                             </button>
                           ))}
                         </div>
-                        <input
-                          aria-label="Position du plan de coupe"
-                          type="range"
+                        <RangeWithSteppers
+                          compact
+                          ariaLabel="Position du plan de coupe"
                           min={-1}
                           max={1}
-                          step={0.02}
+                          step={0.05}
                           value={sectionConfig.offset}
-                          onChange={(e) =>
+                          onChange={(offset) =>
                             onChangeSectionConfig({
                               ...sectionConfig,
-                              offset: Number(e.target.value),
+                              offset,
                             })
                           }
-                          className="flex-1 min-w-[72px] accent-sky-600 cursor-pointer"
+                          accentClassName="accent-sky-600"
+                          className="flex-1 min-w-[120px]"
                         />
                         <button
                           type="button"

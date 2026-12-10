@@ -159,7 +159,7 @@ export const TRANSLATIONS: Record<FluidLabLocale, FluidLabMessages> = {
         'Importez vos propres assemblages glTF binaire (.glb), stockez-les hors ligne dans IndexedDB et configurez l’éclatement automatique radial ou axial.',
       dropzoneTitle: 'Glisser-déposer un fichier .glb ici',
       dropzoneHint:
-        'Formats acceptés : glTF binaire (.glb) · Recommandé ≤ 5 Mo et ≤ 150 000 triangles (plafond 15 Mo / 250 000 triangles).',
+        'Formats acceptés : glTF binaire (.glb) — Recommandé ≤ 5 Mo et ≤ 150 000 triangles (plafond 15 Mo / 250 000 triangles).',
       pickFileBtn: 'Choisir un fichier .glb',
       generateSampleBtn: 'Générer une pompe .glb de test',
       explodeModeLabel: 'Direction d’éclatement automatique',
@@ -245,7 +245,7 @@ export const TRANSLATIONS: Record<FluidLabLocale, FluidLabMessages> = {
         'Drop your own binary glTF (.glb) assemblies, persist them offline in IndexedDB, and tune automatic radial or axial exploded vectors.',
       dropzoneTitle: 'Drag and drop a .glb file here',
       dropzoneHint:
-        'Binary glTF (.glb) · Recommended ≤ 5 MB and ≤ 150,000 triangles (hard cap 15 MB / 250,000 triangles).',
+        'Binary glTF (.glb) — Recommended ≤ 5 MB and ≤ 150,000 triangles (hard cap 15 MB / 250,000 triangles).',
       pickFileBtn: 'Select .glb file',
       generateSampleBtn: 'Generate sample pump .glb',
       explodeModeLabel: 'Auto-explode direction',

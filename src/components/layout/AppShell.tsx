@@ -4,7 +4,9 @@ import {
   BookOpen,
   Box,
   Calculator,
+  Check,
   ClipboardList,
+  Copy,
   Database,
   Download,
   Fan,
@@ -15,11 +17,14 @@ import {
   HelpCircle,
   Mail,
   Menu,
+  Moon,
   Network,
   PanelLeftClose,
   PanelLeftOpen,
+  Printer,
   Search,
   Settings,
+  Sun,
   WifiOff,
   Wind,
   X,
@@ -27,6 +32,9 @@ import {
 import { useOnlineStatus, usePWAInstall } from '../../hooks/useOfflineAndPwa';
 import { useI18n } from '../../i18n/I18nContext';
 import { BackToTopButton, CustomCursor, MagneticButton } from '../motion';
+import { FloatingSupportWidget } from '../ui/FloatingSupportWidget';
+import { PrivacyNoticeBanner } from '../ui/PrivacyNoticeBanner';
+import { ScrollProgressBar } from '../ui/ScrollProgressBar';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import { DropdownNavItem, NavDropdownMenu } from './NavDropdownMenu';
 
@@ -57,8 +65,11 @@ export interface ToastNotice {
 interface AppShellProps {
   activeSection: NavSectionId;
   activeProjectName: string;
+  isDarkTheme: boolean;
+  onToggleTheme: () => void;
   onNavigate: (section: NavSectionId) => void;
   onOpenCommandPalette: () => void;
+  onNotify: (type: 'success' | 'info' | 'error', message: string) => void;
   toast: ToastNotice | null;
   onDismissToast: () => void;
   children: React.ReactNode;
@@ -73,8 +84,11 @@ interface DropdownDomain {
 export function AppShell({
   activeSection,
   activeProjectName,
+  isDarkTheme,
+  onToggleTheme,
   onNavigate,
   onOpenCommandPalette,
+  onNotify,
   toast,
   onDismissToast,
   children,
@@ -85,6 +99,7 @@ export function AppShell({
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
@@ -239,12 +254,35 @@ export function AppShell({
       ? 'glass border-[var(--separator)] shadow-sm'
       : 'glass border-[var(--separator)]';
 
+  const handleCopyFooterEmail = async () => {
+    const email = 'bienvenukalenga07@gmail.com';
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopiedEmail(true);
+      onNotify(
+        'success',
+        t.locale === 'en' ? 'Contact email copied to clipboard.' : 'Adresse e-mail copiée dans le presse-papiers.'
+      );
+      window.setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      onNotify('info', email);
+    }
+  };
+
   return (
     <div
       className={`min-h-dvh flex flex-col overflow-x-hidden ${
         isShowcase ? 'bg-[#07090E] text-slate-100' : 'bg-[var(--bg)] text-[var(--label)]'
       }`}
     >
+      <a
+        href="#main-content"
+        className="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-[10px] focus:bg-cyan-400 focus:text-slate-950 focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        {t.locale === 'en' ? 'Skip to main content' : 'Aller au contenu principal'}
+      </a>
+
+      <ScrollProgressBar />
       <CustomCursor />
 
       {/* 3-Zone Sticky Top Navigation with Dropdown Menus */}
@@ -484,7 +522,9 @@ export function AppShell({
         )}
 
         <main
-          className={`flex-1 min-w-0 overflow-x-hidden print-container ${
+          id="main-content"
+          tabIndex={-1}
+          className={`flex-1 min-w-0 overflow-x-hidden print-container focus:outline-none ${
             isShowcase ? 'px-4 sm:px-6 lg:px-8 py-6 sm:py-10' : 'p-4 sm:p-6 lg:p-8'
           }`}
         >
@@ -493,33 +533,99 @@ export function AppShell({
       </div>
 
       <footer
-        className={`no-print border-t py-5 px-6 ${
+        className={`no-print border-t py-6 px-6 ${
           isShowcase
             ? 'border-white/10 bg-[#05070B] text-slate-400'
             : 'border-[var(--separator)] bg-[var(--surface)] text-[var(--label-2)]'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className={`font-semibold ${isShowcase ? 'text-white' : 'text-[var(--label)]'}`}>
               FLUIDLAB
             </span>
             <span>{t.shell.footerSummary}</span>
+            <span aria-hidden="true">|</span>
+            <span>
+              {t.locale === 'en' ? 'Updated Dec 10, 2026' : 'Mis à jour le 10 décembre 2026'}
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span>{t.shell.projectLead}</span>
-            <a
-              href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
-              className="hover-feedback press inline-flex items-center gap-1.5 font-medium text-cyan-400 hover:underline"
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className={`press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border cursor-pointer ${
+                isShowcase
+                  ? 'border-white/12 bg-white/5 text-slate-200 hover:border-cyan-400/45'
+                  : 'border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]'
+              }`}
             >
-              <Mail className="w-3.5 h-3.5" />
-              <span>bienvenukalenga07@gmail.com</span>
-            </a>
+              {isDarkTheme ? (
+                <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-[var(--tint)]" aria-hidden="true" />
+              )}
+              <span>{isDarkTheme ? (t.locale === 'en' ? 'Light' : 'Clair') : t.locale === 'en' ? 'Dark' : 'Sombre'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={`press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border cursor-pointer ${
+                isShowcase
+                  ? 'border-white/12 bg-white/5 text-slate-200 hover:border-cyan-400/45'
+                  : 'border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]'
+              }`}
+            >
+              <Printer className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+              <span>{t.locale === 'en' ? 'Print view' : 'Imprimer'}</span>
+            </button>
+
+            <span aria-hidden="true">|</span>
+            <span>{t.shell.projectLead}</span>
+            <div className="inline-flex items-center gap-1">
+              <a
+                href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
+                className="hover-feedback press inline-flex items-center gap-1.5 font-medium text-cyan-400 hover:underline"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>bienvenukalenga07@gmail.com</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleCopyFooterEmail()}
+                aria-label={t.locale === 'en' ? 'Copy email address' : 'Copier l’adresse e-mail'}
+                title={t.locale === 'en' ? 'Copy email' : 'Copier l’e-mail'}
+                className="press p-1 rounded-[6px] hover:bg-white/10 text-slate-400 hover:text-cyan-300 cursor-pointer"
+              >
+                {copiedEmail ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </footer>
 
+      <FloatingSupportWidget
+        isShowcase={isShowcase}
+        isDarkTheme={isDarkTheme}
+        onToggleTheme={onToggleTheme}
+        onNavigate={handleSelect}
+        onNotify={onNotify}
+      />
+
       <BackToTopButton />
+
+      {isOnline && (
+        <PrivacyNoticeBanner
+          isShowcase={isShowcase}
+          onOpenSettings={() => handleSelect('settings')}
+        />
+      )}
 
       {!isOnline && (
         <div

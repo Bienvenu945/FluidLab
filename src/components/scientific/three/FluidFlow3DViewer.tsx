@@ -878,8 +878,8 @@ export function FluidFlow3DViewer({
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
-            D = {fmt(diameterMm, 0)} mm · L = {fmt(lengthM, 1)} m · v = {fmt(velocityMs, 2)} m/s · Re = {fmt(reynolds, 0)} · ΔH = {fmt(headLossM, 2)} mCE
-            {deltaPressureKpa !== undefined ? ` · ΔP = ${fmt(deltaPressureKpa, 2)} kPa (${fmt(deltaPressureKpa / 100, 3)} bar)` : ''}
+            D = {fmt(diameterMm, 0)} mm | L = {fmt(lengthM, 1)} m | v = {fmt(velocityMs, 2)} m/s | Re = {fmt(reynolds, 0)} | ΔH = {fmt(headLossM, 2)} mCE
+            {deltaPressureKpa !== undefined ? ` | ΔP = ${fmt(deltaPressureKpa, 2)} kPa (${fmt(deltaPressureKpa / 100, 3)} bar)` : ''}
           </p>
         </div>
 

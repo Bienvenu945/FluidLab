@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import {
   AxialPumpSpec,
   evaluateAxialPump,
@@ -29,6 +29,7 @@ export function PumpFamiliesTab({
   onClearRequestedFamily,
 }: PumpFamiliesTabProps) {
   const [family, setFamily] = useState<PumpFamilyType>(requestedFamily ?? 'gear');
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   useEffect(() => {
     if (requestedFamily) {
@@ -219,9 +220,9 @@ export function PumpFamiliesTab({
                   </span>
                 </div>
                 <div className="group-row">
-                  <span className="text-[13px] text-[var(--label-2)]">Puissance arbre & Couple</span>
+                  <span className="text-[13px] text-[var(--label-2)]">Puissance arbre &amp; Couple</span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(gearEval.shaftPowerKw, 2)} kW · {fmt(gearEval.torqueNm, 1)} N·m
+                    {fmt(gearEval.shaftPowerKw, 2)} kW / {fmt(gearEval.torqueNm, 1)} N·m
                   </span>
                 </div>
               </div>
@@ -355,7 +356,7 @@ export function PumpFamiliesTab({
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Puissance arbre / Couple</span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(pistonEval.shaftPowerKw, 2)} kW · {fmt(pistonEval.torqueNm, 1)} N·m
+                    {fmt(pistonEval.shaftPowerKw, 2)} kW / {fmt(pistonEval.torqueNm, 1)} N·m
                   </span>
                 </div>
               </div>
@@ -446,13 +447,13 @@ export function PumpFamiliesTab({
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Point de fonct. Q / H</span>
                   <span className="font-mono font-bold text-[var(--water)]">
-                    {fmt(axialEval.operatingPoint.qM3h, 0)} m³/h · {fmt(axialEval.operatingPoint.headM, 2)} m
+                    {fmt(axialEval.operatingPoint.qM3h, 0)} m³/h / {fmt(axialEval.operatingPoint.headM, 2)} m
                   </span>
                 </div>
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Rendement η / P_arbre</span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(axialEval.operatingPoint.etaPercent, 1)} % · {fmt(axialEval.operatingPoint.shaftPowerKw, 2)} kW
+                    {fmt(axialEval.operatingPoint.etaPercent, 1)} % / {fmt(axialEval.operatingPoint.shaftPowerKw, 2)} kW
                   </span>
                 </div>
                 <div className="group-row">
@@ -464,6 +465,206 @@ export function PumpFamiliesTab({
               </div>
             </>
           )}
+
+          {/* Collapsible manual fluid, efficiency & geometry controls */}
+          <div className="rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((v) => !v)}
+              aria-expanded={showAdvanced}
+              className="press w-full min-h-[42px] px-3.5 py-2 flex items-center justify-between text-xs font-semibold text-[var(--label)] hover:bg-[var(--surface-2)] cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5 text-[var(--tint)]" />
+                <span>Paramètres fluide &amp; géométrie avancés</span>
+              </span>
+              {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+
+            {showAdvanced && (
+              <div className="border-t border-[var(--separator)] group-list border-x-0 border-b-0 rounded-none">
+                {family === 'gear' && (
+                  <>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Masse vol. fluide ρ (kg/m³)</label>
+                      <input
+                        type="number"
+                        min={500}
+                        max={2000}
+                        step={5}
+                        value={gearSpec.fluidDensityKgM3}
+                        onChange={(e) =>
+                          setGearSpec({ ...gearSpec, fluidDensityKgM3: Math.max(500, Number(e.target.value) || 870) })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Facteur jeu k_jeu (×10⁻¹³)</label>
+                      <input
+                        type="number"
+                        min={0.1}
+                        max={20}
+                        step={0.1}
+                        value={gearSpec.leakageGeomFactorE13}
+                        onChange={(e) =>
+                          setGearSpec({ ...gearSpec, leakageGeomFactorE13: Math.max(0.1, Number(e.target.value) || 2.0) })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Rendement mécanique η_m (%)</label>
+                      <input
+                        type="number"
+                        min={50}
+                        max={99}
+                        step={1}
+                        value={gearSpec.mechanicalEfficiencyPercent}
+                        onChange={(e) =>
+                          setGearSpec({
+                            ...gearSpec,
+                            mechanicalEfficiencyPercent: Math.max(50, Math.min(99, Number(e.target.value) || 90)),
+                          })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {family === 'piston' && (
+                  <>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Masse vol. fluide ρ (kg/m³)</label>
+                      <input
+                        type="number"
+                        min={500}
+                        max={2000}
+                        step={5}
+                        value={pistonSpec.fluidDensityKgM3}
+                        onChange={(e) =>
+                          setPistonSpec({
+                            ...pistonSpec,
+                            fluidDensityKgM3: Math.max(500, Number(e.target.value) || 998.2),
+                          })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Rendement volumétrique η_v (%)</label>
+                      <input
+                        type="number"
+                        min={50}
+                        max={99}
+                        step={1}
+                        value={pistonSpec.volumetricEfficiencyPercent}
+                        onChange={(e) =>
+                          setPistonSpec({
+                            ...pistonSpec,
+                            volumetricEfficiencyPercent: Math.max(50, Math.min(99, Number(e.target.value) || 95)),
+                          })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Rendement mécanique η_m (%)</label>
+                      <input
+                        type="number"
+                        min={50}
+                        max={99}
+                        step={1}
+                        value={pistonSpec.mechanicalEfficiencyPercent}
+                        onChange={(e) =>
+                          setPistonSpec({
+                            ...pistonSpec,
+                            mechanicalEfficiencyPercent: Math.max(50, Math.min(99, Number(e.target.value) || 88)),
+                          })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {family === 'axial' && (
+                  <>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Masse vol. fluide ρ (kg/m³)</label>
+                      <input
+                        type="number"
+                        min={500}
+                        max={2000}
+                        step={5}
+                        value={axialSpec.fluidDensityKgM3}
+                        onChange={(e) =>
+                          setAxialSpec({
+                            ...axialSpec,
+                            fluidDensityKgM3: Math.max(500, Number(e.target.value) || 998.2),
+                          })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Rapport moyeu d/D / η_max (%)</label>
+                      <div className="flex gap-1.5">
+                        <input
+                          aria-label="Rapport moyeu"
+                          type="number"
+                          min={0.25}
+                          max={0.65}
+                          step={0.02}
+                          value={axialSpec.hubRatio}
+                          onChange={(e) =>
+                            setAxialSpec({
+                              ...axialSpec,
+                              hubRatio: Math.max(0.25, Math.min(0.65, Number(e.target.value) || 0.42)),
+                            })
+                          }
+                          className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                        />
+                        <input
+                          aria-label="Rendement max %"
+                          type="number"
+                          min={60}
+                          max={94}
+                          step={1}
+                          value={axialSpec.maxEfficiencyPercent}
+                          onChange={(e) =>
+                            setAxialSpec({
+                              ...axialSpec,
+                              maxEfficiencyPercent: Math.max(60, Math.min(94, Number(e.target.value) || 84)),
+                            })
+                          }
+                          className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                        />
+                      </div>
+                    </div>
+                    <div className="group-row">
+                      <label className="text-[13px] text-[var(--label)]">Perte réseau k (×10⁻⁵ m/(m³/h)²)</label>
+                      <input
+                        type="number"
+                        min={0.05}
+                        max={20}
+                        step={0.1}
+                        value={Number((axialSpec.networkQuadCoeffMPerM3h2 * 1e5).toFixed(2))}
+                        onChange={(e) =>
+                          setAxialSpec({
+                            ...axialSpec,
+                            networkQuadCoeffMPerM3h2: Math.max(1e-7, (Number(e.target.value) || 1.2) * 1e-5),
+                          })
+                        }
+                        className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)]"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
 
           {activeWarnings.map((w, i) => (
             <div
@@ -499,10 +700,10 @@ export function PumpFamiliesTab({
             }}
             telemetrySummary={
               family === 'gear'
-                ? `Cyl=${gearSpec.displacementCm3PerRev} cm³/tr · N=${gearSpec.speedRpm} tr/min · Q=${fmt(gearEval.qNetLMin, 1)} L/min · ηv=${fmt(gearEval.volumetricEfficiencyPercent, 1)} %`
+                ? `Cyl=${gearSpec.displacementCm3PerRev} cm³/tr | N=${gearSpec.speedRpm} tr/min | Q=${fmt(gearEval.qNetLMin, 1)} L/min | ηv=${fmt(gearEval.volumetricEfficiencyPercent, 1)} %`
                 : family === 'piston'
-                  ? `${pistonSpec.cylinderCount} cyl (${pistonSpec.actingMode === 'double' ? 'double' : 'simple'}) · N=${pistonSpec.speedRpm} tr/min · Qmoy=${fmt(pistonEval.qMeanLMin, 1)} L/min`
-                  : `D=${axialSpec.tipDiameterMm} mm · β₂=${axialSpec.bladePitchDeg}° · N=${axialSpec.speedRpm} tr/min · Q=${fmt(axialEval.operatingPoint.qM3h, 0)} m³/h`
+                  ? `${pistonSpec.cylinderCount} cyl (${pistonSpec.actingMode === 'double' ? 'double' : 'simple'}) | N=${pistonSpec.speedRpm} tr/min | Qmoy=${fmt(pistonEval.qMeanLMin, 1)} L/min`
+                  : `D=${axialSpec.tipDiameterMm} mm | β₂=${axialSpec.bladePitchDeg}° | N=${axialSpec.speedRpm} tr/min | Q=${fmt(axialEval.operatingPoint.qM3h, 0)} m³/h`
             }
           />
 

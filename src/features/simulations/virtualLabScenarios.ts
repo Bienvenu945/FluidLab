@@ -154,7 +154,7 @@ export function buildVirtualLabSnapshot(params: {
       id,
       experimentId: 'pipe_flow',
       experimentTitle: 'Écoulement en conduite',
-      summary: `${fluidName} · D=${params.pipeD} mm · Q=${params.pipeQ} L/s · Re=${fmt(re, 0)} · ΔH=${fmt(params.pipeResult.data.primaryResult.value)} m`,
+      summary: `${fluidName} | D=${params.pipeD} mm | Q=${params.pipeQ} L/s | Re=${fmt(re, 0)} | ΔH=${fmt(params.pipeResult.data.primaryResult.value)} m`,
       parameters: {
         fluid: fluidName,
         D_mm: params.pipeD,
@@ -171,7 +171,7 @@ export function buildVirtualLabSnapshot(params: {
       id,
       experimentId: 'bernoulli',
       experimentTitle: 'Théorème de Bernoulli',
-      summary: `${fluidName} · D₁=${params.bernD1}→D₂=${params.bernD2} mm · Δz=${params.bernZ2} m · p₂=${fmt(params.bernResult.data.primaryResult.value)} kPa`,
+      summary: `${fluidName} | D₁=${params.bernD1}→D₂=${params.bernD2} mm | Δz=${params.bernZ2} m | p₂=${fmt(params.bernResult.data.primaryResult.value)} kPa`,
       parameters: {
         fluid: fluidName,
         D1_mm: params.bernD1,
@@ -188,7 +188,7 @@ export function buildVirtualLabSnapshot(params: {
       id,
       experimentId: 'venturi',
       experimentTitle: 'Tube de Venturi',
-      summary: `${fluidName} · D₁=${params.ventD1} mm · D₂=${params.ventD2} mm · Q=${params.ventQ} L/s · Δp=${fmt(params.ventDpKpa)} kPa`,
+      summary: `${fluidName} | D₁=${params.ventD1} mm | D₂=${params.ventD2} mm | Q=${params.ventQ} L/s | Δp=${fmt(params.ventDpKpa)} kPa`,
       parameters: {
         fluid: fluidName,
         D1_mm: params.ventD1,
@@ -205,7 +205,7 @@ export function buildVirtualLabSnapshot(params: {
       id,
       experimentId: 'hydrostatics',
       experimentTitle: 'Hydrostatique',
-      summary: `${fluidName} · h=${params.hydroH} m · p₀=${params.hydroP0} kPa · p=${fmt(params.hydroResult.data.primaryResult.value)} kPa`,
+      summary: `${fluidName} | h=${params.hydroH} m | p₀=${params.hydroP0} kPa | p=${fmt(params.hydroResult.data.primaryResult.value)} kPa`,
       parameters: {
         fluid: fluidName,
         h_m: params.hydroH,

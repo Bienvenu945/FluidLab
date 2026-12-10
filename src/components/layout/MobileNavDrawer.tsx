@@ -84,13 +84,13 @@ export function MobileNavDrawer({
             return (
               <div
                 key={domain.id}
-                className="rounded-xl border border-white/8 bg-white/[0.02] overflow-hidden"
+                className="rounded-[16px] border border-white/8 bg-white/[0.02] overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() => setMobileGroupOpen(expanded ? '' : domain.id)}
                   aria-expanded={expanded}
-                  className="w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-300 hover:text-white cursor-pointer"
+                  className="w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
                 >
                   <span>{domain.label}</span>
                   <ChevronDown
@@ -110,7 +110,7 @@ export function MobileNavDrawer({
                           type="button"
                           onClick={() => onSelect(item.id)}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`press w-full min-h-[44px] flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                          className={`press w-full min-h-[44px] flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-[8px] transition-colors cursor-pointer ${
                             isActive
                               ? 'bg-cyan-400/15 text-cyan-300'
                               : 'text-slate-300 hover:bg-white/6 hover:text-white'

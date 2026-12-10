@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRightCircle, BookOpen, Compass } from 'lucide-react';
+import { BookOpen, ChevronRight, Compass } from 'lucide-react';
 import {
   GREVESSE_NS_CLASSIFICATION_TABLE,
   recommendTurbineType,
@@ -75,7 +75,7 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
           }
           className="press min-h-[40px] px-3.5 rounded-xl bg-[#0066CC] hover:bg-[#0052A3] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
         >
-          <ArrowRightCircle className="w-4 h-4 shrink-0" />
+          <ChevronRight className="w-4 h-4 shrink-0" />
           <span>Charger en 3D ({TURBINE_LABELS[rec.recommendedType].split(' ')[1]})</span>
         </button>
       </div>

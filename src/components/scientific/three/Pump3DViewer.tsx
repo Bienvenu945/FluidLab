@@ -218,7 +218,7 @@ export function Pump3DViewer({
       )}
       {activeMode === 'cavitation' && (
         <span className={`font-sans font-semibold ${cavitationStatus.tone}`}>
-          {cavitationStatus.label} (NPSHa={fmt(npshaM, 2)} m · NPSHr={fmt(npshrM, 2)} m)
+          {cavitationStatus.label} (NPSHa={fmt(npshaM, 2)} m | NPSHr={fmt(npshrM, 2)} m)
         </span>
       )}
     </div>

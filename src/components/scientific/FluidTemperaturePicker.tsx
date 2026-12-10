@@ -6,6 +6,7 @@ import {
   FluidFamilyId,
 } from '../../physics/fluids/fluidCorrelations';
 import { MathFormula } from './MathFormula';
+import { RangeWithSteppers } from '../ui/RangeWithSteppers';
 
 interface FluidTemperaturePickerProps {
   onApplyFluid: (props: {
@@ -93,18 +94,18 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
               {temperatureC.toFixed(1)} °C
             </span>
           </div>
-          <input
-            type="range"
+          <RangeWithSteppers
+            compact
+            ariaLabel="Température T"
             min={meta.minT}
             max={meta.maxT}
             step={0.5}
             value={temperatureC}
-            onChange={(e) => {
-              const t = Number(e.target.value);
+            onChange={(t) => {
               setTemperatureC(t);
               emitChange(family, t, pressureKpa, glycolPercent);
             }}
-            className="w-full accent-sky-600 cursor-pointer"
+            accentClassName="accent-sky-600"
           />
         </div>
 
@@ -133,18 +134,18 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
               <span>Fraction MEG</span>
               <span className="font-mono tabular-nums font-semibold">{glycolPercent} %</span>
             </div>
-            <input
-              type="range"
+            <RangeWithSteppers
+              compact
+              ariaLabel="Fraction MEG"
               min={10}
               max={60}
               step={5}
               value={glycolPercent}
-              onChange={(e) => {
-                const g = Number(e.target.value);
+              onChange={(g) => {
                 setGlycolPercent(g);
                 emitChange(family, temperatureC, pressureKpa, g);
               }}
-              className="w-full accent-sky-600 cursor-pointer"
+              accentClassName="accent-sky-600"
             />
           </div>
         )}

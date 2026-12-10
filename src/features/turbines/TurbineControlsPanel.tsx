@@ -1,4 +1,5 @@
-import { AlertTriangle } from 'lucide-react';
+import { useState } from 'react';
+import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import {
   FrancisSpec,
   KaplanSpec,
@@ -9,6 +10,7 @@ import {
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { formatScientific } from '../../physics/units/units';
 import { MathText } from '../../components/scientific/MathFormula';
+import { RangeWithSteppers } from '../../components/ui/RangeWithSteppers';
 
 interface TurbineControlsPanelProps {
   turbineType: TurbineType;
@@ -33,6 +35,8 @@ export function TurbineControlsPanel({
   onChangeFrancis,
   onChangeKaplan,
 }: TurbineControlsPanelProps) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   const fmt = (val: number, d: number = settings.decimals) =>
     formatScientific(val, d, settings.useFrenchComma);
 
@@ -85,17 +89,15 @@ export function TurbineControlsPanel({
               <label htmlFor="pelton-needle">Ouverture aiguille / pointeau (a)</label>
               <span className="font-mono text-[var(--tint)]">{peltonSpec.needleOpeningPercent} %</span>
             </div>
-            <input
+            <RangeWithSteppers
               id="pelton-needle"
-              type="range"
+              ariaLabel="Ouverture aiguille"
               min={10}
               max={100}
               step={1}
               value={peltonSpec.needleOpeningPercent}
-              onChange={(e) =>
-                onChangePelton({ ...peltonSpec, needleOpeningPercent: Number(e.target.value) })
-              }
-              className="w-full accent-[var(--tint)]"
+              onChange={(val) => onChangePelton({ ...peltonSpec, needleOpeningPercent: val })}
+              accentClassName="accent-[var(--tint)]"
             />
           </div>
           <div className="p-3.5 space-y-1.5 border-b border-[var(--separator)]">
@@ -105,17 +107,15 @@ export function TurbineControlsPanel({
                 {peltonSpec.deflectorCutPercent} %
               </span>
             </div>
-            <input
+            <RangeWithSteppers
               id="pelton-deflector"
-              type="range"
+              ariaLabel="Déflecteur étrier-écran"
               min={0}
               max={100}
               step={2}
               value={peltonSpec.deflectorCutPercent}
-              onChange={(e) =>
-                onChangePelton({ ...peltonSpec, deflectorCutPercent: Number(e.target.value) })
-              }
-              className="w-full accent-amber-500"
+              onChange={(val) => onChangePelton({ ...peltonSpec, deflectorCutPercent: val })}
+              accentClassName="accent-amber-500"
             />
           </div>
           <div className="group-row">
@@ -185,8 +185,8 @@ export function TurbineControlsPanel({
                 {activeMetrics.peltonDetails.wheelToJetNominalRatio >= 9 ? '≥ 9 ✓' : '< 9 ⚠'}
               </span>
               <span>
-                Auget M={fmt(activeMetrics.peltonDetails.bucketDimsMm.M, 0)} · N=
-                {fmt(activeMetrics.peltonDetails.bucketDimsMm.N, 0)} · P=
+                Auget M={fmt(activeMetrics.peltonDetails.bucketDimsMm.M, 0)} / N=
+                {fmt(activeMetrics.peltonDetails.bucketDimsMm.N, 0)} / P=
                 {fmt(activeMetrics.peltonDetails.bucketDimsMm.P, 0)} mm
               </span>
             </div>
@@ -241,17 +241,15 @@ export function TurbineControlsPanel({
               <label htmlFor="francis-gv">Ouverture distributeur (Ds)</label>
               <span className="font-mono text-[var(--tint)]">{francisSpec.guideVaneOpeningPercent} %</span>
             </div>
-            <input
+            <RangeWithSteppers
               id="francis-gv"
-              type="range"
+              ariaLabel="Ouverture distributeur Francis"
               min={15}
               max={100}
               step={1}
               value={francisSpec.guideVaneOpeningPercent}
-              onChange={(e) =>
-                onChangeFrancis({ ...francisSpec, guideVaneOpeningPercent: Number(e.target.value) })
-              }
-              className="w-full accent-[var(--tint)]"
+              onChange={(val) => onChangeFrancis({ ...francisSpec, guideVaneOpeningPercent: val })}
+              accentClassName="accent-[var(--tint)]"
             />
           </div>
           <div className="group-row">
@@ -321,17 +319,15 @@ export function TurbineControlsPanel({
               </label>
               <span className="font-mono text-[var(--label)]">{fmt(francisSpec.suctionHeightM, 1)} m</span>
             </div>
-            <input
+            <RangeWithSteppers
               id="francis-hs"
-              type="range"
+              ariaLabel="Hauteur aval Francis"
               min={-6}
               max={7}
               step={0.2}
               value={francisSpec.suctionHeightM}
-              onChange={(e) =>
-                onChangeFrancis({ ...francisSpec, suctionHeightM: Number(e.target.value) })
-              }
-              className="w-full accent-[var(--tint)]"
+              onChange={(val) => onChangeFrancis({ ...francisSpec, suctionHeightM: val })}
+              accentClassName="accent-[var(--tint)]"
             />
           </div>
         </div>
@@ -384,17 +380,15 @@ export function TurbineControlsPanel({
               <label htmlFor="kaplan-gv">Ouverture distributeur (Ds)</label>
               <span className="font-mono text-[var(--tint)]">{kaplanSpec.guideVaneOpeningPercent} %</span>
             </div>
-            <input
+            <RangeWithSteppers
               id="kaplan-gv"
-              type="range"
+              ariaLabel="Ouverture distributeur Kaplan"
               min={15}
               max={100}
               step={1}
               value={kaplanSpec.guideVaneOpeningPercent}
-              onChange={(e) =>
-                onChangeKaplan({ ...kaplanSpec, guideVaneOpeningPercent: Number(e.target.value) })
-              }
-              className="w-full accent-[var(--tint)]"
+              onChange={(val) => onChangeKaplan({ ...kaplanSpec, guideVaneOpeningPercent: val })}
+              accentClassName="accent-[var(--tint)]"
             />
           </div>
           <div className="group-row">
@@ -420,9 +414,9 @@ export function TurbineControlsPanel({
                 {fmt(activeMetrics.triangle.beta2Deg, 1)}°{kaplanSpec.conjugateCamEnabled ? ' (auto)' : ''}
               </span>
             </div>
-            <input
+            <RangeWithSteppers
               id="kaplan-pitch"
-              type="range"
+              ariaLabel="Calage pales Kaplan"
               min={8}
               max={34}
               step={0.5}
@@ -432,10 +426,8 @@ export function TurbineControlsPanel({
                   ? activeMetrics.triangle.beta2Deg
                   : kaplanSpec.bladePitchDeg
               }
-              onChange={(e) =>
-                onChangeKaplan({ ...kaplanSpec, bladePitchDeg: Number(e.target.value) })
-              }
-              className="w-full accent-[var(--tint)] disabled:opacity-50"
+              onChange={(val) => onChangeKaplan({ ...kaplanSpec, bladePitchDeg: val })}
+              accentClassName="accent-[var(--tint)]"
             />
           </div>
           <div className="group-row">
@@ -465,21 +457,367 @@ export function TurbineControlsPanel({
               </label>
               <span className="font-mono text-[var(--label)]">{fmt(kaplanSpec.suctionHeightM, 1)} m</span>
             </div>
-            <input
+            <RangeWithSteppers
               id="kaplan-hs"
-              type="range"
+              ariaLabel="Hauteur aval Kaplan"
               min={-6}
               max={5}
               step={0.2}
               value={kaplanSpec.suctionHeightM}
-              onChange={(e) =>
-                onChangeKaplan({ ...kaplanSpec, suctionHeightM: Number(e.target.value) })
-              }
-              className="w-full accent-[var(--tint)]"
+              onChange={(val) => onChangeKaplan({ ...kaplanSpec, suctionHeightM: val })}
+              accentClassName="accent-[var(--tint)]"
             />
           </div>
         </div>
       )}
+
+      {/* Advanced fluid & geometry manual parameters */}
+      <div className="rounded-xl border border-[var(--separator)] bg-[var(--surface)] overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          aria-expanded={showAdvanced}
+          className="press w-full min-h-[42px] px-3.5 py-2 flex items-center justify-between text-xs font-semibold text-[var(--label)] hover:bg-[var(--surface-2)] cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Sliders className="w-3.5 h-3.5 text-[var(--tint)]" />
+            <span>Données fluide &amp; géométrie avancées</span>
+          </span>
+          {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+
+        {showAdvanced && (
+          <div className="border-t border-[var(--separator)]">
+            {turbineType === 'pelton' && (
+              <div className="group-list border-0 rounded-none">
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Masse volumique ρ (kg/m³)</label>
+                  <input
+                    type="number"
+                    min={500}
+                    max={2000}
+                    step={0.5}
+                    value={peltonSpec.fluidDensityKgM3}
+                    onChange={(e) =>
+                      onChangePelton({
+                        ...peltonSpec,
+                        fluidDensityKgM3: Math.max(500, Number(e.target.value) || 998.2),
+                      })
+                    }
+                    className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                  />
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Diamètre max injecteur d (mm)</label>
+                  <input
+                    type="number"
+                    min={10}
+                    max={500}
+                    step={5}
+                    value={peltonSpec.nozzleMaxDiameterMm}
+                    onChange={(e) =>
+                      onChangePelton({
+                        ...peltonSpec,
+                        nozzleMaxDiameterMm: Math.max(10, Number(e.target.value) || 120),
+                      })
+                    }
+                    className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                  />
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Coefficient vitesse tuyère C_v</label>
+                  <input
+                    type="number"
+                    min={0.85}
+                    max={1.0}
+                    step={0.005}
+                    value={peltonSpec.nozzleVelocityCoeffCv}
+                    onChange={(e) =>
+                      onChangePelton({
+                        ...peltonSpec,
+                        nozzleVelocityCoeffCv: Math.max(0.85, Math.min(1.0, Number(e.target.value) || 0.985)),
+                      })
+                    }
+                    className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                  />
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Angle sortie auget β₂ (°)</label>
+                  <input
+                    type="number"
+                    min={140}
+                    max={176}
+                    step={1}
+                    value={peltonSpec.bucketExitAngleDeg}
+                    onChange={(e) =>
+                      onChangePelton({
+                        ...peltonSpec,
+                        bucketExitAngleDeg: Math.max(140, Math.min(176, Number(e.target.value) || 173)),
+                      })
+                    }
+                    className="w-24 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                  />
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Frottement auget ψ / η_m (%)</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Frottement auget"
+                      type="number"
+                      min={0.75}
+                      max={1.0}
+                      step={0.01}
+                      value={peltonSpec.bucketFrictionCoeff}
+                      onChange={(e) =>
+                        onChangePelton({
+                          ...peltonSpec,
+                          bucketFrictionCoeff: Math.max(0.75, Math.min(1.0, Number(e.target.value) || 0.92)),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <input
+                      aria-label="Rendement mécanique %"
+                      type="number"
+                      min={75}
+                      max={99.5}
+                      step={0.5}
+                      value={peltonSpec.mechanicalEfficiencyPercent}
+                      onChange={(e) =>
+                        onChangePelton({
+                          ...peltonSpec,
+                          mechanicalEfficiencyPercent: Math.max(75, Math.min(99.5, Number(e.target.value) || 98)),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {turbineType === 'francis' && (
+              <div className="group-list border-0 rounded-none">
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Masse vol. ρ (kg/m³) / η_m (%)</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Masse volumique"
+                      type="number"
+                      min={500}
+                      max={2000}
+                      step={0.5}
+                      value={francisSpec.fluidDensityKgM3}
+                      onChange={(e) =>
+                        onChangeFrancis({
+                          ...francisSpec,
+                          fluidDensityKgM3: Math.max(500, Number(e.target.value) || 998.2),
+                        })
+                      }
+                      className="w-20 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <input
+                      aria-label="Rendement mécanique %"
+                      type="number"
+                      min={75}
+                      max={99.5}
+                      step={0.5}
+                      value={francisSpec.mechanicalEfficiencyPercent}
+                      onChange={(e) =>
+                        onChangeFrancis({
+                          ...francisSpec,
+                          mechanicalEfficiencyPercent: Math.max(75, Math.min(99.5, Number(e.target.value) || 98)),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                  </div>
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Rapports D₂/D₁ et b₀/D₁</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Rapport D2/D1"
+                      type="number"
+                      min={0.55}
+                      max={1.0}
+                      step={0.02}
+                      value={francisSpec.runnerOutletRatio}
+                      onChange={(e) =>
+                        onChangeFrancis({
+                          ...francisSpec,
+                          runnerOutletRatio: Math.max(0.55, Math.min(1.0, Number(e.target.value) || 0.78)),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <input
+                      aria-label="Rapport b0/D1"
+                      type="number"
+                      min={0.1}
+                      max={0.45}
+                      step={0.02}
+                      value={francisSpec.distributorHeightRatio}
+                      onChange={(e) =>
+                        onChangeFrancis({
+                          ...francisSpec,
+                          distributorHeightRatio: Math.max(0.1, Math.min(0.45, Number(e.target.value) || 0.24)),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                  </div>
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">p_atm / p_v (kPa)</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Pression atmosphérique kPa"
+                      type="number"
+                      min={50}
+                      max={120}
+                      step={0.5}
+                      value={francisSpec.pAtmKpa}
+                      onChange={(e) =>
+                        onChangeFrancis({
+                          ...francisSpec,
+                          pAtmKpa: Math.max(50, Number(e.target.value) || 101.325),
+                        })
+                      }
+                      className="w-20 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <input
+                      aria-label="Tension de vapeur kPa"
+                      type="number"
+                      min={0.5}
+                      max={50}
+                      step={0.2}
+                      value={francisSpec.vaporPressureKpa}
+                      onChange={(e) =>
+                        onChangeFrancis({
+                          ...francisSpec,
+                          vaporPressureKpa: Math.max(0.5, Number(e.target.value) || 2.34),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {turbineType === 'kaplan' && (
+              <div className="group-list border-0 rounded-none">
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Diamètre D_ext (mm) / moyeu ν</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Diamètre extérieur mm"
+                      type="number"
+                      min={300}
+                      max={8000}
+                      step={100}
+                      value={kaplanSpec.runnerDiameterMm}
+                      onChange={(e) =>
+                        onChangeKaplan({
+                          ...kaplanSpec,
+                          runnerDiameterMm: Math.max(300, Number(e.target.value) || 2400),
+                        })
+                      }
+                      className="w-20 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <input
+                      aria-label="Rapport moyeu"
+                      type="number"
+                      min={0.3}
+                      max={0.6}
+                      step={0.02}
+                      value={kaplanSpec.hubRatio}
+                      onChange={(e) =>
+                        onChangeKaplan({
+                          ...kaplanSpec,
+                          hubRatio: Math.max(0.3, Math.min(0.6, Number(e.target.value) || 0.42)),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                  </div>
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">Masse vol. ρ (kg/m³) / η_m (%)</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Masse volumique"
+                      type="number"
+                      min={500}
+                      max={2000}
+                      step={0.5}
+                      value={kaplanSpec.fluidDensityKgM3}
+                      onChange={(e) =>
+                        onChangeKaplan({
+                          ...kaplanSpec,
+                          fluidDensityKgM3: Math.max(500, Number(e.target.value) || 998.2),
+                        })
+                      }
+                      className="w-20 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <input
+                      aria-label="Rendement mécanique %"
+                      type="number"
+                      min={75}
+                      max={99.5}
+                      step={0.5}
+                      value={kaplanSpec.mechanicalEfficiencyPercent}
+                      onChange={(e) =>
+                        onChangeKaplan({
+                          ...kaplanSpec,
+                          mechanicalEfficiencyPercent: Math.max(75, Math.min(99.5, Number(e.target.value) || 98)),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                  </div>
+                </div>
+                <div className="group-row">
+                  <label className="text-[12px] text-[var(--label)]">p_atm / p_v (kPa)</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Pression atmosphérique kPa"
+                      type="number"
+                      min={50}
+                      max={120}
+                      step={0.5}
+                      value={kaplanSpec.pAtmKpa}
+                      onChange={(e) =>
+                        onChangeKaplan({
+                          ...kaplanSpec,
+                          pAtmKpa: Math.max(50, Number(e.target.value) || 101.325),
+                        })
+                      }
+                      className="w-20 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                    <input
+                      aria-label="Tension de vapeur kPa"
+                      type="number"
+                      min={0.5}
+                      max={50}
+                      step={0.2}
+                      value={kaplanSpec.vaporPressureKpa}
+                      onChange={(e) =>
+                        onChangeKaplan({
+                          ...kaplanSpec,
+                          vaporPressureKpa: Math.max(0.5, Number(e.target.value) || 2.34),
+                        })
+                      }
+                      className="w-16 min-h-[36px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {activeMetrics.warnings.length > 0 && (
         <div className="space-y-2">

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Database,
   Download,
+  Eye,
+  EyeOff,
   ImagePlus,
   Monitor,
   Moon,
@@ -11,6 +13,8 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { PercentBar } from '../../components/ui/LoadingIndicators';
 import { processUploadedLogoFile } from '../../services/export/logoProcessor';
 import {
   getLocalStorageStats,
@@ -31,6 +35,7 @@ interface SettingsViewProps {
   onUpdateSettings: (next: FluidLabSettings) => void;
   onRestoreWorkspace: (next: FluidLabState) => void;
   onResetAllData: () => void;
+  onNotify?: (type: 'success' | 'info' | 'error', message: string) => void;
 }
 
 export function SettingsView({
@@ -40,8 +45,10 @@ export function SettingsView({
   onUpdateSettings,
   onRestoreWorkspace,
   onResetAllData,
+  onNotify,
 }: SettingsViewProps) {
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [showVisa, setShowVisa] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
   const [persistMessage, setPersistMessage] = useState<string | null>(null);
@@ -95,6 +102,7 @@ export function SettingsView({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    onNotify?.('success', 'Sauvegarde JSON complète téléchargée.');
   };
 
   const handleRestoreFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,6 +122,7 @@ export function SettingsView({
         return;
       }
       onRestoreWorkspace(restored);
+      onNotify?.('success', 'Espace de travail restauré avec succès.');
     } catch {
       setBackupError('Impossible de lire ce fichier de sauvegarde.');
     }
@@ -153,7 +162,7 @@ export function SettingsView({
       </div>
 
       {/* Profile */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[20px] p-6 space-y-4">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           Profil utilisateur (stocké localement)
         </h2>
@@ -168,7 +177,7 @@ export function SettingsView({
               value={settings.userName}
               onChange={(e) => onUpdateSettings({ ...settings, userName: e.target.value })}
               placeholder="Ex. Marie Dupont"
-              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[10px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
             />
           </div>
           <div>
@@ -184,7 +193,7 @@ export function SettingsView({
                   userRole: e.target.value as FluidLabSettings['userRole'],
                 })
               }
-              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[10px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
             >
               <option value="Étudiant">Étudiant</option>
               <option value="Élève ingénieur">Élève ingénieur</option>
@@ -195,7 +204,7 @@ export function SettingsView({
       </section>
 
       {/* PDF Report Branding & Custom Logo */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[20px] p-6 space-y-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
             Identité & Logo des rapports PDF
@@ -215,8 +224,8 @@ export function SettingsView({
               type="text"
               value={branding.organizationName}
               onChange={(e) => updateBranding({ organizationName: e.target.value })}
-              placeholder="Ex. Polytech Hydraulique · Labo LMF"
-              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              placeholder="Ex. Polytech Hydraulique — Labo LMF"
+              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[10px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
             />
           </div>
           <div>
@@ -229,14 +238,38 @@ export function SettingsView({
               value={branding.subtitle}
               onChange={(e) => updateBranding({ subtitle: e.target.value })}
               placeholder="Ex. Département Génie des Procédés & Fluides"
-              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              className="w-full min-h-[44px] px-3 py-2 text-sm rounded-[10px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
             />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="pdf-visa" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Code / Visa de validation laboratoire (optionnel, masqué par défaut)
+            </label>
+            <div className="relative flex items-center">
+              <input
+                id="pdf-visa"
+                type={showVisa ? 'text' : 'password'}
+                value={branding.confidentialVisa ?? ''}
+                onChange={(e) => updateBranding({ confidentialVisa: e.target.value })}
+                placeholder="Ex. LMF-2026-SIG-88"
+                autoComplete="off"
+                className="w-full min-h-[44px] pl-3 pr-11 py-2 text-sm font-mono rounded-[10px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              />
+              <button
+                type="button"
+                onClick={() => setShowVisa((v) => !v)}
+                aria-label={showVisa ? 'Masquer le code de visa' : 'Afficher le code de visa'}
+                className="press absolute right-1.5 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-[8px] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+              >
+                {showVisa ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-4">
-            <div className="w-28 h-14 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 flex items-center justify-center overflow-hidden p-1.5">
+            <div className="w-28 h-14 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 flex items-center justify-center overflow-hidden p-1.5">
               {branding.logoDataUrl ? (
                 <img
                   src={branding.logoDataUrl}
@@ -305,7 +338,7 @@ export function SettingsView({
       </section>
 
       {/* Visual & Scientific Conventions */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[20px] p-6 space-y-5">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           Affichage et constantes scientifiques
         </h2>
@@ -364,7 +397,7 @@ export function SettingsView({
           <div>
             <div className="text-sm font-medium text-slate-900 dark:text-white">Langue de l’interface (i18n)</div>
             <div className="text-xs text-slate-600 dark:text-slate-300">
-              Français par défaut · bascule vers l’anglais technique
+              Français par défaut — bascule vers l’anglais technique
             </div>
           </div>
           <select
@@ -450,7 +483,7 @@ export function SettingsView({
       </section>
 
       {/* Local Storage, Backup & Offline Architecture */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[20px] p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Database className="w-4 h-4 text-[#0066CC] dark:text-sky-400" />
@@ -470,35 +503,49 @@ export function SettingsView({
         </p>
 
         {storageInfo && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="font-sans text-slate-600 dark:text-slate-300">Moteur de persistance</div>
-              <div className="font-semibold text-slate-900 dark:text-white mt-0.5">
-                {storageInfo.backend}
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+              <div className="p-3 rounded-[10px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div className="font-sans text-slate-600 dark:text-slate-300">Moteur de persistance</div>
+                <div className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                  {storageInfo.backend}
+                </div>
+              </div>
+              <div className="p-3 rounded-[10px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div className="font-sans text-slate-600 dark:text-slate-300">Espace utilisé / disponible</div>
+                <div className="font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+                  {storageInfo.usedBytes !== null
+                    ? `${(storageInfo.usedBytes / (1024 * 1024)).toFixed(2)} Mo`
+                    : 'N/C'}{' '}
+                  /{' '}
+                  {storageInfo.quotaBytes !== null
+                    ? `${(storageInfo.quotaBytes / (1024 * 1024)).toFixed(0)} Mo`
+                    : 'N/C'}
+                </div>
+              </div>
+              <div className="p-3 rounded-[10px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div className="font-sans text-slate-600 dark:text-slate-300">Persistance navigateur</div>
+                <div className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                  {storageInfo.persisted === true
+                    ? 'Protégée (persistante)'
+                    : storageInfo.persisted === false
+                      ? 'Standard (éviction possible)'
+                      : 'Non détectée'}
+                </div>
               </div>
             </div>
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="font-sans text-slate-600 dark:text-slate-300">Espace utilisé / disponible</div>
-              <div className="font-semibold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                {storageInfo.usedBytes !== null
-                  ? `${(storageInfo.usedBytes / (1024 * 1024)).toFixed(2)} Mo`
-                  : 'N/C'}{' '}
-                /{' '}
-                {storageInfo.quotaBytes !== null
-                  ? `${(storageInfo.quotaBytes / (1024 * 1024)).toFixed(0)} Mo`
-                  : 'N/C'}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="font-sans text-slate-600 dark:text-slate-300">Persistance navigateur</div>
-              <div className="font-semibold text-slate-900 dark:text-white mt-0.5">
-                {storageInfo.persisted === true
-                  ? 'Protégée (persistante)'
-                  : storageInfo.persisted === false
-                    ? 'Standard (éviction possible)'
-                    : 'Non détectée'}
-              </div>
-            </div>
+
+            {storageInfo.usedBytes !== null &&
+              storageInfo.quotaBytes !== null &&
+              storageInfo.quotaBytes > 0 && (
+                <PercentBar
+                  label="Occupation du quota navigateur"
+                  value={Math.max(
+                    1,
+                    (storageInfo.usedBytes / storageInfo.quotaBytes) * 100
+                  )}
+                />
+              )}
           </div>
         )}
 
@@ -549,7 +596,7 @@ export function SettingsView({
       </section>
 
       {/* Local Data Reset */}
-      <section className="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 rounded-xl p-6 space-y-3">
+      <section className="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 rounded-[20px] p-6 space-y-3">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           Réinitialisation des données locales
         </h2>
@@ -557,40 +604,30 @@ export function SettingsView({
           Supprime l’historique des calculs, les relevés de laboratoire, les tentatives d’exercices et les rapports de TP enregistrés sur cet appareil.
         </p>
 
-        {!confirmReset ? (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-medium rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Effacer toutes les données locales</span>
-          </button>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <span className="text-xs font-medium text-rose-700 dark:text-rose-300">
-              Confirmer la suppression définitive ?
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                onResetAllData();
-                setConfirmReset(false);
-              }}
-              className="press min-h-[40px] px-3.5 py-1.5 text-xs font-medium rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
-            >
-              Oui, tout supprimer
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmReset(false)}
-              className="press min-h-[40px] px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
-            >
-              Annuler
-            </button>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => setConfirmResetOpen(true)}
+          className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-medium rounded-[10px] border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Effacer toutes les données locales</span>
+        </button>
       </section>
+
+      <ConfirmDialog
+        open={confirmResetOpen}
+        tone="danger"
+        title="Effacer toutes les données locales ?"
+        description="Cette action supprime définitivement vos projets, courbes de pompes, réseaux maillés, relevés de banc et rapports PDF stockés sur cet appareil. Pensez à exporter une sauvegarde JSON au préalable."
+        confirmLabel="Oui, tout supprimer"
+        cancelLabel="Conserver mes données"
+        onCancel={() => setConfirmResetOpen(false)}
+        onConfirm={() => {
+          onResetAllData();
+          setConfirmResetOpen(false);
+          onNotify?.('info', 'Toutes les données locales ont été réinitialisées.');
+        }}
+      />
     </div>
   );
 }

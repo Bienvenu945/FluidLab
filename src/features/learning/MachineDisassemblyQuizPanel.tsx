@@ -198,7 +198,7 @@ export function MachineDisassemblyQuizPanel({
             telemetrySummary={
               subMode === 'disassembly'
                 ? `Démontage : ${removedCount} / ${orderedParts.length} pièces déposées`
-                : `Question ${questionIndex + 1} / ${quizQuestions.length} · Cliquez ou sélectionnez la pièce`
+                : `Question ${questionIndex + 1} / ${quizQuestions.length} — Cliquez ou sélectionnez la pièce`
             }
           />
         </div>
@@ -317,7 +317,7 @@ export function MachineDisassemblyQuizPanel({
             <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 space-y-4">
               <div className="flex items-center justify-between text-[12px] font-mono tabular-nums text-[var(--tint)]">
                 <span>
-                  QUIZ 3D · QUESTION {questionIndex + 1} / {quizQuestions.length}
+                  QUIZ 3D | QUESTION {questionIndex + 1} / {quizQuestions.length}
                 </span>
                 <span>
                   {activeQuestion.mode === 'click_in_3d'

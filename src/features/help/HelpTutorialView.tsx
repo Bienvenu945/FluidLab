@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Activity,
-  ArrowRight,
   BookOpen,
   Calculator,
   ChevronDown,
@@ -204,7 +203,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                     className="press inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--tint)] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>{step.actionLabel}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
               ))}
@@ -332,7 +331,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
             <h3 className="text-[16px] font-semibold text-[var(--label)]">
               Bonnes pratiques de saisie
             </h3>
-            <ul className="list-disc pl-5 space-y-2 text-[14px] text-[var(--label-2)] leading-relaxed">
+            <ul className="list-none pl-0 space-y-2 text-[14px] text-[var(--label-2)] leading-relaxed">
               <li>Utilisez indifféremment le point ou la virgule comme séparateur décimal.</li>
               <li>Vérifiez la valeur de pesanteur <MathFormula latex="g" /> dans Paramètres (<MathFormula latex="9{,}81" /> ou <MathFormula latex="9{,}80665\text{ m/s}^2" />).</li>
               <li>Enregistrez vos calculs importants pour les recharger en un clic depuis l’historique du projet.</li>
@@ -355,7 +354,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 shrink-0 cursor-pointer"
             >
               <span>Ouvrir le module Pompes</span>
-              <ArrowRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -422,7 +421,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 shrink-0 cursor-pointer"
             >
               <span>Ouvrir le Banc 1D</span>
-              <ArrowRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -461,7 +460,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 shrink-0 cursor-pointer"
             >
               <span>Ouvrir Réseaux</span>
-              <ArrowRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -492,7 +491,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               <Maximize2 className="w-5 h-5 text-[var(--tint)]" />
               <h2>Exploiter les graphiques scientifiques</h2>
             </div>
-            <ul className="list-disc pl-5 space-y-2 text-[14px] text-[var(--label-2)] leading-relaxed">
+            <ul className="list-none pl-0 space-y-2 text-[14px] text-[var(--label-2)] leading-relaxed">
               <li>
                 <strong className="text-[var(--label)]">Agrandir en plein écran :</strong> le bouton <span className="font-mono text-[var(--label)]">Maximiser</span> (carré fléché) ouvre n’importe quel graphique ou diagramme de Moody en plein écran (fermeture par bouton Réduire ou touche Échap).
               </li>

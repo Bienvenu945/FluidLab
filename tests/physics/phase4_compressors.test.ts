@@ -276,4 +276,31 @@ describe('Phase 4 — Thermodynamique des compresseurs & modèles 3D Annexe A.3'
       rig.updateAnimation?.(0.016, 100);
     }
   });
+
+  it('Cas 6 : Gaz personnalisé (gasId = custom) — constantes R_s, c_p et bilan 1er principe fermé', () => {
+    const customGas = computeGasConstants('custom', 1.5, 25, {
+      label: 'Argon Ar (saisi)',
+      molarMassKgMol: 0.039948,
+      gamma: 1.667,
+    });
+    const expectedRs = 8.314462618 / 0.039948;
+    const expectedCp = (1.667 * expectedRs) / (1.667 - 1);
+
+    expect(customGas.gas.labelFr).toBe('Argon Ar (saisi)');
+    expect(customGas.gamma).toBeCloseTo(1.667, 6);
+    expect(relErr(customGas.rSpecificJKgK, expectedRs)).toBeLessThan(1e-6);
+    expect(relErr(customGas.cpJKgK, expectedCp)).toBeLessThan(1e-6);
+
+    const customPiston = evaluatePistonCompressor({
+      ...BASE_PISTON,
+      gasId: 'custom',
+      customGasLabel: 'Argon Ar',
+      customMolarMassKgMol: 0.039948,
+      customGamma: 1.667,
+      polytropicExponentN: 1.45,
+    });
+    expect(customPiston.gas.gas.id).toBe('custom');
+    expect(customPiston.t2IsentropicStageK).toBeGreaterThan(293.15);
+    expect(customPiston.energyBalance.energyBalanceResidualKw).toBeLessThan(1e-9);
+  });
 });

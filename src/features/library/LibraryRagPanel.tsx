@@ -112,9 +112,9 @@ export function LibraryRagPanel({
                     <span className="font-mono tabular-nums font-semibold text-[var(--water)]">
                       {hit.score} %
                     </span>
-                    <span>·</span>
+                    <span>|</span>
                     <span>{hit.subtitle}</span>
-                    <span>·</span>
+                    <span>|</span>
                     <span>{hit.provenanceLabel}</span>
                   </div>
                   <h3 className="text-[17px] font-bold text-[var(--label)] mt-1">

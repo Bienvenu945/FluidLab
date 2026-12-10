@@ -58,7 +58,7 @@ export function buildCustomMachineTechnicalReport(
           : 'pump',
     fluidName: famLabel,
     objective: `Documenter l’assemblage CAO glTF binaire « ${record.name} » (${record.fileName}), valider sa vue éclatée automatique (${record.explodeStrategy}) et exporter la nomenclature complète des ${record.definition.parts.length} organes.`,
-    protocol: `Fichier source : ${record.fileName} (${(record.byteLength / 1024).toFixed(1)} Ko · ${record.triangleCount.toLocaleString('fr-FR')} triangles · ${record.meshCount} maillages).`,
+    protocol: `Fichier source : ${record.fileName} (${(record.byteLength / 1024).toFixed(1)} Ko | ${record.triangleCount.toLocaleString('fr-FR')} triangles | ${record.meshCount} maillages).`,
     hypotheses:
       'Normalisation géométrique centrée à l’origine (~2,4 m) et calcul automatique des vecteurs d’éclatement à partir des centroïdes de chaque sous-ensemble.',
     methodDescription:
@@ -89,7 +89,7 @@ export function buildCustomMachineTechnicalReport(
       machineId: record.definition.id,
       machineLabelFr: record.name,
       family: record.family,
-      telemetrySummary: `${record.definition.parts.length} pièces · ${record.triangleCount.toLocaleString('fr-FR')} triangles · Éclatement ${record.explodeStrategy}`,
+      telemetrySummary: `${record.definition.parts.length} pièces | ${record.triangleCount.toLocaleString('fr-FR')} triangles | Éclatement ${record.explodeStrategy}`,
       keyMetrics: [
         { label: 'Fichier glTF binaire', value: record.fileName },
         { label: 'Taille stockage IndexedDB', value: `${(record.byteLength / 1024).toFixed(1)} Ko` },
@@ -166,7 +166,7 @@ export function buildPumpTechnicalReport(
     experimentType: 'pump',
     fluidName: `${study.fluidName} (ρ = ${study.fluidDensityKgM3} kg/m³)`,
     objective: `Évaluer les courbes caractéristiques H(Q), P(Q), η(Q), déterminer le point de fonctionnement sur le réseau défini (${study.network.mode}) et vérifier la marge de cavitation NPSHa - NPSHr.`,
-    protocol: `Source des données pompe : ${PROVENANCE_LABELS[study.provenance]} (${study.sourceNote}). Vitesse nominale : ${study.ratedSpeedRpm ?? 'N/C'} tr/min · Roue : ${study.impellerDiameterMm ?? 'N/C'} mm.`,
+    protocol: `Source des données pompe : ${PROVENANCE_LABELS[study.provenance]} (${study.sourceNote}). Vitesse nominale : ${study.ratedSpeedRpm ?? 'N/C'} tr/min | Roue : ${study.impellerDiameterMm ?? 'N/C'} mm.`,
     hypotheses: `Écoulement permanent incompressible, propriétés constantes (ρ = ${study.fluidDensityKgM3} kg/m³, μ = ${study.fluidViscosityPaS} Pa·s), g = ${settings.gravity} m/s². Aucune donnée constructeur manquante n’est extrapolée.`,
     methodDescription:
       'Interpolation polynomiale moindres carrés (degré 2 ou 3) sur points saisis et résolution par dichotomie de H_pompe(Q) = H_réseau(Q) (réseau Darcy-Weisbach + Colebrook-White).',
@@ -199,7 +199,7 @@ export function buildPumpTechnicalReport(
       machineLabelFr: CENTRIFUGAL_PUMP_DEFINITION.labelFr,
       family: 'pump',
       telemetrySummary: opFound
-        ? `Q_op = ${analysis.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} · H_op = ${analysis.operatingPoint.hM!.toFixed(2)} m · N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`
+        ? `Q_op = ${analysis.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} | H_op = ${analysis.operatingPoint.hM!.toFixed(2)} m | N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`
         : `N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`,
       bomRows: buildMachineBomRows(CENTRIFUGAL_PUMP_DEFINITION),
     },
@@ -263,7 +263,7 @@ export function buildTurbineTechnicalReport(
       machineId: def.id,
       machineLabelFr: def.labelFr,
       family: 'turbine',
-      telemetrySummary: `Q_v = ${metrics.qM3s.toFixed(3)} m³/s · H_n = ${metrics.headNetM.toFixed(1)} m · P_u = ${metrics.shaftPowerKw.toFixed(1)} kW · η_g = ${metrics.efficiencyPercent.toFixed(1)} %`,
+      telemetrySummary: `Q_v = ${metrics.qM3s.toFixed(3)} m³/s | H_n = ${metrics.headNetM.toFixed(1)} m | P_u = ${metrics.shaftPowerKw.toFixed(1)} kW | η_g = ${metrics.efficiencyPercent.toFixed(1)} %`,
       keyMetrics: [
         { label: 'Débit turbiné Q_v', value: `${metrics.qM3s.toFixed(3)} m³/s` },
         { label: 'Chute nette H_n / Hauteur utile H_u', value: `${metrics.headNetM.toFixed(2)} m / ${metrics.usefulHeadM.toFixed(2)} m` },
@@ -304,7 +304,7 @@ export function buildCompressorTechnicalReport(
     experimentType: 'compressor',
     fluidName: `${metrics.gas.gas.labelFr} (${metrics.gas.gas.formula}, γ = ${metrics.gas.gamma.toFixed(3)})`,
     objective: `Évaluer les performances thermodynamiques du compresseur ${def.labelFr}, tracer les cycles P–V / T–s et vérifier la fermeture du bilan énergétique du 1er principe.`,
-    protocol: `Rapport de pression total r = ${metrics.pressureRatioTotal.toFixed(2)} · Régime N = ${metrics.speedRpm.toFixed(0)} tr/min · Débit aspiré Q₁ = ${metrics.suctionFlowM3h.toFixed(1)} m³/h.`,
+    protocol: `Rapport de pression total r = ${metrics.pressureRatioTotal.toFixed(2)} | Régime N = ${metrics.speedRpm.toFixed(0)} tr/min | Débit aspiré Q₁ = ${metrics.suctionFlowM3h.toFixed(1)} m³/h.`,
     hypotheses: `Gaz parfait à chaleurs spécifiques constantes (γ = ${metrics.gas.gamma.toFixed(3)}), compression polytropique et transformation de référence isentropique.`,
     methodDescription:
       'Calcul du travail isentropique spécifique, températures de refoulement T₂s / T₂, rendement volumétrique avec espace mort (ou rapport Vi) et bilan enthalpique fermé.',
@@ -332,7 +332,7 @@ export function buildCompressorTechnicalReport(
       machineId: def.id,
       machineLabelFr: def.labelFr,
       family: 'compressor',
-      telemetrySummary: `r = ${metrics.pressureRatioTotal.toFixed(2)} · T₂ = ${(metrics.t2ActualStageK - 273.15).toFixed(1)} °C · Q₁ = ${metrics.suctionFlowM3h.toFixed(1)} m³/h · P_arbre = ${metrics.energyBalance.shaftPowerKw.toFixed(2)} kW`,
+      telemetrySummary: `r = ${metrics.pressureRatioTotal.toFixed(2)} | T₂ = ${(metrics.t2ActualStageK - 273.15).toFixed(1)} °C | Q₁ = ${metrics.suctionFlowM3h.toFixed(1)} m³/h | P_arbre = ${metrics.energyBalance.shaftPowerKw.toFixed(2)} kW`,
       keyMetrics: [
         { label: 'Rapport de pression total r / par étage', value: `${metrics.pressureRatioTotal.toFixed(2)} / ${metrics.pressureRatioPerStage.toFixed(2)}` },
         { label: 'Température refoulement T₂ (réelle / isentropique)', value: `${(metrics.t2ActualStageK - 273.15).toFixed(1)} °C / ${(metrics.t2IsentropicStageK - 273.15).toFixed(1)} °C` },

@@ -124,7 +124,7 @@ export function NavDropdownMenu({
           }`}
         >
           <div
-            className={`rounded-2xl border p-2 shadow-2xl backdrop-blur-2xl ${
+            className={`rounded-[20px] border p-2 shadow-2xl backdrop-blur-2xl ${
               isDarkShowcase
                 ? 'border-white/12 bg-[#0B1120]/95 shadow-[0_24px_60px_rgba(2,6,23,0.75)]'
                 : 'border-[var(--separator)] bg-[var(--surface)]/95 shadow-[0_20px_50px_rgba(15,23,42,0.16)]'
@@ -143,7 +143,7 @@ export function NavDropdownMenu({
                       onSelect(item.id);
                       onOpenChange(false);
                     }}
-                    className={`group w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-150 cursor-pointer ${
+                    className={`group w-full flex items-start gap-3 px-3 py-2.5 rounded-[12px] text-left transition-colors duration-150 cursor-pointer ${
                       active
                         ? isDarkShowcase
                           ? 'bg-cyan-400/14 text-cyan-300'
@@ -154,7 +154,7 @@ export function NavDropdownMenu({
                     }`}
                   >
                     <div
-                      className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
+                      className={`mt-0.5 w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 border transition-colors ${
                         active
                           ? 'border-cyan-400/40 bg-cyan-400/15 text-cyan-400'
                           : isDarkShowcase

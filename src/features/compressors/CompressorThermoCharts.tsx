@@ -275,7 +275,7 @@ export function CompressorThermoCharts({
             </div>
             {activeCyclePoint && (
               <div className="font-mono tabular-nums text-[11px] px-2.5 py-1 rounded-md border border-[var(--separator)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
-                {activeCyclePoint.phaseLabelFr} · θ = {activeCyclePoint.thetaDeg.toFixed(0)}° · p ={' '}
+                {activeCyclePoint.phaseLabelFr} | θ = {activeCyclePoint.thetaDeg.toFixed(0)}° | p ={' '}
                 {fmtTick(activeCyclePoint.pressureBar)} bar
               </div>
             )}
@@ -291,7 +291,7 @@ export function CompressorThermoCharts({
                 Diagramme entropique T–s (étagement & irréversibilités)
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Vert : compression isentropique · Ambre : évolution réelle refroidie
+                Vert : compression isentropique | Ambre : évolution réelle refroidie
               </p>
             </div>
             {activeCyclePoint && (

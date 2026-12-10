@@ -38,7 +38,7 @@ export function NetworkResultsTables({
           ))}
         </div>
         <span className="text-xs text-slate-500">
-          <MathText text={"Darcy–Weisbach + Colebrook–White · Tolérance $10^{-4}$ L/s"} />
+          <MathText text={"Darcy–Weisbach + Colebrook–White | Tolérance $10^{-4}$ L/s"} />
         </span>
       </div>
 
@@ -94,7 +94,7 @@ export function NetworkResultsTables({
               {solved.nodes.map((n) => (
                 <tr key={n.id}>
                   <td className="py-2 px-3 font-sans font-medium text-slate-900 dark:text-white">
-                    {n.id} · {n.label}
+                    {n.id} — {n.label}
                   </td>
                   <td className="py-2 px-3">{fmt(n.elevationM, 2)}</td>
                   <td className="py-2 px-3">{fmt(n.demandLs, 2)}</td>

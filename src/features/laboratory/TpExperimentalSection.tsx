@@ -186,7 +186,7 @@ export function TpExperimentalSection({
         </h2>
 
         {draft.trials.length === 0 ? (
-          <div className="p-6 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-500">
+          <div className="p-6 text-center border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-500">
             Aucune mesure saisie pour ce rapport. Ajoutez des points ci-dessus ou chargez l’exemple TP.
           </div>
         ) : (

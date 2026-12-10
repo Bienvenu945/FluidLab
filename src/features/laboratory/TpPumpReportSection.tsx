@@ -29,7 +29,7 @@ export function TpPumpReportSection({
           4. Synthèse de fonctionnement hydraulique — {snapshot.pumpName}
         </h2>
         <div className="text-xs text-slate-600 dark:text-slate-300 mb-3">
-          Source : {snapshot.provenanceLabel} · Constructeur : {snapshot.manufacturer} ({snapshot.modelRef})
+          Source : {snapshot.provenanceLabel} | Constructeur : {snapshot.manufacturer} ({snapshot.modelRef})
         </div>
         <div className="mb-3 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <MathFormula

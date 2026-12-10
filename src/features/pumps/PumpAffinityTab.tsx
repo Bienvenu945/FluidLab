@@ -101,7 +101,7 @@ export function PumpAffinityTab({
         </div>
 
         {affinity.assumptions.length > 0 && (
-          <ul className="list-disc pl-5 space-y-1 text-[14px] text-[var(--label-2)]">
+          <ul className="list-none pl-0 space-y-1 text-[14px] text-[var(--label-2)]">
             {affinity.assumptions.map((a, i) => (
               <li key={i}>{a}</li>
             ))}

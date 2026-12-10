@@ -12,7 +12,7 @@ export function ScrollReveal({
   children,
   className = '',
   delayMs = 0,
-  yOffsetPx = 18,
+  yOffsetPx = 10,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState<boolean>(
@@ -37,7 +37,7 @@ export function ScrollReveal({
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.04, rootMargin: '0px 0px -12px 0px' }
     );
 
     observer.observe(el);
@@ -48,10 +48,10 @@ export function ScrollReveal({
     <div
       ref={ref}
       style={{
-        transitionDelay: visible ? `${delayMs}ms` : '0ms',
+        transitionDelay: visible ? `${Math.min(delayMs, 140)}ms` : '0ms',
         transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffsetPx}px, 0)`,
       }}
-      className={`transition-[opacity,transform] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         visible ? 'opacity-100' : 'opacity-0'
       } ${className}`}
     >

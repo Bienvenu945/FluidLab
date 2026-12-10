@@ -3,7 +3,6 @@ import { canUsePointerMotion } from './motionUtils';
 
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
-  const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,19 +38,16 @@ export function CustomCursor() {
 
     const applyMode = (mode: typeof cursorMode) => {
       cursorMode = mode;
-      const dot = dotRef.current;
       const ring = ringRef.current;
-      if (!dot || !ring) return;
+      if (!ring) return;
 
       if (!visible || mode === 'native') {
-        dot.style.opacity = '0';
         ring.style.opacity = '0';
         root.classList.remove('custom-cursor-active');
         return;
       }
 
       root.classList.add('custom-cursor-active');
-      dot.style.opacity = mode === 'magnetic' ? '0.45' : '1';
       ring.style.opacity = '1';
 
       if (mode === 'magnetic') {
@@ -71,9 +67,6 @@ export function CustomCursor() {
       ringY += (targetY - ringY) * 0.18;
       ringScale += (targetScale - ringScale) * 0.22;
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      }
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${ringScale.toFixed(3)})`;
       }
@@ -147,10 +140,6 @@ export function CustomCursor() {
         ref={ringRef}
         data-mode="default"
         className="custom-cursor-ring fixed top-0 left-0 w-9 h-9 rounded-full border border-cyan-400/55 bg-cyan-400/5 opacity-0 transition-[opacity,border-color,background-color] duration-150"
-      />
-      <div
-        ref={dotRef}
-        className="fixed top-0 left-0 w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(56,189,248,0.85)] opacity-0 transition-opacity duration-150"
       />
     </div>
   );

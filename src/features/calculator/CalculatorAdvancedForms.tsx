@@ -130,7 +130,7 @@ export function CalculatorAdvancedForms({
             <div className="px-1 text-[13px] font-medium text-[var(--label-2)]">
               <MathText
                 text={
-                  'Chaîne de rendement (Saker Ouargli · $\\eta_{\\text{global}} = \\eta_m \\cdot \\eta_p \\cdot \\eta_t$)'
+                  'Chaîne de rendement (Saker Ouargli — $\\eta_{\\text{global}} = \\eta_m \\cdot \\eta_p \\cdot \\eta_t$)'
                 }
               />
             </div>

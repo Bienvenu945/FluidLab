@@ -54,7 +54,7 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
             <h3 className="font-semibold text-[var(--label)] mb-1">
               Fonctions principales
             </h3>
-            <ul className="list-disc pl-5 space-y-1 text-[14px]">
+            <ul className="list-none pl-0 space-y-1.5 text-[14px]">
               <li>
                 <strong className="text-[var(--label)]">Données réelles :</strong> import/export CSV &amp; XLSX, contrôle qualité et sauvegarde locale (IndexedDB).
               </li>

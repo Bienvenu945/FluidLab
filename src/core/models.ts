@@ -151,6 +151,7 @@ export interface SavedNetworkStudy {
 export interface PdfBrandingSettings {
   organizationName: string;
   subtitle: string;
+  confidentialVisa?: string;
   logoDataUrl: string | null;
   logoPosition: 'left' | 'right';
 }

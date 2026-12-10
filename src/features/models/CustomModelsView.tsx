@@ -6,7 +6,6 @@ import {
   FileSpreadsheet,
   FolderUp,
   RefreshCw,
-  Sparkles,
   Upload,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
@@ -364,7 +363,7 @@ export function CustomModelsView({
             onClick={() => void handleGenerateSampleGlb()}
             className="press min-h-[42px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] hover:border-[var(--tint)] inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
           >
-            <Sparkles className="w-4 h-4 text-[var(--tint)]" aria-hidden="true" />
+            <Box className="w-4 h-4 text-[var(--tint)]" aria-hidden="true" />
             <span>{t.models.generateSampleBtn}</span>
           </button>
         </div>
@@ -378,7 +377,7 @@ export function CustomModelsView({
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        className={`rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${
+        className={`rounded-2xl border-2 p-5 text-center transition-colors ${
           isDragging
             ? 'border-sky-500 bg-sky-500/10'
             : 'border-[var(--separator)] bg-[var(--surface)]'
@@ -488,7 +487,7 @@ export function CustomModelsView({
                 {activeModel.warnings.length > 0 && (
                   <div className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{activeModel.warnings.join(' · ')}</span>
+                    <span>{activeModel.warnings.join(' | ')}</span>
                   </div>
                 )}
 

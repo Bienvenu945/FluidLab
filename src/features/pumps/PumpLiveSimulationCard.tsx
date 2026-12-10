@@ -2,6 +2,7 @@ import { AlertTriangle, Gauge, PlusCircle, RotateCcw } from 'lucide-react';
 import { PumpStudyRecord } from '../../core/models';
 import { CentrifugalLiveSimulation } from '../../physics/machines/pumps';
 import { MathText } from '../../components/scientific/MathFormula';
+import { RangeWithSteppers } from '../../components/ui/RangeWithSteppers';
 
 interface PumpLiveSimulationCardProps {
   study: PumpStudyRecord;
@@ -101,7 +102,7 @@ export function PumpLiveSimulationCard({
 
       <div className="p-4 space-y-4">
         {/* Speed N */}
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[13px]">
             <label htmlFor="sim-rpm" className="font-medium text-[var(--label)]">
               <MathText text={"Vitesse de rotation $N$"} />
@@ -110,26 +111,26 @@ export function PumpLiveSimulationCard({
               {Math.round(liveSpeed)} tr/min (×{simulation.nRatio.toFixed(2)})
             </span>
           </div>
-          <input
+          <RangeWithSteppers
             id="sim-rpm"
-            type="range"
+            ariaLabel="Vitesse de rotation N"
             min={Math.round(ratedRpm * 0.5)}
             max={Math.round(ratedRpm * 1.25)}
             step={10}
             value={liveSpeed}
-            onChange={(e) =>
+            onChange={(val) =>
               onSaveStudy({
                 ...study,
-                liveSpeedRpm: Number(e.target.value),
+                liveSpeedRpm: val,
                 updatedAt: new Date().toISOString(),
               })
             }
-            className="w-full accent-sky-600 cursor-pointer"
+            accentClassName="accent-sky-600"
           />
         </div>
 
         {/* Impeller trim D2 */}
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[13px]">
             <label htmlFor="sim-dia" className="font-medium text-[var(--label)]">
               <MathText text={"Rognage de roue $D_2$"} />
@@ -138,26 +139,26 @@ export function PumpLiveSimulationCard({
               {Math.round(liveDia)} mm (×{simulation.dRatio.toFixed(2)})
             </span>
           </div>
-          <input
+          <RangeWithSteppers
             id="sim-dia"
-            type="range"
+            ariaLabel="Rognage de roue D2"
             min={Math.round(ratedDia * 0.78)}
             max={Math.round(ratedDia * 1.05)}
             step={2}
             value={liveDia}
-            onChange={(e) =>
+            onChange={(val) =>
               onSaveStudy({
                 ...study,
-                liveImpellerDiameterMm: Number(e.target.value),
+                liveImpellerDiameterMm: val,
                 updatedAt: new Date().toISOString(),
               })
             }
-            className="w-full accent-sky-600 cursor-pointer"
+            accentClassName="accent-sky-600"
           />
         </div>
 
         {/* Pedagogical Fault 1: Wear ring clearance */}
-        <div className="space-y-1 pt-2 border-t border-[var(--separator)]">
+        <div className="space-y-1.5 pt-2 border-t border-[var(--separator)]">
           <div className="flex items-center justify-between text-[13px]">
             <label htmlFor="sim-wear" className="font-medium text-[var(--label)]">
               Défaut : Usure bague d’étanchéité
@@ -166,20 +167,20 @@ export function PumpLiveSimulationCard({
               {wearPct.toFixed(0)} % (jeu {fmt(simulation.faultSummary.wearClearanceMm, 2)} mm)
             </span>
           </div>
-          <input
+          <RangeWithSteppers
             id="sim-wear"
-            type="range"
+            ariaLabel="Usure bague d'étanchéité"
             min={0}
             max={100}
             step={5}
             value={wearPct}
-            onChange={(e) => updateFaults({ wearRingWearPercent: Number(e.target.value) })}
-            className="w-full accent-amber-500 cursor-pointer"
+            onChange={(val) => updateFaults({ wearRingWearPercent: val })}
+            accentClassName="accent-amber-500"
           />
         </div>
 
         {/* Pedagogical Fault 2: Priming loss / Air ingress */}
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[13px]">
             <label htmlFor="sim-air" className="font-medium text-[var(--label)]">
               Défaut : Désamorçage / entrée d’air
@@ -188,15 +189,15 @@ export function PumpLiveSimulationCard({
               {airPct.toFixed(0)} %
             </span>
           </div>
-          <input
+          <RangeWithSteppers
             id="sim-air"
-            type="range"
+            ariaLabel="Désamorçage / entrée d'air"
             min={0}
             max={100}
             step={5}
             value={airPct}
-            onChange={(e) => updateFaults({ airIngressPercent: Number(e.target.value) })}
-            className="w-full accent-rose-600 cursor-pointer"
+            onChange={(val) => updateFaults({ airIngressPercent: val })}
+            accentClassName="accent-rose-600"
           />
         </div>
 
@@ -224,25 +225,25 @@ export function PumpLiveSimulationCard({
               K = {study.network.kSingular.toFixed(1)}
             </span>
           </div>
-          <input
+          <RangeWithSteppers
             id="bench-valve"
-            type="range"
+            ariaLabel="Vanne de laminage banc"
             min={0.5}
             max={60}
             step={0.5}
             value={Math.min(60, study.network.kSingular)}
-            onChange={(e) =>
+            onChange={(val) =>
               onSaveStudy({
                 ...study,
                 network: {
                   ...study.network,
                   mode: 'physical_pipe',
-                  kSingular: Number(e.target.value),
+                  kSingular: val,
                 },
                 updatedAt: new Date().toISOString(),
               })
             }
-            className="w-full accent-emerald-600 cursor-pointer"
+            accentClassName="accent-emerald-600"
           />
           <button
             type="button"

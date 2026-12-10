@@ -187,7 +187,7 @@ export function LibraryRegistryPanel({
               <div key={src.id} className="p-4 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-[13px] font-semibold text-[var(--warn)]">
-                    Saisie utilisateur · {CLASSIFICATION_LABELS[src.classification]}
+                    Saisie utilisateur | {CLASSIFICATION_LABELS[src.classification]}
                   </span>
                   <button
                     type="button"
@@ -200,7 +200,7 @@ export function LibraryRegistryPanel({
                 </div>
                 <div className="text-[16px] font-bold text-[var(--label)]">{src.title}</div>
                 <div className="text-[14px] text-[var(--label-2)]">
-                  {src.authorsOrBody} · {src.editionOrYear} · {src.sectionOrPage}
+                  {src.authorsOrBody} — {src.editionOrYear} — {src.sectionOrPage}
                 </div>
                 <div className="font-mono text-[13px] text-[var(--tint)] break-all">
                   {isSafeExternalUrl(src.identifierOrUrl) ? (
@@ -242,7 +242,7 @@ export function LibraryRegistryPanel({
                 {src.authorsOrBody} — {src.editionOrYear}
               </div>
               <div className="text-[14px] text-[var(--label-2)]">
-                <strong className="text-[var(--label)]">Portée :</strong> {src.sectionOrPage} · {src.verificationNote}
+                <strong className="text-[var(--label)]">Portée :</strong> {src.sectionOrPage} — {src.verificationNote}
               </div>
               <div className="pt-0.5 font-mono text-[13px] text-[var(--tint)] break-all">
                 {isSafeExternalUrl(src.identifierOrUrl) ? (

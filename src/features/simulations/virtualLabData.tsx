@@ -1,4 +1,5 @@
 import { MathText } from '../../components/scientific/MathFormula';
+import { RangeWithSteppers } from '../../components/ui/RangeWithSteppers';
 
 export type LabExperimentId = 'pipe_flow' | 'bernoulli' | 'venturi' | 'hydrostatics';
 export type LabThemeFilter = 'all' | 'conduit_energy' | 'measurement_pressure';
@@ -109,23 +110,43 @@ export function SliderControl({
   fmt: (v: number) => string;
 }) {
   return (
-    <div>
-      <div className="flex items-center justify-between text-xs mb-1">
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium text-slate-700 dark:text-slate-300">
           <MathText text={label} />
         </span>
-        <span className="font-mono tabular-nums font-semibold text-[#0066CC] dark:text-sky-400">
-          {fmt(value)} {unit !== '-' ? unit : ''}
-        </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <input
+            type="number"
+            aria-label={label}
+            min={min}
+            max={max}
+            step={step}
+            value={Number.isFinite(value) ? value : min}
+            onChange={(e) => {
+              const raw = Number(e.target.value);
+              if (Number.isFinite(raw)) {
+                onChange(Math.max(min, Math.min(max, raw)));
+              }
+            }}
+            title={`Valeur : ${fmt(value)} ${unit !== '-' ? unit : ''}`}
+            className="w-20 min-h-[30px] px-1.5 py-0.5 text-right text-xs font-mono tabular-nums font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[#0066CC] dark:text-sky-400"
+          />
+          {unit !== '-' && (
+            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              {unit}
+            </span>
+          )}
+        </div>
       </div>
-      <input
-        type="range"
+      <RangeWithSteppers
+        ariaLabel={label}
         min={min}
         max={max}
         step={step}
         value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-[#0066CC] cursor-pointer"
+        onChange={onChange}
+        accentClassName="accent-[#0066CC]"
       />
     </div>
   );

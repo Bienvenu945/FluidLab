@@ -62,7 +62,7 @@ export function CalculatorResultPanel({
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--separator)]">
           <div className="min-w-0">
             <div className="text-[13px] text-[var(--label-2)]">
-              {result.model.name} · v{result.model.version}
+              {result.model.name} (v{result.model.version})
             </div>
             <h3 className="text-[19px] font-semibold text-[var(--label)] mt-1">
               <MathText text={result.primaryResult.label} />
@@ -78,8 +78,7 @@ export function CalculatorResultPanel({
               </span>
             </div>
             {result.primaryResult.categoryLabel && (
-              <div className="mt-2 inline-flex items-center gap-2 text-[14px] font-medium text-[var(--label)]">
-                <span className="w-2 h-2 rounded-full bg-[var(--water)]" aria-hidden="true" />
+              <div className="mt-2 inline-flex items-center gap-2 text-[14px] font-medium text-[var(--water)]">
                 <span><MathText text={result.primaryResult.categoryLabel} /></span>
               </div>
             )}
@@ -123,7 +122,7 @@ export function CalculatorResultPanel({
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>Limites et avertissements</span>
             </div>
-            <ul className="list-disc pl-5 space-y-0.5">
+            <ul className="list-none pl-0 space-y-1">
               {result.warnings.map((w, idx) => (
                 <li key={idx}><MathText text={w} /></li>
               ))}
@@ -189,7 +188,7 @@ export function CalculatorResultPanel({
             <h4 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
               Hypothèses &amp; domaine de validité
             </h4>
-            <ul className="text-[14px] text-[var(--label-2)] space-y-1.5 list-disc pl-5">
+            <ul className="text-[14px] text-[var(--label-2)] space-y-1.5 list-none pl-0">
               {result.model.assumptions.map((a, idx) => (
                 <li key={idx}><MathText text={a} /></li>
               ))}
@@ -268,7 +267,7 @@ export function CalculatorResultPanel({
             <MathText text={result.interpretation} />
           </p>
           <p className="text-[13px] text-[var(--label-2)]">
-            Références : {result.model.references.join(' · ')}
+            Références : {result.model.references.join(' | ')}
           </p>
         </div>
       </section>

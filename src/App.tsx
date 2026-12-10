@@ -17,9 +17,11 @@ import type { LabExperimentId } from './features/simulations/VirtualLabView';
 import { useFluidLabWorkspace } from './hooks/useFluidLabWorkspace';
 import { I18nProvider } from './i18n/I18nContext';
 import { scrollToPageTop } from './components/motion';
+import { ModuleSkeletonFallback } from './components/ui/LoadingIndicators';
 import type { CompressorType } from './physics/machines/compressors';
 import type { TurbineType } from './physics/machines/turbines';
 import { CalculationOutput, CalculatorToolId, MachineDefinition } from './physics/types';
+import { captureLocalUtmAttribution } from './services/analytics/localUtm';
 import { TpReportRecord } from './services/storage/localStore';
 
 const HelpTutorialView = lazy(() =>
@@ -142,6 +144,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    captureLocalUtmAttribution();
+  }, []);
+
+  useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -151,6 +157,18 @@ export default function App() {
     window.addEventListener('keydown', onGlobalKey);
     return () => window.removeEventListener('keydown', onGlobalKey);
   }, []);
+
+  const isDarkTheme =
+    workspace.settings.theme === 'system'
+      ? typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+      : workspace.settings.theme === 'dark';
+
+  const handleToggleTheme = () => {
+    handleUpdateSettings({
+      ...workspace.settings,
+      theme: isDarkTheme ? 'light' : 'dark',
+    });
+  };
 
   const navigateToSection = (section: NavSectionId) => {
     setActiveSection(section);
@@ -275,8 +293,11 @@ export default function App() {
       <AppShell
         activeSection={activeSection}
         activeProjectName={activeProject.name}
+        isDarkTheme={isDarkTheme}
+        onToggleTheme={handleToggleTheme}
         onNavigate={navigateToSection}
         onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+        onNotify={showToast}
         toast={toast}
         onDismissToast={dismissToast}
       >
@@ -284,23 +305,8 @@ export default function App() {
           isOpen={commandPaletteOpen}
           onClose={() => setCommandPaletteOpen(false)}
           activeProject={activeProject}
-          theme={
-            workspace.settings.theme === 'system'
-              ? typeof document !== 'undefined' &&
-                document.documentElement.classList.contains('dark')
-                ? 'dark'
-                : 'light'
-              : workspace.settings.theme
-          }
-          onToggleTheme={() => {
-            const currentlyDark =
-              typeof document !== 'undefined' &&
-              document.documentElement.classList.contains('dark');
-            handleUpdateSettings({
-              ...workspace.settings,
-              theme: currentlyDark ? 'light' : 'dark',
-            });
-          }}
+          theme={isDarkTheme ? 'dark' : 'light'}
+          onToggleTheme={handleToggleTheme}
           onNavigate={navigateToSection}
           onOpenCalculator={openCalculatorTool}
           onOpenLabExperiment={openLabExperiment}
@@ -310,13 +316,7 @@ export default function App() {
         />
 
       <ModuleErrorBoundary resetKey={activeSection}>
-        <Suspense
-          fallback={
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
-              Chargement du module d’ingénierie…
-            </div>
-          }
-        >
+        <Suspense fallback={<ModuleSkeletonFallback />}>
           {activeSection === 'dashboard' && (
             <DashboardView
               state={workspace}
@@ -503,6 +503,7 @@ export default function App() {
               onUpdateSettings={handleUpdateSettings}
               onRestoreWorkspace={handleRestoreBackup}
               onResetAllData={onResetAllData}
+              onNotify={showToast}
             />
           )}
         </Suspense>

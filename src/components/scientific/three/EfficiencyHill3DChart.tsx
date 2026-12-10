@@ -262,7 +262,7 @@ export function EfficiencyHill3DChart({
             Surface 3D — Colline de rendement η(Q, N)
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Transposition en vitesse [0,6·N₁ → 1,25·N₁] par lois d’affinité · Rendement max : {fmt(grid.maxEta, 1)} %
+            Transposition en vitesse [0,6·N₁ → 1,25·N₁] par lois d’affinité | Rendement max : {fmt(grid.maxEta, 1)} %
           </p>
         </div>
         <div className="flex items-center gap-1.5">
@@ -291,7 +291,7 @@ export function EfficiencyHill3DChart({
       >
         <div ref={containerRef} className="w-full h-full" />
         <div className="absolute bottom-2.5 left-2.5 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-300">
-          Axes : Q ({fmt(grid.qValues[0], 0)}–{fmt(grid.qValues[grid.qValues.length - 1], 0)} {qUnit}) · N ({fmt(grid.speedValues[0], 0)}–{fmt(grid.speedValues[grid.speedValues.length - 1], 0)} tr/min) · η (0–{fmt(grid.maxEta, 1)} %)
+          Axes : Q ({fmt(grid.qValues[0], 0)}–{fmt(grid.qValues[grid.qValues.length - 1], 0)} {qUnit}) | N ({fmt(grid.speedValues[0], 0)}–{fmt(grid.speedValues[grid.speedValues.length - 1], 0)} tr/min) | η (0–{fmt(grid.maxEta, 1)} %)
         </div>
       </div>
     </div>

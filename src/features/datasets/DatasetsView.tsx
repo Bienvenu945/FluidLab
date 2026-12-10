@@ -367,7 +367,7 @@ export function DatasetsView({
 
       {/* Dataset Selector & Main Workbench */}
       {datasets.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-10 text-center space-y-3">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-3">
           <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
             Aucun jeu de données dans le projet actif.
           </p>
@@ -401,7 +401,7 @@ export function DatasetsView({
                       {ds.name}
                     </div>
                     <div className="mt-1 text-[11px] font-mono text-slate-500">
-                      {ds.rows.length} lignes · {ds.columns.length} col.
+                      {ds.rows.length} lignes | {ds.columns.length} col.
                     </div>
                   </button>
                   <button

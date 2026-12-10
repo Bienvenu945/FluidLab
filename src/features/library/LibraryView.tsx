@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BookCheck,
+  BookOpen,
   Calculator,
   Check,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Cpu,
   Gauge,
+  PenLine,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import {
   BibliographicSource,
@@ -138,7 +140,7 @@ export function LibraryView({
                   : 'text-[var(--label-2)]'
               }`}
             >
-              <Sparkles className="w-4 h-4" />
+              <Search className="w-4 h-4" />
               <span>RAG locale</span>
             </button>
             <button
@@ -163,15 +165,15 @@ export function LibraryView({
       <div className="px-4 py-3 rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] text-[13px] text-[var(--label-2)] flex flex-wrap items-center gap-4">
         <span className="font-semibold text-[var(--label)]">Traçabilité :</span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" />
+          <BookOpen className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
           {PROVENANCE_LABELS.reference_source}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[var(--water)]" aria-hidden="true" />
+          <Cpu className="w-3.5 h-3.5 text-[var(--water)]" aria-hidden="true" />
           {PROVENANCE_LABELS.calculated}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[var(--warn)]" aria-hidden="true" />
+          <PenLine className="w-3.5 h-3.5 text-[var(--warn)]" aria-hidden="true" />
           {PROVENANCE_LABELS.manual_entry}
         </span>
       </div>
@@ -275,7 +277,7 @@ export function LibraryView({
                             <span className="truncate">{entry.chapterTitle}</span>
                             {entryRead && (
                               <span className="text-[var(--water)] font-semibold shrink-0">
-                                · Lue
+                                | Lue
                               </span>
                             )}
                           </div>
@@ -323,7 +325,7 @@ export function LibraryView({
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--separator)]">
                 <div>
                   <div className="text-[13px] font-medium text-[var(--tint)]">
-                    Domaine · {activeEntry.chapterTitle}
+                    Domaine : {activeEntry.chapterTitle}
                   </div>
                   <h2 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[var(--label)] mt-1">
                     {activeEntry.title}
@@ -395,7 +397,7 @@ export function LibraryView({
                   <h3 className="text-[13px] font-medium text-[var(--label-2)]">
                     Hypothèses d’application
                   </h3>
-                  <ul className="text-[14px] text-[var(--label)] space-y-1.5 list-disc pl-5">
+                  <ul className="text-[14px] text-[var(--label)] space-y-1.5 list-none pl-0">
                     {activeEntry.assumptions.map((a, i) => (
                       <li key={i}>
                         <MathText text={a} />
@@ -453,7 +455,7 @@ export function LibraryView({
                     <div key={src.id} className="p-4 space-y-0.5">
                       <div className="text-[15px] font-semibold text-[var(--label)]">{src.title}</div>
                       <div className="text-[14px] text-[var(--label-2)]">
-                        {src.authorsOrBody} · {src.editionOrYear} · {src.sectionOrPage}
+                        {src.authorsOrBody} — {src.editionOrYear} — {src.sectionOrPage}
                       </div>
                       <div className="font-mono text-[13px] text-[var(--tint)]">
                         {src.identifierOrUrl}

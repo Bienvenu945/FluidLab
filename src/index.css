@@ -289,6 +289,94 @@
   }
 }
 
+/* Loading animations (Liquid Fill, Orbit, Pulse Rings, Indeterminate Bar, Skeleton Shimmer) */
+@keyframes liquidWave {
+  0% {
+    transform: translate3d(-18%, 22%, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(12%, 14%, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(-18%, 22%, 0) rotate(360deg);
+  }
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes indeterminateSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(210%, 0, 0);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.fluid-liquid-wave {
+  border-radius: 42%;
+  animation: liquidWave 2.8s ease-in-out infinite;
+}
+
+.fluid-liquid-wave-slow {
+  border-radius: 46%;
+  animation: liquidWave 3.9s ease-in-out infinite reverse;
+}
+
+.fluid-orbit-ring {
+  animation: orbitSpin 0.9s linear infinite;
+}
+
+.fluid-pulse-ring {
+  animation: pulseRing 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.fluid-indeterminate-bar {
+  animation: indeterminateSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--separator) 35%, transparent) 25%,
+    color-mix(in srgb, var(--separator) 65%, transparent) 50%,
+    color-mix(in srgb, var(--separator) 35%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s linear infinite;
+}
+
 .fluid-stream-line {
   stroke-dasharray: 10 8;
   animation: fluidFlowDash var(--flow-duration, 1.4s) linear infinite;
@@ -317,6 +405,7 @@
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    font-size: 12pt !important;
   }
   .no-print {
     display: none !important;
@@ -331,6 +420,12 @@
     padding: 0 !important;
     border: none !important;
     box-shadow: none !important;
+  }
+  .formula-card,
+  table,
+  figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

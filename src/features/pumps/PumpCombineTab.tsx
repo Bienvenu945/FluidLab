@@ -113,7 +113,7 @@ export function PumpCombineTab({
 
       <ScientificChart
         title="Comparaison et associations en série / parallèle"
-        subtitle="Série (débit identique, hauteurs additionnées) · Parallèle (hauteur identique, débits additionnés avec clapet anti-retour)."
+        subtitle="Série (débit identique, hauteurs additionnées) | Parallèle (hauteur identique, débits additionnés avec clapet anti-retour)."
         xLabel="Débit volumique Q"
         xUnit={study.qUnit}
         yLabel="Hauteur manométrique H"

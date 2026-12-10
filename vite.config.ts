@@ -73,7 +73,7 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff,woff2}'],
           globIgnores: ['**/*.glb', '**/*.gltf', '**/*.bin', '**/models/**', '**/decoders/**'],
           runtimeCaching: [
             {
@@ -131,12 +131,14 @@ export default defineConfig(() => {
       },
     ],
     resolve: {
-      dedupe: ['react', 'react-dom'],
+      dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'three'],
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
     },
     optimizeDeps: {
+      entries: ['index.html', 'src/**/*.{ts,tsx}'],
+      holdUntilCrawlEnd: true,
       include: [
         'react',
         'react-dom',
@@ -145,6 +147,7 @@ export default defineConfig(() => {
         'react/jsx-dev-runtime',
         'lucide-react',
         'katex',
+        'echarts',
         'echarts/core',
         'echarts/charts',
         'echarts/components',
@@ -153,8 +156,14 @@ export default defineConfig(() => {
         'jspdf-autotable',
         'read-excel-file/browser',
         'write-excel-file/browser',
-        'motion/react',
         'three',
+        'three/addons/controls/OrbitControls.js',
+        'three/addons/environments/RoomEnvironment.js',
+        'three/addons/exporters/GLTFExporter.js',
+        'three/addons/libs/meshopt_decoder.module.js',
+        'three/addons/lights/RectAreaLightUniformsLib.js',
+        'three/addons/loaders/DRACOLoader.js',
+        'three/addons/loaders/GLTFLoader.js',
       ],
     },
     build: {

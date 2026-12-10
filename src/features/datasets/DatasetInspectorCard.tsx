@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CheckCircle2, Download } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, Download } from 'lucide-react';
 import { MeasurementDataset, PROVENANCE_LABELS } from '../../core/models';
 import { exportDatasetToCsv, exportDatasetToXlsx } from '../../services/data/tabularImport';
 import { MathText } from '../../components/scientific/MathFormula';
@@ -47,7 +47,7 @@ export function DatasetInspectorCard({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="text-xs text-sky-700 dark:text-sky-400 font-medium">
-            {PROVENANCE_LABELS[dataset.provenance]} · {dataset.sourceDetail}
+            {PROVENANCE_LABELS[dataset.provenance]} — {dataset.sourceDetail}
           </div>
           <input
             type="text"
@@ -80,7 +80,7 @@ export function DatasetInspectorCard({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 cursor-pointer"
           >
             <span>Analyser comme pompe</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

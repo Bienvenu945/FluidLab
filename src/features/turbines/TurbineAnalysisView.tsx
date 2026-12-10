@@ -141,7 +141,7 @@ export function TurbineAnalysisView({
     [activeMetrics, turbineType, peltonSpec, francisSpec, kaplanSpec]
   );
 
-  const telemetrySummary = `Q_v = ${fmt(activeMetrics.qM3s, 2)} m³/s · H_n = ${fmt(activeMetrics.headNetM, 1)} m · P_u = ${fmt(activeMetrics.shaftPowerKw, 0)} kW · η_g = ${fmt(activeMetrics.efficiencyPercent, 1)} %`;
+  const telemetrySummary = `Q_v = ${fmt(activeMetrics.qM3s, 2)} m³/s | H_n = ${fmt(activeMetrics.headNetM, 1)} m | P_u = ${fmt(activeMetrics.shaftPowerKw, 0)} kW | η_g = ${fmt(activeMetrics.efficiencyPercent, 1)} %`;
 
   const handleResetActive = () => {
     if (turbineType === 'pelton') setPeltonSpec(DEFAULT_PELTON);
@@ -218,9 +218,9 @@ export function TurbineAnalysisView({
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Type de turbine">
         {[
-          { id: 'pelton' as const, title: 'Pelton (action, jet libre)', badge: 'H > 300 m · n_s ∈ [2 ; 62]' },
-          { id: 'francis' as const, title: 'Francis (réaction mixte)', badge: '20 < H < 300 m · n_s ∈ [50 ; 800]' },
-          { id: 'kaplan' as const, title: 'Kaplan (axiale double réglage)', badge: 'H < 20 m · n_s ≥ 500' },
+          { id: 'pelton' as const, title: 'Pelton (action, jet libre)', badge: 'H > 300 m | n_s ∈ [2 ; 62]' },
+          { id: 'francis' as const, title: 'Francis (réaction mixte)', badge: '20 < H < 300 m | n_s ∈ [50 ; 800]' },
+          { id: 'kaplan' as const, title: 'Kaplan (axiale double réglage)', badge: 'H < 20 m | n_s ≥ 500' },
         ].map((tab) => {
           const active = turbineType === tab.id;
           return (

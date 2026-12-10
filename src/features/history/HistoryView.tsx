@@ -314,7 +314,7 @@ export function HistoryView({
                         {proj.name}
                       </div>
                       <div className="text-xs text-slate-500">
-                        {proj.author || 'Auteur non renseigné'} · Mis à jour le{' '}
+                        {proj.author || 'Auteur non renseigné'} — Mis à jour le{' '}
                         {new Date(proj.updatedAt).toLocaleDateString('fr-FR')}
                       </div>
                     </div>
@@ -330,7 +330,7 @@ export function HistoryView({
                   </p>
                   <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 text-xs">
                     <span className="font-mono text-slate-500">
-                      {proj.datasets.length} jeux · {proj.pumpStudies.length} pompes · {proj.calculations.length} calculs
+                      {proj.datasets.length} jeux | {proj.pumpStudies.length} pompes | {proj.calculations.length} calculs
                     </span>
                     <div className="flex items-center gap-2">
                       {!isActive && (
@@ -380,7 +380,7 @@ export function HistoryView({
                       {p.name}
                     </div>
                     <div className="text-xs text-slate-500 font-mono">
-                      {p.manufacturer || 'Constructeur N/C'} · {p.points.length} points ·{' '}
+                      {p.manufacturer || 'Constructeur N/C'} | {p.points.length} points |{' '}
                       {p.ratedSpeedRpm ?? 'N/C'} tr/min
                     </div>
                   </div>
@@ -416,9 +416,9 @@ export function HistoryView({
                       {rep.title}
                     </div>
                     <div className="text-xs text-slate-500 font-mono">
-                      {rep.experimentType} · {rep.date}
+                      {rep.experimentType} | {rep.date}
                       {rep.machineSnapshot
-                        ? ` · Machine 3D : ${rep.machineSnapshot.machineLabelFr} (${rep.machineSnapshot.bomRows.length} pièces)`
+                        ? ` | Machine 3D : ${rep.machineSnapshot.machineLabelFr} (${rep.machineSnapshot.bomRows.length} pièces)`
                         : ''}
                     </div>
                   </div>
@@ -450,7 +450,7 @@ export function HistoryView({
               <div key={calc.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="text-xs text-slate-500 dark:text-slate-400">
-                    {calc.model.name} (v{calc.model.version}) · {new Date(calc.timestamp).toLocaleString('fr-FR')}
+                    {calc.model.name} (v{calc.model.version}) — {new Date(calc.timestamp).toLocaleString('fr-FR')}
                   </div>
                   <div className="text-base font-semibold text-slate-900 dark:text-white">
                     {calc.toolTitle} — <MathText text={calc.primaryResult.label} /> :{' '}
@@ -462,7 +462,7 @@ export function HistoryView({
                     <span>Entrées :</span>
                     {calc.inputs.map((i, idx) => (
                       <span key={i.id} className="inline-flex items-center gap-1">
-                        {idx > 0 && <span aria-hidden="true">·</span>}
+                        {idx > 0 && <span aria-hidden="true">|</span>}
                         <MathText text={i.label} />={fmt(i.value)} {i.unit}
                       </span>
                     ))}
@@ -503,7 +503,7 @@ export function HistoryView({
               <div key={snap.id} className="p-5 flex items-center justify-between gap-4">
                 <div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">
-                    {snap.experimentTitle} · {new Date(snap.timestamp).toLocaleString('fr-FR')}
+                    {snap.experimentTitle} — {new Date(snap.timestamp).toLocaleString('fr-FR')}
                   </div>
                   <div className="mt-1 text-sm font-mono text-slate-900 dark:text-white">
                     {snap.summary}

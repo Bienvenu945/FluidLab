@@ -178,10 +178,10 @@ export function CompressorAnalysisView({
     setManualThetaDeg(210);
   };
 
-  const telemetrySummary = `r = ${fmt(activeMetrics.pressureRatioTotal, 2)} · T₂ = ${fmt(
+  const telemetrySummary = `r = ${fmt(activeMetrics.pressureRatioTotal, 2)} | T₂ = ${fmt(
     activeMetrics.t2ActualStageK - 273.15,
     1
-  )} °C · Q₁ = ${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h · P_arbre = ${fmt(
+  )} °C | Q₁ = ${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h | P_arbre = ${fmt(
     activeMetrics.energyBalance.shaftPowerKw,
     2
   )} kW`;

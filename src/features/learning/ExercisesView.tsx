@@ -261,7 +261,7 @@ export function ExercisesView({
               >
                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                   <span>
-                    {ex.chapterTitle} · {ex.difficulty} · {ex.type === 'qcm' ? 'QCM' : 'Numérique'}
+                    {ex.chapterTitle} | {ex.difficulty} | {ex.type === 'qcm' ? 'QCM' : 'Numérique'}
                   </span>
                   {isSolved && (
                     <span className="text-emerald-600 dark:text-emerald-400 font-medium">✓ Validé</span>
@@ -279,7 +279,7 @@ export function ExercisesView({
         <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
           <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              {activeEx.chapterTitle} · Niveau {activeEx.difficulty}
+              {activeEx.chapterTitle} | Niveau {activeEx.difficulty}
             </div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
               {activeEx.title}

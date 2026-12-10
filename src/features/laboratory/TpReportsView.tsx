@@ -398,9 +398,9 @@ export function TpReportsView({
               className="w-full text-xl font-bold text-slate-900 dark:text-white bg-transparent border-b border-transparent focus:border-sky-500 focus:outline-none"
             />
             <div className="mt-1 text-xs text-slate-500">
-              Fluide : {draft.fluidName} · Modèle : {draft.experimentType === 'pump' ? 'Analyse hydraulique pompe' : draft.experimentType}
+              Fluide : {draft.fluidName} | Modèle : {draft.experimentType === 'pump' ? 'Analyse hydraulique pompe' : draft.experimentType}
               {!settings.pdfBranding?.logoDataUrl && (
-                <span className="no-print text-slate-400"> · En-tête PDF personnalisable dans Paramètres</span>
+                <span className="no-print text-slate-400"> — En-tête PDF personnalisable dans Paramètres</span>
               )}
             </div>
           </div>
@@ -522,7 +522,7 @@ export function TpReportsView({
             <div className="font-semibold text-slate-700 dark:text-slate-300 mb-1">
               6. Références bibliographiques et normatives
             </div>
-            <ul className="list-disc pl-5 space-y-0.5">
+            <ul className="list-none pl-0 space-y-1">
               {draft.bibliographyRefs.map((ref, idx) => (
                 <li key={idx}>{ref}</li>
               ))}

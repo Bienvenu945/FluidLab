@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { OrbitLoader } from '../../ui/LoadingIndicators';
 import type { FluidFlow3DViewerProps } from './FluidFlow3DViewer';
 import type { Pump3DViewerProps } from './Pump3DViewer';
 import type { PumpFamily3DViewerProps } from './PumpFamily3DViewer';
@@ -48,12 +49,9 @@ function ThreeSceneFallback({ label, height = 340 }: { label: string; height?: n
   return (
     <div
       style={{ minHeight: height }}
-      className="w-full rounded-[14px] border border-[var(--separator)] bg-slate-950/90 text-slate-300 flex flex-col items-center justify-center gap-2 p-6 text-center"
-      role="status"
-      aria-live="polite"
+      className="w-full rounded-[16px] border border-[var(--separator)] bg-slate-950/90 text-slate-300 flex flex-col items-center justify-center p-6 text-center"
     >
-      <div className="w-7 h-7 rounded-full border-2 border-sky-500 border-t-transparent animate-spin" />
-      <p className="text-[13px] font-medium">{label}</p>
+      <OrbitLoader label={label} />
     </div>
   );
 }

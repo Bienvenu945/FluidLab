@@ -1,0 +1,345 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Camera, ExternalLink, Maximize2, X } from 'lucide-react';
+import type { NavSectionId } from '../../components/layout/AppShell';
+import { ScrollReveal, TiltCard } from '../../components/motion';
+import {
+  EquipmentGalleryCategory,
+  REAL_EQUIPMENT_GALLERY,
+  RealEquipmentPhoto,
+  resolveGalleryAssetUrl,
+} from '../../data/gallery/realEquipmentGallery';
+import { useI18n } from '../../i18n/I18nContext';
+import type { CalculatorToolId } from '../../physics/types';
+
+interface RealEquipmentGallerySectionProps {
+  onNavigate: (section: NavSectionId) => void;
+  onOpenCalculatorTool: (toolId: CalculatorToolId) => void;
+}
+
+function EquipmentPhotoFrame({
+  photo,
+  isEn,
+  className = '',
+  eager = false,
+}: {
+  photo: RealEquipmentPhoto;
+  isEn: boolean;
+  className?: string;
+  eager?: boolean;
+}) {
+  const [hasError, setHasError] = useState(false);
+
+  if (hasError) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center gap-2 bg-[#070B14] border border-white/10 text-slate-400 p-4 text-center ${className}`}
+      >
+        <Camera className="w-6 h-6 text-cyan-400/80" aria-hidden="true" />
+        <span className="text-xs font-medium text-slate-300">
+          {isEn ? photo.titleEn : photo.titleFr}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={resolveGalleryAssetUrl(photo.localPath)}
+      alt={isEn ? `${photo.titleEn} — ${photo.captionEn}` : `${photo.titleFr} — ${photo.captionFr}`}
+      loading={eager ? 'eager' : 'lazy'}
+      referrerPolicy="no-referrer"
+      onError={() => setHasError(true)}
+      className={className}
+    />
+  );
+}
+
+export function RealEquipmentGallerySection({
+  onNavigate,
+  onOpenCalculatorTool,
+}: RealEquipmentGallerySectionProps) {
+  const t = useI18n();
+  const isEn = t.locale === 'en';
+  const [activeCategory, setActiveCategory] = useState<EquipmentGalleryCategory>('all');
+  const [selectedPhoto, setSelectedPhoto] = useState<RealEquipmentPhoto | null>(null);
+
+  const counts = useMemo(() => {
+    const machines = REAL_EQUIPMENT_GALLERY.filter((p) => p.category === 'machines').length;
+    const piping = REAL_EQUIPMENT_GALLERY.filter((p) => p.category === 'piping').length;
+    const accessories = REAL_EQUIPMENT_GALLERY.filter((p) => p.category === 'accessories').length;
+    return {
+      all: REAL_EQUIPMENT_GALLERY.length,
+      machines,
+      piping,
+      accessories,
+    };
+  }, []);
+
+  const filteredPhotos = useMemo(() => {
+    if (activeCategory === 'all') return REAL_EQUIPMENT_GALLERY;
+    return REAL_EQUIPMENT_GALLERY.filter((item) => item.category === activeCategory);
+  }, [activeCategory]);
+
+  useEffect(() => {
+    if (!selectedPhoto) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedPhoto(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedPhoto]);
+
+  const categoryTabs: Array<{ id: EquipmentGalleryCategory; label: string; count: number }> = [
+    { id: 'all', label: isEn ? 'All equipment' : 'Tout voir', count: counts.all },
+    { id: 'machines', label: isEn ? 'Machines' : 'Machines', count: counts.machines },
+    { id: 'piping', label: isEn ? 'Conduits' : 'Conduites', count: counts.piping },
+    { id: 'accessories', label: isEn ? 'Accessories' : 'Accessoires', count: counts.accessories },
+  ];
+
+  const handleOpenRelated = (photo: RealEquipmentPhoto) => {
+    setSelectedPhoto(null);
+    if (photo.relatedToolId) {
+      onOpenCalculatorTool(photo.relatedToolId);
+      return;
+    }
+    if (photo.relatedSection) {
+      onNavigate(photo.relatedSection);
+    }
+  };
+
+  return (
+    <section
+      id="fluidlab-real-gallery"
+      aria-label={
+        isEn
+          ? 'Real hydraulic machines, conduits and accessories photography'
+          : 'Photographies réelles de machines, conduites et accessoires hydrauliques'
+      }
+      className="scroll-mt-24 space-y-7"
+    >
+      <ScrollReveal>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="max-w-2xl space-y-1.5">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              {isEn
+                ? 'Real machinery, conduits & field instrumentation'
+                : 'Photothèque technique : machines, conduites & accessoires réels'}
+            </h2>
+            <p className="text-sm text-slate-400">
+              {isEn
+                ? 'Verified open-license engineering photographs sourced from Wikimedia Commons and linked directly to FluidLab modules.'
+                : 'Photographies industrielles vérifiées issues de Wikimedia Commons avec crédits, licences libres et accès direct au module associé.'}
+            </p>
+          </div>
+
+          {/* Concentric math: outer 12px, p-1 (4px) -> inner 8px */}
+          <div
+            role="tablist"
+            aria-label={isEn ? 'Equipment categories' : 'Catégories d’équipements'}
+            className="inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-white/10 bg-[#0B1120] p-1 self-start lg:self-auto"
+          >
+            {categoryTabs.map((tab) => {
+              const selected = activeCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveCategory(tab.id)}
+                  className={`whitespace-nowrap shrink-0 px-3.5 py-2 rounded-[8px] text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2 ${
+                    selected
+                      ? 'bg-cyan-400 text-slate-950 font-semibold shadow-sm'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      selected ? 'text-slate-900/80' : 'text-slate-400'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </ScrollReveal>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {filteredPhotos.map((photo) => {
+          const title = isEn ? photo.titleEn : photo.titleFr;
+          const caption = isEn ? photo.captionEn : photo.captionFr;
+          const categoryLabel = isEn ? photo.categoryLabelEn : photo.categoryLabelFr;
+
+          return (
+            /* Concentric math: outer card rounded-[20px] with p-3 (12px) -> inner photo frame rounded-[8px] */
+            <TiltCard
+              key={photo.id}
+              maxTiltDeg={3.5}
+              scale={1.01}
+              className="group rounded-[20px] border border-white/10 hover:border-cyan-400/45 bg-[#0B1120]/90 p-3 flex flex-col justify-between gap-3.5 transition-colors"
+            >
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhoto(photo)}
+                  aria-label={
+                    isEn ? `Inspect photograph: ${title}` : `Agrandir la photographie : ${title}`
+                  }
+                  className="relative block w-full overflow-hidden rounded-[8px] aspect-[4/3] bg-[#070B14] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                >
+                  <EquipmentPhotoFrame
+                    photo={photo}
+                    isEn={isEn}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07090E]/55 via-transparent to-transparent opacity-80"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2.5 bottom-2.5 w-8 h-8 rounded-[6px] bg-slate-950/75 border border-white/15 text-slate-100 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+
+                <div className="px-1 space-y-1.5">
+                  <div className="text-xs font-medium text-cyan-300">{categoryLabel}</div>
+                  <h3 className="font-display text-base font-semibold text-white leading-snug">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPhoto(photo)}
+                      className="text-left hover:text-cyan-300 transition-colors cursor-pointer"
+                    >
+                      {title}
+                    </button>
+                  </h3>
+                  <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">{caption}</p>
+                </div>
+              </div>
+
+              <div className="px-1 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <a
+                  href={photo.sourcePageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-cyan-300 transition-colors truncate"
+                  title={`${photo.author} (${photo.license}) — ${photo.sourceName}`}
+                >
+                  <span className="truncate">
+                    {photo.author} ({photo.license})
+                  </span>
+                  <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                </a>
+
+                {(photo.relatedSection || photo.relatedToolId) && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenRelated(photo)}
+                    className="whitespace-nowrap shrink-0 text-cyan-300 hover:text-cyan-200 font-medium inline-flex items-center gap-0.5 cursor-pointer"
+                  >
+                    <span>{isEn ? 'Open tool' : 'Module'}</span>
+                    <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </TiltCard>
+          );
+        })}
+      </div>
+
+      {/* Lightbox inspection dialog (concentric: outer 24px, p-5 -> inner 12px / 8px) */}
+      {selectedPhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="gallery-lightbox-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/85 backdrop-blur-md"
+          onClick={() => setSelectedPhoto(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl rounded-[24px] border border-white/15 bg-[#0B1120] p-4 sm:p-5 shadow-[0_24px_80px_rgba(2,6,23,0.95)] space-y-4 max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-medium text-cyan-300">
+                  {isEn ? selectedPhoto.categoryLabelEn : selectedPhoto.categoryLabelFr}
+                </div>
+                <h3
+                  id="gallery-lightbox-title"
+                  className="font-display text-lg sm:text-xl font-bold text-white"
+                >
+                  {isEn ? selectedPhoto.titleEn : selectedPhoto.titleFr}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedPhoto(null)}
+                aria-label={isEn ? 'Close photograph preview' : 'Fermer l’aperçu'}
+                className="w-9 h-9 rounded-[10px] border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="overflow-hidden rounded-[12px] border border-white/10 bg-[#07090E] max-h-[60vh] flex items-center justify-center">
+              <EquipmentPhotoFrame
+                photo={selectedPhoto}
+                isEn={isEn}
+                eager
+                className="w-full max-h-[60vh] object-contain"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center pt-1">
+              <div className="md:col-span-7 space-y-1.5">
+                <p className="text-sm text-slate-200 leading-relaxed">
+                  {isEn ? selectedPhoto.captionEn : selectedPhoto.captionFr}
+                </p>
+                <p className="text-xs text-slate-400 font-mono">
+                  {isEn ? selectedPhoto.technicalSpecEn : selectedPhoto.technicalSpecFr}
+                </p>
+              </div>
+
+              <div className="md:col-span-5 flex flex-wrap md:justify-end items-center gap-2.5">
+                <a
+                  href={selectedPhoto.sourcePageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap shrink-0 min-h-[40px] px-3.5 rounded-[10px] border border-white/15 bg-white/[0.04] hover:border-cyan-400/50 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5"
+                >
+                  <span>
+                    {selectedPhoto.sourceName} ({selectedPhoto.license})
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
+
+                {(selectedPhoto.relatedSection || selectedPhoto.relatedToolId) && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenRelated(selectedPhoto)}
+                    className="whitespace-nowrap shrink-0 min-h-[40px] px-4 rounded-[10px] bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>
+                      {isEn ? selectedPhoto.relatedLabelEn : selectedPhoto.relatedLabelFr}
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

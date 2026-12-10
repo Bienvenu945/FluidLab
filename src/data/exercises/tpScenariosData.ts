@@ -265,7 +265,7 @@ export function buildTpReportFromScenario(
             machineLabelFr: pumpDef.labelFr,
             family: 'pump',
             telemetrySummary: base.pumpSnapshot?.operatingPoint
-              ? `Q_op = ${base.pumpSnapshot.operatingPoint.qDisplay.toFixed(2)} ${base.pumpSnapshot.qUnit} · H_op = ${base.pumpSnapshot.operatingPoint.hM.toFixed(2)} m`
+              ? `Q_op = ${base.pumpSnapshot.operatingPoint.qDisplay.toFixed(2)} ${base.pumpSnapshot.qUnit} | H_op = ${base.pumpSnapshot.operatingPoint.hM.toFixed(2)} m`
               : undefined,
             bomRows: buildMachineBomRows(pumpDef),
           }

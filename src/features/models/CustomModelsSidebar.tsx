@@ -47,8 +47,8 @@ export function CustomModelsSidebar({
                   {item.name}
                 </div>
                 <div className="text-xs text-[var(--label-2)] font-mono truncate">
-                  {FAMILY_LABELS[item.family]} · {item.definition.parts.length} pièces ·{' '}
-                  {item.triangleCount.toLocaleString('fr-FR')} tri ·{' '}
+                  {FAMILY_LABELS[item.family]} | {item.definition.parts.length} pièces |{' '}
+                  {item.triangleCount.toLocaleString('fr-FR')} tri |{' '}
                   {(item.byteLength / 1024).toFixed(0)} Ko
                 </div>
               </button>

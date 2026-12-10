@@ -298,7 +298,7 @@ export function ScientificChart({
           const lines = items.map((it) => {
             const coords = Array.isArray(it.value) ? (it.value as [number, number]) : [0, 0];
             const dotColor = safeCssColor(it.color);
-            const dot = `<span style="display:inline-block;margin-right:5px;border-radius:10px;width:8px;height:8px;background-color:${dotColor};"></span>`;
+            const dot = `<span style="display:inline-block;margin-right:6px;border-radius:1px;width:12px;height:3px;vertical-align:middle;background-color:${dotColor};"></span>`;
             const safeSeriesName = escapeChartHtml(it.seriesName ?? '');
             return `<div style="display:flex;justify-content:space-between;gap:12px;">
               <span>${dot}${safeSeriesName}</span>
@@ -685,12 +685,12 @@ export function ScientificChart({
         <div>
           {hoverInfo ? (
             <span className="text-slate-900 dark:text-slate-100 font-semibold">
-              {hoverInfo.seriesName} · X = {fmtTick(hoverInfo.x)} {xUnit || ''} · Y = {fmtTick(hoverInfo.y)} {yUnit || ''}
+              {hoverInfo.seriesName} | X = {fmtTick(hoverInfo.x)} {xUnit || ''} | Y = {fmtTick(hoverInfo.y)} {yUnit || ''}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5">
               <Move className="w-3 h-3" />
-              <span>Apache ECharts · Survolez pour lire les coordonnées, molette ou curseur bas pour zoomer</span>
+              <span>Apache ECharts — Survolez pour lire les coordonnées, molette ou curseur bas pour zoomer</span>
             </span>
           )}
         </div>
@@ -698,7 +698,7 @@ export function ScientificChart({
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 overflow-x-auto">
             <span>Ajustement :</span>
             <MathFormula latex={fitResult.equationLatex} />
-            <span>· R² = {fitResult.r2.toFixed(4)}</span>
+            <span>| R² = {fitResult.r2.toFixed(4)}</span>
           </div>
         )}
       </div>

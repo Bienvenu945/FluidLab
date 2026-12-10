@@ -131,7 +131,7 @@ export function PartInfoPanel({
                   copyable
                 />
                 <div className="text-[11px] text-[var(--label-2)]">
-                  <MathText text={spec.variablesFr} /> · SI : {spec.unitSi}
+                  <MathText text={spec.variablesFr} /> | SI : {spec.unitSi}
                 </div>
               </div>
             ))}

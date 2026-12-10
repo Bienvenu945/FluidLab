@@ -1,5 +1,5 @@
 import { FormEvent } from 'react';
-import { RotateCcw, Sparkles } from 'lucide-react';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { CalculatorToolId, ValidationIssue } from '../../physics/types';
 import { MathFormula } from '../../components/scientific/MathFormula';
 import {
@@ -60,7 +60,7 @@ export function CalculatorInputsForm({
               onClick={onLoadEngineeringPreset}
               className="press inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-[14px] font-medium text-[var(--tint)] cursor-pointer"
             >
-              <Sparkles className="w-4 h-4" />
+              <SlidersHorizontal className="w-4 h-4" />
               <span>Exemple type</span>
             </button>
           )}
@@ -116,7 +116,7 @@ export function CalculatorInputsForm({
           className="p-4 rounded-[14px] border border-[var(--warn)]/40 bg-[var(--warn)]/8 text-[14px] text-[var(--warn)] space-y-1"
         >
           <div className="font-semibold">Erreurs de validation</div>
-          <ul className="list-disc pl-5 space-y-0.5">
+          <ul className="list-none pl-0 space-y-1">
             {errors.map((err, i) => (
               <li key={`${err.field}-${i}`}>{err.message}</li>
             ))}

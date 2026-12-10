@@ -290,14 +290,64 @@ export function NetworkSolverView({
             </button>
           </div>
 
-          <div>
-            <label className="block text-[11px] text-slate-500 mb-1">Nom de l’étude réseau</label>
-            <input
-              type="text"
-              value={network.name}
-              onChange={(e) => setNetwork((prev) => ({ ...prev, name: e.target.value }))}
-              className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-            />
+          <div className="space-y-3">
+            <div>
+              <label className="block text-[11px] text-slate-500 mb-1">Nom de l’étude réseau</label>
+              <input
+                type="text"
+                value={network.name}
+                onChange={(e) => setNetwork((prev) => ({ ...prev, name: e.target.value }))}
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label className="block text-[11px] text-slate-500 mb-1">Fluide</label>
+                <input
+                  type="text"
+                  value={network.fluidName}
+                  onChange={(e) => setNetwork((prev) => ({ ...prev, fluidName: e.target.value }))}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  <MathText text={"Masse vol. $\\rho$ (kg/m³)"} />
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="1"
+                  value={network.fluidDensityKgM3}
+                  onChange={(e) =>
+                    setNetwork((prev) => ({
+                      ...prev,
+                      fluidDensityKgM3: Math.max(1, Number(e.target.value) || 998.2),
+                    }))
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono tabular-nums text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  <MathText text={"Viscosité $\\mu$ (mPa·s)"} />
+                </label>
+                <input
+                  type="number"
+                  min={0.01}
+                  step="0.05"
+                  value={Number((network.fluidViscosityPaS * 1000).toFixed(3))}
+                  onChange={(e) =>
+                    setNetwork((prev) => ({
+                      ...prev,
+                      fluidViscosityPaS: Math.max(1e-5, (Number(e.target.value) || 1.002) / 1000),
+                    }))
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono tabular-nums text-xs"
+                />
+              </div>
+            </div>
           </div>
 
           {showFluidTemp && (
@@ -328,7 +378,7 @@ export function NetworkSolverView({
                 {network.nodes.map((node) => (
                   <tr key={node.id}>
                     <td className="py-1.5 px-2 font-sans font-medium text-slate-800 dark:text-slate-200">
-                      {node.id} · {node.label}
+                      {node.id} — {node.label}
                     </td>
                     <td className="p-1">
                       <input

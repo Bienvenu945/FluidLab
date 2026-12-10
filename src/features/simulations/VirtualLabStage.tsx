@@ -221,10 +221,10 @@ export function VirtualLabStage({
                     </div>
                     <div className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300 space-y-0.5">
                       <div>
-                        <MathText text={`Pression $p/(\\rho g)$ : ${fmt(bar.hp)} m · Cinétique $v^2/(2g)$ : ${fmt(bar.hv)} m`} />
+                        <MathText text={`Pression $p/(\\rho g)$ : ${fmt(bar.hp)} m | Cinétique $v^2/(2g)$ : ${fmt(bar.hv)} m`} />
                       </div>
                       <div>
-                        <MathText text={`Altitude $z$ : ${fmt(bar.z)} m${bar.loss > 0 ? ` · Pertes $\\Delta H$ : ${fmt(bar.loss)} m` : ''}`} />
+                        <MathText text={`Altitude $z$ : ${fmt(bar.z)} m${bar.loss > 0 ? ` | Pertes $\\Delta H$ : ${fmt(bar.loss)} m` : ''}`} />
                       </div>
                     </div>
                   </div>
