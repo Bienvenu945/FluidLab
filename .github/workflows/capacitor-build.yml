@@ -1,0 +1,217 @@
+name: Capacitor Mobile Build (Android & iOS)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      build_ios:
+        description: 'Build unsigned iOS app on macOS runner'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capacitor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web_verify:
+    name: Web Lint, Tests & Vite Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production web bundle
+        run: npm run build
+
+      - name: Upload compiled dist bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: fluidlab-web-dist
+          path: dist/
+          retention-days: 7
+
+  android_apk:
+    name: Capacitor Android APK
+    needs: web_verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Download built web bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: fluidlab-web-dist
+          path: dist
+
+      - name: Initialize Capacitor Android project if absent
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Generate Android icons and splash from FluidLab emblem
+        run: |
+          mkdir -p assets
+          cp public/assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png assets/icon-only.png
+          cp public/assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png assets/icon-foreground.png
+          cp public/assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png assets/splash.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#060C18' --splashBackgroundColor '#060C18' || true
+
+      - name: Sync web bundle to Android
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare Debug APK artifact
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk FluidLab-debug.apk
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluidLab-Android-Debug-APK
+          path: FluidLab-debug.apk
+          retention-days: 30
+
+      - name: Build Signed Release APK & AAB (when keystore secret is configured)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
+          cd android
+          ./gradlew assembleRelease bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$PWD/release.keystore" \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+          rm -f release.keystore
+
+      - name: Upload Signed Release APK & AAB
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluidLab-Android-Release
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
+
+  ios_build:
+    name: Capacitor iOS Unsigned Build
+    needs: web_verify
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_ios != false) }}
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Download built web bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: fluidlab-web-dist
+          path: dist
+
+      - name: Initialize Capacitor iOS project if absent
+        run: |
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+
+      - name: Generate iOS icons and splash from FluidLab emblem
+        run: |
+          mkdir -p assets
+          cp public/assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png assets/icon-only.png
+          cp public/assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png assets/splash.png
+          npx --yes @capacitor/assets generate --ios --iconBackgroundColor '#060C18' --splashBackgroundColor '#060C18' || true
+
+      - name: Sync web bundle to iOS
+        run: npx cap sync ios
+
+      - name: Build unsigned iOS target
+        run: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcodebuild -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath ios/build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              build
+          else
+            xcodebuild -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath ios/build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              build
+          fi
+
+      - name: Upload unsigned iOS build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluidLab-iOS-Unsigned-App
+          path: ios/build/Build/Products/Release-iphoneos/App.app
+          retention-days: 14
