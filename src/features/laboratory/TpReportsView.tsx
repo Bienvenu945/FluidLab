@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Beaker, Download, FileDown, FileJson, FileSpreadsheet, Plus, Printer, Save, Trash2 } from 'lucide-react';
 import { PumpStudyRecord } from '../../core/models';
-import { useCurveRequest } from '../../hooks/useCurveApi';
+import { simulateCentrifugalLive } from '../../physics/machines/pumps';
 import { formatScientific } from '../../physics/units/units';
-import { fetchPumpStudyAnalysis } from '../../services/curveApi';
 import { exportReportToPdf } from '../../services/export/pdfReport';
 import {
   createEmptyTpReport,
@@ -48,7 +47,11 @@ export function TpReportsView({
 }: TpReportsViewProps) {
   const [draft, setDraft] = useState<TpReportRecord>(() =>
     seededPumpStudy
-      ? buildPumpTechnicalReport(seededPumpStudy, settings)
+      ? buildPumpTechnicalReport(
+          seededPumpStudy,
+          settings,
+          simulateCentrifugalLive(seededPumpStudy, settings.gravity).effective
+        )
       : seededDraft || (reports[0] ? reports[0] : createEmptyTpReport(settings))
   );
   const [paramInput, setParamInput] = useState('0.5');
@@ -67,31 +70,14 @@ export function TpReportsView({
     }
   }, [seededDraft, onClearSeededDraft]);
 
-  const seededPumpReq = useCurveRequest(
-    (signal) =>
-      fetchPumpStudyAnalysis(
-        {
-          study: seededPumpStudy!,
-          gravity: settings.gravity,
-          include_hill_grid: false,
-        },
-        signal
-      ),
-    [seededPumpStudy, settings.gravity],
-    { enabled: Boolean(seededPumpStudy), debounceMs: 50 }
-  );
-
   useEffect(() => {
-    if (seededPumpStudy && seededPumpReq.data?.effective) {
-      setDraft(buildPumpTechnicalReport(seededPumpStudy, settings, seededPumpReq.data.effective));
-      setIsExampleLoaded(false);
-      onClearSeededPumpStudy();
-    } else if (seededPumpStudy && seededPumpReq.error) {
-      setDraft(buildPumpTechnicalReport(seededPumpStudy, settings));
+    if (seededPumpStudy) {
+      const sim = simulateCentrifugalLive(seededPumpStudy, settings.gravity);
+      setDraft(buildPumpTechnicalReport(seededPumpStudy, settings, sim.effective));
       setIsExampleLoaded(false);
       onClearSeededPumpStudy();
     }
-  }, [seededPumpStudy, seededPumpReq.data, seededPumpReq.error, settings, onClearSeededPumpStudy]);
+  }, [seededPumpStudy, settings, onClearSeededPumpStudy]);
 
   const fmt = (val: number) =>
     formatScientific(val, settings.decimals, settings.useFrenchComma);

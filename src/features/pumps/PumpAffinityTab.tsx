@@ -1,14 +1,17 @@
 import { PumpStudyRecord } from '../../core/models';
-import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
-import type { PumpAffinityApiResponse } from '../../services/curveApi';
+import type { AffinityResult, PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 
+export interface PumpAffinityData extends AffinityResult {
+  networkPoints: Array<{ x: number; y: number }>;
+}
+
 interface PumpAffinityTabProps {
   study: PumpStudyRecord;
   analysis: PumpAnalysisOutput;
-  affinity: PumpAffinityApiResponse | null;
+  affinity: PumpAffinityData | null;
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;

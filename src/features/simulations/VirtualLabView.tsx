@@ -1,19 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { MathText } from '../../components/scientific/MathFormula';
-import { useCurveRequest } from '../../hooks/useCurveApi';
-import {
-  fetchHydraulicProfile,
-  fetchPipeSweep,
-  fetchVenturiSweep,
-} from '../../services/curveApi';
 import {
   calculateBernoulli,
   calculateHeadLoss,
   calculateHydrostaticPressure,
   calculateVenturi,
+  solveFrictionFactor,
 } from '../../physics/calculations/engine';
 import {
+  computeHydraulicProfile,
   CustomFluidSpec,
   DEFAULT_CUSTOM_FLUID,
   FlowGeometryType,
@@ -199,24 +195,21 @@ export function VirtualLabView({
       : Math.min(pipeD * 0.9, pipeSecondaryD) / 1000;
   const pipePInletEffKpa = fluidMode === 'custom' ? customFluid.pressureKpa : pipePInKpa;
 
-  const pipeProfileReq = useCurveRequest(
-    (signal) =>
-      fetchHydraulicProfile(
-        {
-          geometry: flowGeometry,
-          density_kg_m3: fluid.density,
-          viscosity_pa_s: fluid.dynamicViscosity,
-          diameter_m: pipeD / 1000,
-          secondary_diameter_m: pipeSecDiamM,
-          length_m: pipeL,
-          roughness_m: activeRoughnessMm / 1000,
-          flow_rate_m3_s: pipeQ / 1000,
-          p_inlet_kpa: pipePInletEffKpa,
-          k_singular: kSing,
-          gravity: settings.gravity,
-        },
-        signal
-      ),
+  const pipeProfileSummary = useMemo(
+    () =>
+      computeHydraulicProfile({
+        geometry: flowGeometry,
+        densityKgM3: fluid.density,
+        viscosityPaS: fluid.dynamicViscosity,
+        diameterM: pipeD / 1000,
+        secondaryDiameterM: pipeSecDiamM,
+        lengthM: pipeL,
+        roughnessM: activeRoughnessMm / 1000,
+        flowRateM3s: pipeQ / 1000,
+        pInletKpa: pipePInletEffKpa,
+        kSingular: kSing,
+        gravity: settings.gravity,
+      }),
     [
       flowGeometry,
       fluid.density,
@@ -229,8 +222,7 @@ export function VirtualLabView({
       pipePInletEffKpa,
       kSing,
       settings.gravity,
-    ],
-    { enabled: activeExperiment === 'pipe_flow', debounceMs: 160 }
+    ]
   );
 
   const bernResult = useMemo(
@@ -393,91 +385,78 @@ export function VirtualLabView({
     );
   };
 
-  const pipeFlowCurveReq = useCurveRequest(
-    (signal) =>
-      fetchPipeSweep(
-        {
-          density_kg_m3: fluid.density,
-          viscosity_pa_s: fluid.dynamicViscosity,
-          diameter_mm: pipeD,
-          length_m: pipeL,
-          roughness_mm: activeRoughnessMm,
-          k_singular: kSing,
-          gravity: settings.gravity,
-          q_min_ls: 3,
-          q_max_ls: 60,
-          n_points: 20,
-        },
-        signal
-      ),
-    [fluid.density, fluid.dynamicViscosity, pipeD, pipeL, activeRoughnessMm, kSing, settings.gravity],
-    { enabled: activeExperiment === 'pipe_flow', debounceMs: 160 }
-  );
+  const pipeFlowCurve = useMemo(() => {
+    const dM = Math.max(1e-4, pipeD / 1000);
+    const area = (Math.PI * dM * dM) / 4;
+    const relRough = Math.max(0, activeRoughnessMm / 1000) / dM;
+    const nPts = 20;
+    const qMin = 3;
+    const qMax = 60;
+    return Array.from({ length: nPts }, (_, i) => {
+      const qLs = qMin + ((qMax - qMin) * i) / (nPts - 1);
+      const v = qLs / 1000 / area;
+      const re = (fluid.density * v * dM) / Math.max(1e-9, fluid.dynamicViscosity);
+      const { f } = solveFrictionFactor(re, relRough);
+      const dyn = (v * v) / (2 * settings.gravity);
+      const dh = (f * (pipeL / dM) + kSing) * dyn;
+      return { x: qLs, y: dh };
+    });
+  }, [fluid.density, fluid.dynamicViscosity, pipeD, pipeL, activeRoughnessMm, kSing, settings.gravity]);
 
-  const bernProfileReq = useCurveRequest(
-    (signal) =>
-      fetchHydraulicProfile(
-        {
-          geometry: bernD2 < bernD1 ? 'venturi' : bernD2 > bernD1 ? 'sudden_expansion' : 'straight',
-          density_kg_m3: fluid.density,
-          viscosity_pa_s: fluid.dynamicViscosity,
-          diameter_m: bernD1 / 1000,
-          secondary_diameter_m: bernD2 / 1000,
-          length_m: 12,
-          roughness_m: 0.000045,
-          flow_rate_m3_s: bernQ / 1000,
-          p_inlet_kpa: bernP1,
-          z_inlet_m: 0,
-          z_outlet_m: bernZ2,
-          k_singular: 0,
-          gravity: settings.gravity,
-        },
-        signal
-      ),
-    [fluid.density, fluid.dynamicViscosity, bernD1, bernD2, bernQ, bernP1, bernZ2, settings.gravity],
-    { enabled: activeExperiment === 'bernoulli', debounceMs: 160 }
+  const bernProfileSummary = useMemo(
+    () =>
+      computeHydraulicProfile({
+        geometry: bernD2 < bernD1 ? 'venturi' : bernD2 > bernD1 ? 'sudden_expansion' : 'straight',
+        densityKgM3: fluid.density,
+        viscosityPaS: fluid.dynamicViscosity,
+        diameterM: bernD1 / 1000,
+        secondaryDiameterM: bernD2 / 1000,
+        lengthM: 12,
+        roughnessM: 0.000045,
+        flowRateM3s: bernQ / 1000,
+        pInletKpa: bernP1,
+        zInletM: 0,
+        zOutletM: bernZ2,
+        kSingular: 0,
+        gravity: settings.gravity,
+      }),
+    [fluid.density, fluid.dynamicViscosity, bernD1, bernD2, bernQ, bernP1, bernZ2, settings.gravity]
   );
 
   const ventSecDiamMm = Math.min(ventD2, ventD1 - 5);
 
-  const ventProfileReq = useCurveRequest(
-    (signal) =>
-      fetchHydraulicProfile(
-        {
-          geometry: 'venturi',
-          density_kg_m3: fluid.density,
-          viscosity_pa_s: fluid.dynamicViscosity,
-          diameter_m: ventD1 / 1000,
-          secondary_diameter_m: ventSecDiamMm / 1000,
-          length_m: 2.5,
-          roughness_m: 0.000045,
-          flow_rate_m3_s: ventQ / 1000,
-          p_inlet_kpa: 200,
-          gravity: settings.gravity,
-        },
-        signal
-      ),
-    [fluid.density, fluid.dynamicViscosity, ventD1, ventSecDiamMm, ventQ, settings.gravity],
-    { enabled: activeExperiment === 'venturi', debounceMs: 160 }
+  const ventProfileSummary = useMemo(
+    () =>
+      computeHydraulicProfile({
+        geometry: 'venturi',
+        densityKgM3: fluid.density,
+        viscosityPaS: fluid.dynamicViscosity,
+        diameterM: ventD1 / 1000,
+        secondaryDiameterM: ventSecDiamMm / 1000,
+        lengthM: 2.5,
+        roughnessM: 0.000045,
+        flowRateM3s: ventQ / 1000,
+        pInletKpa: 200,
+        gravity: settings.gravity,
+      }),
+    [fluid.density, fluid.dynamicViscosity, ventD1, ventSecDiamMm, ventQ, settings.gravity]
   );
 
-  const ventCurveReq = useCurveRequest(
-    (signal) =>
-      fetchVenturiSweep(
-        {
-          d1_mm: ventD1,
-          d2_mm: ventSecDiamMm,
-          density_kg_m3: fluid.density,
-          cd: ventCd,
-          q_min_ls: 2,
-          q_max_ls: 20,
-          n_points: 10,
-        },
-        signal
-      ),
-    [ventD1, ventSecDiamMm, fluid.density, ventCd],
-    { enabled: activeExperiment === 'venturi', debounceMs: 160 }
-  );
+  const ventFlowCurve = useMemo(() => {
+    const d1 = Math.max(1e-4, ventD1 / 1000);
+    const d2 = Math.max(1e-4, Math.min(ventSecDiamMm, ventD1 - 1) / 1000);
+    const beta = d2 / d1;
+    const a2 = (Math.PI * d2 * d2) / 4;
+    const nPts = 10;
+    const qMin = 2;
+    const qMax = 20;
+    return Array.from({ length: nPts }, (_, i) => {
+      const qLs = qMin + ((qMax - qMin) * i) / (nPts - 1);
+      const qSi = qLs / 1000;
+      const dpKpa = (fluid.density * (1 - Math.pow(beta, 4)) * Math.pow(qSi / (ventCd * a2), 2)) / 2000;
+      return { x: qLs, y: dpKpa };
+    });
+  }, [ventD1, ventSecDiamMm, fluid.density, ventCd]);
 
   const activeMeta = EXPERIMENTS.find((e) => e.id === activeExperiment) || EXPERIMENTS[0];
   const faqList = LAB_FAQ_BY_EXP[activeExperiment] || [];
@@ -518,14 +497,14 @@ export function VirtualLabView({
           pipeQ={pipeQ}
           activeRoughnessMm={activeRoughnessMm}
           pipeResult={pipeResult}
-          pipeProfileSummary={pipeProfileReq.data}
-          pipeProfileLoading={pipeProfileReq.loading}
-          pipeProfileError={pipeProfileReq.error}
-          onRetryPipeProfile={pipeProfileReq.retry}
-          pipeFlowCurve={pipeFlowCurveReq.data?.points ?? []}
-          pipeFlowCurveLoading={pipeFlowCurveReq.loading}
-          pipeFlowCurveError={pipeFlowCurveReq.error}
-          onRetryPipeFlowCurve={pipeFlowCurveReq.retry}
+          pipeProfileSummary={pipeProfileSummary}
+          pipeProfileLoading={false}
+          pipeProfileError={null}
+          onRetryPipeProfile={() => {}}
+          pipeFlowCurve={pipeFlowCurve}
+          pipeFlowCurveLoading={false}
+          pipeFlowCurveError={null}
+          onRetryPipeFlowCurve={() => {}}
           bernD1={bernD1}
           bernD2={bernD2}
           bernQ={bernQ}
@@ -533,23 +512,23 @@ export function VirtualLabView({
           bernZ2={bernZ2}
           bernLoss={bernLoss}
           bernResult={bernResult}
-          bernProfileSummary={bernProfileReq.data}
-          bernProfileLoading={bernProfileReq.loading}
-          bernProfileError={bernProfileReq.error}
-          onRetryBernProfile={bernProfileReq.retry}
+          bernProfileSummary={bernProfileSummary}
+          bernProfileLoading={false}
+          bernProfileError={null}
+          onRetryBernProfile={() => {}}
           ventD1={ventD1}
           ventD2={ventD2}
           ventQ={ventQ}
           ventCd={ventCd}
           venturiComputed={venturiComputed}
-          ventProfileSummary={ventProfileReq.data}
-          ventProfileLoading={ventProfileReq.loading}
-          ventProfileError={ventProfileReq.error}
-          onRetryVentProfile={ventProfileReq.retry}
-          ventFlowCurve={ventCurveReq.data?.points ?? []}
-          ventFlowCurveLoading={ventCurveReq.loading}
-          ventFlowCurveError={ventCurveReq.error}
-          onRetryVentFlowCurve={ventCurveReq.retry}
+          ventProfileSummary={ventProfileSummary}
+          ventProfileLoading={false}
+          ventProfileError={null}
+          onRetryVentProfile={() => {}}
+          ventFlowCurve={ventFlowCurve}
+          ventFlowCurveLoading={false}
+          ventFlowCurveError={null}
+          onRetryVentFlowCurve={() => {}}
           hydroH={hydroH}
           hydroP0={hydroP0}
           hydroResult={hydroResult}

@@ -3,12 +3,13 @@ import { AlertTriangle, CheckCircle2, FileSpreadsheet, HelpCircle } from 'lucide
 import {
   CentrifugalCompressorSpec,
   CompressorType,
+  evaluateCentrifugalCompressor,
+  evaluatePistonCompressor,
   evaluatePistonCyclePoint,
+  evaluateScrewCompressor,
   PistonCompressorSpec,
   ScrewCompressorSpec,
 } from '../../physics/machines/compressors';
-import { useCurveRequest } from '../../hooks/useCurveApi';
-import { fetchCompressorCurves } from '../../services/curveApi';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings, TpReportRecord } from '../../services/storage/localStore';
 import { MathFormula } from '../../components/scientific/MathFormula';
@@ -121,19 +122,11 @@ export function CompressorAnalysisView({
         ? screwSpec
         : centrifugalSpec;
 
-  const compressorReq = useCurveRequest(
-    (signal) =>
-      fetchCompressorCurves(
-        compressorType,
-        activeSpec as unknown as Record<string, unknown>,
-        signal
-      ),
-    [compressorType, activeSpec],
-    { debounceMs: 180 }
-  );
-
-  const activeMetrics =
-    compressorReq.data && compressorReq.data.type === compressorType ? compressorReq.data : null;
+  const activeMetrics = useMemo(() => {
+    if (compressorType === 'piston') return evaluatePistonCompressor(pistonSpec);
+    if (compressorType === 'screw') return evaluateScrewCompressor(screwSpec);
+    return evaluateCentrifugalCompressor(centrifugalSpec);
+  }, [compressorType, pistonSpec, screwSpec, centrifugalSpec]);
 
   useEffect(() => {
     if (cyclePaused) {
@@ -269,23 +262,6 @@ export function CompressorAnalysisView({
         onChangeManualThetaDeg={setManualThetaDeg}
         onResetDefaults={handleReset}
       />
-
-      {(compressorReq.error || compressorReq.loading) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200">
-          <span>
-            {compressorReq.error || 'Calcul des diagrammes P–V / T–s via le moteur scientifique Python…'}
-          </span>
-          {compressorReq.error && (
-            <button
-              type="button"
-              onClick={compressorReq.retry}
-              className="px-2.5 py-1 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
-            >
-              Réessayer
-            </button>
-          )}
-        </div>
-      )}
 
       {/* Warnings */}
       {activeMetrics && activeMetrics.warnings.length > 0 && (

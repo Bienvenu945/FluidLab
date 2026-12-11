@@ -188,7 +188,7 @@ describe('Phase 5 — Pédagogie, TP guidés, Démontage 3D, Nomenclature & Rapp
     expect(pumpBytes).toContain('FLD-PMP-');
     expect(pumpBytes).toContain('PAGE 1 /');
 
-    // Turbine PDF (fixture métrique issue du contrat Python)
+    // Turbine PDF (fixture métrique)
     const turbineMetrics: TurbineCommonMetrics = {
       type: 'francis',
       qM3s: 12.45,
@@ -246,7 +246,7 @@ describe('Phase 5 — Pédagogie, TP guidés, Démontage 3D, Nomenclature & Rapp
     expect(turbineBytes).toContain('/BaseFont /Courier');
     expect(turbineBytes).toContain('FLD-TRB-');
 
-    // Compressor PDF (fixture métrique issue du contrat Python)
+    // Compressor PDF (fixture métrique)
     const compMetrics: CompressorMetrics = {
       type: 'piston',
       labelFr: 'Compresseur à pistons',

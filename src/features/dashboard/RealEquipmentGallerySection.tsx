@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Camera, ExternalLink, Maximize2, X } from 'lucide-react';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import { ScrollReveal, TiltCard } from '../../components/motion';
@@ -138,7 +139,7 @@ export function RealEquipmentGallerySection({
           <div
             role="tablist"
             aria-label={isEn ? 'Equipment categories' : 'Catégories d’équipements'}
-            className="inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-white/10 bg-[#0B1120] p-1 self-start lg:self-auto"
+            className="glass-bento inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-white/10 p-1 self-start lg:self-auto"
           >
             {categoryTabs.map((tab) => {
               const selected = activeCategory === tab.id;
@@ -149,15 +150,22 @@ export function RealEquipmentGallerySection({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveCategory(tab.id)}
-                  className={`whitespace-nowrap shrink-0 px-3.5 py-2 rounded-[8px] text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2 ${
+                  className={`relative whitespace-nowrap shrink-0 px-3.5 py-2 rounded-[8px] text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2 ${
                     selected
-                      ? 'bg-cyan-400 text-slate-950 font-semibold shadow-sm'
+                      ? 'text-slate-950 font-semibold'
                       : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  {selected && (
+                    <motion.span
+                      layoutId="galleryActiveTab"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-[8px] bg-orange-400 shadow-[0_0_18px_rgba(249,115,22,0.28)]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`relative z-10 font-mono text-[11px] tabular-nums ${
                       selected ? 'text-slate-900/80' : 'text-slate-400'
                     }`}
                   >
@@ -178,11 +186,17 @@ export function RealEquipmentGallerySection({
 
           return (
             /* Concentric math: outer card rounded-[20px] with p-3 (12px) -> inner photo frame rounded-[8px] */
-            <TiltCard
+            <motion.div
               key={photo.id}
+              layout
+              whileHover={{ y: -4 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 25 }}
+              className="h-full"
+            >
+            <TiltCard
               maxTiltDeg={3.5}
               scale={1.01}
-              className="group rounded-[20px] border border-white/10 hover:border-cyan-400/45 bg-[#0B1120]/90 p-3 flex flex-col justify-between gap-3.5 transition-colors"
+              className="glass-bento glass-bento-interactive group h-full rounded-[20px] border border-white/10 p-3 flex flex-col justify-between gap-3.5"
             >
               <div className="space-y-3">
                 <button
@@ -243,7 +257,7 @@ export function RealEquipmentGallerySection({
                   <button
                     type="button"
                     onClick={() => handleOpenRelated(photo)}
-                    className="whitespace-nowrap shrink-0 text-cyan-300 hover:text-cyan-200 font-medium inline-flex items-center gap-0.5 cursor-pointer"
+                    className="whitespace-nowrap shrink-0 text-cyan-300 hover:text-orange-300 font-medium inline-flex items-center gap-0.5 cursor-pointer transition-colors"
                   >
                     <span>{isEn ? 'Open tool' : 'Module'}</span>
                     <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -251,21 +265,31 @@ export function RealEquipmentGallerySection({
                 )}
               </div>
             </TiltCard>
+            </motion.div>
           );
         })}
       </div>
 
       {/* Lightbox inspection dialog (concentric: outer 24px, p-5 -> inner 12px / 8px) */}
+      <AnimatePresence>
       {selectedPhoto && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="gallery-lightbox-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/85 backdrop-blur-md"
           onClick={() => setSelectedPhoto(null)}
         >
-          <div
-            className="relative w-full max-w-4xl rounded-[24px] border border-white/15 bg-[#0B1120] p-4 sm:p-5 shadow-[0_24px_80px_rgba(2,6,23,0.95)] space-y-4 max-h-[92vh] overflow-y-auto"
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="glass-bento relative w-full max-w-4xl rounded-[24px] border border-white/15 p-4 sm:p-5 shadow-[0_24px_80px_rgba(2,6,23,0.95)] space-y-4 max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
@@ -337,9 +361,10 @@ export function RealEquipmentGallerySection({
                 )}
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </section>
   );
 }

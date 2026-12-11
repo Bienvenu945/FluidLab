@@ -233,7 +233,7 @@ export function buildPumpTechnicalReport(
             : ''
         }`
       : analysis?.operatingPoint.diagnostic ||
-        'Données expérimentales enregistrées ; le point de fonctionnement est calculé par le moteur Python.',
+        'Données expérimentales enregistrées ; aucun point de fonctionnement calculé sur la plage saisie.',
     updatedAt: new Date().toISOString(),
   };
 }

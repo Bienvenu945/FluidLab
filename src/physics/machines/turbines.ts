@@ -586,3 +586,576 @@ export function evaluateMicroHydroTurbine(
     warnings,
   };
 }
+
+// ============================================================================
+// 5. ÉVALUATEURS DÉTERMINISTES PELTON / FRANCIS / KAPLAN (COURBES & COLLINES)
+// ============================================================================
+
+export function evaluatePeltonTurbine(
+  spec: PeltonSpec,
+  gravity = DEFAULT_GRAVITY_SI
+): TurbineCommonMetrics {
+  const warnings: string[] = [];
+  const rho = Math.max(100, spec.fluidDensityKgM3);
+  const Hn = Math.max(1, spec.headNetM);
+  const conduitLossM = Math.max(0, spec.conduitLossM ?? 0);
+  const grossHeadM = Hn + conduitLossM;
+  const D = Math.max(0.1, spec.wheelDiameterMm / 1000);
+  const dMax = Math.max(0.005, spec.nozzleMaxDiameterMm / 1000);
+  const nJets = Math.max(1, Math.min(6, Math.round(spec.jetCount)));
+  const openFrac = Math.max(0.02, Math.min(1, spec.needleOpeningPercent / 100));
+  const defFrac = Math.max(0, Math.min(1, spec.deflectorCutPercent / 100));
+  const rpm = Math.max(10, spec.speedRpm);
+  const cv = Math.max(0.85, Math.min(1, spec.nozzleVelocityCoeffCv));
+  const clampedBeta2 = Math.max(130, Math.min(176, spec.bucketExitAngleDeg));
+  const beta2Rad = (clampedBeta2 * Math.PI) / 180;
+  const psi = Math.max(0.7, Math.min(1, spec.bucketFrictionCoeff));
+  const etaM = Math.max(0.7, Math.min(0.995, spec.mechanicalEfficiencyPercent / 100));
+
+  const computeAt = (opFrac: number, rpmVal: number, defCutFrac: number) => {
+    const c1 = cv * Math.sqrt(2 * gravity * Hn);
+    const areaMax = nJets * ((Math.PI * dMax * dMax) / 4);
+    const qMax = areaMax * c1;
+    const q = qMax * opFrac;
+    const u = (Math.PI * D * rpmVal) / 60;
+    const w1 = c1 - u;
+    const w2 = psi * w1;
+    const cu1 = c1;
+    const cu2 = u + w2 * Math.cos(beta2Rad);
+    const eulerHead = Math.max(0, (u * (cu1 - cu2)) / gravity);
+    const pHydKw = (rho * gravity * q * Hn) / 1000;
+    const nozzleQuality = 1 - 0.14 * Math.pow(1 - opFrac, 2);
+    const pEulerKw = ((rho * gravity * q * eulerHead) / 1000) * nozzleQuality * (1 - defCutFrac);
+    const hydLossKw = Math.max(0, pHydKw - pEulerKw);
+    const mechLossKw = pEulerKw * (1 - etaM);
+    const pShaftKw = Math.max(0, pEulerKw - mechLossKw);
+    const etaPct = pHydKw > 0 ? (pShaftKw / pHydKw) * 100 : 0;
+    return {
+      c1,
+      u,
+      w1,
+      w2,
+      cu1,
+      cu2,
+      q,
+      qMax,
+      eulerHead,
+      pHydKw,
+      pEulerKw,
+      hydLossKw,
+      mechLossKw,
+      pShaftKw,
+      etaPct,
+    };
+  };
+
+  const cur = computeAt(openFrac, rpm, defFrac);
+  const omega = (2 * Math.PI * rpm) / 60;
+  const torqueNm = omega > 0 ? (cur.pShaftKw * 1000) / omega : 0;
+  const nqMetric = (rpm * Math.sqrt(cur.q)) / Math.pow(Hn, 0.75);
+  const nsKwMetric = (rpm * Math.sqrt(Math.max(0, cur.pShaftKw))) / Math.pow(Hn, 1.25);
+  const runawaySpeedRpm = (60 * 0.92 * cur.c1) / (Math.PI * D);
+
+  const dEffMm = spec.nozzleMaxDiameterMm * Math.sqrt(openFrac);
+  const wheelToJetNominalRatio = spec.wheelDiameterMm / Math.max(1, spec.nozzleMaxDiameterMm);
+  const wheelToJetActiveRatio = spec.wheelDiameterMm / Math.max(1, dEffMm);
+  const cm2 = cur.w2 * Math.sin(beta2Rad);
+  const c2 = Math.hypot(cur.cu2, cm2);
+  const specificWorkJKg = 0.5 * (cur.c1 * cur.c1 - c2 * c2);
+
+  const phi = cur.c1 > 0 ? cur.u / cur.c1 : 0;
+  if (phi < 0.35 || phi > 0.58) {
+    warnings.push(
+      `Rapport périphérique U/v₃ = ${phi.toFixed(2)} éloigné de l’optimum théorique 0,50 ([0,44 ; 0,50]) : ajustez n ou le diamètre D.`
+    );
+  }
+  if (wheelToJetNominalRatio < 9) {
+    warnings.push(
+      `Rapport critique D/d = ${wheelToJetNominalRatio.toFixed(1)} < 9 (Grévesse, p. 185) : risque d’interférence du jet sur les augets ; augmentez D ou envisagez une turbine Turgo (D/d ≥ 4).`
+    );
+  }
+  if (nJets > 2) {
+    warnings.push(
+      `Configuration à ${nJets} jets : arbre vertical requis pour éviter l’interférence des jets retombants (Grévesse, pp. 167–168 : ≤ 2 jets à axe horizontal, jusqu’à 4 jets à 90° à axe vertical).`
+    );
+  }
+  if (spec.deflectorCutPercent > 5) {
+    warnings.push(
+      `Déflecteur (étrier-écran) engagé à ${spec.deflectorCutPercent.toFixed(0)} % : déviation du jet hors augets pendant la fermeture lente de l’aiguille (protection anti-coup de bélier, Grévesse p. 166).`
+    );
+  }
+
+  const efficiencyCurve: TurbineCommonMetrics['efficiencyCurve'] = [];
+  for (let i = 0; i < 20; i++) {
+    const oPct = 5 + (95 * i) / 19;
+    const m = computeAt(oPct / 100, rpm, defFrac);
+    efficiencyCurve.push({
+      openingPct: oPct,
+      qM3s: m.q,
+      shaftPowerKw: m.pShaftKw,
+      efficiencyPercent: m.etaPct,
+    });
+  }
+
+  const xValues = Array.from({ length: 13 }, (_, i) => cur.qMax * (0.1 + (0.9 * i) / 12));
+  const nOpt = (60 * 0.48 * cur.c1) / (Math.PI * D);
+  const yValues = Array.from({ length: 11 }, (_, j) => nOpt * (0.55 + (0.9 * j) / 10));
+  const zGrid = yValues.map((nRow) =>
+    xValues.map((qCol) => {
+      const m = computeAt(cur.qMax > 0 ? qCol / cur.qMax : 0.5, nRow, 0);
+      return Math.round(m.etaPct * 100) / 100;
+    })
+  );
+
+  const hydraulicEfficiencyPercent = cur.pHydKw > 0 ? (cur.pEulerKw / cur.pHydKw) * 100 : 0;
+  const hydraulicPowerGrossKw = (rho * gravity * cur.q * grossHeadM) / 1000;
+  const installEfficiencyPercent =
+    hydraulicPowerGrossKw > 0 ? (cur.pShaftKw / hydraulicPowerGrossKw) * 100 : cur.etaPct;
+  const usefulHeadM = (Hn * cur.etaPct) / 100;
+
+  return {
+    type: 'pelton',
+    qM3s: cur.q,
+    qMaxM3s: cur.qMax,
+    headNetM: Hn,
+    conduitLossM,
+    grossHeadM,
+    usefulHeadM,
+    speedRpm: rpm,
+    runawaySpeedRpm,
+    hydraulicPowerGrossKw,
+    hydraulicPowerKw: cur.pHydKw,
+    eulerPowerKw: cur.pEulerKw,
+    hydraulicLossesKw: cur.hydLossKw,
+    mechanicalLossesKw: cur.mechLossKw,
+    totalLossesKw: cur.hydLossKw + cur.mechLossKw,
+    shaftPowerKw: cur.pShaftKw,
+    hydraulicEfficiencyPercent,
+    mechanicalEfficiencyPercent: etaM * 100,
+    efficiencyPercent: cur.etaPct,
+    installEfficiencyPercent,
+    torqueNm,
+    nqMetric,
+    nsKwMetric,
+    thomaSigmaPlant: 0,
+    thomaSigmaCritical: 0,
+    cavitationSafe: true,
+    eulerHeadM: cur.eulerHead,
+    triangle: {
+      u1Ms: cur.u,
+      c1Ms: cur.c1,
+      w1Ms: Math.abs(cur.w1),
+      cu1Ms: cur.cu1,
+      cm1Ms: 0,
+      alpha1Deg: 0,
+      u2Ms: cur.u,
+      c2Ms: c2,
+      w2Ms: Math.abs(cur.w2),
+      cu2Ms: cur.cu2,
+      cm2Ms: cm2,
+      beta2Deg: spec.bucketExitAngleDeg,
+    },
+    efficiencyCurve,
+    hillGrid: { xValues, yValues, zGrid },
+    peltonDetails: {
+      wheelToJetNominalRatio,
+      wheelToJetActiveRatio,
+      jetDiameterMm: dEffMm,
+      jetSectionCm2: (cur.q / Math.max(0.1, cur.c1)) * 1e4,
+      devAngleAlphaDeg: 180 - clampedBeta2,
+      uOptMs: cur.c1 / 2,
+      specificWorkJKg,
+      bucketDimsMm: {
+        M: 3.0 * dEffMm,
+        N: 2.5 * dEffMm,
+        P: dEffMm,
+      },
+    },
+    warnings,
+  };
+}
+
+export function evaluateFrancisTurbine(
+  spec: FrancisSpec,
+  gravity = DEFAULT_GRAVITY_SI
+): TurbineCommonMetrics {
+  const warnings: string[] = [];
+  const rho = Math.max(100, spec.fluidDensityKgM3);
+  const Hn = Math.max(2, spec.headNetM);
+  const conduitLossM = Math.max(0, spec.conduitLossM ?? 0);
+  const grossHeadM = Hn + conduitLossM;
+  const d1 = Math.max(0.15, spec.runnerInletDiameterMm / 1000);
+  const r2Ratio = Math.max(0.55, Math.min(1, spec.runnerOutletRatio));
+  const b0Ratio = Math.max(0.1, Math.min(0.45, spec.distributorHeightRatio));
+  const b0 = d1 * b0Ratio;
+  const openPct = Math.max(15, Math.min(100, spec.guideVaneOpeningPercent));
+  const rpm = Math.max(30, spec.speedRpm);
+  const etaM = Math.max(0.75, Math.min(0.995, spec.mechanicalEfficiencyPercent / 100));
+  const suctionH = spec.suctionHeightM;
+  const areaRatioS3S2 = Math.max(1.0, Math.min(4.0, spec.draftTubeAreaRatio ?? 1.5));
+  const pAtm = spec.pAtmKpa;
+  const pv = spec.vaporPressureKpa;
+
+  const nominalOpenFrac = 0.82;
+
+  const computeAt = (opPct: number, rpmVal: number) => {
+    const opFrac = Math.max(0.15, Math.min(1, opPct / 100));
+    const alpha1Deg = 7 + 27 * opFrac;
+    const alpha1Rad = (alpha1Deg * Math.PI) / 180;
+    const u1 = (Math.PI * d1 * rpmVal) / 60;
+    const u2 = u1 * r2Ratio;
+    const cJetRef = Math.sqrt(2 * gravity * Hn);
+    const cm1 = 0.28 * cJetRef * (opFrac / nominalOpenFrac) * Math.sin(alpha1Rad) * 2.1;
+    const cu1 = cm1 / Math.tan(alpha1Rad);
+    const c1 = Math.hypot(cm1, cu1);
+    const w1 = Math.hypot(cm1, cu1 - u1);
+    const qMax =
+      Math.PI *
+      d1 *
+      b0 *
+      (0.28 * cJetRef * (1 / nominalOpenFrac) * Math.sin((34 * Math.PI) / 180) * 2.1);
+    const q = Math.PI * d1 * b0 * cm1;
+
+    const cm2 = cm1 * (1 / Math.max(0.4, r2Ratio * r2Ratio)) * 0.72;
+    const uOpt = 0.68 * cJetRef;
+    const cu2 = (u1 - uOpt) * 0.45 + (opFrac - nominalOpenFrac) * 0.55 * u2;
+    const c2 = Math.hypot(cm2, cu2);
+    const w2 = Math.hypot(cm2, cu2 - u2);
+    const eulerHead = Math.min(Hn * 0.97, Math.max(0, (u1 * cu1 - u2 * cu2) / gravity));
+
+    const offOp = 0.36 * Math.pow(opFrac - nominalOpenFrac, 2);
+    const offSpd = 0.45 * Math.pow((u1 - uOpt) / Math.max(1, uOpt), 2);
+    const etaHyd = Math.max(0.25, 1 - 0.065 - offOp - offSpd);
+    const pHydKw = (rho * gravity * q * Hn) / 1000;
+    const pEulerKw = pHydKw * etaHyd;
+    const hydLossKw = Math.max(0, pHydKw - pEulerKw);
+    const mechLossKw = pEulerKw * (1 - etaM);
+    const pShaftKw = Math.max(0, pEulerKw - mechLossKw);
+    const etaPct = pHydKw > 0 ? (pShaftKw / pHydKw) * 100 : 0;
+
+    return {
+      alpha1Deg,
+      u1,
+      c1,
+      w1,
+      cu1,
+      cm1,
+      u2,
+      c2,
+      w2,
+      cu2,
+      cm2,
+      q,
+      qMax,
+      eulerHead,
+      etaHyd,
+      pHydKw,
+      pEulerKw,
+      hydLossKw,
+      mechLossKw,
+      pShaftKw,
+      etaPct,
+    };
+  };
+
+  const cur = computeAt(openPct, rpm);
+  const omega = (2 * Math.PI * rpm) / 60;
+  const torqueNm = omega > 0 ? (cur.pShaftKw * 1000) / omega : 0;
+  const nqMetric = (rpm * Math.sqrt(cur.q)) / Math.pow(Hn, 0.75);
+  const nsKwMetric = (rpm * Math.sqrt(Math.max(0, cur.pShaftKw))) / Math.pow(Hn, 1.25);
+
+  const baroHead = ((pAtm - pv) * 1000) / (rho * gravity);
+  const thomaSigmaPlant = (baroHead - suctionH) / Hn;
+  const thomaSigmaCritical = 0.035 + 0.0011 * Math.pow(Math.max(10, nqMetric), 1.4);
+  const cavitationSafe = thomaSigmaPlant >= thomaSigmaCritical;
+
+  const dt = evaluateFrancisDraftTube({
+    runnerExitVelMs: cur.c2,
+    suctionHeightM: suctionH,
+    areaRatioS3S2,
+    pAtmKpa: pAtm,
+    fluidDensityKgM3: rho,
+    gravity,
+  });
+  const draftTubeRecoveryKw = (rho * cur.q * dt.recoveryJKg) / 1000;
+  const runawaySpeedRpm = rpm * (1.72 + Math.min(0.45, nqMetric / 260));
+
+  if (!cavitationSafe) {
+    warnings.push(
+      `Risque de cavitation à l’aspirateur-diffuseur (σ_inst = ${thomaSigmaPlant.toFixed(3)} < σ_crit = ${thomaSigmaCritical.toFixed(3)}, p₂ ≈ ${dt.runnerExitAbsPressureKpa.toFixed(1)} kPa) : abaissez la cote H_AV sous le bief aval.`
+    );
+  }
+  if (openPct < 40) {
+    warnings.push(
+      `Charge partielle (${openPct.toFixed(0)} %) : précession de torche dans le diffuseur et chute du rendement.`
+    );
+  }
+
+  const efficiencyCurve: TurbineCommonMetrics['efficiencyCurve'] = [];
+  for (let i = 0; i < 18; i++) {
+    const oPct = 15 + (85 * i) / 17;
+    const m = computeAt(oPct, rpm);
+    efficiencyCurve.push({
+      openingPct: oPct,
+      qM3s: m.q,
+      shaftPowerKw: m.pShaftKw,
+      efficiencyPercent: m.etaPct,
+    });
+  }
+
+  const xValues = Array.from({ length: 13 }, (_, i) => cur.qMax * (0.2 + (0.8 * i) / 12));
+  const nDesign = (60 * 0.68 * Math.sqrt(2 * gravity * Hn)) / (Math.PI * d1);
+  const yValues = Array.from({ length: 11 }, (_, j) => nDesign * (0.65 + (0.7 * j) / 10));
+  const zGrid = yValues.map((nRow) =>
+    xValues.map((qCol) => {
+      const opApprox = Math.max(15, Math.min(100, (qCol / Math.max(1e-6, cur.qMax)) * 100));
+      return Math.round(computeAt(opApprox, nRow).etaPct * 100) / 100;
+    })
+  );
+
+  const hydraulicPowerGrossKw = (rho * gravity * cur.q * grossHeadM) / 1000;
+  const installEfficiencyPercent =
+    hydraulicPowerGrossKw > 0 ? (cur.pShaftKw / hydraulicPowerGrossKw) * 100 : cur.etaPct;
+  const usefulHeadM = (Hn * cur.etaPct) / 100;
+
+  return {
+    type: 'francis',
+    qM3s: cur.q,
+    qMaxM3s: cur.qMax,
+    headNetM: Hn,
+    conduitLossM,
+    grossHeadM,
+    usefulHeadM,
+    speedRpm: rpm,
+    runawaySpeedRpm,
+    hydraulicPowerGrossKw,
+    hydraulicPowerKw: cur.pHydKw,
+    eulerPowerKw: cur.pEulerKw,
+    hydraulicLossesKw: cur.hydLossKw,
+    mechanicalLossesKw: cur.mechLossKw,
+    totalLossesKw: cur.hydLossKw + cur.mechLossKw,
+    shaftPowerKw: cur.pShaftKw,
+    hydraulicEfficiencyPercent: cur.etaHyd * 100,
+    mechanicalEfficiencyPercent: etaM * 100,
+    efficiencyPercent: cur.etaPct,
+    installEfficiencyPercent,
+    torqueNm,
+    nqMetric,
+    nsKwMetric,
+    thomaSigmaPlant,
+    thomaSigmaCritical,
+    cavitationSafe,
+    eulerHeadM: cur.eulerHead,
+    triangle: {
+      u1Ms: cur.u1,
+      c1Ms: cur.c1,
+      w1Ms: cur.w1,
+      cu1Ms: cur.cu1,
+      cm1Ms: cur.cm1,
+      alpha1Deg: cur.alpha1Deg,
+      u2Ms: cur.u2,
+      c2Ms: cur.c2,
+      w2Ms: cur.w2,
+      cu2Ms: cur.cu2,
+      cm2Ms: cur.cm2,
+      beta2Deg: (Math.atan2(cur.cm2, Math.max(0.05, cur.u2 - cur.cu2)) * 180) / Math.PI,
+    },
+    efficiencyCurve,
+    hillGrid: { xValues, yValues, zGrid },
+    francisDetails: {
+      draftTubeAreaRatio: areaRatioS3S2,
+      diffuserExitVelMs: dt.diffuserExitVelMs,
+      draftTubeRecoveryJKg: dt.recoveryJKg,
+      draftTubeRecoveryKw,
+      suctionDepressionKpa: dt.suctionDepressionKpa,
+      runnerExitAbsPressureKpa: dt.runnerExitAbsPressureKpa,
+    },
+    warnings,
+  };
+}
+
+export function evaluateKaplanTurbine(
+  spec: KaplanSpec,
+  gravity = DEFAULT_GRAVITY_SI
+): TurbineCommonMetrics {
+  const warnings: string[] = [];
+  const rho = Math.max(100, spec.fluidDensityKgM3);
+  const Hn = Math.max(1.5, spec.headNetM);
+  const conduitLossM = Math.max(0, spec.conduitLossM ?? 0);
+  const grossHeadM = Hn + conduitLossM;
+  const dExt = Math.max(0.2, spec.runnerDiameterMm / 1000);
+  const nu = Math.max(0.3, Math.min(0.6, spec.hubRatio));
+  const dMean = (dExt * (1 + nu)) / 2;
+  const annularArea = ((Math.PI * dExt * dExt) / 4) * (1 - nu * nu);
+  const openPct = Math.max(15, Math.min(100, spec.guideVaneOpeningPercent));
+  const pitchDeg = spec.bladePitchDeg;
+  const conjugate = spec.conjugateCamEnabled;
+  const rpm = Math.max(30, spec.speedRpm);
+  const etaM = Math.max(0.75, Math.min(0.995, spec.mechanicalEfficiencyPercent / 100));
+  const suctionH = spec.suctionHeightM;
+  const pAtm = spec.pAtmKpa;
+  const pv = spec.vaporPressureKpa;
+
+  const computeAt = (opPct: number, rpmVal: number, pitchVal: number, conj: boolean) => {
+    const opFrac = Math.max(0.15, Math.min(1, opPct / 100));
+    const optPitch = 8 + 24 * opFrac;
+    const effPitchDeg = conj ? optPitch : pitchVal;
+    const pitchRad = (effPitchDeg * Math.PI) / 180;
+
+    const uMean = (Math.PI * dMean * rpmVal) / 60;
+    const cRef = Math.sqrt(2 * gravity * Hn);
+    const qMax = annularArea * 0.56 * cRef;
+    const q = qMax * (0.65 * opFrac + 0.35 * (effPitchDeg / 32));
+    const cm = annularArea > 0 ? q / annularArea : 0;
+
+    const alpha1Deg = 18 + 38 * opFrac;
+    const alpha1Rad = (alpha1Deg * Math.PI) / 180;
+    const cu1 = cm / Math.tan(alpha1Rad);
+    const c1 = Math.hypot(cm, cu1);
+    const w1 = Math.hypot(cm, cu1 - uMean);
+
+    const idealTan = uMean > 0 ? cm / uMean : 0.4;
+    const pitchMismatch = Math.tan(pitchRad) - idealTan * 1.15;
+    const cu2 = uMean * pitchMismatch * 0.45;
+    const c2 = Math.hypot(cm, cu2);
+    const w2 = Math.hypot(cm, uMean - cu2);
+    const eulerHead = Math.min(Hn * 0.96, Math.max(0, (uMean * (cu1 - cu2)) / gravity));
+
+    const speedOpt = 1.35 * cRef;
+    const offSpeed = 0.32 * Math.pow((uMean - speedOpt) / Math.max(1, speedOpt), 2);
+    const mismatch = conj
+      ? 0.04 * Math.pow(opFrac - 0.72, 2)
+      : (0.75 * Math.pow(effPitchDeg - optPitch, 2)) / 400;
+    const etaHyd = Math.max(0.28, 0.945 - offSpeed - mismatch);
+    const pHydKw = (rho * gravity * q * Hn) / 1000;
+    const pEulerKw = pHydKw * etaHyd;
+    const hydLossKw = Math.max(0, pHydKw - pEulerKw);
+    const mechLossKw = pEulerKw * (1 - etaM);
+    const pShaftKw = Math.max(0, pEulerKw - mechLossKw);
+    const etaPct = pHydKw > 0 ? (pShaftKw / pHydKw) * 100 : 0;
+
+    return {
+      effPitchDeg,
+      alpha1Deg,
+      uMean,
+      cm,
+      cu1,
+      c1,
+      w1,
+      cu2,
+      c2,
+      w2,
+      q,
+      qMax,
+      eulerHead,
+      etaHyd,
+      pHydKw,
+      pEulerKw,
+      hydLossKw,
+      mechLossKw,
+      pShaftKw,
+      etaPct,
+    };
+  };
+
+  const cur = computeAt(openPct, rpm, pitchDeg, conjugate);
+  const omega = (2 * Math.PI * rpm) / 60;
+  const torqueNm = omega > 0 ? (cur.pShaftKw * 1000) / omega : 0;
+  const nqMetric = (rpm * Math.sqrt(cur.q)) / Math.pow(Hn, 0.75);
+  const nsKwMetric = (rpm * Math.sqrt(Math.max(0, cur.pShaftKw))) / Math.pow(Hn, 1.25);
+
+  const baroHead = ((pAtm - pv) * 1000) / (rho * gravity);
+  const thomaSigmaPlant = (baroHead - suctionH) / Hn;
+  const thomaSigmaCritical = 0.25 + 0.00018 * Math.pow(Math.max(40, nqMetric), 1.6);
+  const cavitationSafe = thomaSigmaPlant >= thomaSigmaCritical;
+  const runawaySpeedRpm = rpm * (2.35 + Math.min(0.45, Math.abs(30 - cur.effPitchDeg) * 0.02));
+
+  if (!cavitationSafe) {
+    warnings.push(
+      `Cavitation probable en bout de pale (σ_inst = ${thomaSigmaPlant.toFixed(3)} < σ_crit = ${thomaSigmaCritical.toFixed(3)}) : prévoyez une immersion négative H_AV < 0 m.`
+    );
+  }
+  if (!conjugate) {
+    warnings.push(
+      'Mode turbine hélice à pales fixes (sans double réglage conjugué, Grévesse p. 178) : la pale n’est plus tangente à w⃗ hors point nominal, entraînant une chute de rendement.'
+    );
+  }
+
+  const efficiencyCurve: TurbineCommonMetrics['efficiencyCurve'] = [];
+  for (let i = 0; i < 18; i++) {
+    const oPct = 15 + (85 * i) / 17;
+    const m = computeAt(oPct, rpm, pitchDeg, conjugate);
+    efficiencyCurve.push({
+      openingPct: oPct,
+      qM3s: m.q,
+      shaftPowerKw: m.pShaftKw,
+      efficiencyPercent: m.etaPct,
+    });
+  }
+
+  const xValues = Array.from({ length: 13 }, (_, i) => cur.qMax * (0.2 + (0.8 * i) / 12));
+  const nDesign = (60 * 1.35 * Math.sqrt(2 * gravity * Hn)) / (Math.PI * dMean);
+  const yValues = Array.from({ length: 11 }, (_, j) => nDesign * (0.65 + (0.7 * j) / 10));
+  const zGrid = yValues.map((nRow) =>
+    xValues.map((qCol) => {
+      const opApprox = Math.max(15, Math.min(100, (qCol / Math.max(1e-6, cur.qMax)) * 100));
+      return Math.round(computeAt(opApprox, nRow, pitchDeg, conjugate).etaPct * 100) / 100;
+    })
+  );
+
+  const hydraulicPowerGrossKw = (rho * gravity * cur.q * grossHeadM) / 1000;
+  const installEfficiencyPercent =
+    hydraulicPowerGrossKw > 0 ? (cur.pShaftKw / hydraulicPowerGrossKw) * 100 : cur.etaPct;
+  const usefulHeadM = (Hn * cur.etaPct) / 100;
+
+  return {
+    type: 'kaplan',
+    qM3s: cur.q,
+    qMaxM3s: cur.qMax,
+    headNetM: Hn,
+    conduitLossM,
+    grossHeadM,
+    usefulHeadM,
+    speedRpm: rpm,
+    runawaySpeedRpm,
+    hydraulicPowerGrossKw,
+    hydraulicPowerKw: cur.pHydKw,
+    eulerPowerKw: cur.pEulerKw,
+    hydraulicLossesKw: cur.hydLossKw,
+    mechanicalLossesKw: cur.mechLossKw,
+    totalLossesKw: cur.hydLossKw + cur.mechLossKw,
+    shaftPowerKw: cur.pShaftKw,
+    hydraulicEfficiencyPercent: cur.etaHyd * 100,
+    mechanicalEfficiencyPercent: etaM * 100,
+    efficiencyPercent: cur.etaPct,
+    installEfficiencyPercent,
+    torqueNm,
+    nqMetric,
+    nsKwMetric,
+    thomaSigmaPlant,
+    thomaSigmaCritical,
+    cavitationSafe,
+    eulerHeadM: cur.eulerHead,
+    triangle: {
+      u1Ms: cur.uMean,
+      c1Ms: cur.c1,
+      w1Ms: cur.w1,
+      cu1Ms: cur.cu1,
+      cm1Ms: cur.cm,
+      alpha1Deg: cur.alpha1Deg,
+      u2Ms: cur.uMean,
+      c2Ms: cur.c2,
+      w2Ms: cur.w2,
+      cu2Ms: cur.cu2,
+      cm2Ms: cur.cm,
+      beta2Deg: cur.effPitchDeg,
+    },
+    efficiencyCurve,
+    hillGrid: { xValues, yValues, zGrid },
+    kaplanDetails: {
+      annularAreaM2: annularArea,
+      annularVelMs: cur.cm,
+    },
+    warnings,
+  };
+}

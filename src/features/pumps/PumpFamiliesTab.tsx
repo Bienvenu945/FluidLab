@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
-import { useCurveRequest } from '../../hooks/useCurveApi';
-import { fetchPumpFamily } from '../../services/curveApi';
-import type {
-  AxialPumpEvaluation,
+import {
   AxialPumpSpec,
-  GearPumpEvaluation,
+  evaluateAxialPump,
+  evaluateGearPump,
+  evaluatePistonPump,
   GearPumpSpec,
-  PistonPumpEvaluation,
   PistonPumpSpec,
 } from '../../physics/machines/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
@@ -76,47 +74,20 @@ export function PumpFamiliesTab({
   const fmt = (val: number, d: number = settings.decimals) =>
     formatScientific(val, d, settings.useFrenchComma);
 
-  const gearReq = useCurveRequest(
-    (signal) =>
-      fetchPumpFamily<GearPumpEvaluation>(
-        'gear',
-        gearSpec as unknown as Record<string, unknown>,
-        settings.gravity,
-        signal
-      ),
-    [gearSpec, settings.gravity],
-    { enabled: family === 'gear', debounceMs: 160 }
+  const gearEval = useMemo(
+    () => evaluateGearPump(gearSpec, settings.gravity),
+    [gearSpec, settings.gravity]
   );
 
-  const pistonReq = useCurveRequest(
-    (signal) =>
-      fetchPumpFamily<PistonPumpEvaluation>(
-        'piston',
-        pistonSpec as unknown as Record<string, unknown>,
-        settings.gravity,
-        signal
-      ),
-    [pistonSpec, settings.gravity],
-    { enabled: family === 'piston', debounceMs: 160 }
+  const pistonEval = useMemo(
+    () => evaluatePistonPump(pistonSpec, settings.gravity),
+    [pistonSpec, settings.gravity]
   );
 
-  const axialReq = useCurveRequest(
-    (signal) =>
-      fetchPumpFamily<AxialPumpEvaluation>(
-        'axial',
-        axialSpec as unknown as Record<string, unknown>,
-        settings.gravity,
-        signal
-      ),
-    [axialSpec, settings.gravity],
-    { enabled: family === 'axial', debounceMs: 160 }
+  const axialEval = useMemo(
+    () => evaluateAxialPump(axialSpec, settings.gravity),
+    [axialSpec, settings.gravity]
   );
-
-  const gearEval = gearReq.data;
-  const pistonEval = pistonReq.data;
-  const axialEval = axialReq.data;
-
-  const activeReq = family === 'gear' ? gearReq : family === 'piston' ? pistonReq : axialReq;
 
   const activeWarnings =
     family === 'gear'
@@ -761,9 +732,6 @@ export function PumpFamiliesTab({
             pistonSpec={pistonSpec}
             pistonEval={pistonEval}
             axialEval={axialEval}
-            loading={activeReq.loading}
-            error={activeReq.error}
-            onRetry={activeReq.retry}
             useFrenchComma={settings.useFrenchComma}
             fmt={fmt}
           />

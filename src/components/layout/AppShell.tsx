@@ -248,8 +248,8 @@ export function AppShell({
 
   const headerClass = isShowcase
     ? scrolled
-      ? 'bg-[#07090E]/90 border-cyan-400/20 shadow-[0_14px_40px_rgba(2,6,23,0.72)] backdrop-blur-2xl'
-      : 'bg-[#07090E]/65 border-white/8 backdrop-blur-xl'
+      ? 'bg-[#060C18]/90 border-cyan-400/20 shadow-[0_14px_40px_rgba(2,6,23,0.72)] backdrop-blur-2xl'
+      : 'bg-[#060C18]/70 border-white/10 backdrop-blur-xl'
     : scrolled
       ? 'glass border-[var(--separator)] shadow-sm'
       : 'glass border-[var(--separator)]';
@@ -269,10 +269,12 @@ export function AppShell({
     }
   };
 
+  const logoUrl = `${import.meta.env.BASE_URL}assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png`;
+
   return (
     <div
       className={`min-h-dvh flex flex-col overflow-x-hidden ${
-        isShowcase ? 'bg-[#07090E] text-slate-100' : 'bg-[var(--bg)] text-[var(--label)]'
+        isShowcase ? 'bg-[#060C18] text-slate-100' : 'bg-[var(--bg)] text-[var(--label)]'
       }`}
     >
       <a
@@ -326,11 +328,20 @@ export function AppShell({
             <button
               type="button"
               onClick={() => handleSelect('dashboard')}
-              className={`press min-h-[44px] inline-flex items-center font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`press min-h-[44px] inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer ${
                 isShowcase ? 'text-white' : 'text-[var(--label)]'
               }`}
             >
-              FLUIDLAB
+              <img
+                src={logoUrl}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="w-8 h-8 rounded-[9px] object-cover ring-1 ring-white/15 shrink-0"
+              />
+              <span>
+                Fluid<span className="text-orange-400">Lab</span>
+              </span>
             </button>
           </div>
 
@@ -382,7 +393,7 @@ export function AppShell({
               onClick={() => handleSelect(isShowcase ? 'calculator' : 'help')}
               className={`min-h-[40px] px-4 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer ${
                 isShowcase
-                  ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.28)]'
+                  ? 'bg-orange-500 hover:bg-orange-400 text-slate-950 shadow-[0_0_24px_rgba(249,115,22,0.28)]'
                   : activeSection === 'help'
                     ? 'bg-[#004C99] text-white dark:bg-[#2DA8C0] dark:text-slate-950'
                     : 'bg-[#0066CC] hover:bg-[#0052A3] text-white dark:bg-[var(--tint)] dark:text-slate-950'

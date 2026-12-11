@@ -1,17 +1,24 @@
 import { PumpStudyRecord } from '../../core/models';
-import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
-import type { PumpCombineApiResponse } from '../../services/curveApi';
+import type { CombinedPumpPoint, PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula } from '../../components/scientific/MathFormula';
 import { LazyPump3DViewer } from '../../components/scientific/three/LazyThreeViewers';
+
+export interface PumpCombineData {
+  pumpA: PumpAnalysisOutput;
+  pumpB: PumpAnalysisOutput;
+  series: { points: CombinedPumpPoint[]; warnings: string[] };
+  parallel: { points: CombinedPumpPoint[]; warnings: string[] };
+  networkPoints: Array<{ x: number; y: number }>;
+}
 
 interface PumpCombineTabProps {
   studies: PumpStudyRecord[];
   study: PumpStudyRecord;
   analysis: PumpAnalysisOutput;
   secondStudy: PumpStudyRecord | null;
-  combinedResults: PumpCombineApiResponse | null;
+  combinedResults: PumpCombineData | null;
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;

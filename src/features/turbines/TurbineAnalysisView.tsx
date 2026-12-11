@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileSpreadsheet, HelpCircle, RotateCcw } from 'lucide-react';
 import {
+  evaluateFrancisTurbine,
+  evaluateKaplanTurbine,
+  evaluatePeltonTurbine,
   FrancisSpec,
   KaplanSpec,
   PeltonSpec,
   TurbineType,
 } from '../../physics/machines/turbines';
-import { useCurveRequest } from '../../hooks/useCurveApi';
-import { fetchTurbineCurves } from '../../services/curveApi';
 import { FluidLabSettings, TpReportRecord } from '../../services/storage/localStore';
 import { formatScientific } from '../../physics/units/units';
 import { MathText } from '../../components/scientific/MathFormula';
@@ -108,20 +109,11 @@ export function TurbineAnalysisView({
         ? francisSpec
         : kaplanSpec;
 
-  const turbineReq = useCurveRequest(
-    (signal) =>
-      fetchTurbineCurves(
-        turbineType,
-        activeSpec as unknown as Record<string, unknown>,
-        settings.gravity,
-        signal
-      ),
-    [turbineType, activeSpec, settings.gravity],
-    { debounceMs: 180 }
-  );
-
-  const activeMetrics =
-    turbineReq.data && turbineReq.data.type === turbineType ? turbineReq.data : null;
+  const activeMetrics = useMemo(() => {
+    if (turbineType === 'pelton') return evaluatePeltonTurbine(peltonSpec, settings.gravity);
+    if (turbineType === 'francis') return evaluateFrancisTurbine(francisSpec, settings.gravity);
+    return evaluateKaplanTurbine(kaplanSpec, settings.gravity);
+  }, [turbineType, peltonSpec, francisSpec, kaplanSpec, settings.gravity]);
 
   const liveParams = useMemo(
     () => ({
@@ -251,23 +243,6 @@ export function TurbineAnalysisView({
         })}
       </div>
 
-      {(turbineReq.error || turbineReq.loading) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-[14px] border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200">
-          <span>
-            {turbineReq.error || 'Calcul des courbes et triangles de vitesses via le moteur scientifique Python…'}
-          </span>
-          {turbineReq.error && (
-            <button
-              type="button"
-              onClick={turbineReq.retry}
-              className="px-2.5 py-1 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
-            >
-              Réessayer
-            </button>
-          )}
-        </div>
-      )}
-
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
           <div className="text-xs text-[var(--label-2)]">Débit turbiné Q_v</div>
@@ -350,9 +325,6 @@ export function TurbineAnalysisView({
           <TurbineChartsPanel
             metrics={activeMetrics}
             settings={settings}
-            loading={turbineReq.loading}
-            error={turbineReq.error}
-            onRetry={turbineReq.retry}
           />
         </>
       )}

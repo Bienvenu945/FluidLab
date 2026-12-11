@@ -6,8 +6,3 @@ coverage/
 *.log
 .env*
 !.env.example
-*.zip
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/

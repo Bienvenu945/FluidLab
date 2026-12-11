@@ -51,9 +51,18 @@ export function MobileNavDrawer({
         className="w-80 max-w-[86vw] h-full flex flex-col border-r border-white/10 bg-[#0B1120] text-slate-100 shadow-2xl overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="px-4 h-16 flex items-center justify-between border-b border-white/10 shrink-0">
-          <span className="font-display text-lg font-bold tracking-tight text-white">
-            FLUIDLAB
-          </span>
+          <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white">
+            <img
+              src={`${import.meta.env.BASE_URL}assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png`}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="w-8 h-8 rounded-[9px] object-cover ring-1 ring-white/15 shrink-0"
+            />
+            <span>
+              Fluid<span className="text-orange-400">Lab</span>
+            </span>
+          </div>
           <button
             type="button"
             onClick={onClose}

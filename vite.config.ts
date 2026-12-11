@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+import {blaShieldPlugin} from './src/utils/blaShieldPlugin';
 
 export default defineConfig(({ command }) => {
   const basePath = process.env.VITE_BASE_PATH || '/';
@@ -118,6 +119,7 @@ export default defineConfig(({ command }) => {
           type: 'module',
         },
       }),
+      blaShieldPlugin(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

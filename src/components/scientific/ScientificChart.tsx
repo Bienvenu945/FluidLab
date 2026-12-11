@@ -11,8 +11,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { echarts, FluidChartSeriesOption, FluidEChartsOption } from './echartsSetup';
-import { useCurveRequest } from '../../hooks/useCurveApi';
-import { fetchRegressionCurve } from '../../services/curveApi';
+import { evaluatePolynomial, fitPolynomial } from '../../physics/calculations/pumps';
 import { sanitizeCsvCell } from '../../services/data/tabularImport';
 import { MathFormula } from './MathFormula';
 
@@ -178,34 +177,30 @@ export function ScientificChart({
     );
   }, [showFit, allowRegression, visibleSeries]);
 
-  const regressionSignature = useMemo(
-    () =>
-      regressionTargetPoints
-        .map((p) => `${p.x.toPrecision(7)}:${p.y.toPrecision(7)}`)
-        .join('|'),
-    [regressionTargetPoints]
-  );
-
-  const regressionRequest = useCurveRequest(
-    (signal) =>
-      fetchRegressionCurve(
-        {
-          x_data: regressionTargetPoints.map((p) => p.x),
-          y_data: regressionTargetPoints.map((p) => p.y),
-          degree: fitDegree,
-          n_points: 60,
-        },
-        signal
-      ),
-    [regressionSignature, fitDegree],
-    {
-      enabled: showFit && allowRegression && regressionTargetPoints.length >= 3,
-      debounceMs: 140,
+  const { fitResult, fitOverlayPoints } = useMemo(() => {
+    if (!showFit || !allowRegression || regressionTargetPoints.length < 3) {
+      return { fitResult: null, fitOverlayPoints: [] as Array<{ x: number; y: number }> };
     }
-  );
-
-  const fitResult = showFit && regressionRequest.data?.valid ? regressionRequest.data.fit : null;
-  const fitOverlayPoints = showFit && regressionRequest.data?.valid ? regressionRequest.data.points : [];
+    const xs = regressionTargetPoints.map((p) => p.x);
+    const ys = regressionTargetPoints.map((p) => p.y);
+    const fit = fitPolynomial(xs, ys, fitDegree);
+    if (!fit) {
+      return { fitResult: null, fitOverlayPoints: [] as Array<{ x: number; y: number }> };
+    }
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const span = maxX - minX;
+    const nPts = 60;
+    const overlay: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < nPts; i++) {
+      const xVal = span > 0 ? minX + (span * i) / (nPts - 1) : minX;
+      const yVal = evaluatePolynomial(fit.coefficients, xVal);
+      if (Number.isFinite(yVal)) {
+        overlay.push({ x: xVal, y: yVal });
+      }
+    }
+    return { fitResult: fit, fitOverlayPoints: overlay };
+  }, [showFit, allowRegression, regressionTargetPoints, fitDegree]);
 
   const fmtTick = (val: number) => {
     if (!Number.isFinite(val)) return '';
@@ -808,20 +803,13 @@ export function ScientificChart({
         )}
       </div>
 
-      {(error || regressionRequest.error || loading || regressionRequest.loading) && (
+      {(error || loading) && (
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
-          <span>
-            {error || regressionRequest.error
-              ? error || regressionRequest.error
-              : 'Calcul scientifique Python en cours…'}
-          </span>
-          {(error || regressionRequest.error) && (onRetry || regressionRequest.error) && (
+          <span>{error || 'Calcul scientifique en cours…'}</span>
+          {error && onRetry && (
             <button
               type="button"
-              onClick={() => {
-                if (error && onRetry) onRetry();
-                if (regressionRequest.error) regressionRequest.retry();
-              }}
+              onClick={onRetry}
               className="px-2 py-0.5 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
             >
               Réessayer
@@ -843,7 +831,7 @@ export function ScientificChart({
         />
         {allPoints.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-50/90 dark:bg-slate-950/90 text-xs text-slate-500 dark:text-slate-400">
-            {loading ? 'Calcul des courbes via le moteur Python…' : 'Aucune donnée valide à tracer.'}
+            {loading ? 'Calcul des courbes en cours…' : 'Aucune donnée valide à tracer.'}
           </div>
         )}
       </div>

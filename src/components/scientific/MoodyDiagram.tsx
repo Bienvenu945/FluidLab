@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Image as ImageIcon, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
-import { useCurveRequest } from '../../hooks/useCurveApi';
-import { fetchMoodyDiagram } from '../../services/curveApi';
+import { solveFrictionFactor } from '../../physics/calculations/engine';
 import { echarts, FluidChartSeriesOption, FluidEChartsOption } from './echartsSetup';
 import { escapeChartHtml } from './ScientificChart';
 
@@ -40,19 +39,36 @@ export function MoodyDiagram({
       ? relativeRoughness
       : null;
 
-  const moodyRequest = useCurveRequest(
-    (signal) =>
-      fetchMoodyDiagram(
-        {
-          relative_roughness: normalizedRoughness,
-          roughness_bands: ROUGHNESS_BANDS,
-        },
-        signal
-      ),
-    [normalizedRoughness],
-    { debounceMs: 160 }
-  );
-  const moodyData = moodyRequest.data;
+  const moodyData = useMemo(() => {
+    const lamCount = 18;
+    const lamRe = Array.from({ length: lamCount }, (_, i) =>
+      100 * Math.pow(2100 / 100, i / (lamCount - 1))
+    );
+    const lamF = lamRe.map((re) => 64 / re);
+
+    const turbCount = 36;
+    const reGrid = Array.from({ length: turbCount }, (_, i) =>
+      4000 * Math.pow(1e8 / 4000, i / (turbCount - 1))
+    );
+
+    const bands = ROUGHNESS_BANDS.map((eps_d) => ({
+      eps_d,
+      f: reGrid.map((re) => solveFrictionFactor(re, eps_d).f),
+    }));
+
+    const activeF =
+      normalizedRoughness !== null
+        ? reGrid.map((re) => solveFrictionFactor(re, normalizedRoughness).f)
+        : null;
+
+    return {
+      laminar: { re: lamRe, f: lamF },
+      re_grid: reGrid,
+      bands,
+      active_roughness: normalizedRoughness,
+      active_f: activeF,
+    };
+  }, [normalizedRoughness]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -445,25 +461,6 @@ export function MoodyDiagram({
           </button>
         </div>
       </div>
-
-      {(moodyRequest.error || moodyRequest.loading) && (
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
-          <span>
-            {moodyRequest.error
-              ? moodyRequest.error
-              : 'Calcul du diagramme de Moody via le moteur Python…'}
-          </span>
-          {moodyRequest.error && (
-            <button
-              type="button"
-              onClick={moodyRequest.retry}
-              className="px-2 py-0.5 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
-            >
-              Réessayer
-            </button>
-          )}
-        </div>
-      )}
 
       <div className={isMaximized ? 'relative flex-1 min-h-[280px]' : ''}>
         <div

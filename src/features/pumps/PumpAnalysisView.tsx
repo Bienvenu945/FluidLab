@@ -8,13 +8,16 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PumpCurvePoint, PumpStudyRecord } from '../../core/models';
-import { useCurveRequest } from '../../hooks/useCurveApi';
 import {
-  fetchPumpAffinity,
-  fetchPumpCombine,
-  fetchPumpStudyAnalysis,
-} from '../../services/curveApi';
-import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
+  analyzePumpStudy,
+  combinePumpsParallel,
+  combinePumpsSeries,
+  computeAffinityTransform,
+  computeNetworkHeadMeters,
+  PumpAnalysisOutput,
+} from '../../physics/calculations/pumps';
+import { simulateCentrifugalLive } from '../../physics/machines/pumps';
+import { computePumpEfficiencyHillSurface } from '../../physics/fluids/customFluid';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { MathText } from '../../components/scientific/MathFormula';
@@ -26,8 +29,8 @@ import type { Pump3DMode } from '../../components/scientific/three/Pump3DViewer'
 import { createBlankPumpStudy, createReferenceExamplePumpStudy } from './pumpPresets';
 import { PumpSetupPanel } from './PumpSetupPanel';
 import { PumpOperatingTab } from './PumpOperatingTab';
-import { PumpAffinityTab } from './PumpAffinityTab';
-import { PumpCombineTab } from './PumpCombineTab';
+import { PumpAffinityData, PumpAffinityTab } from './PumpAffinityTab';
+import { PumpCombineData, PumpCombineTab } from './PumpCombineTab';
 import { PumpNpshTab } from './PumpNpshTab';
 import { PumpFamiliesTab } from './PumpFamiliesTab';
 
@@ -95,64 +98,101 @@ export function PumpAnalysisView({
       ? 'Non fourni'
       : formatScientific(val, d, settings.useFrenchComma);
 
-  const studySignature = useMemo(() => (study ? JSON.stringify(study) : ''), [study]);
+  const centrifugalSim = useMemo(() => {
+    if (!study) return null;
+    return simulateCentrifugalLive(study, settings.gravity);
+  }, [study, settings.gravity]);
 
-  const pumpStudyReq = useCurveRequest(
-    (signal) =>
-      fetchPumpStudyAnalysis(
-        {
-          study: study!,
-          gravity: settings.gravity,
-          include_hill_grid: true,
-        },
-        signal
-      ),
-    [studySignature, settings.gravity],
-    { enabled: Boolean(study), debounceMs: 180 }
-  );
-
-  const centrifugalSim = pumpStudyReq.data;
   const analysis = centrifugalSim?.effective ?? null;
-  const efficiencyHillGrid = centrifugalSim?.efficiencyHillGrid ?? null;
 
-  const affinityReq = useCurveRequest(
-    (signal) =>
-      fetchPumpAffinity(
-        {
-          study: study!,
-          target_speed_rpm: targetSpeedRpm,
-          target_diameter_mm: targetDiameterMm,
-          trimming_model: trimModel,
-          gravity: settings.gravity,
-        },
-        signal
-      ),
-    [studySignature, targetSpeedRpm, targetDiameterMm, trimModel, settings.gravity],
-    { enabled: Boolean(study) && subTab === 'affinity', debounceMs: 180 }
-  );
+  const efficiencyHillGrid = useMemo(() => {
+    if (!study || !analysis) return null;
+    const qMax =
+      analysis.points.length > 0
+        ? Math.max(...analysis.points.map((p) => p.qUser))
+        : 0;
+    return computePumpEfficiencyHillSurface(
+      analysis.fitEta,
+      centrifugalSim?.effectiveSpeedRpm || study.ratedSpeedRpm || 1450,
+      qMax
+    );
+  }, [study, analysis, centrifugalSim]);
+
+  const affinityData = useMemo<PumpAffinityData | null>(() => {
+    if (!study || !analysis) return null;
+    const res = computeAffinityTransform(
+      study,
+      targetSpeedRpm,
+      targetDiameterMm,
+      trimModel === 'full_geometric_3d' ? 'full_similarity' : 'constant_width_trim',
+      settings.gravity
+    );
+    const allQs = [
+      ...analysis.points.map((p) => p.qUser),
+      ...res.transformedPoints.map((p) => p.q),
+    ].filter((q) => Number.isFinite(q) && q >= 0);
+    const qMin = allQs.length > 0 ? Math.min(...allQs) : 0;
+    const qMax = allQs.length > 0 ? Math.max(...allQs) : 0;
+    const nPts = 31;
+    const networkPoints: Array<{ x: number; y: number }> = [];
+    if (qMax > qMin) {
+      for (let i = 0; i < nPts; i++) {
+        const q = qMin + ((qMax - qMin) * i) / (nPts - 1);
+        const hNet = computeNetworkHeadMeters(
+          q,
+          study.qUnit,
+          study.network,
+          study.fluidDensityKgM3,
+          study.fluidViscosityPaS,
+          settings.gravity
+        );
+        if (hNet !== null && Number.isFinite(hNet)) {
+          networkPoints.push({ x: q, y: hNet });
+        }
+      }
+    }
+    return { ...res, networkPoints };
+  }, [study, analysis, targetSpeedRpm, targetDiameterMm, trimModel, settings.gravity]);
 
   const secondStudy = useMemo(
     () => studies.find((s) => s.id === secondPumpId) || study,
     [studies, secondPumpId, study]
   );
-  const secondStudySignature = useMemo(
-    () => (secondStudy ? JSON.stringify(secondStudy) : ''),
-    [secondStudy]
-  );
 
-  const combineReq = useCurveRequest(
-    (signal) =>
-      fetchPumpCombine(
-        {
-          study_a: study!,
-          study_b: secondStudy!,
-          gravity: settings.gravity,
-        },
-        signal
-      ),
-    [studySignature, secondStudySignature, settings.gravity],
-    { enabled: Boolean(study && secondStudy) && subTab === 'combine', debounceMs: 180 }
-  );
+  const combineData = useMemo<PumpCombineData | null>(() => {
+    if (!study || !secondStudy) return null;
+    const pumpA = analyzePumpStudy(study, settings.gravity);
+    const pumpB = analyzePumpStudy(secondStudy, settings.gravity);
+    const series = combinePumpsSeries(study, secondStudy, settings.gravity);
+    const parallel = combinePumpsParallel(study, secondStudy, settings.gravity);
+    const allQs = [
+      ...pumpA.sampledPumpCurve.map((p) => p.q),
+      ...pumpB.sampledPumpCurve.map((p) => p.q),
+      ...series.points.map((p) => p.q),
+      ...parallel.points.map((p) => p.q),
+    ].filter((q) => Number.isFinite(q) && q >= 0);
+    const qMin = allQs.length > 0 ? Math.min(...allQs) : 0;
+    const qMax = allQs.length > 0 ? Math.max(...allQs) : 0;
+    const nPts = 31;
+    const networkPoints: Array<{ x: number; y: number }> = [];
+    if (qMax > qMin) {
+      for (let i = 0; i < nPts; i++) {
+        const q = qMin + ((qMax - qMin) * i) / (nPts - 1);
+        const hNet = computeNetworkHeadMeters(
+          q,
+          study.qUnit,
+          study.network,
+          study.fluidDensityKgM3,
+          study.fluidViscosityPaS,
+          settings.gravity
+        );
+        if (hNet !== null && Number.isFinite(hNet)) {
+          networkPoints.push({ x: q, y: hNet });
+        }
+      }
+    }
+    return { pumpA, pumpB, series, parallel, networkPoints };
+  }, [study, secondStudy, settings.gravity]);
 
   const updatePoint = (ptId: string, field: keyof PumpCurvePoint, raw: string) => {
     if (!study) return;
@@ -371,23 +411,6 @@ export function PumpAnalysisView({
             })}
           </nav>
 
-          {(pumpStudyReq.error || pumpStudyReq.loading) && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-[14px] border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200">
-              <span>
-                {pumpStudyReq.error || 'Calcul des courbes pompe via le moteur scientifique Python…'}
-              </span>
-              {pumpStudyReq.error && (
-                <button
-                  type="button"
-                  onClick={pumpStudyReq.retry}
-                  className="px-2.5 py-1 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
-                >
-                  Réessayer
-                </button>
-              )}
-            </div>
-          )}
-
           {subTab === 'operating' && centrifugalSim && (
             <PumpOperatingTab
               study={study}
@@ -409,10 +432,7 @@ export function PumpAnalysisView({
             <PumpAffinityTab
               study={study}
               analysis={centrifugalSim?.baseline ?? analysis}
-              affinity={affinityReq.data}
-              loading={affinityReq.loading}
-              error={affinityReq.error}
-              onRetry={affinityReq.retry}
+              affinity={affinityData}
               targetSpeedRpm={targetSpeedRpm}
               onChangeTargetSpeedRpm={setTargetSpeedRpm}
               targetDiameterMm={targetDiameterMm}
@@ -429,10 +449,7 @@ export function PumpAnalysisView({
               study={study}
               analysis={analysis}
               secondStudy={secondStudy}
-              combinedResults={combineReq.data}
-              loading={combineReq.loading}
-              error={combineReq.error}
-              onRetry={combineReq.retry}
+              combinedResults={combineData}
               onChangeSecondPumpId={setSecondPumpId}
               combine3dMode={combine3dMode}
               onChangeCombine3dMode={setCombine3dMode}

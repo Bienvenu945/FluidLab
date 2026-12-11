@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { motion, MotionConfig } from 'motion/react';
 import {
   getPathForSection,
   getSectionFromPathname,
@@ -296,6 +297,7 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <I18nProvider locale={workspace.settings.locale ?? 'fr'}>
       <AppShell
         activeSection={activeSection}
@@ -324,6 +326,12 @@ export default function App() {
 
       <ModuleErrorBoundary resetKey={activeSection}>
         <Suspense fallback={<ModuleSkeletonFallback />}>
+          <motion.div
+            key={activeSection}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          >
           {activeSection === 'dashboard' && (
             <DashboardView
               state={workspace}
@@ -513,9 +521,11 @@ export default function App() {
               onNotify={showToast}
             />
           )}
+          </motion.div>
         </Suspense>
       </ModuleErrorBoundary>
     </AppShell>
     </I18nProvider>
+    </MotionConfig>
   );
 }

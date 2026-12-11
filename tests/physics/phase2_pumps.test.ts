@@ -24,7 +24,7 @@ import {
 const relErr = (actual: number, expected: number) =>
   Math.abs(actual - expected) / Math.max(1e-12, Math.abs(expected));
 
-describe('Phase 2 — Facteurs de défauts centrifuges (courbes déportées vers Python)', () => {
+describe('Phase 2 — Facteurs de défauts centrifuges et simulation directe', () => {
   it('calcule exactement les facteurs d’usure des bagues et de désamorçage par entrée d’air', () => {
     const faultSummary = computeCentrifugalFaultFactors({
       wearRingWearPercent: 50,

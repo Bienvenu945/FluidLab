@@ -19,16 +19,24 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
         className="w-full max-w-xl rounded-[16px] border border-[var(--separator)] bg-[var(--surface)] p-6 sm:p-7 space-y-5 shadow-xl max-h-[90dvh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--separator)]">
-          <div>
-            <div className="text-[13px] font-medium text-[var(--tint)]">
-              À propos de l’application
+          <div className="flex items-center gap-3.5">
+            <img
+              src={`${import.meta.env.BASE_URL}assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png`}
+              alt="Logo FluidLab"
+              referrerPolicy="no-referrer"
+              className="w-12 h-12 rounded-[12px] object-cover ring-1 ring-black/10 dark:ring-white/15 shrink-0"
+            />
+            <div>
+              <div className="text-[12px] font-semibold tracking-wider text-orange-500 dark:text-orange-400">
+                SIMULER · CALCULER · EXPLORER
+              </div>
+              <h2
+                id="fluidlab-about-title"
+                className="text-[20px] font-bold text-[var(--label)] mt-0.5"
+              >
+                FluidLab — Suite d’ingénierie des fluides
+              </h2>
             </div>
-            <h2
-              id="fluidlab-about-title"
-              className="text-[20px] font-bold text-[var(--label)] mt-0.5"
-            >
-              FLUIDLAB — Suite d’ingénierie des fluides
-            </h2>
           </div>
           <button
             type="button"
