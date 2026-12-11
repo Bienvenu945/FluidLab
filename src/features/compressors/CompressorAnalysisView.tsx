@@ -3,13 +3,12 @@ import { AlertTriangle, CheckCircle2, FileSpreadsheet, HelpCircle } from 'lucide
 import {
   CentrifugalCompressorSpec,
   CompressorType,
-  evaluateCentrifugalCompressor,
-  evaluatePistonCompressor,
   evaluatePistonCyclePoint,
-  evaluateScrewCompressor,
   PistonCompressorSpec,
   ScrewCompressorSpec,
 } from '../../physics/machines/compressors';
+import { useCurveRequest } from '../../hooks/useCurveApi';
+import { fetchCompressorCurves } from '../../services/curveApi';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings, TpReportRecord } from '../../services/storage/localStore';
 import { MathFormula } from '../../components/scientific/MathFormula';
@@ -115,19 +114,26 @@ export function CompressorAnalysisView({
   const fmt = (val: number, d: number = settings.decimals) =>
     formatScientific(val, d, settings.useFrenchComma);
 
-  const pistonMetrics = useMemo(() => evaluatePistonCompressor(pistonSpec), [pistonSpec]);
-  const screwMetrics = useMemo(() => evaluateScrewCompressor(screwSpec), [screwSpec]);
-  const centrifugalMetrics = useMemo(
-    () => evaluateCentrifugalCompressor(centrifugalSpec),
-    [centrifugalSpec]
+  const activeSpec =
+    compressorType === 'piston'
+      ? pistonSpec
+      : compressorType === 'screw'
+        ? screwSpec
+        : centrifugalSpec;
+
+  const compressorReq = useCurveRequest(
+    (signal) =>
+      fetchCompressorCurves(
+        compressorType,
+        activeSpec as unknown as Record<string, unknown>,
+        signal
+      ),
+    [compressorType, activeSpec],
+    { debounceMs: 180 }
   );
 
   const activeMetrics =
-    compressorType === 'piston'
-      ? pistonMetrics
-      : compressorType === 'screw'
-        ? screwMetrics
-        : centrifugalMetrics;
+    compressorReq.data && compressorReq.data.type === compressorType ? compressorReq.data : null;
 
   useEffect(() => {
     if (cyclePaused) {
@@ -146,8 +152,13 @@ export function CompressorAnalysisView({
 
   const liveViewerParams = useMemo(
     () => ({
-      speedRpm: activeMetrics.speedRpm,
-      pressureRatio: activeMetrics.pressureRatioPerStage,
+      speedRpm: activeMetrics?.speedRpm ?? activeSpec.speedRpm,
+      pressureRatio:
+        activeMetrics?.pressureRatioPerStage ??
+        Math.pow(
+          Math.max(1.01, activeSpec.p2Bar / Math.max(0.1, activeSpec.p1Bar)),
+          1 / Math.max(1, activeSpec.stagesCount)
+        ),
       ringLeakFault: pistonSpec.ringLeakFault,
       valveLeakFault: pistonSpec.valveLeakFault,
       isPaused: cyclePaused,
@@ -155,12 +166,11 @@ export function CompressorAnalysisView({
       slideValveLoadPercent: screwSpec.slideValveLoadPercent,
       rotorClearanceFault: screwSpec.rotorClearanceFault,
       igvAngleDeg: centrifugalSpec.igvAngleDeg,
-      isSurging: activeMetrics.centrifugalMap?.regimeStatus === 'surge',
+      isSurging: activeMetrics?.centrifugalMap?.regimeStatus === 'surge',
     }),
     [
-      activeMetrics.speedRpm,
-      activeMetrics.pressureRatioPerStage,
-      activeMetrics.centrifugalMap?.regimeStatus,
+      activeMetrics,
+      activeSpec,
       pistonSpec.ringLeakFault,
       pistonSpec.valveLeakFault,
       cyclePaused,
@@ -178,15 +188,17 @@ export function CompressorAnalysisView({
     setManualThetaDeg(210);
   };
 
-  const telemetrySummary = `r = ${fmt(activeMetrics.pressureRatioTotal, 2)} | T₂ = ${fmt(
-    activeMetrics.t2ActualStageK - 273.15,
-    1
-  )} °C | Q₁ = ${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h | P_arbre = ${fmt(
-    activeMetrics.energyBalance.shaftPowerKw,
-    2
-  )} kW`;
+  const telemetrySummary = activeMetrics
+    ? `r = ${fmt(activeMetrics.pressureRatioTotal, 2)} | T₂ = ${fmt(
+        activeMetrics.t2ActualStageK - 273.15,
+        1
+      )} °C | Q₁ = ${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h | P_arbre = ${fmt(
+        activeMetrics.energyBalance.shaftPowerKw,
+        2
+      )} kW`
+    : `N = ${fmt(activeSpec.speedRpm, 0)} tr/min | p₁ = ${fmt(activeSpec.p1Bar, 2)} bar`;
 
-  const eb = activeMetrics.energyBalance;
+  const eb = activeMetrics?.energyBalance ?? null;
 
   return (
     <div className="space-y-6">
@@ -205,7 +217,9 @@ export function CompressorAnalysisView({
           {onSendToReport && (
             <button
               type="button"
+              disabled={!activeMetrics}
               onClick={() => {
+                if (!activeMetrics) return;
                 const assembled = viewerRef.current?.captureSnapshot({
                   explodeFactor: 0,
                   includeHotspots: false,
@@ -222,7 +236,7 @@ export function CompressorAnalysisView({
                 );
                 onSendToReport(draft);
               }}
-              className="press min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[var(--separator)] bg-[var(--surface)] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="press min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[var(--separator)] bg-[var(--surface)] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
             >
               <FileSpreadsheet className="w-4 h-4 text-[var(--tint)]" />
               <span>Rapport PDF</span>
@@ -256,8 +270,25 @@ export function CompressorAnalysisView({
         onResetDefaults={handleReset}
       />
 
+      {(compressorReq.error || compressorReq.loading) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200">
+          <span>
+            {compressorReq.error || 'Calcul des diagrammes P–V / T–s via le moteur scientifique Python…'}
+          </span>
+          {compressorReq.error && (
+            <button
+              type="button"
+              onClick={compressorReq.retry}
+              className="px-2.5 py-1 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+            >
+              Réessayer
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Warnings */}
-      {activeMetrics.warnings.length > 0 && (
+      {activeMetrics && activeMetrics.warnings.length > 0 && (
         <div className="space-y-2">
           {activeMetrics.warnings.map((w, idx) => (
             <div
@@ -289,50 +320,54 @@ export function CompressorAnalysisView({
           {/* Primary KPI Matrix */}
           <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-4 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Grandeurs thermodynamiques ({activeMetrics.gas.gas.formula}, γ ={' '}
-              {activeMetrics.gas.gamma.toFixed(3)})
+              Grandeurs thermodynamiques (
+              {activeMetrics
+                ? `${activeMetrics.gas.gas.formula}, γ = ${activeMetrics.gas.gamma.toFixed(3)}`
+                : activeSpec.gasId}
+              )
             </h2>
             <div className="grid grid-cols-2 gap-3 font-mono tabular-nums">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
                 <div className="text-[11px] font-sans text-slate-500">Rapport de pression r</div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
-                  {fmt(activeMetrics.pressureRatioTotal, 2)}
+                  {activeMetrics ? fmt(activeMetrics.pressureRatioTotal, 2) : '—'}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Par étage : {fmt(activeMetrics.pressureRatioPerStage, 2)}
+                  Par étage : {activeMetrics ? fmt(activeMetrics.pressureRatioPerStage, 2) : '—'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
                 <div className="text-[11px] font-sans text-slate-500">Température refoulement T₂</div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
-                  {fmt(activeMetrics.t2ActualStageK - 273.15, 1)} °C
+                  {activeMetrics ? `${fmt(activeMetrics.t2ActualStageK - 273.15, 1)} °C` : '—'}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Isen. T₂s : {fmt(activeMetrics.t2IsentropicStageK - 273.15, 1)} °C
+                  Isen. T₂s : {activeMetrics ? `${fmt(activeMetrics.t2IsentropicStageK - 273.15, 1)} °C` : '—'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
                 <div className="text-[11px] font-sans text-slate-500">Débit aspiré Q₁ / ṁ</div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
-                  {fmt(activeMetrics.suctionFlowM3h, 1)} m³/h
+                  {activeMetrics ? `${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h` : '—'}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  ṁ = {fmt(activeMetrics.massFlowKgS, 4)} kg/s
+                  ṁ = {activeMetrics ? `${fmt(activeMetrics.massFlowKgS, 4)} kg/s` : '—'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
                 <div className="text-[11px] font-sans text-slate-500">Rendements η_v / η_s</div>
                 <div className="text-lg font-bold text-sky-600 dark:text-sky-400">
-                  {fmt(activeMetrics.volumetricEfficiencyPct, 1)} % /{' '}
-                  {fmt(activeMetrics.isentropicEfficiencyPct, 1)} %
+                  {activeMetrics
+                    ? `${fmt(activeMetrics.volumetricEfficiencyPct, 1)} % / ${fmt(activeMetrics.isentropicEfficiencyPct, 1)} %`
+                    : '—'}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Couple : {fmt(activeMetrics.shaftTorqueNm, 1)} N·m
+                  Couple : {activeMetrics ? `${fmt(activeMetrics.shaftTorqueNm, 1)} N·m` : '—'}
                 </div>
               </div>
             </div>
 
-            {activeMetrics.intercoolingSavingPercent > 0.2 && (
+            {activeMetrics && activeMetrics.intercoolingSavingPercent > 0.2 && (
               <div className="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200 font-mono tabular-nums">
                 Gain d’étagement refroidi ({compressorType === 'piston' ? pistonSpec.stagesCount : compressorType === 'screw' ? screwSpec.stagesCount : centrifugalSpec.stagesCount} étages) : −
                 {fmt(activeMetrics.intercoolingSavingPercent, 1)} % sur le travail isentropique (r_ét = r^(1/N))
@@ -348,7 +383,7 @@ export function CompressorAnalysisView({
               </h2>
               <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Δ = {eb.energyBalanceResidualKw.toExponential(1)} kW
+                Δ = {eb ? `${eb.energyBalanceResidualKw.toExponential(1)} kW` : '—'}
               </span>
             </div>
 
@@ -357,29 +392,29 @@ export function CompressorAnalysisView({
                 <span className="font-sans text-slate-600 dark:text-slate-300">
                   Puissance isentropique de référence P_s
                 </span>
-                <span className="font-semibold">{fmt(eb.isentropicPowerKw, 2)} kW</span>
+                <span className="font-semibold">{eb ? `${fmt(eb.isentropicPowerKw, 2)} kW` : '—'}</span>
               </div>
               <div className="py-1.5 flex justify-between">
                 <span className="font-sans text-slate-600 dark:text-slate-300">
                   Variation d’enthalpie utile ΔḢ_gaz
                 </span>
-                <span className="font-semibold">{fmt(eb.enthalpyRiseKw, 2)} kW</span>
+                <span className="font-semibold">{eb ? `${fmt(eb.enthalpyRiseKw, 2)} kW` : '—'}</span>
               </div>
               <div className="py-1.5 flex justify-between">
                 <span className="font-sans text-slate-600 dark:text-slate-300">
                   Chaleur évacuée (parois + échangeurs) Q̇_rejet
                 </span>
-                <span className="font-semibold">{fmt(eb.heatRejectedKw, 2)} kW</span>
+                <span className="font-semibold">{eb ? `${fmt(eb.heatRejectedKw, 2)} kW` : '—'}</span>
               </div>
               <div className="py-1.5 flex justify-between">
                 <span className="font-sans text-slate-600 dark:text-slate-300">
                   Pertes mécaniques paliers/segments P_méca
                 </span>
-                <span className="font-semibold">{fmt(eb.mechanicalLossesKw, 2)} kW</span>
+                <span className="font-semibold">{eb ? `${fmt(eb.mechanicalLossesKw, 2)} kW` : '—'}</span>
               </div>
               <div className="pt-2 flex justify-between text-sm font-bold text-slate-900 dark:text-white">
                 <span className="font-sans">Puissance totale sur l’arbre P_arbre</span>
-                <span>{fmt(eb.shaftPowerKw, 2)} kW</span>
+                <span>{eb ? `${fmt(eb.shaftPowerKw, 2)} kW` : '—'}</span>
               </div>
             </div>
 
@@ -394,11 +429,13 @@ export function CompressorAnalysisView({
       </div>
 
       {/* P-V, T-s & Centrifugal Map */}
-      <CompressorThermoCharts
-        metrics={activeMetrics}
-        activeCyclePoint={activeCyclePoint}
-        useFrenchComma={settings.useFrenchComma}
-      />
+      {activeMetrics && (
+        <CompressorThermoCharts
+          metrics={activeMetrics}
+          activeCyclePoint={activeCyclePoint}
+          useFrenchComma={settings.useFrenchComma}
+        />
+      )}
     </div>
   );
 }

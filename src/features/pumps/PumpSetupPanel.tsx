@@ -5,7 +5,7 @@ import {
   PumpCurvePoint,
   PumpStudyRecord,
 } from '../../core/models';
-import { analyzePumpStudy } from '../../physics/calculations/pumps';
+import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { FLUID_PRESETS } from '../../physics/fluids/fluids';
 import { coupleViscosityAndDensity } from '../../physics/fluids/customFluid';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
@@ -13,7 +13,7 @@ import { FluidTemperaturePicker } from '../../components/scientific/FluidTempera
 
 interface PumpSetupPanelProps {
   study: PumpStudyRecord;
-  analysis: ReturnType<typeof analyzePumpStudy> | null;
+  analysis: PumpAnalysisOutput | null;
   onSaveStudy: (study: PumpStudyRecord) => void;
   onUpdatePoint: (ptId: string, field: keyof PumpCurvePoint, raw: string) => void;
   onAddPoint: () => void;

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { AlertTriangle, BookmarkCheck, Check, Copy, HelpCircle } from 'lucide-react';
+import { useCurveRequest } from '../../hooks/useCurveApi';
+import { fetchHydraulicProfile } from '../../services/curveApi';
 import { solveFrictionFactor } from '../../physics/calculations/engine';
-import {
-  computeHydraulicProfileSeries,
-  FlowGeometryType,
-} from '../../physics/fluids/customFluid';
+import { FlowGeometryType } from '../../physics/fluids/customFluid';
 import { CalculationOutput } from '../../physics/types';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
@@ -36,6 +35,78 @@ export function CalculatorResultPanel({
   onOpenHelp,
 }: CalculatorResultPanelProps) {
   const [flowGeom, setFlowGeom] = useState<FlowGeometryType>('straight');
+
+  const getIn = (id: string) => result?.inputs.find((i) => i.id === id)?.siValue ?? 0;
+  const isHeadLoss = result?.toolId === 'head_loss';
+  const isVenturi = result?.toolId === 'venturi';
+
+  const dM = getIn('diameter') || 0.1;
+  const lM = getIn('length') || 20;
+  const epsM = getIn('roughness');
+  const qM3S = getIn('flowRate');
+  const rhoSi = getIn('density') || 998.2;
+  const muSi = getIn('viscosity') || 1.002e-3;
+  const kVal = getIn('kSingular');
+
+  const ventD1M = getIn('d1') || 0.12;
+  const ventD2M = getIn('d2') || 0.06;
+  const ventRho = getIn('density') || 998.2;
+  const ventQM3S = result?.secondaryResults.find((s) => s.symbol === 'Q_{SI}')?.value ?? 0;
+
+  const profileReq = useCurveRequest(
+    (signal) => {
+      if (isHeadLoss) {
+        return fetchHydraulicProfile(
+          {
+            geometry: flowGeom,
+            density_kg_m3: rhoSi,
+            viscosity_pa_s: muSi,
+            diameter_m: dM,
+            length_m: lM,
+            roughness_m: epsM,
+            flow_rate_m3_s: qM3S,
+            p_inlet_kpa: pInletKpa,
+            k_singular: kVal,
+            gravity: settings.gravity,
+          },
+          signal
+        );
+      }
+      return fetchHydraulicProfile(
+        {
+          geometry: 'venturi',
+          density_kg_m3: ventRho,
+          viscosity_pa_s: 1.002e-3,
+          diameter_m: ventD1M,
+          secondary_diameter_m: ventD2M,
+          length_m: Math.max(2, ventD1M * 18),
+          roughness_m: 0.000045,
+          flow_rate_m3_s: ventQM3S,
+          p_inlet_kpa: pInletKpa,
+          gravity: settings.gravity,
+        },
+        signal
+      );
+    },
+    [
+      result?.toolId,
+      flowGeom,
+      rhoSi,
+      muSi,
+      dM,
+      lM,
+      epsM,
+      qM3S,
+      kVal,
+      ventRho,
+      ventD1M,
+      ventD2M,
+      ventQM3S,
+      pInletKpa,
+      settings.gravity,
+    ],
+    { enabled: isHeadLoss || isVenturi, debounceMs: 160 }
+  );
 
   const fmt = (val: number) =>
     formatScientific(val, settings.decimals, settings.useFrenchComma);
@@ -274,55 +345,43 @@ export function CalculatorResultPanel({
 
       {/* Contextual 3D CFD Flow, Hydraulic Profile & Moody Diagram */}
       {result.toolId === 'head_loss' && (() => {
-        const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
-        const dM = getIn('diameter');
-        const lM = getIn('length');
-        const epsM = getIn('roughness');
-        const qM3S = getIn('flowRate');
-        const rhoSi = getIn('density') || 998.2;
-        const muSi = getIn('viscosity') || 1.002e-3;
-        const kVal = getIn('kSingular');
-        const vMs = dM > 0 ? qM3S / ((Math.PI * dM * dM) / 4) : 0;
+        const hlDiameterM = getIn('diameter');
+        const hlLengthM = getIn('length');
+        const hlEpsM = getIn('roughness');
+        const hlQM3S = getIn('flowRate');
+        const hlRhoSi = getIn('density') || 998.2;
+        const vMs = hlDiameterM > 0 ? hlQM3S / ((Math.PI * hlDiameterM * hlDiameterM) / 4) : 0;
         const reVal = result.secondaryResults.find((s) => s.symbol === 'Re')?.value ?? 0;
         const fVal = result.secondaryResults.find((s) => s.symbol === 'f')?.value ?? 0;
         const dpKpa = result.secondaryResults.find((s) => s.symbol === '\\Delta p')?.value ?? 0;
-        const relRough = dM > 0 ? epsM / dM : 0.0005;
-
-        const profile = computeHydraulicProfileSeries({
-          geometry: flowGeom,
-          densityKgM3: rhoSi,
-          viscosityPaS: muSi,
-          diameterM: dM || 0.1,
-          lengthM: lM || 20,
-          roughnessM: epsM,
-          flowRateM3S: qM3S,
-          pInletKpa,
-          kSingular: kVal,
-          gravity: settings.gravity,
-        });
+        const relRough = hlDiameterM > 0 ? hlEpsM / hlDiameterM : 0.0005;
+        const profile = profileReq.data;
 
         return (
           <>
             <LazyFluidFlow3DViewer
               geometry={flowGeom}
               onChangeGeometry={setFlowGeom}
-              diameterMm={dM * 1000}
-              lengthM={lM}
+              diameterMm={hlDiameterM * 1000}
+              lengthM={hlLengthM}
               velocityMs={vMs}
               reynolds={reVal}
               headLossM={result.primaryResult.value}
               deltaPressureKpa={dpKpa}
-              piezometerHeadsM={profile.piezometerHeadsM}
-              piezometerLabels={profile.piezometerLabels}
+              piezometerHeadsM={profile?.piezometerHeadsM}
+              piezometerLabels={profile?.piezometerLabels}
               fluidColorHex={fluidColorHex}
-              isGas={rhoSi < 20}
+              isGas={hlRhoSi < 20}
               useFrenchComma={settings.useFrenchComma}
               height={360}
             />
             <HydraulicProfileChart
-              points={profile.points}
+              points={profile?.points ?? []}
               useFrenchComma={settings.useFrenchComma}
               height={290}
+              loading={profileReq.loading}
+              error={profileReq.error}
+              onRetry={profileReq.retry}
             />
             <MoodyDiagram
               currentReynolds={reVal}
@@ -351,47 +410,34 @@ export function CalculatorResultPanel({
       })()}
 
       {result.toolId === 'venturi' && (() => {
-        const getIn = (id: string) => result.inputs.find((i) => i.id === id)?.siValue ?? 0;
-        const d1M = getIn('d1') || 0.12;
-        const d2M = getIn('d2') || 0.06;
         const dpKpa = getIn('deltaP') / 1000;
-        const rho = getIn('density') || 998.2;
-        const qM3S = result.secondaryResults.find((s) => s.symbol === 'Q_{SI}')?.value ?? 0;
-        const v1 = d1M > 0 ? qM3S / ((Math.PI * d1M * d1M) / 4) : 0;
-        const reApprox = (rho * v1 * d1M) / 1.002e-3;
-        const profile = computeHydraulicProfileSeries({
-          geometry: 'venturi',
-          densityKgM3: rho,
-          viscosityPaS: 1.002e-3,
-          diameterM: d1M,
-          secondaryDiameterM: d2M,
-          lengthM: Math.max(2, d1M * 18),
-          roughnessM: 0.000045,
-          flowRateM3S: qM3S,
-          pInletKpa,
-          gravity: settings.gravity,
-        });
+        const v1 = ventD1M > 0 ? ventQM3S / ((Math.PI * ventD1M * ventD1M) / 4) : 0;
+        const reApprox = (ventRho * v1 * ventD1M) / 1.002e-3;
+        const profile = profileReq.data;
         return (
           <>
             <LazyFluidFlow3DViewer
               geometry="venturi"
-              diameterMm={d1M * 1000}
-              secondaryDiameterMm={d2M * 1000}
-              lengthM={Math.max(2, d1M * 18)}
+              diameterMm={ventD1M * 1000}
+              secondaryDiameterMm={ventD2M * 1000}
+              lengthM={Math.max(2, ventD1M * 18)}
               velocityMs={v1}
               reynolds={reApprox}
-              headLossM={profile.totalHeadLossM}
+              headLossM={profile?.totalHeadLossM ?? 0}
               deltaPressureKpa={dpKpa}
-              piezometerHeadsM={profile.piezometerHeadsM}
-              piezometerLabels={profile.piezometerLabels}
+              piezometerHeadsM={profile?.piezometerHeadsM}
+              piezometerLabels={profile?.piezometerLabels}
               fluidColorHex={fluidColorHex}
               useFrenchComma={settings.useFrenchComma}
               height={340}
             />
             <HydraulicProfileChart
-              points={profile.points}
+              points={profile?.points ?? []}
               useFrenchComma={settings.useFrenchComma}
               height={280}
+              loading={profileReq.loading}
+              error={profileReq.error}
+              onRetry={profileReq.retry}
             />
           </>
         );

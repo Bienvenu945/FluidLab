@@ -16,7 +16,7 @@ import {
 } from '../../data/machines/catalog';
 import { CompressorMetrics, CompressorType } from '../../physics/machines/compressors';
 import { TurbineCommonMetrics, TurbineType } from '../../physics/machines/turbines';
-import { analyzePumpStudy, computeNetworkHeadM } from '../../physics/calculations/pumps';
+import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { buildMachineBomRows } from '../../services/export/bomExport';
 import {
   createEmptyTpReport,
@@ -107,30 +107,53 @@ export function buildCustomMachineTechnicalReport(
 
 export function buildPumpTechnicalReport(
   study: PumpStudyRecord,
-  settings: FluidLabSettings
+  settings: FluidLabSettings,
+  precomputedAnalysis?: PumpAnalysisOutput | null
 ): TpReportRecord {
-  const analysis = analyzePumpStudy(study, settings.gravity);
-  const curveRows = analysis.points.map((pt) => ({
-    q: pt.qUser,
-    hM: pt.hM,
-    hNetM:
-      computeNetworkHeadM(
-        pt.qUser,
-        study.qUnit,
-        study.network,
-        study.fluidDensityKgM3,
-        study.fluidViscosityPaS,
-        settings.gravity
-      ) ?? 0,
-    pAbsKw: pt.pAbsKw,
-    etaPercent: pt.etaPercent,
-    npshrM: pt.npshrM,
-  }));
+  const analysis = precomputedAnalysis ?? null;
+  const warnings = analysis?.warnings ?? [];
 
-  const opFound =
-    analysis.operatingPoint.found &&
-    analysis.operatingPoint.qUser !== null &&
-    analysis.operatingPoint.hM !== null;
+  const lookupSampledHNet = (qUser: number): number => {
+    if (!analysis || analysis.sampledPumpCurve.length === 0) return 0;
+    let best = analysis.sampledPumpCurve[0];
+    let minDist = Math.abs(best.q - qUser);
+    for (const s of analysis.sampledPumpCurve) {
+      const dist = Math.abs(s.q - qUser);
+      if (dist < minDist) {
+        minDist = dist;
+        best = s;
+      }
+    }
+    return best.hNet ?? 0;
+  };
+
+  const curveRows =
+    analysis && analysis.points.length > 0
+      ? analysis.points.map((pt) => ({
+          q: pt.qUser,
+          hM: pt.hM,
+          hNetM: lookupSampledHNet(pt.qUser),
+          pAbsKw: pt.pAbsKw,
+          etaPercent: pt.etaPercent,
+          npshrM: pt.npshrM,
+        }))
+      : study.points
+          .filter((pt) => pt.q !== null && pt.h !== null && Number.isFinite(pt.q) && Number.isFinite(pt.h))
+          .map((pt) => ({
+            q: pt.q!,
+            hM: pt.h!,
+            hNetM: 0,
+            pAbsKw: pt.pAbs,
+            etaPercent: pt.etaPercent,
+            npshrM: pt.npshr,
+          }));
+
+  const opFound = Boolean(
+    analysis &&
+      analysis.operatingPoint.found &&
+      analysis.operatingPoint.qUser !== null &&
+      analysis.operatingPoint.hM !== null
+  );
 
   const snapshot: TpPumpReportSnapshot = {
     pumpName: study.name,
@@ -144,16 +167,16 @@ export function buildPumpTechnicalReport(
     qUnit: study.qUnit,
     operatingPoint: opFound
       ? {
-          qDisplay: analysis.operatingPoint.qUser!,
-          hM: analysis.operatingPoint.hM!,
-          etaPercent: analysis.operatingPoint.etaPercent,
-          pAbsKw: analysis.operatingPoint.pAbsKw,
-          npshrM: analysis.operatingPoint.npshrM,
-          npshaM: analysis.operatingPoint.npshaM,
-          cavitationMarginM: analysis.operatingPoint.cavitationMarginM,
+          qDisplay: analysis!.operatingPoint.qUser!,
+          hM: analysis!.operatingPoint.hM!,
+          etaPercent: analysis!.operatingPoint.etaPercent,
+          pAbsKw: analysis!.operatingPoint.pAbsKw,
+          npshrM: analysis!.operatingPoint.npshrM,
+          npshaM: analysis!.operatingPoint.npshaM,
+          cavitationMarginM: analysis!.operatingPoint.cavitationMarginM,
         }
       : null,
-    warnings: analysis.warnings,
+    warnings,
     curveRows,
   };
 
@@ -171,8 +194,8 @@ export function buildPumpTechnicalReport(
     methodDescription:
       'Interpolation polynomiale moindres carrés (degré 2 ou 3) sur points saisis et résolution par dichotomie de H_pompe(Q) = H_réseau(Q) (réseau Darcy-Weisbach + Colebrook-White).',
     limitsAndWarnings:
-      analysis.warnings.length > 0
-        ? analysis.warnings.join(' | ')
+      warnings.length > 0
+        ? warnings.join(' | ')
         : 'Point de fonctionnement dans la plage couverte par les essais saisis.',
     bibliographyRefs: [
       'ISO 9906:2012 — Pompes rotodynamiques : Essais de fonctionnement hydraulique.',
@@ -199,17 +222,18 @@ export function buildPumpTechnicalReport(
       machineLabelFr: CENTRIFUGAL_PUMP_DEFINITION.labelFr,
       family: 'pump',
       telemetrySummary: opFound
-        ? `Q_op = ${analysis.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} | H_op = ${analysis.operatingPoint.hM!.toFixed(2)} m | N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`
+        ? `Q_op = ${analysis!.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} | H_op = ${analysis!.operatingPoint.hM!.toFixed(2)} m | N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`
         : `N = ${study.ratedSpeedRpm ?? 'N/C'} tr/min`,
       bomRows: buildMachineBomRows(CENTRIFUGAL_PUMP_DEFINITION),
     },
     comments: opFound
-      ? `Point de fonctionnement calculé à Q = ${analysis.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} et H = ${analysis.operatingPoint.hM!.toFixed(2)} m.${
-          analysis.operatingPoint.cavitationMarginM !== null
-            ? ` Marge cavitation (NPSHa - NPSHr) = ${analysis.operatingPoint.cavitationMarginM.toFixed(2)} m.`
+      ? `Point de fonctionnement calculé à Q = ${analysis!.operatingPoint.qUser!.toFixed(2)} ${study.qUnit} et H = ${analysis!.operatingPoint.hM!.toFixed(2)} m.${
+          analysis!.operatingPoint.cavitationMarginM !== null
+            ? ` Marge cavitation (NPSHa - NPSHr) = ${analysis!.operatingPoint.cavitationMarginM.toFixed(2)} m.`
             : ''
         }`
-      : analysis.operatingPoint.diagnostic,
+      : analysis?.operatingPoint.diagnostic ||
+        'Données expérimentales enregistrées ; le point de fonctionnement est calculé par le moteur Python.',
     updatedAt: new Date().toISOString(),
   };
 }

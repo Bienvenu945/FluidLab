@@ -8,9 +8,18 @@ import { LazyEfficiencyHill3DChart } from '../../components/scientific/three/Laz
 interface TurbineChartsPanelProps {
   metrics: TurbineCommonMetrics;
   settings: FluidLabSettings;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
-export function TurbineChartsPanel({ metrics, settings }: TurbineChartsPanelProps) {
+export function TurbineChartsPanel({
+  metrics,
+  settings,
+  loading = false,
+  error = null,
+  onRetry,
+}: TurbineChartsPanelProps) {
   const etaSeries = useMemo(
     () => [
       {
@@ -81,6 +90,9 @@ export function TurbineChartsPanel({ metrics, settings }: TurbineChartsPanelProp
           ]}
           allowLogScale={false}
           allowRegression={false}
+          loading={loading}
+          error={error}
+          onRetry={onRetry}
           useFrenchComma={settings.useFrenchComma}
           exportFilePrefix={`turbine_${metrics.type}_rendement`}
           height={310}
@@ -104,6 +116,9 @@ export function TurbineChartsPanel({ metrics, settings }: TurbineChartsPanelProp
           ]}
           allowLogScale={false}
           allowRegression={false}
+          loading={loading}
+          error={error}
+          onRetry={onRetry}
           useFrenchComma={settings.useFrenchComma}
           exportFilePrefix={`turbine_${metrics.type}_puissance`}
           height={310}

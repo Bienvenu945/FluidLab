@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Image as ImageIcon, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
-import { solveFrictionFactor } from '../../physics/calculations/engine';
+import { useCurveRequest } from '../../hooks/useCurveApi';
+import { fetchMoodyDiagram } from '../../services/curveApi';
 import { echarts, FluidChartSeriesOption, FluidEChartsOption } from './echartsSetup';
 import { escapeChartHtml } from './ScientificChart';
 
@@ -15,10 +16,6 @@ interface MoodyDiagramProps {
 
 const ROUGHNESS_BANDS = [
   0.00001, 0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05,
-];
-
-const RE_GRID = [
-  4000, 5000, 7000, 1e4, 1.5e4, 2.5e4, 4e4, 6e4, 1e5, 1.5e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7, 2.5e7, 5e7, 1e8,
 ];
 
 export function MoodyDiagram({
@@ -35,6 +32,27 @@ export function MoodyDiagram({
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
+
+  const normalizedRoughness =
+    typeof relativeRoughness === 'number' &&
+    Number.isFinite(relativeRoughness) &&
+    relativeRoughness >= 0
+      ? relativeRoughness
+      : null;
+
+  const moodyRequest = useCurveRequest(
+    (signal) =>
+      fetchMoodyDiagram(
+        {
+          relative_roughness: normalizedRoughness,
+          roughness_bands: ROUGHNESS_BANDS,
+        },
+        signal
+      ),
+    [normalizedRoughness],
+    { debounceMs: 160 }
+  );
+  const moodyData = moodyRequest.data;
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -70,7 +88,9 @@ export function MoodyDiagram({
     const gridColor = isDark ? 'rgba(51,65,85,0.45)' : 'rgba(148,163,184,0.35)';
     const axisColor = isDark ? '#475569' : '#94a3b8';
 
-    const laminarPoints = [500, 700, 1000, 1400, 1800, 2100].map((re) => [re, 64 / re]);
+    const laminarPoints = moodyData
+      ? moodyData.laminar.re.map((re, idx) => [re, moodyData.laminar.f[idx] ?? null])
+      : [];
 
     const seriesList: FluidChartSeriesOption[] = [
       {
@@ -78,6 +98,7 @@ export function MoodyDiagram({
         name: 'Laminaire (f = 64/Re)',
         type: 'line',
         data: laminarPoints,
+        connectNulls: false,
         showSymbol: false,
         lineStyle: { color: '#059669', width: 2.5 },
         itemStyle: { color: '#059669' },
@@ -116,13 +137,14 @@ export function MoodyDiagram({
           ],
         },
       },
-      ...ROUGHNESS_BANDS.map((epsD): FluidChartSeriesOption => {
-        const pts = RE_GRID.map((re) => [re, solveFrictionFactor(re, epsD).f]);
+      ...(moodyData?.bands ?? []).map((band): FluidChartSeriesOption => {
+        const pts = moodyData!.re_grid.map((re, idx) => [re, band.f[idx] ?? null]);
         return {
-          id: `moody_band_${epsD}`,
-          name: `ε/D = ${useFrenchComma ? String(epsD).replace('.', ',') : epsD}`,
+          id: `moody_band_${band.eps_d}`,
+          name: `ε/D = ${useFrenchComma ? String(band.eps_d).replace('.', ',') : band.eps_d}`,
           type: 'line',
           data: pts,
+          connectNulls: false,
           showSymbol: false,
           lineStyle: {
             color: isDark ? 'rgba(148, 163, 184, 0.52)' : 'rgba(71, 85, 105, 0.48)',
@@ -131,7 +153,8 @@ export function MoodyDiagram({
           itemStyle: { color: '#64748b' },
           endLabel: {
             show: true,
-            formatter: () => `${useFrenchComma ? String(epsD).replace('.', ',') : epsD}`,
+            formatter: () =>
+              `${useFrenchComma ? String(band.eps_d).replace('.', ',') : band.eps_d}`,
             fontSize: 9,
             color: isDark ? '#94a3b8' : '#64748b',
           },
@@ -140,16 +163,18 @@ export function MoodyDiagram({
     ];
 
     if (
-      typeof relativeRoughness === 'number' &&
-      Number.isFinite(relativeRoughness) &&
-      relativeRoughness >= 0
+      moodyData &&
+      moodyData.active_roughness !== null &&
+      moodyData.active_f &&
+      moodyData.active_f.length === moodyData.re_grid.length
     ) {
-      const activeCurve = RE_GRID.map((re) => [re, solveFrictionFactor(re, relativeRoughness).f]);
+      const activeCurve = moodyData.re_grid.map((re, idx) => [re, moodyData.active_f![idx] ?? null]);
       seriesList.push({
         id: 'active_roughness_curve',
-        name: `Courbe active (ε/D = ${fmtNum(relativeRoughness, 5)})`,
+        name: `Courbe active (ε/D = ${fmtNum(moodyData.active_roughness, 5)})`,
         type: 'line',
         data: activeCurve,
+        connectNulls: false,
         showSymbol: false,
         lineStyle: { color: '#0284c7', width: 2.6 },
         itemStyle: { color: '#0284c7' },
@@ -197,9 +222,23 @@ export function MoodyDiagram({
     return {
       animation: false,
       backgroundColor: 'transparent',
-      grid: { left: 60, right: 44, top: 28, bottom: 64 },
+      grid: { left: 60, right: 44, top: 32, bottom: 64 },
+      toolbox: {
+        right: 8,
+        top: 0,
+        itemSize: 13,
+        iconStyle: { borderColor: textColor },
+        feature: {
+          dataZoom: {
+            yAxisIndex: 'all',
+            title: { zoom: 'Zoom fenêtre', back: 'Annuler zoom' },
+          },
+          restore: { title: 'Réinitialiser' },
+        },
+      },
       tooltip: {
         trigger: 'item',
+        axisPointer: { type: 'cross' },
         backgroundColor: isDark ? 'rgba(15,23,42,0.95)' : 'rgba(255,255,255,0.96)',
         borderColor: axisColor,
         textStyle: { color: textColor, fontSize: 11 },
@@ -254,6 +293,10 @@ export function MoodyDiagram({
           end: zoomSpan[1],
         },
         {
+          type: 'inside',
+          yAxisIndex: 0,
+        },
+        {
           type: 'slider',
           xAxisIndex: 0,
           height: 16,
@@ -266,7 +309,7 @@ export function MoodyDiagram({
       ],
       series: seriesList,
     };
-  }, [currentReynolds, currentFrictionFactor, relativeRoughness, isDark, useFrenchComma, zoomSpan]);
+  }, [moodyData, currentReynolds, currentFrictionFactor, isDark, useFrenchComma, zoomSpan]);
 
   const optionRef = useRef(option);
   optionRef.current = option;
@@ -402,6 +445,25 @@ export function MoodyDiagram({
           </button>
         </div>
       </div>
+
+      {(moodyRequest.error || moodyRequest.loading) && (
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
+          <span>
+            {moodyRequest.error
+              ? moodyRequest.error
+              : 'Calcul du diagramme de Moody via le moteur Python…'}
+          </span>
+          {moodyRequest.error && (
+            <button
+              type="button"
+              onClick={moodyRequest.retry}
+              className="px-2 py-0.5 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+            >
+              Réessayer
+            </button>
+          )}
+        </div>
+      )}
 
       <div className={isMaximized ? 'relative flex-1 min-h-[280px]' : ''}>
         <div

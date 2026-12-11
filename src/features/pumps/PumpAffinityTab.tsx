@@ -1,17 +1,17 @@
 import { PumpStudyRecord } from '../../core/models';
-import {
-  analyzePumpStudy,
-  computeAffinityTransform,
-  computeNetworkHeadM,
-} from '../../physics/calculations/pumps';
+import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
+import type { PumpAffinityApiResponse } from '../../services/curveApi';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 
 interface PumpAffinityTabProps {
   study: PumpStudyRecord;
-  analysis: ReturnType<typeof analyzePumpStudy>;
-  affinity: NonNullable<ReturnType<typeof computeAffinityTransform>>;
+  analysis: PumpAnalysisOutput;
+  affinity: PumpAffinityApiResponse | null;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   targetSpeedRpm: number;
   onChangeTargetSpeedRpm: (val: number) => void;
   targetDiameterMm: number;
@@ -25,6 +25,9 @@ export function PumpAffinityTab({
   study,
   analysis,
   affinity,
+  loading = false,
+  error = null,
+  onRetry,
   targetSpeedRpm,
   onChangeTargetSpeedRpm,
   targetDiameterMm,
@@ -100,14 +103,14 @@ export function PumpAffinityTab({
           </div>
         </div>
 
-        {affinity.assumptions.length > 0 && (
+        {affinity && affinity.assumptions.length > 0 && (
           <ul className="list-none pl-0 space-y-1 text-[14px] text-[var(--label-2)]">
             {affinity.assumptions.map((a, i) => (
               <li key={i}>{a}</li>
             ))}
           </ul>
         )}
-        {affinity.warnings.map((w, i) => (
+        {affinity?.warnings.map((w, i) => (
           <div
             key={i}
             className="p-3.5 rounded-[14px] border border-[var(--warn)]/40 bg-[var(--warn)]/8 text-[14px] text-[var(--warn)]"
@@ -124,6 +127,9 @@ export function PumpAffinityTab({
           xUnit={study.qUnit}
           yLabel="Hauteur manométrique H"
           yUnit="m"
+          loading={loading}
+          error={error}
+          onRetry={onRetry}
           series={[
             {
               id: 'base',
@@ -135,29 +141,14 @@ export function PumpAffinityTab({
             {
               id: 'aff',
               name: `Transposée (${targetSpeedRpm} tr/min, ${targetDiameterMm} mm)`,
-              points: affinity.transformedPoints.map((p) => ({ x: p.q, y: p.h })),
+              points: (affinity?.transformedPoints ?? []).map((p) => ({ x: p.q, y: p.h })),
               color: '#7c3aed',
               mode: 'line+markers',
             },
             {
               id: 'net',
               name: 'Réseau H_res(Q)',
-              points: (affinity.transformedPoints.length > 0
-                ? affinity.transformedPoints
-                : analysis.points.map((p) => ({ q: p.qUser }))
-              )
-                .map((p) => ({
-                  x: p.q,
-                  y: computeNetworkHeadM(
-                    p.q,
-                    study.qUnit,
-                    study.network,
-                    study.fluidDensityKgM3,
-                    study.fluidViscosityPaS,
-                    settings.gravity
-                  ),
-                }))
-                .filter((p): p is { x: number; y: number } => p.y !== null),
+              points: affinity?.networkPoints ?? [],
               color: '#dc2626',
               mode: 'line',
               dashed: true,

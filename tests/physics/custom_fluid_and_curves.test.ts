@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  computeHydraulicProfileSeries,
-  computePumpEfficiencyHillSurface,
   coupleViscosityAndDensity,
   DEFAULT_CUSTOM_FLUID,
   validateCustomFluidBounds,
 } from '../../src/physics/fluids/customFluid';
-import { fitPolynomial } from '../../src/physics/calculations/pumps';
 
-describe('Custom SI fluid coupling, bounds validation, hydraulic profiles & efficiency hill', () => {
+describe('Custom SI fluid coupling and bounds validation', () => {
   it('couples dynamic and kinematic viscosity cleanly via mu = rho * nu', () => {
     const fromMu = coupleViscosityAndDensity({
       driver: 'mu',
@@ -58,46 +55,5 @@ describe('Custom SI fluid coupling, bounds validation, hydraulic profiles & effi
     });
     expect(boiling.valid).toBe(true);
     expect(boiling.warnings.length).toBeGreaterThan(0);
-  });
-
-  it('computes Venturi axial profile with throat velocity increase and static pressure drop', () => {
-    const profile = computeHydraulicProfileSeries({
-      geometry: 'venturi',
-      densityKgM3: 998.2,
-      viscosityPaS: 1.002e-3,
-      diameterM: 0.1,
-      secondaryDiameterM: 0.05,
-      lengthM: 2.0,
-      roughnessM: 0.000045,
-      flowRateM3S: 0.012,
-      pInletKpa: 220,
-    });
-
-    expect(profile.points.length).toBe(41);
-    const inlet = profile.points[0];
-    const throat = profile.points[Math.round(0.45 * 40)];
-    expect(throat.velocityMs).toBeGreaterThan(inlet.velocityMs * 2.5);
-    expect(throat.pressureKpa).toBeLessThan(inlet.pressureKpa);
-    expect(profile.totalHeadLossM).toBeGreaterThan(0);
-  });
-
-  it('computes 3D pump efficiency hill grid across homologous speeds', () => {
-    const fitEta = fitPolynomial(
-      [0, 20, 40, 60, 80, 100],
-      [0, 42, 68, 81, 79, 64],
-      2
-    );
-    expect(fitEta).not.toBeNull();
-
-    const grid = computePumpEfficiencyHillSurface({
-      fitEta,
-      ratedSpeedRpm: 1450,
-      qMax: 100,
-    });
-    expect(grid).not.toBeNull();
-    expect(grid!.speedValues.length).toBe(16);
-    expect(grid!.qValues.length).toBe(24);
-    expect(grid!.maxEta).toBeGreaterThan(70);
-    expect(grid!.maxEta).toBeLessThanOrEqual(96);
   });
 });

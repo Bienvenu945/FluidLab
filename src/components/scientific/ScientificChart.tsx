@@ -11,7 +11,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { echarts, FluidChartSeriesOption, FluidEChartsOption } from './echartsSetup';
-import { evaluatePolynomial, fitPolynomial } from '../../physics/calculations/pumps';
+import { useCurveRequest } from '../../hooks/useCurveApi';
+import { fetchRegressionCurve } from '../../services/curveApi';
 import { sanitizeCsvCell } from '../../services/data/tabularImport';
 import { MathFormula } from './MathFormula';
 
@@ -31,7 +32,7 @@ export function safeCssColor(raw: unknown): string {
 
 export interface ChartPoint {
   x: number;
-  y: number;
+  y: number | null;
   errY?: number;
   label?: string;
 }
@@ -69,6 +70,9 @@ interface ScientificChartProps {
   useFrenchComma?: boolean;
   exportFilePrefix?: string;
   captureRef?: MutableRefObject<(() => string | null) | null>;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 export function ScientificChart({
@@ -87,6 +91,9 @@ export function ScientificChart({
   useFrenchComma = true,
   exportFilePrefix = 'courbe_fluidlab',
   captureRef,
+  loading = false,
+  error = null,
+  onRetry,
 }: ScientificChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
@@ -96,6 +103,8 @@ export function ScientificChart({
   const [logY, setLogY] = useState(false);
   const [showFit, setShowFit] = useState(false);
   const [fitDegree, setFitDegree] = useState<1 | 2>(2);
+  const [precision, setPrecision] = useState<2 | 3 | 4>(3);
+  const [autoScaleY, setAutoScaleY] = useState(true);
   const [zoomSpan, setZoomSpan] = useState<[number, number]>([0, 100]);
   const [isMaximized, setIsMaximized] = useState(false);
   const [isDark, setIsDark] = useState(() =>
@@ -142,7 +151,13 @@ export function ScientificChart({
   const allPoints = useMemo(() => {
     const pts = visibleSeries.flatMap((s) => s.points);
     const mPts = markers.map((m) => ({ x: m.x, y: m.y }));
-    return [...pts, ...mPts].filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+    return [...pts, ...mPts].filter(
+      (p): p is { x: number; y: number } =>
+        typeof p.x === 'number' &&
+        Number.isFinite(p.x) &&
+        typeof p.y === 'number' &&
+        Number.isFinite(p.y)
+    );
   }, [visibleSeries, markers]);
 
   const canLogX = useMemo(() => allPoints.length > 0 && allPoints.every((p) => p.x > 0), [allPoints]);
@@ -151,24 +166,54 @@ export function ScientificChart({
   const effectiveLogX = logX && canLogX;
   const effectiveLogY = logY && canLogY;
 
-  const fitResult = useMemo(() => {
-    if (!showFit || visibleSeries.length === 0) return null;
+  const regressionTargetPoints = useMemo(() => {
+    if (!showFit || !allowRegression || visibleSeries.length === 0) return [];
     const target = visibleSeries.find((s) => s.mode === 'scatter') || visibleSeries[0];
-    if (target.points.length < 3) return null;
-    return fitPolynomial(
-      target.points.map((p) => p.x),
-      target.points.map((p) => p.y),
-      fitDegree
+    return target.points.filter(
+      (p): p is { x: number; y: number } =>
+        typeof p.x === 'number' &&
+        Number.isFinite(p.x) &&
+        typeof p.y === 'number' &&
+        Number.isFinite(p.y)
     );
-  }, [showFit, visibleSeries, fitDegree]);
+  }, [showFit, allowRegression, visibleSeries]);
+
+  const regressionSignature = useMemo(
+    () =>
+      regressionTargetPoints
+        .map((p) => `${p.x.toPrecision(7)}:${p.y.toPrecision(7)}`)
+        .join('|'),
+    [regressionTargetPoints]
+  );
+
+  const regressionRequest = useCurveRequest(
+    (signal) =>
+      fetchRegressionCurve(
+        {
+          x_data: regressionTargetPoints.map((p) => p.x),
+          y_data: regressionTargetPoints.map((p) => p.y),
+          degree: fitDegree,
+          n_points: 60,
+        },
+        signal
+      ),
+    [regressionSignature, fitDegree],
+    {
+      enabled: showFit && allowRegression && regressionTargetPoints.length >= 3,
+      debounceMs: 140,
+    }
+  );
+
+  const fitResult = showFit && regressionRequest.data?.valid ? regressionRequest.data.fit : null;
+  const fitOverlayPoints = showFit && regressionRequest.data?.valid ? regressionRequest.data.points : [];
 
   const fmtTick = (val: number) => {
     if (!Number.isFinite(val)) return '';
     const abs = Math.abs(val);
     let str = '';
     if (abs === 0) str = '0';
-    else if (abs >= 1e4 || abs < 1e-2) str = val.toExponential(1);
-    else str = Number(val.toPrecision(3)).toString();
+    else if (abs >= 1e4 || abs < 1e-2) str = val.toExponential(Math.max(1, precision - 1));
+    else str = Number(val.toPrecision(precision)).toString();
     return useFrenchComma ? str.replace('.', ',') : str;
   };
 
@@ -180,14 +225,17 @@ export function ScientificChart({
     const echartsSeries: FluidChartSeriesOption[] = visibleSeries.map((s) => {
       const sortedPts =
         s.mode === 'scatter' ? s.points : [...s.points].sort((a, b) => a.x - b.x);
-      const dataCoords = sortedPts.map((pt) => [pt.x, pt.y]);
+      const dataCoords = sortedPts.map((pt) => [
+        pt.x,
+        pt.y !== null && Number.isFinite(pt.y) ? pt.y : null,
+      ]);
 
       if (s.mode === 'scatter') {
         return {
           id: s.id,
           name: s.name,
           type: 'scatter',
-          data: dataCoords,
+          data: dataCoords.filter(([, yVal]) => yVal !== null),
           symbolSize: 8,
           itemStyle: {
             color: s.color,
@@ -202,6 +250,7 @@ export function ScientificChart({
         name: s.name,
         type: 'line',
         data: dataCoords,
+        connectNulls: false,
         showSymbol: s.mode === 'line+markers',
         symbolSize: 6,
         smooth: false,
@@ -216,16 +265,14 @@ export function ScientificChart({
       };
     });
 
-    if (fitResult) {
-      const fitPoints = Array.from({ length: 51 }, (_, i) => {
-        const x = fitResult.xMin + ((fitResult.xMax - fitResult.xMin) * i) / 50;
-        return [x, evaluatePolynomial(fitResult.coefficients, x)];
-      });
+    if (fitResult && fitOverlayPoints.length > 0) {
+      const fitPoints = fitOverlayPoints.map((pt) => [pt.x, pt.y]);
       echartsSeries.push({
         id: 'poly_fit_overlay',
         name: `Régression deg ${fitResult.degree} (R² = ${fitResult.r2.toFixed(3)})`,
         type: 'line',
         data: fitPoints,
+        connectNulls: false,
         showSymbol: false,
         lineStyle: {
           color: '#d97706',
@@ -268,9 +315,24 @@ export function ScientificChart({
       backgroundColor: 'transparent',
       grid: {
         left: 62,
-        right: 22,
-        top: 22,
+        right: 26,
+        top: 32,
         bottom: 62,
+      },
+      toolbox: {
+        right: 6,
+        top: 0,
+        itemSize: 13,
+        iconStyle: {
+          borderColor: textColor,
+        },
+        feature: {
+          dataZoom: {
+            yAxisIndex: 'all',
+            title: { zoom: 'Zoom fenêtre', back: 'Annuler zoom' },
+          },
+          restore: { title: 'Réinitialiser' },
+        },
       },
       tooltip: {
         trigger: 'axis',
@@ -296,13 +358,23 @@ export function ScientificChart({
           const safeXUnit = escapeChartHtml(xUnit || '');
           const safeYUnit = escapeChartHtml(yUnit || '');
           const lines = items.map((it) => {
-            const coords = Array.isArray(it.value) ? (it.value as [number, number]) : [0, 0];
+            const coords: [number | null, number | null] = Array.isArray(it.value)
+              ? (it.value as [number | null, number | null])
+              : [null, null];
             const dotColor = safeCssColor(it.color);
             const dot = `<span style="display:inline-block;margin-right:6px;border-radius:1px;width:12px;height:3px;vertical-align:middle;background-color:${dotColor};"></span>`;
             const safeSeriesName = escapeChartHtml(it.seriesName ?? '');
+            const xStr =
+              coords[0] !== null && Number.isFinite(coords[0])
+                ? `${fmtTick(coords[0])}${safeXUnit ? ` ${safeXUnit}` : ''}`
+                : 'hors domaine';
+            const yStr =
+              coords[1] !== null && Number.isFinite(coords[1])
+                ? `${fmtTick(coords[1])}${safeYUnit ? ` ${safeYUnit}` : ''}`
+                : 'hors domaine';
             return `<div style="display:flex;justify-content:space-between;gap:12px;">
               <span>${dot}${safeSeriesName}</span>
-              <strong>(${fmtTick(coords[0])}${safeXUnit ? ` ${safeXUnit}` : ''}; ${fmtTick(coords[1])}${safeYUnit ? ` ${safeYUnit}` : ''})</strong>
+              <strong>(${xStr}; ${yStr})</strong>
             </div>`;
           });
           return lines.join('');
@@ -330,6 +402,7 @@ export function ScientificChart({
       },
       yAxis: {
         type: effectiveLogY ? 'log' : 'value',
+        scale: autoScaleY,
         name: yLabel,
         nameLocation: 'middle',
         nameGap: 44,
@@ -356,6 +429,10 @@ export function ScientificChart({
           end: zoomSpan[1],
         },
         {
+          type: 'inside',
+          yAxisIndex: 0,
+        },
+        {
           type: 'slider',
           xAxisIndex: 0,
           height: 16,
@@ -371,10 +448,13 @@ export function ScientificChart({
   }, [
     visibleSeries,
     fitResult,
+    fitOverlayPoints,
     markers,
     isDark,
     effectiveLogX,
     effectiveLogY,
+    autoScaleY,
+    precision,
     xLabel,
     yLabel,
     xUnit,
@@ -405,6 +485,7 @@ export function ScientificChart({
         let minDx = Infinity;
         for (const s of currentSeries) {
           for (const pt of s.points) {
+            if (pt.y === null || !Number.isFinite(pt.y)) continue;
             const dx = Math.abs(pt.x - xVal);
             if (dx < minDx) {
               minDx = dx;
@@ -413,7 +494,9 @@ export function ScientificChart({
             }
           }
         }
-        setHoverInfo({ seriesName: bestName, x: best.x, y: best.y });
+        if (best && best.y !== null && Number.isFinite(best.y)) {
+          setHoverInfo({ seriesName: bestName, x: best.x, y: best.y });
+        }
       }
     });
 
@@ -479,7 +562,7 @@ export function ScientificChart({
       sanitizeCsvCell('Incertitude Y'),
     ].join(';');
     const lines = visibleSeries.flatMap((s) =>
-      s.points.map((pt) => [sanitizeCsvCell(s.name), pt.x, pt.y, pt.errY ?? ''].join(';'))
+      s.points.map((pt) => [sanitizeCsvCell(s.name), pt.x, pt.y ?? '', pt.errY ?? ''].join(';'))
     );
     const blob = new Blob([`\uFEFF${header}\n${lines.join('\n')}`], {
       type: 'text/csv;charset=utf-8;',
@@ -603,6 +686,28 @@ export function ScientificChart({
 
           <button
             type="button"
+            onClick={() => setAutoScaleY((v) => !v)}
+            className={`press min-h-[40px] px-2.5 py-1 rounded-lg border font-mono cursor-pointer ${
+              autoScaleY
+                ? 'bg-slate-800 border-slate-800 text-white dark:bg-slate-200 dark:border-slate-200 dark:text-slate-900'
+                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+            }`}
+            title="Auto-adaptation de l'échelle verticale Y"
+          >
+            Auto Y
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPrecision((p) => (p === 2 ? 3 : p === 3 ? 4 : 2))}
+            className="press min-h-[40px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-mono cursor-pointer"
+            title="Changer la précision décimale des axes et du curseur"
+          >
+            .{precision}d
+          </button>
+
+          <button
+            type="button"
             onClick={handleZoomIn}
             title="Zoom avant"
             aria-label="Zoom avant"
@@ -703,6 +808,28 @@ export function ScientificChart({
         )}
       </div>
 
+      {(error || regressionRequest.error || loading || regressionRequest.loading) && (
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
+          <span>
+            {error || regressionRequest.error
+              ? error || regressionRequest.error
+              : 'Calcul scientifique Python en cours…'}
+          </span>
+          {(error || regressionRequest.error) && (onRetry || regressionRequest.error) && (
+            <button
+              type="button"
+              onClick={() => {
+                if (error && onRetry) onRetry();
+                if (regressionRequest.error) regressionRequest.retry();
+              }}
+              className="px-2 py-0.5 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+            >
+              Réessayer
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Apache ECharts Canvas Container */}
       <div
         className={`relative rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 overflow-hidden ${
@@ -716,7 +843,7 @@ export function ScientificChart({
         />
         {allPoints.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-50/90 dark:bg-slate-950/90 text-xs text-slate-500 dark:text-slate-400">
-            Aucune donnée valide à tracer.
+            {loading ? 'Calcul des courbes via le moteur Python…' : 'Aucune donnée valide à tracer.'}
           </div>
         )}
       </div>

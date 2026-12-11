@@ -38,9 +38,23 @@ export function CompressorThermoCharts({
     return {
       animation: false,
       backgroundColor: 'transparent',
-      grid: { left: 56, right: 20, top: 24, bottom: 44 },
+      grid: { left: 56, right: 20, top: 32, bottom: 44 },
+      toolbox: {
+        right: 6,
+        top: 0,
+        itemSize: 12,
+        iconStyle: { borderColor: textColor },
+        feature: {
+          dataZoom: {
+            yAxisIndex: 'all',
+            title: { zoom: 'Zoom fenêtre', back: 'Annuler zoom' },
+          },
+          restore: { title: 'Réinitialiser' },
+        },
+      },
       tooltip: {
         trigger: 'item',
+        axisPointer: { type: 'cross' },
         backgroundColor: isDark ? 'rgba(15,23,42,0.95)' : 'rgba(255,255,255,0.96)',
         borderColor: axisColor,
         textStyle: { color: textColor, fontSize: 11, fontFamily: 'ui-monospace, monospace' },
@@ -77,11 +91,16 @@ export function CompressorThermoCharts({
         },
         splitLine: { lineStyle: { color: splitColor } },
       },
+      dataZoom: [
+        { type: 'inside', xAxisIndex: 0 },
+        { type: 'inside', yAxisIndex: 0 },
+      ],
       series: [
         {
           id: 'pv_isentropic',
           name: 'Compression isentropique (pv^γ)',
           type: 'line',
+          connectNulls: false,
           showSymbol: false,
           data: metrics.diagrams.pvIsentropicRef.map((pt) => [pt.vNorm, pt.pBar]),
           lineStyle: { color: '#94a3b8', width: 1.8, type: 'dashed' },
@@ -90,6 +109,7 @@ export function CompressorThermoCharts({
           id: 'pv_cycle',
           name: 'Cycle réel / indiqué',
           type: 'line',
+          connectNulls: false,
           showSymbol: false,
           data: metrics.diagrams.pvCurve.map((pt) => [pt.vNorm, pt.pBar]),
           lineStyle: { color: '#0284c7', width: 2.6 },
@@ -121,9 +141,23 @@ export function CompressorThermoCharts({
     return {
       animation: false,
       backgroundColor: 'transparent',
-      grid: { left: 58, right: 20, top: 24, bottom: 44 },
+      grid: { left: 58, right: 20, top: 32, bottom: 44 },
+      toolbox: {
+        right: 6,
+        top: 0,
+        itemSize: 12,
+        iconStyle: { borderColor: textColor },
+        feature: {
+          dataZoom: {
+            yAxisIndex: 'all',
+            title: { zoom: 'Zoom fenêtre', back: 'Annuler zoom' },
+          },
+          restore: { title: 'Réinitialiser' },
+        },
+      },
       tooltip: {
         trigger: 'item',
+        axisPointer: { type: 'cross' },
         backgroundColor: isDark ? 'rgba(15,23,42,0.95)' : 'rgba(255,255,255,0.96)',
         borderColor: axisColor,
         textStyle: { color: textColor, fontSize: 11, fontFamily: 'ui-monospace, monospace' },
@@ -159,11 +193,16 @@ export function CompressorThermoCharts({
         },
         splitLine: { lineStyle: { color: splitColor } },
       },
+      dataZoom: [
+        { type: 'inside', xAxisIndex: 0 },
+        { type: 'inside', yAxisIndex: 0 },
+      ],
       series: [
         {
           id: 'ts_isentropic',
           name: 'Référence isentropique (Δs = 0)',
           type: 'line',
+          connectNulls: false,
           showSymbol: true,
           symbolSize: 6,
           data: metrics.diagrams.tsIsentropic.map((pt) => [pt.sJkgK, pt.tempK]),
@@ -174,6 +213,7 @@ export function CompressorThermoCharts({
           id: 'ts_real',
           name: 'Trajet réel étagé',
           type: 'line',
+          connectNulls: false,
           showSymbol: true,
           symbolSize: 7,
           data: metrics.diagrams.tsReal.map((pt) => [pt.sJkgK, pt.tempK]),

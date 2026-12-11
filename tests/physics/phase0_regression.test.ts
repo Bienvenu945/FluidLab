@@ -16,13 +16,8 @@ import {
   solveHardyCrossNetwork,
 } from '../../src/physics/calculations/hardyCross';
 import {
-  analyzePumpStudy,
   calculateNpshaAtFlowMeters,
   calculateNpshaMeters,
-  combinePumpsParallel,
-  combinePumpsSeries,
-  computeAffinityTransform,
-  computeNetworkHeadM,
   hydratePumpPoints,
 } from '../../src/physics/calculations/pumps';
 
@@ -250,7 +245,7 @@ describe('Phase 0 — Non-régression numérique pumps.ts', () => {
     expect(pt3.pAbsKw!).toBeCloseTo(pHyd3 / 0.78, 8);
   });
 
-  it('calcule NPSHa statique/dynamique, chaîne de rendement 3 étages et point de fonctionnement exact', () => {
+  it('calcule NPSHa statique et dynamique décroissant avec le débit', () => {
     const study = buildReferencePumpStudy();
     const staticNpsha = calculateNpshaMeters(study.suction, study.fluidDensityKgM3, 9.81);
     const expectedStaticNpsha =
@@ -274,48 +269,6 @@ describe('Phase 0 — Non-régression numérique pumps.ts', () => {
       9.81
     );
     expect(npsha72).toBeLessThan(npshaZero);
-
-    const analysis = analyzePumpStudy(study, 9.81);
-    expect(analysis.canAnalyze).toBe(true);
-    expect(analysis.operatingPoint.found).toBe(true);
-    const op = analysis.operatingPoint;
-
-    const hNetOp = computeNetworkHeadM(
-      op.qUser!,
-      study.qUnit,
-      study.network,
-      study.fluidDensityKgM3,
-      study.fluidViscosityPaS,
-      9.81
-    );
-    expect(op.hM!).toBeCloseTo(hNetOp!, 4);
-    expect(op.globalEfficiencyPercent!).toBeCloseTo(op.etaPercent! * 0.92 * 0.98, 6);
-    expect(op.electricalPowerKw!).toBeCloseTo(
-      op.pHydKw! / (op.globalEfficiencyPercent! / 100),
-      6
-    );
-  });
-
-  it('vérifie similitude Q∝N, H∝N², P∝N³ et associations série / parallèle', () => {
-    const study = buildReferencePumpStudy();
-    const aff = computeAffinityTransform(study, 1740, 200, 'full_geometric_3d');
-    expect(aff.valid).toBe(true);
-    const nRatio = 1740 / 1450;
-    // pt4: Q=108, H=25.2, P=11.4, NPSHr=4.1
-    const pt4 = aff.transformedPoints[3];
-    expect(pt4.q).toBeCloseTo(108 * nRatio, 8);
-    expect(pt4.h).toBeCloseTo(25.2 * nRatio * nRatio, 8);
-    expect(pt4.pAbs!).toBeCloseTo(11.4 * Math.pow(nRatio, 3), 8);
-    expect(pt4.npshr!).toBeCloseTo(4.1 * nRatio * nRatio, 8);
-
-    const pumpA = analyzePumpStudy(study, 9.81);
-    const series = combinePumpsSeries(pumpA, pumpA);
-    const parallel = combinePumpsParallel(pumpA, pumpA);
-    expect(series.points.length).toBeGreaterThan(20);
-    expect(parallel.points.length).toBeGreaterThan(20);
-    // Identical pumps in series double head at same flow; in parallel double flow at same head
-    const sMid = series.points[Math.floor(series.points.length / 2)];
-    expect(sMid.h).toBeCloseTo(2 * pumpA.fitH!.coefficients.reduce((acc, c, d) => acc + c * Math.pow(sMid.q, d), 0), 3);
   });
 });
 

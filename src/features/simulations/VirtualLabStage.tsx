@@ -8,7 +8,6 @@ import { MoodyDiagram } from '../../components/scientific/MoodyDiagram';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { LazyFluidFlow3DViewer } from '../../components/scientific/three/LazyThreeViewers';
 import {
-  computeHydraulicProfileSeries,
   FlowGeometryType,
   HydraulicProfileSummary,
 } from '../../physics/fluids/customFluid';
@@ -37,8 +36,14 @@ interface VirtualLabStageProps {
   pipeQ: number;
   activeRoughnessMm: number;
   pipeResult: EngineResult<CalculationOutput>;
-  pipeProfileSummary: HydraulicProfileSummary;
+  pipeProfileSummary: HydraulicProfileSummary | null;
+  pipeProfileLoading: boolean;
+  pipeProfileError: string | null;
+  onRetryPipeProfile: () => void;
   pipeFlowCurve: Array<{ x: number; y: number }>;
+  pipeFlowCurveLoading: boolean;
+  pipeFlowCurveError: string | null;
+  onRetryPipeFlowCurve: () => void;
   // Bernoulli
   bernD1: number;
   bernD2: number;
@@ -47,6 +52,10 @@ interface VirtualLabStageProps {
   bernZ2: number;
   bernLoss: number;
   bernResult: EngineResult<CalculationOutput>;
+  bernProfileSummary: HydraulicProfileSummary | null;
+  bernProfileLoading: boolean;
+  bernProfileError: string | null;
+  onRetryBernProfile: () => void;
   // Venturi
   ventD1: number;
   ventD2: number;
@@ -59,6 +68,14 @@ interface VirtualLabStageProps {
     dpKpa: number;
     dhWater: number;
   };
+  ventProfileSummary: HydraulicProfileSummary | null;
+  ventProfileLoading: boolean;
+  ventProfileError: string | null;
+  onRetryVentProfile: () => void;
+  ventFlowCurve: Array<{ x: number; y: number }>;
+  ventFlowCurveLoading: boolean;
+  ventFlowCurveError: string | null;
+  onRetryVentFlowCurve: () => void;
   // Hydrostatics
   hydroH: number;
   hydroP0: number;
@@ -79,7 +96,13 @@ export function VirtualLabStage({
   activeRoughnessMm,
   pipeResult,
   pipeProfileSummary,
+  pipeProfileLoading,
+  pipeProfileError,
+  onRetryPipeProfile,
   pipeFlowCurve,
+  pipeFlowCurveLoading,
+  pipeFlowCurveError,
+  onRetryPipeFlowCurve,
   bernD1,
   bernD2,
   bernQ,
@@ -87,11 +110,23 @@ export function VirtualLabStage({
   bernZ2,
   bernLoss,
   bernResult,
+  bernProfileSummary,
+  bernProfileLoading,
+  bernProfileError,
+  onRetryBernProfile,
   ventD1,
   ventD2,
   ventQ,
   ventCd,
   venturiComputed,
+  ventProfileSummary,
+  ventProfileLoading,
+  ventProfileError,
+  onRetryVentProfile,
+  ventFlowCurve,
+  ventFlowCurveLoading,
+  ventFlowCurveError,
+  onRetryVentFlowCurve,
   hydroH,
   hydroP0,
   hydroResult,
@@ -101,6 +136,7 @@ export function VirtualLabStage({
       {activeExperiment === 'pipe_flow' && pipeResult.ok && (() => {
         const re = pipeResult.data.secondaryResults.find((s) => s.symbol === 'Re')?.value ?? 0;
         const fVal = pipeResult.data.secondaryResults.find((s) => s.symbol === 'f')?.value ?? 0;
+        const dpKpa = pipeResult.data.secondaryResults.find((s) => s.symbol === '\\Delta p')?.value ?? 0;
         const vSi = (pipeQ / 1000) / ((Math.PI * Math.pow(pipeD / 1000, 2)) / 4);
         const relRoughness = (activeRoughnessMm / 1000) / (pipeD / 1000);
         const secDiamMm =
@@ -118,10 +154,10 @@ export function VirtualLabStage({
               lengthM={pipeL}
               velocityMs={vSi}
               reynolds={re}
-              headLossM={pipeProfileSummary.totalHeadLossM}
-              deltaPressureKpa={pipeProfileSummary.deltaPressureKpa}
-              piezometerHeadsM={pipeProfileSummary.piezometerHeadsM}
-              piezometerLabels={pipeProfileSummary.piezometerLabels}
+              headLossM={pipeProfileSummary?.totalHeadLossM ?? pipeResult.data.primaryResult.value}
+              deltaPressureKpa={pipeProfileSummary?.deltaPressureKpa ?? dpKpa}
+              piezometerHeadsM={pipeProfileSummary?.piezometerHeadsM}
+              piezometerLabels={pipeProfileSummary?.piezometerLabels}
               fluidColorHex={fluid.colorHex}
               fluidOpacity={fluid.opacity}
               isGas={fluid.category === 'gaz'}
@@ -129,8 +165,11 @@ export function VirtualLabStage({
             />
 
             <HydraulicProfileChart
-              points={pipeProfileSummary.points}
+              points={pipeProfileSummary?.points ?? []}
               useFrenchComma={settings.useFrenchComma}
+              loading={pipeProfileLoading}
+              error={pipeProfileError}
+              onRetry={onRetryPipeProfile}
             />
 
             <MoodyDiagram
@@ -148,6 +187,9 @@ export function VirtualLabStage({
               xUnit="L/s"
               yUnit="m"
               exportFilePrefix="courbe_pertes_charge_labo"
+              loading={pipeFlowCurveLoading}
+              error={pipeFlowCurveError}
+              onRetry={onRetryPipeFlowCurve}
               series={[
                 {
                   id: 'dh_pipe',
@@ -234,54 +276,17 @@ export function VirtualLabStage({
 
             <HydraulicProfileChart
               title="Profil axial Bernoulli — Ligne piézométrique (LP) & Ligne de charge totale (LCT)"
-              points={
-                computeHydraulicProfileSeries({
-                  geometry: bernD2 < bernD1 ? 'venturi' : bernD2 > bernD1 ? 'sudden_expansion' : 'straight',
-                  densityKgM3: fluid.density,
-                  viscosityPaS: fluid.dynamicViscosity,
-                  diameterM: bernD1 / 1000,
-                  secondaryDiameterM: bernD2 / 1000,
-                  lengthM: 12,
-                  roughnessM: 0.000045,
-                  flowRateM3S: bernQ / 1000,
-                  pInletKpa: bernP1,
-                  zInletM: 0,
-                  zOutletM: bernZ2,
-                  kSingular: 0,
-                  gravity: settings.gravity,
-                }).points
-              }
+              points={bernProfileSummary?.points ?? []}
               useFrenchComma={settings.useFrenchComma}
+              loading={bernProfileLoading}
+              error={bernProfileError}
+              onRetry={onRetryBernProfile}
             />
           </>
         );
       })()}
 
-      {activeExperiment === 'venturi' && (() => {
-        const curvePts = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20].map((qTest) => {
-          const D1 = ventD1 / 1000;
-          const D2 = Math.min(ventD2, ventD1 - 5) / 1000;
-          const beta = D2 / D1;
-          const A2 = (Math.PI * D2 * D2) / 4;
-          const Qsi = qTest / 1000;
-          const dp = (fluid.density * (1 - Math.pow(beta, 4)) * Math.pow(Qsi / (ventCd * A2), 2)) / 2 / 1000;
-          return { x: qTest, y: dp };
-        });
-
-        const ventProfile = computeHydraulicProfileSeries({
-          geometry: 'venturi',
-          densityKgM3: fluid.density,
-          viscosityPaS: fluid.dynamicViscosity,
-          diameterM: ventD1 / 1000,
-          secondaryDiameterM: Math.min(ventD2, ventD1 - 5) / 1000,
-          lengthM: 2.5,
-          roughnessM: 0.000045,
-          flowRateM3S: ventQ / 1000,
-          pInletKpa: 200,
-          gravity: settings.gravity,
-        });
-
-        return (
+      {activeExperiment === 'venturi' && (
           <>
             <LazyFluidFlow3DViewer
               geometry="venturi"
@@ -289,11 +294,11 @@ export function VirtualLabStage({
               secondaryDiameterMm={Math.min(ventD2, ventD1 - 5)}
               lengthM={2.5}
               velocityMs={venturiComputed.v1}
-              reynolds={ventProfile.reynolds}
+              reynolds={ventProfileSummary?.reynolds ?? 0}
               headLossM={venturiComputed.dhWater}
               deltaPressureKpa={venturiComputed.dpKpa}
-              piezometerHeadsM={ventProfile.piezometerHeadsM}
-              piezometerLabels={ventProfile.piezometerLabels}
+              piezometerHeadsM={ventProfileSummary?.piezometerHeadsM}
+              piezometerLabels={ventProfileSummary?.piezometerLabels}
               fluidColorHex={fluid.colorHex}
               fluidOpacity={fluid.opacity}
               isGas={fluid.category === 'gaz'}
@@ -302,8 +307,11 @@ export function VirtualLabStage({
 
             <HydraulicProfileChart
               title="Profil de dépression axiale — Tube de Venturi (LP & LCT)"
-              points={ventProfile.points}
+              points={ventProfileSummary?.points ?? []}
               useFrenchComma={settings.useFrenchComma}
+              loading={ventProfileLoading}
+              error={ventProfileError}
+              onRetry={onRetryVentProfile}
             />
 
             <ScientificChart
@@ -314,13 +322,16 @@ export function VirtualLabStage({
               xUnit="L/s"
               yUnit="kPa"
               exportFilePrefix="etalonnage_venturi"
+              loading={ventFlowCurveLoading}
+              error={ventFlowCurveError}
+              onRetry={onRetryVentFlowCurve}
               series={[
                 {
                   id: 'venturi_curve',
                   name: 'Modèle ISO 5167-4 Δp(Q)',
                   color: '#0284c7',
                   mode: 'line',
-                  points: curvePts,
+                  points: ventFlowCurve,
                 },
                 {
                   id: 'venturi_active',
@@ -332,8 +343,7 @@ export function VirtualLabStage({
               ]}
             />
           </>
-        );
-      })()}
+      )}
 
       {activeExperiment === 'hydrostatics' && hydroResult.ok && (
         <HydrostaticsSchematic

@@ -21,8 +21,8 @@ import {
   buildTurbineTechnicalReport,
 } from '../../src/features/laboratory/tpReportHelpers';
 import { NETWORK_PRESETS, solveHardyCrossNetwork } from '../../src/physics/calculations/hardyCross';
-import { evaluatePistonCompressor } from '../../src/physics/machines/compressors';
-import { evaluateFrancisTurbine } from '../../src/physics/machines/turbines';
+import type { CompressorMetrics } from '../../src/physics/machines/compressors';
+import type { TurbineCommonMetrics } from '../../src/physics/machines/turbines';
 import {
   buildBomCsvContent,
   buildMachineBomRows,
@@ -188,22 +188,53 @@ describe('Phase 5 — Pédagogie, TP guidés, Démontage 3D, Nomenclature & Rapp
     expect(pumpBytes).toContain('FLD-PMP-');
     expect(pumpBytes).toContain('PAGE 1 /');
 
-    // Turbine PDF
-    const turbineMetrics = evaluateFrancisTurbine({
+    // Turbine PDF (fixture métrique issue du contrat Python)
+    const turbineMetrics: TurbineCommonMetrics = {
+      type: 'francis',
+      qM3s: 12.45,
+      qMaxM3s: 15.2,
       headNetM: 85,
       conduitLossM: 7,
-      runnerInletDiameterMm: 1450,
-      runnerOutletRatio: 0.78,
-      distributorHeightRatio: 0.25,
-      guideVaneOpeningPercent: 85,
+      grossHeadM: 92,
+      usefulHeadM: 78.2,
       speedRpm: 375,
+      runawaySpeedRpm: 675,
+      hydraulicPowerGrossKw: 11220,
+      hydraulicPowerKw: 10360,
+      eulerPowerKw: 9540,
+      hydraulicLossesKw: 820,
+      mechanicalLossesKw: 190,
+      totalLossesKw: 1010,
+      shaftPowerKw: 9350,
+      hydraulicEfficiencyPercent: 92.1,
       mechanicalEfficiencyPercent: 98,
-      suctionHeightM: 2.5,
-      draftTubeAreaRatio: 1.5,
-      fluidDensityKgM3: 998.2,
-      pAtmKpa: 101.325,
-      vaporPressureKpa: 2.34,
-    });
+      efficiencyPercent: 90.2,
+      installEfficiencyPercent: 83.3,
+      torqueNm: 238100,
+      nqMetric: 47.3,
+      nsKwMetric: 140.4,
+      thomaSigmaPlant: 0.089,
+      thomaSigmaCritical: 0.065,
+      cavitationSafe: true,
+      eulerHeadM: 78.2,
+      triangle: {
+        u1Ms: 28.47,
+        c1Ms: 36.2,
+        w1Ms: 12.4,
+        cu1Ms: 26.8,
+        cm1Ms: 9.8,
+        alpha1Deg: 20.1,
+        u2Ms: 22.21,
+        c2Ms: 8.9,
+        w2Ms: 23.4,
+        cu2Ms: 0.4,
+        cm2Ms: 8.89,
+        beta2Deg: 22.3,
+      },
+      efficiencyCurve: [],
+      hillGrid: { xValues: [], yValues: [], zGrid: [] },
+      warnings: [],
+    };
     const turbineReport = buildTurbineTechnicalReport(
       'francis',
       turbineMetrics,
@@ -215,24 +246,64 @@ describe('Phase 5 — Pédagogie, TP guidés, Démontage 3D, Nomenclature & Rapp
     expect(turbineBytes).toContain('/BaseFont /Courier');
     expect(turbineBytes).toContain('FLD-TRB-');
 
-    // Compressor PDF
-    const compMetrics = evaluatePistonCompressor({
-      gasId: 'air',
-      p1Bar: 1.0,
-      p2Bar: 6.0,
-      t1Celsius: 20,
-      polytropicExponentN: 1.32,
-      stagesCount: 2,
-      intercoolerEffectiveness: 0.9,
-      mechanicalEfficiencyPercent: 93,
-      boreMm: 110,
-      strokeMm: 95,
-      cylindersCount: 2,
-      clearanceRatio: 0.06,
+    // Compressor PDF (fixture métrique issue du contrat Python)
+    const compMetrics: CompressorMetrics = {
+      type: 'piston',
+      labelFr: 'Compresseur à pistons',
+      gas: {
+        gas: {
+          id: 'air',
+          labelFr: 'Air sec standard',
+          formula: 'Air',
+          molarMassKgMol: 0.02897,
+          gamma: 1.4,
+        },
+        rSpecificJKgK: 287.058,
+        cpJKgK: 1004.7,
+        cvJKgK: 717.6,
+        gamma: 1.4,
+        rho1KgM3: 1.188,
+      },
+      pressureRatioTotal: 6,
+      pressureRatioPerStage: 2.449,
+      p1Bar: 1,
+      p2Bar: 6,
+      t1K: 293.15,
+      t2IsentropicStageK: 378.6,
+      t2ActualStageK: 391.4,
+      t2SingleStageIsentropicK: 489.1,
+      specificWorkIsentropicJKg: 171500,
+      specificWorkSingleStageIsentropicJKg: 196900,
+      specificWorkPolytropicJKg: 184200,
+      specificWorkActualGasJKg: 192400,
+      intercoolingSavingPercent: 12.9,
+      volumetricEfficiencyPct: 89.4,
+      isentropicEfficiencyPct: 82.8,
+      polytropicEfficiencyPct: 86.4,
+      suctionFlowM3h: 91.9,
+      sweptFlowM3h: 102.8,
+      massFlowKgS: 0.0303,
+      shaftTorqueNm: 63.1,
       speedRpm: 950,
-      ringLeakFault: false,
-      valveLeakFault: false,
-    });
+      machTip: 0.02,
+      energyBalance: {
+        isentropicPowerKw: 5.2,
+        singleStageIsentropicPowerKw: 5.97,
+        gasIndicatedPowerKw: 5.83,
+        enthalpyRiseKw: 3.12,
+        heatRejectedKw: 2.71,
+        mechanicalLossesKw: 0.44,
+        shaftPowerKw: 6.27,
+        energyBalanceResidualKw: 0,
+      },
+      diagrams: {
+        pvCurve: [],
+        pvIsentropicRef: [],
+        tsIsentropic: [],
+        tsReal: [],
+      },
+      warnings: [],
+    };
     const compReport = buildCompressorTechnicalReport(
       'piston',
       compMetrics,

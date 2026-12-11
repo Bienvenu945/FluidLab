@@ -8,14 +8,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PumpCurvePoint, PumpStudyRecord } from '../../core/models';
+import { useCurveRequest } from '../../hooks/useCurveApi';
 import {
-  analyzePumpStudy,
-  combinePumpsParallel,
-  combinePumpsSeries,
-  computeAffinityTransform,
-  simulateCentrifugalLive,
-} from '../../physics/machines/pumps';
-import { computePumpEfficiencyHillSurface } from '../../physics/fluids/customFluid';
+  fetchPumpAffinity,
+  fetchPumpCombine,
+  fetchPumpStudyAnalysis,
+} from '../../services/curveApi';
+import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { MathText } from '../../components/scientific/MathFormula';
@@ -46,7 +45,8 @@ interface PumpAnalysisViewProps {
   onClearRequestedPumpType?: () => void;
   onSendToReport: (
     study: PumpStudyRecord,
-    captures?: { assembled?: string | null; exploded?: string | null }
+    captures?: { assembled?: string | null; exploded?: string | null },
+    analysis?: PumpAnalysisOutput | null
   ) => void;
 }
 
@@ -95,44 +95,64 @@ export function PumpAnalysisView({
       ? 'Non fourni'
       : formatScientific(val, d, settings.useFrenchComma);
 
-  const centrifugalSim = useMemo(() => {
-    if (!study) return null;
-    return simulateCentrifugalLive(study, settings.gravity);
-  }, [study, settings.gravity]);
+  const studySignature = useMemo(() => (study ? JSON.stringify(study) : ''), [study]);
 
+  const pumpStudyReq = useCurveRequest(
+    (signal) =>
+      fetchPumpStudyAnalysis(
+        {
+          study: study!,
+          gravity: settings.gravity,
+          include_hill_grid: true,
+        },
+        signal
+      ),
+    [studySignature, settings.gravity],
+    { enabled: Boolean(study), debounceMs: 180 }
+  );
+
+  const centrifugalSim = pumpStudyReq.data;
   const analysis = centrifugalSim?.effective ?? null;
+  const efficiencyHillGrid = centrifugalSim?.efficiencyHillGrid ?? null;
 
-  const efficiencyHillGrid = useMemo(() => {
-    if (!analysis?.fitEta || !study) return null;
-    const maxQ = analysis.points.reduce((m, p) => Math.max(m, p.qUser), 10);
-    return computePumpEfficiencyHillSurface({
-      fitEta: analysis.fitEta,
-      ratedSpeedRpm: study.ratedSpeedRpm || 1450,
-      qMax: maxQ,
-    });
-  }, [analysis, study]);
-
-  const affinity = useMemo(() => {
-    if (!study) return null;
-    return computeAffinityTransform(study, targetSpeedRpm, targetDiameterMm, trimModel);
-  }, [study, targetSpeedRpm, targetDiameterMm, trimModel]);
+  const affinityReq = useCurveRequest(
+    (signal) =>
+      fetchPumpAffinity(
+        {
+          study: study!,
+          target_speed_rpm: targetSpeedRpm,
+          target_diameter_mm: targetDiameterMm,
+          trimming_model: trimModel,
+          gravity: settings.gravity,
+        },
+        signal
+      ),
+    [studySignature, targetSpeedRpm, targetDiameterMm, trimModel, settings.gravity],
+    { enabled: Boolean(study) && subTab === 'affinity', debounceMs: 180 }
+  );
 
   const secondStudy = useMemo(
     () => studies.find((s) => s.id === secondPumpId) || study,
     [studies, secondPumpId, study]
   );
-  const secondAnalysis = useMemo(() => {
-    if (!secondStudy) return null;
-    return analyzePumpStudy(secondStudy, settings.gravity);
-  }, [secondStudy, settings.gravity]);
+  const secondStudySignature = useMemo(
+    () => (secondStudy ? JSON.stringify(secondStudy) : ''),
+    [secondStudy]
+  );
 
-  const combinedResults = useMemo(() => {
-    if (!analysis || !secondAnalysis) return null;
-    return {
-      series: combinePumpsSeries(analysis, secondAnalysis),
-      parallel: combinePumpsParallel(analysis, secondAnalysis),
-    };
-  }, [analysis, secondAnalysis]);
+  const combineReq = useCurveRequest(
+    (signal) =>
+      fetchPumpCombine(
+        {
+          study_a: study!,
+          study_b: secondStudy!,
+          gravity: settings.gravity,
+        },
+        signal
+      ),
+    [studySignature, secondStudySignature, settings.gravity],
+    { enabled: Boolean(study && secondStudy) && subTab === 'combine', debounceMs: 180 }
+  );
 
   const updatePoint = (ptId: string, field: keyof PumpCurvePoint, raw: string) => {
     if (!study) return;
@@ -215,7 +235,7 @@ export function PumpAnalysisView({
                     explodeFactor: 0.85,
                     includeHotspots: true,
                   });
-                  onSendToReport(study, { assembled, exploded });
+                  onSendToReport(study, { assembled, exploded }, analysis);
                 }}
                 className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] cursor-pointer"
               >
@@ -351,6 +371,23 @@ export function PumpAnalysisView({
             })}
           </nav>
 
+          {(pumpStudyReq.error || pumpStudyReq.loading) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-[14px] border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200">
+              <span>
+                {pumpStudyReq.error || 'Calcul des courbes pompe via le moteur scientifique Python…'}
+              </span>
+              {pumpStudyReq.error && (
+                <button
+                  type="button"
+                  onClick={pumpStudyReq.retry}
+                  className="px-2.5 py-1 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+                >
+                  Réessayer
+                </button>
+              )}
+            </div>
+          )}
+
           {subTab === 'operating' && centrifugalSim && (
             <PumpOperatingTab
               study={study}
@@ -368,11 +405,14 @@ export function PumpAnalysisView({
             />
           )}
 
-          {subTab === 'affinity' && analysis && affinity && (
+          {subTab === 'affinity' && analysis && (
             <PumpAffinityTab
               study={study}
               analysis={centrifugalSim?.baseline ?? analysis}
-              affinity={affinity}
+              affinity={affinityReq.data}
+              loading={affinityReq.loading}
+              error={affinityReq.error}
+              onRetry={affinityReq.retry}
               targetSpeedRpm={targetSpeedRpm}
               onChangeTargetSpeedRpm={setTargetSpeedRpm}
               targetDiameterMm={targetDiameterMm}
@@ -383,14 +423,16 @@ export function PumpAnalysisView({
             />
           )}
 
-          {subTab === 'combine' && analysis && combinedResults && (
+          {subTab === 'combine' && analysis && (
             <PumpCombineTab
               studies={studies}
               study={study}
               analysis={analysis}
               secondStudy={secondStudy}
-              secondAnalysis={secondAnalysis}
-              combinedResults={combinedResults}
+              combinedResults={combineReq.data}
+              loading={combineReq.loading}
+              error={combineReq.error}
+              onRetry={combineReq.retry}
               onChangeSecondPumpId={setSecondPumpId}
               combine3dMode={combine3dMode}
               onChangeCombine3dMode={setCombine3dMode}

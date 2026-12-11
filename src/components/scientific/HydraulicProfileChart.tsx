@@ -12,6 +12,9 @@ interface HydraulicProfileChartProps {
   points: HydraulicProfilePoint[];
   useFrenchComma?: boolean;
   height?: number;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 export function HydraulicProfileChart({
@@ -20,6 +23,9 @@ export function HydraulicProfileChart({
   points,
   useFrenchComma = true,
   height = 310,
+  loading = false,
+  error = null,
+  onRetry,
 }: HydraulicProfileChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
@@ -67,7 +73,20 @@ export function HydraulicProfileChart({
       return {
         animation: false,
         backgroundColor: 'transparent',
-        grid: { left: 62, right: 24, top: 24, bottom: 58 },
+        grid: { left: 62, right: 24, top: 32, bottom: 58 },
+        toolbox: {
+          right: 6,
+          top: 0,
+          itemSize: 13,
+          iconStyle: { borderColor: textColor },
+          feature: {
+            dataZoom: {
+              yAxisIndex: 'all',
+              title: { zoom: 'Zoom fenêtre', back: 'Annuler zoom' },
+            },
+            restore: { title: 'Réinitialiser' },
+          },
+        },
         tooltip: {
           trigger: 'axis',
           axisPointer: { type: 'cross' },
@@ -109,6 +128,7 @@ export function HydraulicProfileChart({
         },
         dataZoom: [
           { type: 'inside', xAxisIndex: 0 },
+          { type: 'inside', yAxisIndex: 0 },
           { type: 'slider', xAxisIndex: 0, height: 15, bottom: 4 },
         ],
         series: [
@@ -117,6 +137,7 @@ export function HydraulicProfileChart({
             name: 'Pression statique p(x)',
             type: 'line',
             data: points.map((p) => [p.xM, p.pressureKpa]),
+            connectNulls: false,
             showSymbol: false,
             smooth: true,
             lineStyle: { color: '#0284c7', width: 2.6 },
@@ -129,7 +150,20 @@ export function HydraulicProfileChart({
     return {
       animation: false,
       backgroundColor: 'transparent',
-      grid: { left: 62, right: 24, top: 24, bottom: 58 },
+      grid: { left: 62, right: 24, top: 32, bottom: 58 },
+      toolbox: {
+        right: 6,
+        top: 0,
+        itemSize: 13,
+        iconStyle: { borderColor: textColor },
+        feature: {
+          dataZoom: {
+            yAxisIndex: 'all',
+            title: { zoom: 'Zoom fenêtre', back: 'Annuler zoom' },
+          },
+          restore: { title: 'Réinitialiser' },
+        },
+      },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'cross' },
@@ -171,6 +205,7 @@ export function HydraulicProfileChart({
       },
       dataZoom: [
         { type: 'inside', xAxisIndex: 0 },
+        { type: 'inside', yAxisIndex: 0 },
         { type: 'slider', xAxisIndex: 0, height: 15, bottom: 4 },
       ],
       series: [
@@ -179,6 +214,7 @@ export function HydraulicProfileChart({
           name: 'Ligne d’énergie LCT (H)',
           type: 'line',
           data: points.map((p) => [p.xM, p.totalEnergyHeadM]),
+          connectNulls: false,
           showSymbol: false,
           lineStyle: { color: '#dc2626', width: 2.2, type: 'dashed' },
           itemStyle: { color: '#dc2626' },
@@ -188,6 +224,7 @@ export function HydraulicProfileChart({
           name: 'Ligne piézométrique LP (p/ρg + z)',
           type: 'line',
           data: points.map((p) => [p.xM, p.piezometricHeadM]),
+          connectNulls: false,
           showSymbol: false,
           smooth: true,
           lineStyle: { color: '#0284c7', width: 2.6 },
@@ -354,6 +391,21 @@ export function HydraulicProfileChart({
           </button>
         </div>
       </div>
+
+      {(error || loading) && (
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
+          <span>{error || 'Calcul du profil hydraulique via le moteur Python…'}</span>
+          {error && onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="px-2 py-0.5 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+            >
+              Réessayer
+            </button>
+          )}
+        </div>
+      )}
 
       <div className={isMaximized ? 'relative flex-1 min-h-[260px]' : ''}>
         <div

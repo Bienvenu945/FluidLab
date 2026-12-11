@@ -1,5 +1,5 @@
 import { PumpStudyRecord } from '../../core/models';
-import { analyzePumpStudy } from '../../physics/calculations/pumps';
+import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
@@ -7,7 +7,7 @@ import { LazyPump3DViewer } from '../../components/scientific/three/LazyThreeVie
 
 interface PumpNpshTabProps {
   study: PumpStudyRecord;
-  analysis: ReturnType<typeof analyzePumpStudy>;
+  analysis: PumpAnalysisOutput;
   settings: FluidLabSettings;
   fmt: (val: number | null, d?: number) => string;
   onSaveStudy: (study: PumpStudyRecord) => void;

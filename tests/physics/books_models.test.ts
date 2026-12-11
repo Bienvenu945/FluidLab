@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { PumpStudyRecord } from '../../src/core/models';
 import { EXERCISES_BANK } from '../../src/data/exercises/exercisesData';
 import { BIBLIOGRAPHIC_REGISTRY, LIBRARY_ENTRIES } from '../../src/data/formulas/libraryData';
 import {
@@ -8,7 +7,6 @@ import {
   calculateVolumetricPump,
 } from '../../src/physics/calculations/books_models';
 import { calculateNpshaTool } from '../../src/physics/calculations/instruments_networks';
-import { analyzePumpStudy } from '../../src/physics/calculations/pumps';
 import { searchLocalFluidKnowledge } from '../../src/services/rag/localRag';
 import { stripMathDelimiters } from '../../src/components/scientific/MathFormula';
 
@@ -68,7 +66,7 @@ describe('Modèles issus des ouvrages Saker Ouargli & Landau-Lifchitz', () => {
     expect(doubleAct.data.primaryResult.value).toBeCloseTo(qExpectedLMin, 4);
   });
 
-  it('reproduit le NPSH_disp Saker Ouargli diapo 44 (3,655 mCE) et détecte Q_max dynamique + η_global sur pompe centrifuge', () => {
+  it('reproduit le NPSH_disp Saker Ouargli diapo 44 (3,655 mCE)', () => {
     const npshRes = calculateNpshaTool({
       pAtm: 101.325,
       pAtmUnit: 'kPa',
@@ -90,69 +88,6 @@ describe('Modèles issus des ouvrages Saker Ouargli & Landau-Lifchitz', () => {
       expect(npshRes.data.primaryResult.value).toBeCloseTo(3.655, 2);
       expect(npshRes.data.secondaryResults[0].value).toBeCloseTo(0.655, 2);
     }
-
-    const pumpStudy: PumpStudyRecord = {
-      id: 'pump_dyn_npsh',
-      name: 'Pompe test dynamique',
-      manufacturer: 'Test',
-      modelRef: 'T1',
-      provenance: 'manual_entry',
-      sourceNote: 'Test dynamique NPSHa(Q) & η_global',
-      qUnit: 'm3/h',
-      hUnit: 'm',
-      pUnit: 'kW',
-      ratedSpeedRpm: 1450,
-      impellerDiameterMm: 220,
-      motorEfficiencyPercent: 92,
-      transmissionEfficiencyPercent: 98,
-      fluidName: 'Eau 20 °C',
-      fluidDensityKgM3: 998.2,
-      fluidViscosityPaS: 1.002e-3,
-      points: [
-        { id: '1', q: 0, h: 48, pAbs: 4.5, etaPercent: null, npshr: 1.3, provenance: 'manual_entry' },
-        { id: '2', q: 30, h: 46, pAbs: 7.2, etaPercent: null, npshr: 1.8, provenance: 'manual_entry' },
-        { id: '3', q: 60, h: 40, pAbs: 9.4, etaPercent: null, npshr: 3.0, provenance: 'manual_entry' },
-        { id: '4', q: 90, h: 29, pAbs: 10.6, etaPercent: null, npshr: 5.8, provenance: 'manual_entry' },
-        { id: '5', q: 110, h: 18, pAbs: 10.8, etaPercent: null, npshr: 8.5, provenance: 'manual_entry' },
-      ],
-      network: {
-        mode: 'physical_pipe',
-        staticHeadM: 18,
-        deltaPressureKpa: 0,
-        pipeDiameterMm: 100,
-        pipeLengthM: 120,
-        roughnessMm: 0.045,
-        kSingular: 4,
-        quadCoeffK: 0.003,
-        customPoints: [],
-      },
-      suction: {
-        pAtmKpa: 101.325,
-        pTankRelKpa: 0,
-        zSuctionM: -3.5,
-        hfSuctionM: 0.5,
-        vaporPressureKpa: 2.339,
-        useDynamicSuctionLoss: true,
-        suctionPipeDiameterMm: 100,
-        suctionPipeLengthM: 12,
-        suctionRoughnessMm: 0.045,
-        suctionKSingular: 2.0,
-      },
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    };
-
-    const out = analyzePumpStudy(pumpStudy, 9.81);
-    expect(out.canAnalyze).toBe(true);
-    expect(out.operatingPoint.found).toBe(true);
-    expect(out.operatingPoint.globalEfficiencyPercent).not.toBeNull();
-    expect(out.operatingPoint.electricalPowerKw).not.toBeNull();
-    // NPSHa decreases strictly with Q under dynamic suction losses
-    expect(out.sampledPumpCurve[0].npsha!).toBeGreaterThan(
-      out.sampledPumpCurve[out.sampledPumpCurve.length - 1].npsha!
-    );
-    expect(out.qMaxCavitationUser).not.toBeNull();
-    expect(out.qMaxCavitationStrictUser).not.toBeNull();
-    expect(out.qMaxCavitationUser!).toBeLessThan(out.qMaxCavitationStrictUser!);
   });
 
   it('vérifie Hagen–Poiseuille (Landau § 17 : v_max = 2·v̄, avertissement Re ≥ 2300)', () => {

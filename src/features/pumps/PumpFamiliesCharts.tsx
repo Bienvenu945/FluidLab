@@ -11,10 +11,13 @@ import type { PumpFamilyType } from '../../components/scientific/three/LazyThree
 interface PumpFamiliesChartsProps {
   family: PumpFamilyType;
   gearSpec: GearPumpSpec;
-  gearEval: GearPumpEvaluation;
+  gearEval: GearPumpEvaluation | null;
   pistonSpec: PistonPumpSpec;
-  pistonEval: PistonPumpEvaluation;
-  axialEval: AxialPumpEvaluation;
+  pistonEval: PistonPumpEvaluation | null;
+  axialEval: AxialPumpEvaluation | null;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   useFrenchComma: boolean;
   fmt: (val: number, d?: number) => string;
 }
@@ -26,6 +29,9 @@ export function PumpFamiliesCharts({
   pistonSpec,
   pistonEval,
   axialEval,
+  loading = false,
+  error = null,
+  onRetry,
   useFrenchComma,
   fmt,
 }: PumpFamiliesChartsProps) {
@@ -37,34 +43,48 @@ export function PumpFamiliesCharts({
         xUnit="bar"
         yLabel="Débit net Q"
         yUnit="L/min"
-        series={[
-          {
-            id: 'gear_q',
-            name: 'Débit net réel Q(ΔP)',
-            points: gearEval.pressureSweepCurve.map((p) => ({ x: p.deltaPBar, y: p.qNetLMin })),
-            color: '#0284c7',
-            mode: 'line',
-          },
-          {
-            id: 'gear_q_th',
-            name: 'Débit théorique Cyl·N',
-            points: gearEval.pressureSweepCurve.map((p) => ({
-              x: p.deltaPBar,
-              y: (gearEval.qTheoreticalM3h * 1000) / 60,
-            })),
-            color: '#64748b',
-            mode: 'line',
-            dashed: true,
-          },
-        ]}
-        markers={[
-          {
-            x: gearSpec.deltaPressureBar,
-            y: gearEval.qNetLMin,
-            label: `${fmt(gearEval.qNetLMin, 1)} L/min (${fmt(gearEval.volumetricEfficiencyPercent, 1)} %)`,
-            color: '#059669',
-          },
-        ]}
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        series={
+          gearEval
+            ? [
+                {
+                  id: 'gear_q',
+                  name: 'Débit net réel Q(ΔP)',
+                  points: gearEval.pressureSweepCurve.map((p) => ({
+                    x: p.deltaPBar,
+                    y: p.qNetLMin,
+                  })),
+                  color: '#0284c7',
+                  mode: 'line',
+                },
+                {
+                  id: 'gear_q_th',
+                  name: 'Débit théorique Cyl·N',
+                  points: gearEval.pressureSweepCurve.map((p) => ({
+                    x: p.deltaPBar,
+                    y: (gearEval.qTheoreticalM3h * 1000) / 60,
+                  })),
+                  color: '#64748b',
+                  mode: 'line',
+                  dashed: true,
+                },
+              ]
+            : []
+        }
+        markers={
+          gearEval
+            ? [
+                {
+                  x: gearSpec.deltaPressureBar,
+                  y: gearEval.qNetLMin,
+                  label: `${fmt(gearEval.qNetLMin, 1)} L/min (${fmt(gearEval.volumetricEfficiencyPercent, 1)} %)`,
+                  color: '#059669',
+                },
+              ]
+            : []
+        }
         allowRegression={false}
         useFrenchComma={useFrenchComma}
         exportFilePrefix="pompe_engrenages_Q_dP"
@@ -80,29 +100,36 @@ export function PumpFamiliesCharts({
         xUnit="°"
         yLabel="Débit instantané Q(θ)"
         yUnit="L/min"
-        series={[
-          {
-            id: 'piston_inst',
-            name: `Débit instantané (${pistonSpec.cylinderCount} cyl.)`,
-            points: pistonEval.kinematicWaveform.map((p) => ({
-              x: p.angleDeg,
-              y: p.qInstantLMin,
-            })),
-            color: '#0284c7',
-            mode: 'line',
-          },
-          {
-            id: 'piston_mean',
-            name: 'Débit moyen Q_moy',
-            points: pistonEval.kinematicWaveform.map((p) => ({
-              x: p.angleDeg,
-              y: p.qMeanLMin,
-            })),
-            color: '#059669',
-            mode: 'line',
-            dashed: true,
-          },
-        ]}
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        series={
+          pistonEval
+            ? [
+                {
+                  id: 'piston_inst',
+                  name: `Débit instantané (${pistonSpec.cylinderCount} cyl.)`,
+                  points: pistonEval.kinematicWaveform.map((p) => ({
+                    x: p.angleDeg,
+                    y: p.qInstantLMin,
+                  })),
+                  color: '#0284c7',
+                  mode: 'line',
+                },
+                {
+                  id: 'piston_mean',
+                  name: 'Débit moyen Q_moy',
+                  points: pistonEval.kinematicWaveform.map((p) => ({
+                    x: p.angleDeg,
+                    y: p.qMeanLMin,
+                  })),
+                  color: '#059669',
+                  mode: 'line',
+                  dashed: true,
+                },
+              ]
+            : []
+        }
         allowRegression={false}
         useFrenchComma={useFrenchComma}
         exportFilePrefix="pompe_piston_pulsation"
@@ -117,32 +144,39 @@ export function PumpFamiliesCharts({
       xUnit="m³/h"
       yLabel="Hauteur H (m) / Puissance P_abs (×0,1 kW)"
       yUnit="m"
-      series={[
-        {
-          id: 'ax_h',
-          name: 'Hauteur pompe H(Q) [m]',
-          points: axialEval.curvePoints.map((p) => ({ x: p.qM3h, y: p.headM })),
-          color: '#0284c7',
-          mode: 'line',
-        },
-        {
-          id: 'ax_net',
-          name: 'Réseau H_res(Q) [m]',
-          points: axialEval.curvePoints.map((p) => ({ x: p.qM3h, y: p.netHeadM })),
-          color: '#dc2626',
-          mode: 'line',
-          dashed: true,
-        },
-        {
-          id: 'ax_p',
-          name: 'Puissance arbre P_abs (÷ 10 kW)',
-          points: axialEval.curvePoints.map((p) => ({ x: p.qM3h, y: p.shaftPowerKw / 10 })),
-          color: '#d97706',
-          mode: 'line',
-        },
-      ]}
+      loading={loading}
+      error={error}
+      onRetry={onRetry}
+      series={
+        axialEval
+          ? [
+              {
+                id: 'ax_h',
+                name: 'Hauteur pompe H(Q) [m]',
+                points: axialEval.curvePoints.map((p) => ({ x: p.qM3h, y: p.headM })),
+                color: '#0284c7',
+                mode: 'line',
+              },
+              {
+                id: 'ax_net',
+                name: 'Réseau H_res(Q) [m]',
+                points: axialEval.curvePoints.map((p) => ({ x: p.qM3h, y: p.netHeadM })),
+                color: '#dc2626',
+                mode: 'line',
+                dashed: true,
+              },
+              {
+                id: 'ax_p',
+                name: 'Puissance arbre P_abs (÷ 10 kW)',
+                points: axialEval.curvePoints.map((p) => ({ x: p.qM3h, y: p.shaftPowerKw / 10 })),
+                color: '#d97706',
+                mode: 'line',
+              },
+            ]
+          : []
+      }
       markers={
-        axialEval.operatingPoint.found
+        axialEval?.operatingPoint.found
           ? [
               {
                 x: axialEval.operatingPoint.qM3h,

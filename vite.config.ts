@@ -5,12 +5,19 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   const basePath = process.env.VITE_BASE_PATH || '/';
   const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
 
   return {
     base: normalizedBase,
+    define:
+      command === 'build'
+        ? {
+            'import.meta.env.DEV': JSON.stringify(false),
+            'import.meta.env.PROD': JSON.stringify(true),
+          }
+        : undefined,
     plugins: [
       react(),
       tailwindcss(),

@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileSpreadsheet, HelpCircle, RotateCcw } from 'lucide-react';
 import {
-  evaluateFrancisTurbine,
-  evaluateKaplanTurbine,
-  evaluatePeltonTurbine,
   FrancisSpec,
   KaplanSpec,
   PeltonSpec,
   TurbineType,
 } from '../../physics/machines/turbines';
+import { useCurveRequest } from '../../hooks/useCurveApi';
+import { fetchTurbineCurves } from '../../services/curveApi';
 import { FluidLabSettings, TpReportRecord } from '../../services/storage/localStore';
 import { formatScientific } from '../../physics/units/units';
 import { MathText } from '../../components/scientific/MathFormula';
@@ -102,46 +101,53 @@ export function TurbineAnalysisView({
   const fmt = (val: number, d: number = settings.decimals) =>
     formatScientific(val, d, settings.useFrenchComma);
 
-  const peltonMetrics = useMemo(
-    () => evaluatePeltonTurbine(peltonSpec, settings.gravity),
-    [peltonSpec, settings.gravity]
-  );
-  const francisMetrics = useMemo(
-    () => evaluateFrancisTurbine(francisSpec, settings.gravity),
-    [francisSpec, settings.gravity]
-  );
-  const kaplanMetrics = useMemo(
-    () => evaluateKaplanTurbine(kaplanSpec, settings.gravity),
-    [kaplanSpec, settings.gravity]
+  const activeSpec =
+    turbineType === 'pelton'
+      ? peltonSpec
+      : turbineType === 'francis'
+        ? francisSpec
+        : kaplanSpec;
+
+  const turbineReq = useCurveRequest(
+    (signal) =>
+      fetchTurbineCurves(
+        turbineType,
+        activeSpec as unknown as Record<string, unknown>,
+        settings.gravity,
+        signal
+      ),
+    [turbineType, activeSpec, settings.gravity],
+    { debounceMs: 180 }
   );
 
   const activeMetrics =
-    turbineType === 'pelton'
-      ? peltonMetrics
-      : turbineType === 'francis'
-        ? francisMetrics
-        : kaplanMetrics;
+    turbineReq.data && turbineReq.data.type === turbineType ? turbineReq.data : null;
 
   const liveParams = useMemo(
     () => ({
-      speedRpm: activeMetrics.speedRpm,
+      speedRpm: activeMetrics?.speedRpm ?? activeSpec.speedRpm,
       openingPercent:
         turbineType === 'pelton'
           ? peltonSpec.needleOpeningPercent
           : turbineType === 'francis'
             ? francisSpec.guideVaneOpeningPercent
             : kaplanSpec.guideVaneOpeningPercent,
-      headNetM: activeMetrics.headNetM,
-      bladePitchDeg: turbineType === 'kaplan' ? activeMetrics.triangle.beta2Deg : 22,
+      headNetM: activeMetrics?.headNetM ?? activeSpec.headNetM,
+      bladePitchDeg:
+        turbineType === 'kaplan'
+          ? (activeMetrics?.triangle.beta2Deg ?? kaplanSpec.bladePitchDeg)
+          : 22,
       deflectorCutPercent: turbineType === 'pelton' ? peltonSpec.deflectorCutPercent : 0,
-      cavitationRisk: !activeMetrics.cavitationSafe,
-      u1Ms: activeMetrics.triangle.u1Ms,
-      c1Ms: activeMetrics.triangle.c1Ms,
+      cavitationRisk: activeMetrics ? !activeMetrics.cavitationSafe : false,
+      u1Ms: activeMetrics?.triangle.u1Ms ?? 20,
+      c1Ms: activeMetrics?.triangle.c1Ms ?? 40,
     }),
-    [activeMetrics, turbineType, peltonSpec, francisSpec, kaplanSpec]
+    [activeMetrics, activeSpec, turbineType, peltonSpec, francisSpec, kaplanSpec]
   );
 
-  const telemetrySummary = `Q_v = ${fmt(activeMetrics.qM3s, 2)} m³/s | H_n = ${fmt(activeMetrics.headNetM, 1)} m | P_u = ${fmt(activeMetrics.shaftPowerKw, 0)} kW | η_g = ${fmt(activeMetrics.efficiencyPercent, 1)} %`;
+  const telemetrySummary = activeMetrics
+    ? `Q_v = ${fmt(activeMetrics.qM3s, 2)} m³/s | H_n = ${fmt(activeMetrics.headNetM, 1)} m | P_u = ${fmt(activeMetrics.shaftPowerKw, 0)} kW | η_g = ${fmt(activeMetrics.efficiencyPercent, 1)} %`
+    : `H_n = ${fmt(activeSpec.headNetM, 1)} m | n = ${fmt(activeSpec.speedRpm, 0)} tr/min`;
 
   const handleResetActive = () => {
     if (turbineType === 'pelton') setPeltonSpec(DEFAULT_PELTON);
@@ -176,7 +182,9 @@ export function TurbineAnalysisView({
           {onSendToReport && (
             <button
               type="button"
+              disabled={!activeMetrics}
               onClick={() => {
+                if (!activeMetrics) return;
                 const assembled = viewerRef.current?.captureSnapshot({
                   explodeFactor: 0,
                   includeHotspots: false,
@@ -191,7 +199,7 @@ export function TurbineAnalysisView({
                 });
                 onSendToReport(draft);
               }}
-              className="press min-h-[40px] px-3 rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-xs font-medium text-[var(--label)] inline-flex items-center gap-1.5 cursor-pointer"
+              className="press min-h-[40px] px-3 rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-xs font-medium text-[var(--label)] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--tint)]" />
               <span>Rapport PDF</span>
@@ -243,34 +251,54 @@ export function TurbineAnalysisView({
         })}
       </div>
 
+      {(turbineReq.error || turbineReq.loading) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-[14px] border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-xs text-amber-800 dark:text-amber-200">
+          <span>
+            {turbineReq.error || 'Calcul des courbes et triangles de vitesses via le moteur scientifique Python…'}
+          </span>
+          {turbineReq.error && (
+            <button
+              type="button"
+              onClick={turbineReq.retry}
+              className="px-2.5 py-1 rounded border border-amber-400 dark:border-amber-600 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer"
+            >
+              Réessayer
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
           <div className="text-xs text-[var(--label-2)]">Débit turbiné Q_v</div>
           <div className="text-xl font-mono font-bold text-[var(--water)] mt-1">
-            {fmt(activeMetrics.qM3s, 2)} m³/s
+            {activeMetrics ? `${fmt(activeMetrics.qM3s, 2)} m³/s` : '—'}
           </div>
           <div className="text-[11px] text-[var(--label-2)] mt-0.5">
-            Max nominal : {fmt(activeMetrics.qMaxM3s, 2)} m³/s
+            Max nominal : {activeMetrics ? `${fmt(activeMetrics.qMaxM3s, 2)} m³/s` : '—'}
           </div>
         </div>
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
           <div className="text-xs text-[var(--label-2)]">Puissance utile P_u</div>
           <div className="text-xl font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-1">
-            {activeMetrics.shaftPowerKw >= 1000
-              ? `${fmt(activeMetrics.shaftPowerKw / 1000, 2)} MW`
-              : `${fmt(activeMetrics.shaftPowerKw, 1)} kW`}
+            {!activeMetrics
+              ? '—'
+              : activeMetrics.shaftPowerKw >= 1000
+                ? `${fmt(activeMetrics.shaftPowerKw / 1000, 2)} MW`
+                : `${fmt(activeMetrics.shaftPowerKw, 1)} kW`}
           </div>
           <div className="text-[11px] text-[var(--label-2)] mt-0.5">
-            Couple M : {fmt(activeMetrics.torqueNm / 1000, 2)} kN·m
+            Couple M : {activeMetrics ? `${fmt(activeMetrics.torqueNm / 1000, 2)} kN·m` : '—'}
           </div>
         </div>
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
           <div className="text-xs text-[var(--label-2)]">Rendement global η_g</div>
           <div className="text-xl font-mono font-bold text-[var(--label)] mt-1">
-            {fmt(activeMetrics.efficiencyPercent, 1)} %
+            {activeMetrics ? `${fmt(activeMetrics.efficiencyPercent, 1)} %` : '—'}
           </div>
           <div className="text-[11px] text-[var(--label-2)] mt-0.5">
-            H_u = {fmt(activeMetrics.usefulHeadM, 1)} m / H_n = {fmt(activeMetrics.headNetM, 1)} m
+            H_u = {activeMetrics ? `${fmt(activeMetrics.usefulHeadM, 1)} m` : '—'} / H_n ={' '}
+            {fmt(activeSpec.headNetM, 1)} m
           </div>
         </div>
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
@@ -278,10 +306,15 @@ export function TurbineAnalysisView({
             <MathText text="Vitesse spécifique $n_q$ / $n_s$" />
           </div>
           <div className="text-xl font-mono font-bold text-[var(--tint)] mt-1">
-            {fmt(activeMetrics.nqMetric, 1)} / {fmt(activeMetrics.nsKwMetric, 0)}
+            {activeMetrics
+              ? `${fmt(activeMetrics.nqMetric, 1)} / ${fmt(activeMetrics.nsKwMetric, 0)}`
+              : '—'}
           </div>
           <div className="text-[11px] text-[var(--label-2)] mt-0.5">
-            U/c₁ = {fmt(activeMetrics.triangle.u1Ms / Math.max(0.01, activeMetrics.triangle.c1Ms), 2)}
+            U/c₁ ={' '}
+            {activeMetrics
+              ? fmt(activeMetrics.triangle.u1Ms / Math.max(0.01, activeMetrics.triangle.c1Ms), 2)
+              : '—'}
           </div>
         </div>
       </div>
@@ -311,8 +344,18 @@ export function TurbineAnalysisView({
         </div>
       </div>
 
-      <TurbineVelocityTriangleCard metrics={activeMetrics} settings={settings} />
-      <TurbineChartsPanel metrics={activeMetrics} settings={settings} />
+      {activeMetrics && (
+        <>
+          <TurbineVelocityTriangleCard metrics={activeMetrics} settings={settings} />
+          <TurbineChartsPanel
+            metrics={activeMetrics}
+            settings={settings}
+            loading={turbineReq.loading}
+            error={turbineReq.error}
+            onRetry={turbineReq.retry}
+          />
+        </>
+      )}
       <TurbineSelectorPanel settings={settings} onApplySelection={handleApplySelection} />
       <MicroHydroPanel settings={settings} />
     </div>

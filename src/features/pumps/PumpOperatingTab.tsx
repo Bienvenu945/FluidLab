@@ -1,8 +1,8 @@
 import { MutableRefObject } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { PumpStudyRecord } from '../../core/models';
-import { CentrifugalLiveSimulation } from '../../physics/machines/pumps';
-import { computePumpEfficiencyHillSurface } from '../../physics/fluids/customFluid';
+import type { CentrifugalLiveSimulation } from '../../physics/machines/pumps';
+import type { EfficiencyHillGrid } from '../../physics/fluids/customFluid';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
@@ -18,7 +18,7 @@ import { PumpNetworkResistanceCard } from './PumpNetworkResistanceCard';
 interface PumpOperatingTabProps {
   study: PumpStudyRecord;
   simulation: CentrifugalLiveSimulation;
-  efficiencyHillGrid: ReturnType<typeof computePumpEfficiencyHillSurface>;
+  efficiencyHillGrid: EfficiencyHillGrid | null;
   secondPumpName?: string;
   pump3dMode: Pump3DMode;
   onChangePump3dMode: (mode: Pump3DMode) => void;

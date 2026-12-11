@@ -1,11 +1,13 @@
 import * as echarts from 'echarts/core';
 import { LineChart, ScatterChart } from 'echarts/charts';
 import {
+  BrushComponent,
   DataZoomComponent,
   GridComponent,
   MarkAreaComponent,
   MarkLineComponent,
   MarkPointComponent,
+  ToolboxComponent,
   TooltipComponent,
 } from 'echarts/components';
 import { CanvasRenderer, SVGRenderer } from 'echarts/renderers';
@@ -16,6 +18,7 @@ import type {
   MarkAreaComponentOption,
   MarkLineComponentOption,
   MarkPointComponentOption,
+  ToolboxComponentOption,
   TooltipComponentOption,
 } from 'echarts/components';
 import type { ComposeOption } from 'echarts/core';
@@ -25,6 +28,8 @@ echarts.use([
   ScatterChart,
   GridComponent,
   TooltipComponent,
+  ToolboxComponent,
+  BrushComponent,
   DataZoomComponent,
   MarkAreaComponent,
   MarkLineComponent,
@@ -38,6 +43,7 @@ export type FluidEChartsOption = ComposeOption<
   | ScatterSeriesOption
   | GridComponentOption
   | TooltipComponentOption
+  | ToolboxComponentOption
   | DataZoomComponentOption
   | MarkAreaComponentOption
   | MarkLineComponentOption

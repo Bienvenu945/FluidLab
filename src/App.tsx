@@ -20,6 +20,7 @@ import { scrollToPageTop } from './components/motion';
 import { ModuleSkeletonFallback } from './components/ui/LoadingIndicators';
 import type { CompressorType } from './physics/machines/compressors';
 import type { TurbineType } from './physics/machines/turbines';
+import type { PumpAnalysisOutput } from './physics/calculations/pumps';
 import { CalculationOutput, CalculatorToolId, MachineDefinition } from './physics/types';
 import { captureLocalUtmAttribution } from './services/analytics/localUtm';
 import { TpReportRecord } from './services/storage/localStore';
@@ -195,14 +196,15 @@ export default function App() {
 
   const handleSendPumpToReport = (
     study: PumpStudyRecord,
-    captures?: { assembled?: string | null; exploded?: string | null }
+    captures?: { assembled?: string | null; exploded?: string | null },
+    analysis?: PumpAnalysisOutput | null
   ) => {
     setSeededPumpStudy(study);
     setSeededTpDraft(null);
-    if (captures?.assembled || captures?.exploded) {
+    if (analysis || captures?.assembled || captures?.exploded) {
       import('./features/laboratory/tpReportHelpers').then(({ buildPumpTechnicalReport }) => {
-        const built = buildPumpTechnicalReport(study, workspace.settings);
-        if (built.machineSnapshot) {
+        const built = buildPumpTechnicalReport(study, workspace.settings, analysis);
+        if (built.machineSnapshot && (captures?.assembled || captures?.exploded)) {
           built.machineSnapshot = {
             ...built.machineSnapshot,
             assembledImageDataUrl: captures.assembled ?? null,
@@ -213,7 +215,12 @@ export default function App() {
         setSeededTpDraft(built);
         navigateToSection('tp');
       });
-      showToast('info', `Étude « ${study.name} » et captures 3D transmises au rapport PDF.`);
+      showToast(
+        'info',
+        captures?.assembled || captures?.exploded
+          ? `Étude « ${study.name} » et captures 3D transmises au rapport PDF.`
+          : `Étude « ${study.name} » transmise au générateur de rapports techniques.`
+      );
       return;
     }
     navigateToSection('tp');

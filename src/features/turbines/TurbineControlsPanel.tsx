@@ -17,7 +17,7 @@ interface TurbineControlsPanelProps {
   peltonSpec: PeltonSpec;
   francisSpec: FrancisSpec;
   kaplanSpec: KaplanSpec;
-  activeMetrics: TurbineCommonMetrics;
+  activeMetrics: TurbineCommonMetrics | null;
   settings: FluidLabSettings;
   onChangePelton: (next: PeltonSpec) => void;
   onChangeFrancis: (next: FrancisSpec) => void;
@@ -178,7 +178,7 @@ export function TurbineControlsPanel({
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
-          {activeMetrics.peltonDetails && (
+          {activeMetrics?.peltonDetails && (
             <div className="p-3 text-[11px] font-mono text-[var(--label-2)] bg-[var(--surface-2)] flex flex-wrap justify-between gap-2">
               <span>
                 D/d = {fmt(activeMetrics.peltonDetails.wheelToJetNominalRatio, 1)}{' '}
@@ -411,7 +411,8 @@ export function TurbineControlsPanel({
                 <MathText text="Calage pales $\beta_p$" />
               </label>
               <span className="font-mono text-[var(--label)]">
-                {fmt(activeMetrics.triangle.beta2Deg, 1)}°{kaplanSpec.conjugateCamEnabled ? ' (auto)' : ''}
+                {fmt(activeMetrics ? activeMetrics.triangle.beta2Deg : kaplanSpec.bladePitchDeg, 1)}°
+                {kaplanSpec.conjugateCamEnabled ? ' (auto)' : ''}
               </span>
             </div>
             <RangeWithSteppers
@@ -423,7 +424,7 @@ export function TurbineControlsPanel({
               disabled={kaplanSpec.conjugateCamEnabled}
               value={
                 kaplanSpec.conjugateCamEnabled
-                  ? activeMetrics.triangle.beta2Deg
+                  ? (activeMetrics ? activeMetrics.triangle.beta2Deg : kaplanSpec.bladePitchDeg)
                   : kaplanSpec.bladePitchDeg
               }
               onChange={(val) => onChangeKaplan({ ...kaplanSpec, bladePitchDeg: val })}
@@ -819,7 +820,7 @@ export function TurbineControlsPanel({
         )}
       </div>
 
-      {activeMetrics.warnings.length > 0 && (
+      {activeMetrics && activeMetrics.warnings.length > 0 && (
         <div className="space-y-2">
           {activeMetrics.warnings.map((w, idx) => (
             <div

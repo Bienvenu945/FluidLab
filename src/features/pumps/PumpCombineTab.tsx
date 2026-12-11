@@ -1,10 +1,6 @@
 import { PumpStudyRecord } from '../../core/models';
-import {
-  analyzePumpStudy,
-  combinePumpsParallel,
-  combinePumpsSeries,
-  computeNetworkHeadM,
-} from '../../physics/calculations/pumps';
+import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
+import type { PumpCombineApiResponse } from '../../services/curveApi';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula } from '../../components/scientific/MathFormula';
@@ -13,13 +9,12 @@ import { LazyPump3DViewer } from '../../components/scientific/three/LazyThreeVie
 interface PumpCombineTabProps {
   studies: PumpStudyRecord[];
   study: PumpStudyRecord;
-  analysis: ReturnType<typeof analyzePumpStudy>;
+  analysis: PumpAnalysisOutput;
   secondStudy: PumpStudyRecord | null;
-  secondAnalysis: ReturnType<typeof analyzePumpStudy> | null;
-  combinedResults: {
-    series: ReturnType<typeof combinePumpsSeries>;
-    parallel: ReturnType<typeof combinePumpsParallel>;
-  };
+  combinedResults: PumpCombineApiResponse | null;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   onChangeSecondPumpId: (id: string) => void;
   combine3dMode: 'series' | 'parallel';
   onChangeCombine3dMode: (mode: 'series' | 'parallel') => void;
@@ -31,13 +26,16 @@ export function PumpCombineTab({
   study,
   analysis,
   secondStudy,
-  secondAnalysis,
   combinedResults,
+  loading = false,
+  error = null,
+  onRetry,
   onChangeSecondPumpId,
   combine3dMode,
   onChangeCombine3dMode,
   settings,
 }: PumpCombineTabProps) {
+  const secondAnalysis = combinedResults?.pumpB ?? null;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -85,14 +83,15 @@ export function PumpCombineTab({
         </div>
       </div>
 
-      {[...combinedResults.series.warnings, ...combinedResults.parallel.warnings].map((w, i) => (
-        <div
-          key={i}
-          className="px-4 py-3 rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] text-[14px] text-[var(--label-2)]"
-        >
-          {w}
-        </div>
-      ))}
+      {combinedResults &&
+        [...combinedResults.series.warnings, ...combinedResults.parallel.warnings].map((w, i) => (
+          <div
+            key={i}
+            className="px-4 py-3 rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] text-[14px] text-[var(--label-2)]"
+          >
+            {w}
+          </div>
+        ))}
 
       <LazyPump3DViewer
         mode="series_parallel"
@@ -118,6 +117,9 @@ export function PumpCombineTab({
         xUnit={study.qUnit}
         yLabel="Hauteur manométrique H"
         yUnit="m"
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
         series={[
           {
             id: 'pump_a',
@@ -141,36 +143,21 @@ export function PumpCombineTab({
           {
             id: 'series',
             name: 'Association en SÉRIE (A + B en H)',
-            points: combinedResults.series.points.map((p) => ({ x: p.q, y: p.h })),
+            points: (combinedResults?.series.points ?? []).map((p) => ({ x: p.q, y: p.h })),
             color: '#7c3aed',
             mode: 'line',
           },
           {
             id: 'parallel',
             name: 'Association en PARALLÈLE (A + B en Q)',
-            points: combinedResults.parallel.points.map((p) => ({ x: p.q, y: p.h })),
+            points: (combinedResults?.parallel.points ?? []).map((p) => ({ x: p.q, y: p.h })),
             color: '#059669',
             mode: 'line',
           },
           {
             id: 'net_comb',
             name: 'Courbe résistante réseau H_res(Q)',
-            points: (combinedResults.parallel.points.length > 0
-              ? combinedResults.parallel.points
-              : analysis.sampledPumpCurve
-            )
-              .map((p) => ({
-                x: p.q,
-                y: computeNetworkHeadM(
-                  p.q,
-                  study.qUnit,
-                  study.network,
-                  study.fluidDensityKgM3,
-                  study.fluidViscosityPaS,
-                  settings.gravity
-                ),
-              }))
-              .filter((p): p is { x: number; y: number } => p.y !== null),
+            points: combinedResults?.networkPoints ?? [],
             color: '#dc2626',
             mode: 'line',
             dashed: true,

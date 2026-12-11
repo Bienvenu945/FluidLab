@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
-import {
+import { useCurveRequest } from '../../hooks/useCurveApi';
+import { fetchPumpFamily } from '../../services/curveApi';
+import type {
+  AxialPumpEvaluation,
   AxialPumpSpec,
-  evaluateAxialPump,
-  evaluateGearPump,
-  evaluatePistonPump,
+  GearPumpEvaluation,
   GearPumpSpec,
+  PistonPumpEvaluation,
   PistonPumpSpec,
 } from '../../physics/machines/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
@@ -74,25 +76,54 @@ export function PumpFamiliesTab({
   const fmt = (val: number, d: number = settings.decimals) =>
     formatScientific(val, d, settings.useFrenchComma);
 
-  const gearEval = useMemo(
-    () => evaluateGearPump(gearSpec, settings.gravity),
-    [gearSpec, settings.gravity]
+  const gearReq = useCurveRequest(
+    (signal) =>
+      fetchPumpFamily<GearPumpEvaluation>(
+        'gear',
+        gearSpec as unknown as Record<string, unknown>,
+        settings.gravity,
+        signal
+      ),
+    [gearSpec, settings.gravity],
+    { enabled: family === 'gear', debounceMs: 160 }
   );
-  const pistonEval = useMemo(
-    () => evaluatePistonPump(pistonSpec, settings.gravity),
-    [pistonSpec, settings.gravity]
+
+  const pistonReq = useCurveRequest(
+    (signal) =>
+      fetchPumpFamily<PistonPumpEvaluation>(
+        'piston',
+        pistonSpec as unknown as Record<string, unknown>,
+        settings.gravity,
+        signal
+      ),
+    [pistonSpec, settings.gravity],
+    { enabled: family === 'piston', debounceMs: 160 }
   );
-  const axialEval = useMemo(
-    () => evaluateAxialPump(axialSpec, settings.gravity),
-    [axialSpec, settings.gravity]
+
+  const axialReq = useCurveRequest(
+    (signal) =>
+      fetchPumpFamily<AxialPumpEvaluation>(
+        'axial',
+        axialSpec as unknown as Record<string, unknown>,
+        settings.gravity,
+        signal
+      ),
+    [axialSpec, settings.gravity],
+    { enabled: family === 'axial', debounceMs: 160 }
   );
+
+  const gearEval = gearReq.data;
+  const pistonEval = pistonReq.data;
+  const axialEval = axialReq.data;
+
+  const activeReq = family === 'gear' ? gearReq : family === 'piston' ? pistonReq : axialReq;
 
   const activeWarnings =
     family === 'gear'
-      ? gearEval.warnings
+      ? (gearEval?.warnings ?? [])
       : family === 'piston'
-        ? pistonEval.warnings
-        : axialEval.warnings;
+        ? (pistonEval?.warnings ?? [])
+        : (axialEval?.warnings ?? []);
 
   return (
     <div className="space-y-5">
@@ -208,7 +239,9 @@ export function PumpFamiliesTab({
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Débit net Q</span>
                   <span className="font-mono font-bold text-[var(--water)]">
-                    {fmt(gearEval.qNetLMin, 2)} L/min ({fmt(gearEval.qNetM3h, 2)} m³/h)
+                    {gearEval
+                      ? `${fmt(gearEval.qNetLMin, 2)} L/min (${fmt(gearEval.qNetM3h, 2)} m³/h)`
+                      : '—'}
                   </span>
                 </div>
                 <div className="group-row">
@@ -216,13 +249,17 @@ export function PumpFamiliesTab({
                     <MathText text={"Rendements $\\eta_v$ / $\\eta_{\\text{glob}}$"} />
                   </span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(gearEval.volumetricEfficiencyPercent, 1)} % / {fmt(gearEval.globalEfficiencyPercent, 1)} %
+                    {gearEval
+                      ? `${fmt(gearEval.volumetricEfficiencyPercent, 1)} % / ${fmt(gearEval.globalEfficiencyPercent, 1)} %`
+                      : '—'}
                   </span>
                 </div>
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Puissance arbre &amp; Couple</span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(gearEval.shaftPowerKw, 2)} kW / {fmt(gearEval.torqueNm, 1)} N·m
+                    {gearEval
+                      ? `${fmt(gearEval.shaftPowerKw, 2)} kW / ${fmt(gearEval.torqueNm, 1)} N·m`
+                      : '—'}
                   </span>
                 </div>
               </div>
@@ -344,19 +381,23 @@ export function PumpFamiliesTab({
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Débit moyen Q</span>
                   <span className="font-mono font-bold text-[var(--water)]">
-                    {fmt(pistonEval.qMeanLMin, 2)} L/min ({fmt(pistonEval.qMeanM3h, 2)} m³/h)
+                    {pistonEval
+                      ? `${fmt(pistonEval.qMeanLMin, 2)} L/min (${fmt(pistonEval.qMeanM3h, 2)} m³/h)`
+                      : '—'}
                   </span>
                 </div>
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Taux d’irrégularité</span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(pistonEval.pulsationIndexPercent, 1)} %
+                    {pistonEval ? `${fmt(pistonEval.pulsationIndexPercent, 1)} %` : '—'}
                   </span>
                 </div>
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Puissance arbre / Couple</span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(pistonEval.shaftPowerKw, 2)} kW / {fmt(pistonEval.torqueNm, 1)} N·m
+                    {pistonEval
+                      ? `${fmt(pistonEval.shaftPowerKw, 2)} kW / ${fmt(pistonEval.torqueNm, 1)} N·m`
+                      : '—'}
                   </span>
                 </div>
               </div>
@@ -447,19 +488,25 @@ export function PumpFamiliesTab({
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Point de fonct. Q / H</span>
                   <span className="font-mono font-bold text-[var(--water)]">
-                    {fmt(axialEval.operatingPoint.qM3h, 0)} m³/h / {fmt(axialEval.operatingPoint.headM, 2)} m
+                    {axialEval
+                      ? `${fmt(axialEval.operatingPoint.qM3h, 0)} m³/h / ${fmt(axialEval.operatingPoint.headM, 2)} m`
+                      : '—'}
                   </span>
                 </div>
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">Rendement η / P_arbre</span>
                   <span className="font-mono font-semibold text-[var(--label)]">
-                    {fmt(axialEval.operatingPoint.etaPercent, 1)} % / {fmt(axialEval.operatingPoint.shaftPowerKw, 2)} kW
+                    {axialEval
+                      ? `${fmt(axialEval.operatingPoint.etaPercent, 1)} % / ${fmt(axialEval.operatingPoint.shaftPowerKw, 2)} kW`
+                      : '—'}
                   </span>
                 </div>
                 <div className="group-row">
                   <span className="text-[13px] text-[var(--label-2)]">P_arbre à débit nul (Q=0)</span>
                   <span className="font-mono font-semibold text-amber-600 dark:text-amber-400">
-                    {fmt(axialEval.shutoffPowerKw, 2)} kW ({fmt((axialEval.shutoffPowerKw / Math.max(0.01, axialEval.bepShaftPowerKw)) * 100, 0)} % du BEP)
+                    {axialEval
+                      ? `${fmt(axialEval.shutoffPowerKw, 2)} kW (${fmt((axialEval.shutoffPowerKw / Math.max(0.01, axialEval.bepShaftPowerKw)) * 100, 0)} % du BEP)`
+                      : '—'}
                   </span>
                 </div>
               </div>
@@ -683,7 +730,7 @@ export function PumpFamiliesTab({
             family={family}
             gearParams={{
               speedRpm: gearSpec.speedRpm,
-              etaVolPct: gearEval.volumetricEfficiencyPercent,
+              etaVolPct: gearEval?.volumetricEfficiencyPercent ?? 90,
               deltaPBar: gearSpec.deltaPressureBar,
             }}
             pistonParams={{
@@ -695,15 +742,15 @@ export function PumpFamiliesTab({
             axialParams={{
               speedRpm: axialSpec.speedRpm,
               bladePitchDeg: axialSpec.bladePitchDeg,
-              qM3h: axialEval.operatingPoint.qM3h || axialEval.bepQM3h,
-              bepQM3h: axialEval.bepQM3h,
+              qM3h: axialEval ? axialEval.operatingPoint.qM3h || axialEval.bepQM3h : 0,
+              bepQM3h: axialEval?.bepQM3h ?? 1000,
             }}
             telemetrySummary={
               family === 'gear'
-                ? `Cyl=${gearSpec.displacementCm3PerRev} cm³/tr | N=${gearSpec.speedRpm} tr/min | Q=${fmt(gearEval.qNetLMin, 1)} L/min | ηv=${fmt(gearEval.volumetricEfficiencyPercent, 1)} %`
+                ? `Cyl=${gearSpec.displacementCm3PerRev} cm³/tr | N=${gearSpec.speedRpm} tr/min | Q=${gearEval ? fmt(gearEval.qNetLMin, 1) : '—'} L/min | ηv=${gearEval ? fmt(gearEval.volumetricEfficiencyPercent, 1) : '—'} %`
                 : family === 'piston'
-                  ? `${pistonSpec.cylinderCount} cyl (${pistonSpec.actingMode === 'double' ? 'double' : 'simple'}) | N=${pistonSpec.speedRpm} tr/min | Qmoy=${fmt(pistonEval.qMeanLMin, 1)} L/min`
-                  : `D=${axialSpec.tipDiameterMm} mm | β₂=${axialSpec.bladePitchDeg}° | N=${axialSpec.speedRpm} tr/min | Q=${fmt(axialEval.operatingPoint.qM3h, 0)} m³/h`
+                  ? `${pistonSpec.cylinderCount} cyl (${pistonSpec.actingMode === 'double' ? 'double' : 'simple'}) | N=${pistonSpec.speedRpm} tr/min | Qmoy=${pistonEval ? fmt(pistonEval.qMeanLMin, 1) : '—'} L/min`
+                  : `D=${axialSpec.tipDiameterMm} mm | β₂=${axialSpec.bladePitchDeg}° | N=${axialSpec.speedRpm} tr/min | Q=${axialEval ? fmt(axialEval.operatingPoint.qM3h, 0) : '—'} m³/h`
             }
           />
 
@@ -714,6 +761,9 @@ export function PumpFamiliesTab({
             pistonSpec={pistonSpec}
             pistonEval={pistonEval}
             axialEval={axialEval}
+            loading={activeReq.loading}
+            error={activeReq.error}
+            onRetry={activeReq.retry}
             useFrenchComma={settings.useFrenchComma}
             fmt={fmt}
           />
