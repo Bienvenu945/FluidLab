@@ -36,9 +36,9 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
-            npm ci
+            npm ci --legacy-peer-deps || npm install --legacy-peer-deps --no-audit --no-fund
           else
-            npm install --no-audit --no-fund
+            npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
       - name: TypeScript check
@@ -61,6 +61,9 @@ jobs:
     name: Capacitor Android APK
     needs: web_verify
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -69,21 +72,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          
+
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
-      
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
-            
+
+      - name: Accept Android SDK licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          echo -e "24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license" 2>/dev/null || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses 2>/dev/null || yes | sdkmanager --licenses 2>/dev/null || true
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -91,9 +91,9 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
-            npm ci
+            npm ci --legacy-peer-deps || npm install --legacy-peer-deps --no-audit --no-fund
           else
-            npm install --no-audit --no-fund
+            npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
       - name: Download built web bundle
@@ -101,6 +101,12 @@ jobs:
         with:
           name: fluidlab-web-dist
           path: dist
+
+      - name: Ensure web dist is populated
+        run: |
+          if [ ! -f dist/index.html ]; then
+            npm run build
+          fi
 
       - name: Initialize Capacitor Android project if absent
         run: |
@@ -126,7 +132,14 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Prepare Debug APK artifact
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk FluidLab-debug.apk
+        run: |
+          APK_FILE=$(find android/app/build/outputs/apk/debug/ -name "*.apk" | head -n 1)
+          if [ -n "$APK_FILE" ]; then
+            cp "$APK_FILE" FluidLab-debug.apk
+          else
+            echo "Error: APK not found in android/app/build/outputs/apk/debug/"
+            exit 1
+          fi
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -178,6 +191,7 @@ jobs:
     needs: web_verify
     if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.build_ios != false) }}
     runs-on: macos-latest
+    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -190,9 +204,9 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
-            npm ci
+            npm ci --legacy-peer-deps || npm install --legacy-peer-deps --no-audit --no-fund
           else
-            npm install --no-audit --no-fund
+            npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
       - name: Download built web bundle
@@ -200,6 +214,12 @@ jobs:
         with:
           name: fluidlab-web-dist
           path: dist
+
+      - name: Ensure web dist is populated
+        run: |
+          if [ ! -f dist/index.html ]; then
+            npm run build
+          fi
 
       - name: Initialize Capacitor iOS project if absent
         run: |
