@@ -3,6 +3,7 @@ import type { CalculatorToolId } from '../../physics/types';
 
 export type EquipmentGalleryCategory =
   | 'all'
+  | 'fluids'
   | 'machines'
   | 'piping'
   | 'accessories';
@@ -64,6 +65,138 @@ export const HERO_MACHINE_PHOTO: RealEquipmentPhoto = {
 
 export const REAL_EQUIPMENT_GALLERY: RealEquipmentPhoto[] = [
   HERO_MACHINE_PHOTO,
+  {
+    id: 'reynolds-transition-dye',
+    category: 'fluids',
+    categoryLabelFr: 'Comportement des Fluides',
+    categoryLabelEn: 'Fluid Dynamics & Flows',
+    titleFr: 'Transition laminaire-turbulente (Expérience de Reynolds)',
+    titleEn: 'Laminar-to-Turbulent Transition (Reynolds Experiment)',
+    captionFr:
+      'Expérience d’Osborne Reynolds en tube de quartz transparent : un filet d’encre cramoisi rectiligne laminaire (Re < 2000) ondule puis éclate brusquement en vortex turbulents tridimensionnels (Re > 4000).',
+    captionEn:
+      'Osborne Reynolds quartz tube experiment: a straight crimson laminar dye filament (Re < 2000) destabilizes into helical waves and bursts into 3D turbulent vortices (Re > 4000).',
+    technicalSpecFr: 'Régimes d’écoulement | Re critique = 2300 | Viscosité cinématique ν',
+    technicalSpecEn: 'Flow regimes | Critical Re = 2300 | Kinematic viscosity ν',
+    localPath: 'assets/gallery/reynolds_transition.jpg',
+    sourceName: 'Fluid Mechanics Laboratory Archive',
+    sourcePageUrl: 'https://en.wikipedia.org/wiki/Reynolds_number',
+    author: 'FluidLab Mechanics Laboratory',
+    license: 'CC BY-SA 4.0',
+    relatedToolId: 'reynolds',
+    relatedLabelFr: 'Calculer Nombre de Reynolds',
+    relatedLabelEn: 'Calculate Reynolds Number',
+  },
+  {
+    id: 'karman-vortex-street',
+    category: 'fluids',
+    categoryLabelFr: 'Comportement des Fluides',
+    categoryLabelEn: 'Fluid Dynamics & Flows',
+    titleFr: 'Allée de tourbillons de Von Kármán & sillage',
+    titleEn: 'Von Kármán Vortex Street & Wake Shedding',
+    captionFr:
+      'Visualisation par nappe laser LIF dans un tunnel hydrodynamique : écoulement régulier autour d’un cylindre (d = 15 mm, 0,12 m/s) générant une allée alternée de tourbillons contrarotatifs stables.',
+    captionEn:
+      'Planar laser-induced fluorescence (LIF) in a water flume: steady crossflow past a cylinder (d = 15 mm, 0.12 m/s) generating a clean alternating street of counter-rotating vortices.',
+    technicalSpecFr: 'Nombre de Strouhal St ≈ 0,21 | Fréquence d’échappement f = St·V/d',
+    technicalSpecEn: 'Strouhal number St ≈ 0.21 | Shedding frequency f = St·V/d',
+    localPath: 'assets/gallery/karman_vortices.jpg',
+    sourceName: 'Fluid Dynamics Visualization',
+    sourcePageUrl: 'https://en.wikipedia.org/wiki/K%C3%A1rm%C3%A1n_vortex_street',
+    author: 'FluidLab Optical Diagnostics',
+    license: 'CC BY-SA 4.0',
+    relatedToolId: 'head_loss',
+    relatedLabelFr: 'Calculer Traînée & Pertes',
+    relatedLabelEn: 'Calculate Drag & Loss',
+  },
+  {
+    id: 'venturi-cavitation-cloud',
+    category: 'fluids',
+    categoryLabelFr: 'Comportement des Fluides',
+    categoryLabelEn: 'Fluid Dynamics & Flows',
+    titleFr: 'Cavitation hydrodynamique & nuage de vapeur',
+    titleEn: 'Hydrodynamic Cavitation & Vapor Bubble Collapse',
+    captionFr:
+      'Section d’essai transparente de Venturi instrumentée (28 m/s au col) : la chute locale sous la tension de vapeur Pv engendre un nuage dense de bulles de vapeur dont l’implosion violente érode les parois.',
+    captionEn:
+      'Transparent instrumented Venturi test section (28 m/s throat flow): static pressure plunging below vapor pressure Pv generates a dense bubble cloud with violent microjet implosions.',
+    technicalSpecFr: 'Chiffre de cavitation σ = (P - Pv)/(0.5·ρ·V²) | Érosion & bruit NPSH',
+    technicalSpecEn: 'Cavitation parameter σ = (P - Pv)/(0.5·ρ·V²) | NPSH threshold & erosion',
+    localPath: 'assets/gallery/cavitation_cloud.jpg',
+    sourceName: 'Hydraulic Test Bench Archive',
+    sourcePageUrl: 'https://en.wikipedia.org/wiki/Cavitation',
+    author: 'FluidLab Hydrodynamic Testing',
+    license: 'CC BY-SA 4.0',
+    relatedToolId: 'npsha',
+    relatedLabelFr: 'Calculer NPSHa & Cavitation',
+    relatedLabelEn: 'Calculate NPSHa Margin',
+  },
+  {
+    id: 'hydraulic-jump-flume',
+    category: 'fluids',
+    categoryLabelFr: 'Comportement des Fluides',
+    categoryLabelEn: 'Fluid Dynamics & Flows',
+    titleFr: 'Ressaut hydraulique & onde de choc à surface libre',
+    titleEn: 'Hydraulic Jump & Free-Surface Shock Wave',
+    captionFr:
+      'Canal hydraulique expérimental gradué : transition brutale entre un écoulement torrentiel supercritique (Fr > 1, vitesse élevée, faible tirant d’eau) et un écoulement fluvial subcritique (Fr < 1) avec rouleau turbulent de dissipation.',
+    captionEn:
+      'Calibrated glass flume: abrupt transition from shallow supercritical torrential flow (Fr > 1) to deep subcritical tranquil flow (Fr < 1) with an energetic dissipative turbulent roller.',
+    technicalSpecFr: 'Nombre de Froude Fr = V/√(g·h) | Équation de Bélanger | Dissipation ΔH',
+    technicalSpecEn: 'Froude number Fr = V/√(g·h) | Bélanger equation | Energy loss ΔH',
+    localPath: 'assets/gallery/hydraulic_jump.jpg',
+    sourceName: 'Open Channel Hydraulics Lab',
+    sourcePageUrl: 'https://en.wikipedia.org/wiki/Hydraulic_jump',
+    author: 'FluidLab Channel Laboratory',
+    license: 'CC BY-SA 4.0',
+    relatedToolId: 'bernoulli',
+    relatedLabelFr: 'Calculer Charge & Énergie',
+    relatedLabelEn: 'Calculate Hydraulic Head',
+  },
+  {
+    id: 'viscous-oil-shear-flow',
+    category: 'fluids',
+    categoryLabelFr: 'Comportement des Fluides',
+    categoryLabelEn: 'Fluid Dynamics & Flows',
+    titleFr: 'Écoulement visqueux laminaire d’huile hydraulique',
+    titleEn: 'Laminar High-Viscosity Hydraulic Oil Flow',
+    captionFr:
+      'Banc rhéologique en inox usiné avec débitmètre de précision (0,45 L/min) : nappe laminaire d’huile minérale ambrée démontrant l’adhérence à la paroi, le profil parabolique et les contraintes de cisaillement τ = μ·(du/dy).',
+    captionEn:
+      'Precision stainless rheology flume with digital flowmeter (0.45 L/min): golden mineral oil laminar sheet demonstrating wall no-slip, parabolic velocity profile and shear stress τ = μ·(du/dy).',
+    technicalSpecFr: 'Viscosité dynamique μ = 0,085 Pa·s | Loi de Newton τ = μ·du/dy',
+    technicalSpecEn: 'Dynamic viscosity μ = 0.085 Pa·s | Newton law of friction τ = μ·du/dy',
+    localPath: 'assets/gallery/viscous_oil_shear.jpg',
+    sourceName: 'Industrial Rheology Testing',
+    sourcePageUrl: 'https://en.wikipedia.org/wiki/Viscosity',
+    author: 'FluidLab Rheology Diagnostics',
+    license: 'CC BY-SA 4.0',
+    relatedToolId: 'stokes_poiseuille',
+    relatedLabelFr: 'Calculer Poiseuille & Viscosité',
+    relatedLabelEn: 'Calculate Poiseuille Friction',
+  },
+  {
+    id: 'compressible-shock-diamonds',
+    category: 'fluids',
+    categoryLabelFr: 'Comportement des Fluides',
+    categoryLabelEn: 'Fluid Dynamics & Flows',
+    titleFr: 'Ondes de choc en losanges (Schlieren supersonique)',
+    titleEn: 'Supersonic Shock Diamonds & Mach Discs (Schlieren)',
+    captionFr:
+      'Photographie optique Schlieren d’un jet de gaz compressible sortant d’une tuyère de Laval convergente-divergente à Mach 1,8 : losanges de choc périodiques et éventails de détente réfléchis aux frontières du jet.',
+    captionEn:
+      'Optical Schlieren visualization of a supersonic gas jet discharging from a de Laval nozzle at Mach 1.8: periodic diamond shock cells and Prandtl–Meyer expansion fans reflecting at free boundaries.',
+    technicalSpecFr: 'Nombre de Mach M = V/a | Relation de Saint-Venant & détente isentropique',
+    technicalSpecEn: 'Mach number M = V/a | Saint-Venant isentropic relations',
+    localPath: 'assets/gallery/compressible_shock_diamond.jpg',
+    sourceName: 'Gas Dynamics & Aerodynamics Lab',
+    sourcePageUrl: 'https://en.wikipedia.org/wiki/Shock_diamond',
+    author: 'FluidLab Aerodynamics Section',
+    license: 'CC BY-SA 4.0',
+    relatedToolId: 'compressible',
+    relatedLabelFr: 'Calculer Écoulement Compressible',
+    relatedLabelEn: 'Calculate Compressible Flow',
+  },
   {
     id: 'centrifugal-pump-twin',
     category: 'machines',

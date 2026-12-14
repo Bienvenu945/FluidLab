@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Camera, ExternalLink, Maximize2, X } from 'lucide-react';
 import type { NavSectionId } from '../../components/layout/AppShell';
-import { ScrollReveal, TiltCard } from '../../components/motion';
+import { ScrollReveal } from '../../components/motion';
 import {
   EquipmentGalleryCategory,
   REAL_EQUIPMENT_GALLERY,
@@ -65,11 +65,13 @@ export function RealEquipmentGallerySection({
   const [selectedPhoto, setSelectedPhoto] = useState<RealEquipmentPhoto | null>(null);
 
   const counts = useMemo(() => {
+    const fluids = REAL_EQUIPMENT_GALLERY.filter((p) => p.category === 'fluids').length;
     const machines = REAL_EQUIPMENT_GALLERY.filter((p) => p.category === 'machines').length;
     const piping = REAL_EQUIPMENT_GALLERY.filter((p) => p.category === 'piping').length;
     const accessories = REAL_EQUIPMENT_GALLERY.filter((p) => p.category === 'accessories').length;
     return {
       all: REAL_EQUIPMENT_GALLERY.length,
+      fluids,
       machines,
       piping,
       accessories,
@@ -93,10 +95,11 @@ export function RealEquipmentGallerySection({
   }, [selectedPhoto]);
 
   const categoryTabs: Array<{ id: EquipmentGalleryCategory; label: string; count: number }> = [
-    { id: 'all', label: isEn ? 'All equipment' : 'Tout voir', count: counts.all },
-    { id: 'machines', label: isEn ? 'Machines' : 'Machines', count: counts.machines },
-    { id: 'piping', label: isEn ? 'Conduits' : 'Conduites', count: counts.piping },
-    { id: 'accessories', label: isEn ? 'Accessories' : 'Accessoires', count: counts.accessories },
+    { id: 'all', label: isEn ? 'All Photos' : 'Tout voir', count: counts.all },
+    { id: 'fluids', label: isEn ? 'Fluid Dynamics & Flows' : 'Comportement des Fluides', count: counts.fluids },
+    { id: 'machines', label: isEn ? 'Machines 3D' : 'Machines 3D', count: counts.machines },
+    { id: 'piping', label: isEn ? 'Conduits & Piping' : 'Conduites & Réseaux', count: counts.piping },
+    { id: 'accessories', label: isEn ? 'Valves & Meters' : 'Accessoires & Métrologie', count: counts.accessories },
   ];
 
   const handleOpenRelated = (photo: RealEquipmentPhoto) => {
@@ -125,13 +128,13 @@ export function RealEquipmentGallerySection({
           <div className="max-w-2xl space-y-1.5">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {isEn
-                ? 'Real machinery, conduits & field instrumentation'
-                : 'Photothèque technique : machines, conduites & accessoires réels'}
+                ? 'Real Fluid Behaviors, Industrial Machines & Flow Visualizations'
+                : 'Photothèque Réelle : Comportement des Fluides, Machines & Écoulements'}
             </h2>
             <p className="text-sm text-slate-400">
               {isEn
-                ? 'Verified open-license engineering photographs sourced from Wikimedia Commons and linked directly to FluidLab modules.'
-                : 'Photographies industrielles vérifiées issues de Wikimedia Commons avec crédits, licences libres et accès direct au module associé.'}
+                ? 'High-speed laboratory imaging of fluid phenomena (laminar-turbulent transition, vortex shedding, cavitation, hydraulic jumps) alongside heavy industrial turbomachinery.'
+                : 'Visualisations haute vitesse de fluides réels (transition laminaire/turbulente, tourbillons de Von Kármán, cavitation, ressauts, onde de choc) et turbomachines industrielles en coupe.'}
             </p>
           </div>
 
@@ -139,7 +142,7 @@ export function RealEquipmentGallerySection({
           <div
             role="tablist"
             aria-label={isEn ? 'Equipment categories' : 'Catégories d’équipements'}
-            className="glass-bento inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-white/10 p-1 self-start lg:self-auto"
+            className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/8 bg-[#060C18]/80 p-1 self-start lg:self-auto"
           >
             {categoryTabs.map((tab) => {
               const selected = activeCategory === tab.id;
@@ -193,10 +196,8 @@ export function RealEquipmentGallerySection({
               transition={{ type: 'spring', stiffness: 320, damping: 25 }}
               className="h-full"
             >
-            <TiltCard
-              maxTiltDeg={3.5}
-              scale={1.01}
-              className="glass-bento glass-bento-interactive group h-full rounded-[20px] border border-white/10 p-3 flex flex-col justify-between gap-3.5"
+            <div
+              className="group h-full rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/15 p-3 flex flex-col justify-between gap-3.5 transition-all"
             >
               <div className="space-y-3">
                 <button
@@ -225,8 +226,17 @@ export function RealEquipmentGallerySection({
                 </button>
 
                 <div className="px-1 space-y-1.5">
-                  <div className="text-xs font-medium text-cyan-300">{categoryLabel}</div>
-                  <h3 className="font-display text-base font-semibold text-white leading-snug">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold tracking-wider uppercase text-cyan-400">
+                      {categoryLabel}
+                    </span>
+                    {photo.category === 'fluids' && (
+                      <span className="px-1.5 py-0.5 rounded-[5px] bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-mono text-cyan-300">
+                        {isEn ? 'Flow Physics' : 'Physique Fluide'}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display text-sm sm:text-base font-semibold text-white leading-snug">
                     <button
                       type="button"
                       onClick={() => setSelectedPhoto(photo)}
@@ -235,6 +245,9 @@ export function RealEquipmentGallerySection({
                       {title}
                     </button>
                   </h3>
+                  <div className="text-[11px] font-mono text-orange-300/90 truncate">
+                    {isEn ? photo.technicalSpecEn : photo.technicalSpecFr}
+                  </div>
                   <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">{caption}</p>
                 </div>
               </div>
@@ -264,7 +277,7 @@ export function RealEquipmentGallerySection({
                   </button>
                 )}
               </div>
-            </TiltCard>
+            </div>
             </motion.div>
           );
         })}

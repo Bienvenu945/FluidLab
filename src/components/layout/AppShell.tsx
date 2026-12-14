@@ -37,6 +37,7 @@ import { PrivacyNoticeBanner } from '../ui/PrivacyNoticeBanner';
 import { ScrollProgressBar } from '../ui/ScrollProgressBar';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import { DropdownNavItem, NavDropdownMenu } from './NavDropdownMenu';
+import { BottomNavBar } from './BottomNavBar';
 
 export type NavSectionId =
   | 'dashboard'
@@ -536,7 +537,7 @@ export function AppShell({
           id="main-content"
           tabIndex={-1}
           className={`flex-1 min-w-0 overflow-x-hidden print-container focus:outline-none ${
-            isShowcase ? 'px-4 sm:px-6 lg:px-8 py-6 sm:py-10' : 'p-4 sm:p-6 lg:p-8'
+            isShowcase ? 'px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-28 sm:pb-32' : 'p-4 sm:p-6 lg:p-8 pb-28 sm:pb-32'
           }`}
         >
           {children}
@@ -678,6 +679,12 @@ export function AppShell({
           </div>
         </div>
       )}
+      <BottomNavBar
+        activeSection={activeSection}
+        onNavigate={handleSelect}
+        onOpenMenu={() => setDrawerOpen(true)}
+        isShowcase={isShowcase}
+      />
     </div>
   );
 }

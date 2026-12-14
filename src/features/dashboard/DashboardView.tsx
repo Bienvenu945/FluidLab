@@ -25,7 +25,6 @@ import {
   MagneticButton,
   ScrollReveal,
   SpotlightSurface,
-  TiltCard,
 } from '../../components/motion';
 import { LIBRARY_ENTRIES } from '../../data/formulas/libraryData';
 import { useI18n } from '../../i18n/I18nContext';
@@ -499,203 +498,215 @@ export function DashboardView({
 
   return (
     <div className="space-y-16 pb-10">
-      {/* 1. New FluidLab Presentation Hero + App Emblem (SIMULER · CALCULER · EXPLORER) */}
-      <SpotlightSurface
-        radiusPx={580}
-        spotlightColor="rgba(56, 189, 248, 0.14)"
-        className="glass-bento relative rounded-[24px] border border-white/12 px-6 py-8 sm:px-10 sm:py-11 lg:px-12 lg:py-12 overflow-hidden"
-      >
+      {/* 1. Minimalist SnapTube-inspired Focal Hero (LESS UI, MORE PURPOSE) */}
+      <section className="relative pt-2 pb-6 sm:py-8 flex flex-col items-center text-center space-y-7 max-w-4xl mx-auto">
+        {/* Subtle atmospheric glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -right-20 w-96 h-96 rounded-full bg-orange-500/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[340px] rounded-full bg-cyan-500/[0.06] blur-3xl"
         />
 
-        <div className="relative space-y-9">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7 space-y-6"
-            >
-              <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-[0.18em] text-cyan-300">
-                <span>{isEn ? 'SIMULATE' : 'SIMULER'}</span>
-                <span aria-hidden="true" className="text-orange-400">
-                  ·
-                </span>
-                <span>{isEn ? 'CALCULATE' : 'CALCULER'}</span>
-                <span aria-hidden="true" className="text-orange-400">
-                  ·
-                </span>
-                <span>{isEn ? 'EXPLORE' : 'EXPLORER'}</span>
+        {/* Visual Focal Point: App Emblem & Identity */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="relative flex flex-col items-center space-y-3.5 z-10"
+        >
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-1 ring-white/15 bg-[#0B1529] shadow-[0_12px_36px_rgba(0,0,0,0.6)] flex items-center justify-center">
+            {logoError ? (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-white">
+                <Droplets className="w-8 h-8 text-cyan-400" aria-hidden="true" />
+                <span className="text-[10px] font-bold text-orange-400">FLUIDLAB</span>
               </div>
-
-              <h1 className="font-display text-4xl sm:text-5xl xl:text-[3.35rem] font-bold tracking-tight leading-[1.07] text-white">
-                {isEn ? (
-                  <>
-                    Fluid<span className="text-orange-400">Lab</span> — precision engineering for every fluid system.
-                  </>
-                ) : (
-                  <>
-                    Fluid<span className="text-orange-400">Lab</span> — la mécanique des fluides à précision instrumentale.
-                  </>
-                )}
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-                {isEn
-                  ? 'Simulate 1D hydraulic benches, calculate deterministic SI equations, balance Hardy–Cross pipe networks and explore 3D turbomachinery offline in one unified workspace.'
-                  : 'Simulez vos bancs hydrauliques 1D, calculez en unités SI déterministes, équilibrez vos réseaux maillés Hardy–Cross et explorez vos turbomachines en 3D depuis un espace 100 % hors ligne.'}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <MagneticButton
-                  type="button"
-                  onClick={() => onOpenCalculatorTool('head_loss')}
-                  className="min-h-[48px] px-6 rounded-[12px] bg-orange-500 hover:bg-orange-400 text-slate-950 text-sm font-semibold shadow-[0_0_28px_rgba(249,115,22,0.3)] cursor-pointer"
-                >
-                  <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{isEn ? 'Open SI Solvers' : 'Ouvrir un calculateur SI'}</span>
-                </MagneticButton>
-
-                <a
-                  href="#fluidlab-capabilities"
-                  className="hover-feedback press min-h-[48px] px-5 rounded-[12px] border border-white/15 bg-white/[0.04] hover:border-cyan-400/50 hover:bg-white/[0.08] text-slate-100 text-sm font-medium inline-flex items-center gap-2"
-                >
-                  <span>{isEn ? 'Explore Workbenches' : 'Explorer les ateliers'}</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setShowAbout(true)}
-                  className="hover-feedback press min-h-[44px] px-3 inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-orange-300 cursor-pointer"
-                >
-                  <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{isEn ? 'About' : 'À propos'}</span>
-                </button>
-              </div>
-            </motion.div>
-
-            {/* Right column: Official FluidLab Emblem Presentation Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 flex justify-center lg:justify-end"
-            >
-              {/* Concentric math: outer 24px, p-3 (12px) -> inner 12px */}
-              <TiltCard
-                maxTiltDeg={5}
-                scale={1.015}
-                className="w-full max-w-[360px] rounded-[24px] border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-3 shadow-[0_24px_70px_rgba(2,6,23,0.9)]"
-              >
-                <div className="relative overflow-hidden rounded-[14px] aspect-square bg-slate-100 flex items-center justify-center">
-                  {logoError ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-[#081529] text-white p-6 text-center">
-                      <Droplets className="w-10 h-10 text-cyan-400" aria-hidden="true" />
-                      <div className="font-display text-2xl font-bold">
-                        Fluid<span className="text-orange-400">Lab</span>
-                      </div>
-                      <span className="text-xs tracking-widest text-slate-300">
-                        SIMULER · CALCULER · EXPLORER
-                      </span>
-                    </div>
-                  ) : (
-                    <img
-                      src={logoSrc}
-                      alt={
-                        isEn
-                          ? 'FluidLab application emblem — Simulate, Calculate, Explore'
-                          : 'Logo officiel FluidLab — Simuler, Calculer, Explorer'
-                      }
-                      loading="eager"
-                      referrerPolicy="no-referrer"
-                      onError={() => setLogoError(true)}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                </div>
-              </TiltCard>
-            </motion.div>
+            ) : (
+              <img
+                src={logoSrc}
+                alt="FluidLab"
+                className="w-full h-full object-cover"
+                onError={() => setLogoError(true)}
+              />
+            )}
           </div>
 
-          {/* 5 Core Philosophy Pillars matching the emblem footer */}
-          <div className="pt-6 border-t border-white/10">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {philosophyPillars.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <motion.button
-                    key={item.id}
-                    type="button"
-                    whileHover={{ y: -3 }}
-                    transition={{ type: 'spring', stiffness: 340, damping: 24 }}
-                    onClick={item.onClick}
-                    className="glass-bento-interactive rounded-[14px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] px-3.5 py-3 text-left flex items-center gap-3 cursor-pointer group"
-                  >
-                    <div className="w-9 h-9 rounded-[9px] border border-white/12 bg-[#060C18]/80 flex items-center justify-center text-cyan-400 group-hover:text-orange-400 group-hover:border-orange-400/40 transition-colors shrink-0">
-                      <Icon className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-semibold text-white truncate group-hover:text-orange-300 transition-colors">
-                        {item.label}
-                      </div>
-                      <div className="text-[11px] text-slate-400 truncate">{item.sublabel}</div>
-                    </div>
-                  </motion.button>
-                );
-              })}
+          <div className="space-y-1">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+              Fluid<span className="text-orange-400">Lab</span>
+            </h1>
+            <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold tracking-[0.22em] text-cyan-300">
+              <span>{isEn ? 'SIMULATE' : 'SIMULER'}</span>
+              <span className="text-orange-400">·</span>
+              <span>{isEn ? 'CALCULATE' : 'CALCULER'}</span>
+              <span className="text-orange-400">·</span>
+              <span>{isEn ? 'EXPLORE' : 'EXPLORER'}</span>
             </div>
+            <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto pt-1 font-normal leading-relaxed">
+              {isEn
+                ? 'Deterministic fluid mechanics, 3D turbomachinery & pipe networks — 100% offline.'
+                : 'Mécanique des fluides déterministe, machines 3D et réseaux maillés — 100 % hors ligne.'}
+            </p>
           </div>
-        </div>
-      </SpotlightSurface>
+        </motion.div>
 
-      {/* 2. Verified Engineering Scope Strip (Glassmorphic Bento KPIs) */}
+        {/* 2. Primary Focal Action: Prominent Central Search & Launcher Bar (SnapTube-style) */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full max-w-2xl relative z-10 space-y-3"
+        >
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label={isEn ? 'Search equations and machines' : 'Rechercher un solveur ou une machine'}
+            className="w-full min-h-[52px] sm:min-h-[58px] px-5 sm:px-6 rounded-2xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] hover:border-cyan-400/40 text-slate-200 transition-all flex items-center justify-between gap-3 shadow-[0_8px_30px_rgba(0,0,0,0.45)] cursor-pointer group"
+          >
+            <div className="flex items-center gap-3 text-sm text-slate-400 group-hover:text-slate-200 transition-colors truncate">
+              <Search className="w-5 h-5 text-cyan-400 shrink-0 group-hover:scale-110 transition-transform" />
+              <span className="truncate">
+                {isEn
+                  ? 'Search a solver, 3D machine, experiment or formula...'
+                  : 'Rechercher un solveur, une machine 3D, un banc ou une formule...'}
+              </span>
+            </div>
+            <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-lg border border-white/10 bg-white/5 font-mono text-[11px] text-slate-400">
+              Ctrl+K
+            </kbd>
+          </button>
+
+          {/* Quick Suggestion Chips */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-slate-400">
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              {isEn ? 'Direct access:' : 'Accès rapide :'}
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpenCalculatorTool('head_loss')}
+              className="px-2.5 py-1 rounded-full border border-white/8 bg-white/[0.02] hover:border-cyan-400/40 hover:text-cyan-300 transition-colors cursor-pointer text-[11px]"
+            >
+              Colebrook
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenCalculatorTool('reynolds')}
+              className="px-2.5 py-1 rounded-full border border-white/8 bg-white/[0.02] hover:border-cyan-400/40 hover:text-cyan-300 transition-colors cursor-pointer text-[11px]"
+            >
+              Reynolds
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('pumps')}
+              className="px-2.5 py-1 rounded-full border border-white/8 bg-white/[0.02] hover:border-orange-400/40 hover:text-orange-300 transition-colors cursor-pointer text-[11px]"
+            >
+              Pompe H(Q)
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenCalculatorTool('bernoulli')}
+              className="px-2.5 py-1 rounded-full border border-white/8 bg-white/[0.02] hover:border-cyan-400/40 hover:text-cyan-300 transition-colors cursor-pointer text-[11px]"
+            >
+              Bernoulli
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('networks')}
+              className="px-2.5 py-1 rounded-full border border-white/8 bg-white/[0.02] hover:border-cyan-400/40 hover:text-cyan-300 transition-colors cursor-pointer text-[11px]"
+            >
+              Hardy–Cross
+            </button>
+            <a
+              href="#fluidlab-real-gallery"
+              className="px-2.5 py-1 rounded-full border border-cyan-400/35 bg-cyan-500/10 hover:border-cyan-400/70 text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer text-[11px] inline-flex items-center gap-1 font-medium"
+            >
+              <span>🌊 {isEn ? 'Fluid Flows Gallery' : 'Galerie Fluides Réels'}</span>
+            </a>
+          </div>
+        </motion.div>
+
+        {/* 3. Five Core Category Launchers (SnapTube-style Quick Action Grid) */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full max-w-3xl relative z-10 pt-2"
+        >
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {philosophyPillars.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={item.onClick}
+                  className="flex flex-col items-center text-center p-3 sm:p-3.5 rounded-2xl border border-white/8 bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/15 transition-all cursor-pointer group"
+                >
+                  <div className="w-11 h-11 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-cyan-400 group-hover:text-orange-400 group-hover:scale-105 group-hover:border-orange-400/40 transition-all mb-2">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-semibold text-white group-hover:text-orange-300 transition-colors truncate w-full">
+                    {item.label}
+                  </span>
+                  <span className="text-[10px] text-slate-400 mt-0.5 truncate w-full">
+                    {item.sublabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-center gap-3 pt-4">
+            <button
+              type="button"
+              onClick={() => setShowAbout(true)}
+              className="hover-feedback press min-h-[38px] px-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] text-xs text-slate-300 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Info className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+              <span>{isEn ? 'About FluidLab' : 'À propos de FluidLab'}</span>
+            </button>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* 2. Verified Engineering Scope Strip (Clean Minimalist KPIs) */}
       <ScrollReveal>
         <section aria-label={isEn ? 'Technical scope' : 'Capacités scientifiques'}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {metrics.map((metric, idx) => (
-              <motion.div
+              <div
                 key={metric.label}
-                whileHover={{ y: -4 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                className="glass-bento glass-bento-interactive rounded-[20px] border border-white/10 p-6 sm:p-7 space-y-1.5"
+                className="rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] p-5 sm:p-6 space-y-1 transition-all"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <div className="font-mono tabular-nums text-3xl sm:text-4xl font-semibold text-white tracking-tight">
+                  <div className="font-mono tabular-nums text-2xl sm:text-3xl font-bold text-white tracking-tight">
                     {metric.value}
                   </div>
-                  <span className="font-mono text-[11px] text-orange-400/80 tabular-nums">
+                  <span className="font-mono text-[11px] text-orange-400/70 tabular-nums">
                     0{idx + 1}
                   </span>
                 </div>
-                <div className="text-sm font-medium text-cyan-300">{metric.label}</div>
-                <div className="text-xs text-slate-400">{metric.note}</div>
-              </motion.div>
+                <div className="text-xs sm:text-sm font-semibold text-slate-200">{metric.label}</div>
+                <div className="text-[11px] text-slate-400">{metric.note}</div>
+              </div>
             ))}
           </div>
         </section>
       </ScrollReveal>
 
-      {/* 3. Live Bento Workspace Console (100% real activeProject / IndexedDB data) */}
+      {/* 3. Live Workspace Console (100% real activeProject / IndexedDB data) */}
       <ScrollReveal>
         <section
           aria-label={isEn ? 'Active engineering workspace' : 'Espace de travail actif'}
           className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
         >
-          {/* Left Bento Panel (7 cols): Recent Project Activity + Smooth Animated Filter */}
-          <div className="lg:col-span-7 glass-bento rounded-[22px] border border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-5">
+          {/* Left Panel (7 cols): Recent Project Activity */}
+          <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-xl font-bold text-white tracking-tight">
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
                     {isEn ? 'Active Workspace Records' : 'Activité récente du projet'}
                   </h2>
-                  <div className="flex items-center gap-2 text-xs text-slate-400 mt-1">
+                  <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                     <span className="text-orange-300 font-medium truncate max-w-[220px]">
                       {activeProject?.name}
                     </span>
@@ -710,7 +721,7 @@ export function DashboardView({
                 <div
                   role="tablist"
                   aria-label={isEn ? 'Filter activity' : 'Filtrer l’activité'}
-                  className="inline-flex items-center gap-1 rounded-[10px] border border-white/10 bg-[#060C18]/75 p-1 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/8 bg-[#060C18]/80 p-1 self-start sm:self-auto"
                 >
                   {activityTabs.map((tab) => {
                     const isSelected = activityFilter === tab.id;
@@ -721,15 +732,15 @@ export function DashboardView({
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => setActivityFilter(tab.id)}
-                        className={`relative px-3 py-1.5 rounded-[7px] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                          isSelected ? 'text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'
+                        className={`relative px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          isSelected ? 'text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
                         }`}
                       >
                         {isSelected && (
                           <motion.span
                             layoutId="dashboardActivityTab"
                             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                            className="absolute inset-0 rounded-[7px] bg-orange-400 shadow-[0_0_16px_rgba(249,115,22,0.3)]"
+                            className="absolute inset-0 rounded-lg bg-orange-400 shadow-[0_0_12px_rgba(249,115,22,0.3)]"
                           />
                         )}
                         <span className="relative z-10">{tab.label}</span>
@@ -739,7 +750,7 @@ export function DashboardView({
                 </div>
               </div>
 
-              <div className="divide-y divide-white/10 border-t border-white/10">
+              <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activityFilter}
@@ -847,11 +858,11 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* Right Bento Stack (5 cols): Quick Launchpad + Study Progress */}
+          {/* Right Panel (5 cols): Quick Launchpad + Study Progress */}
           <div className="lg:col-span-5 flex flex-col gap-5">
-            <div className="glass-bento rounded-[22px] border border-white/12 p-6 space-y-4">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-bold text-white">
+                <h2 className="font-display text-base sm:text-lg font-bold text-white">
                   {isEn ? 'Quick Tool Launchpad' : 'Accès direct aux solveurs'}
                 </h2>
                 <span className="text-xs text-slate-400">
@@ -859,37 +870,35 @@ export function DashboardView({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 {quickLaunchTools.map((tool) => {
                   const Icon = tool.icon;
                   return (
-                    <motion.button
+                    <button
                       key={tool.id}
                       type="button"
-                      whileHover={{ y: -3 }}
-                      transition={{ type: 'spring', stiffness: 340, damping: 24 }}
                       onClick={tool.onClick}
-                      className="glass-bento-interactive rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] p-3 text-left flex items-start gap-2.5 cursor-pointer group"
+                      className="rounded-xl border border-white/6 bg-white/[0.02] hover:bg-white/[0.05] p-2.5 sm:p-3 text-left flex items-start gap-2.5 cursor-pointer group transition-all"
                     >
-                      <div className="w-8 h-8 rounded-[8px] border border-white/10 bg-[#060C18]/80 flex items-center justify-center text-cyan-400 group-hover:text-orange-400 group-hover:border-orange-400/45 shrink-0 transition-colors">
+                      <div className="w-8 h-8 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center text-cyan-400 group-hover:text-orange-400 group-hover:border-orange-400/40 shrink-0 transition-colors">
                         <Icon className="w-4 h-4" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-white truncate group-hover:text-orange-300 transition-colors">
                           {tool.label}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate">{tool.sublabel}</div>
+                        <div className="text-[10px] text-slate-400 truncate">{tool.sublabel}</div>
                       </div>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="glass-bento rounded-[22px] border border-white/12 p-6 flex-1 flex flex-col justify-between gap-4">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-base font-semibold text-white">
+                  <h3 className="font-display text-sm sm:text-base font-semibold text-white">
                     {isEn ? 'Curriculum & Reference Sheets' : 'Progression cours & exercices'}
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -969,48 +978,39 @@ export function DashboardView({
           spotlightColor="rgba(249, 115, 22, 0.11)"
           className="rounded-[24px]"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {pillars.map((pillar, idx) => {
               const Icon = pillar.icon;
               return (
-                <ScrollReveal key={pillar.id} delayMs={idx * 45}>
-                  <motion.div
-                    whileHover={{ y: -4 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 25 }}
-                    className="h-full"
+                <ScrollReveal key={pillar.id} delayMs={idx * 40}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(pillar.id)}
+                    aria-label={pillar.cta}
+                    className="w-full text-left h-full rounded-2xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/15 p-5 sm:p-6 cursor-pointer flex flex-col justify-between gap-5 transition-all group"
                   >
-                    <TiltCard
-                      maxTiltDeg={4}
-                      scale={1.008}
-                      onClick={() => onNavigate(pillar.id)}
-                      role="button"
-                      tabIndex={0}
-                      ariaLabel={pillar.cta}
-                      className="glass-bento glass-bento-interactive group h-full rounded-[20px] border border-white/10 p-6 sm:p-7 cursor-pointer flex flex-col justify-between gap-6"
-                    >
-                      <div className="space-y-4">
-                        <div className="w-10 h-10 rounded-[10px] border border-white/12 bg-white/[0.04] flex items-center justify-center text-cyan-400 group-hover:text-orange-400 group-hover:border-orange-400/45 group-hover:bg-orange-400/10 transition-colors">
-                          <Icon className="w-5 h-5" aria-hidden="true" />
-                        </div>
-                        <div className="space-y-2">
-                          <h3 className="font-display text-lg font-semibold text-white group-hover:text-orange-300 transition-colors">
-                            {pillar.title}
-                          </h3>
-                          <p className="text-sm text-slate-300 leading-relaxed">
-                            {pillar.description}
-                          </p>
-                        </div>
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center text-cyan-400 group-hover:text-orange-400 group-hover:border-orange-400/40 transition-colors">
+                        <Icon className="w-5 h-5" aria-hidden="true" />
                       </div>
+                      <div className="space-y-1.5">
+                        <h3 className="font-display text-base sm:text-lg font-bold text-white group-hover:text-orange-300 transition-colors">
+                          {pillar.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                          {pillar.description}
+                        </p>
+                      </div>
+                    </div>
 
-                      <div className="inline-flex items-center gap-1.5 text-sm font-medium text-cyan-300 group-hover:text-orange-300 transition-colors">
-                        <span>{pillar.cta}</span>
-                        <ChevronRight
-                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </TiltCard>
-                  </motion.div>
+                    <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-cyan-300 group-hover:text-orange-300 transition-colors">
+                      <span>{pillar.cta}</span>
+                      <ChevronRight
+                        className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </button>
                 </ScrollReveal>
               );
             })}
@@ -1050,7 +1050,7 @@ export function DashboardView({
             </button>
           </div>
 
-          <div className="glass-bento rounded-[20px] border border-white/10 divide-y divide-white/10 overflow-hidden">
+          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] divide-y divide-white/[0.06] overflow-hidden">
             {landingFaq.map((item, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
