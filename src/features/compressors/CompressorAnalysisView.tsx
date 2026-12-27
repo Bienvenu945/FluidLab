@@ -270,7 +270,7 @@ export function CompressorAnalysisView({
             <div
               key={idx}
               role="alert"
-              className="flex items-start gap-2.5 px-4 py-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs sm:text-sm"
+              className="flex min-w-0 items-start gap-2.5 px-4 py-3 rounded-xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 text-amber-900 dark:text-amber-100 text-xs sm:text-sm leading-relaxed"
             >
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <span>{w}</span>
