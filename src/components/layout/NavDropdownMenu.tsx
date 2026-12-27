@@ -92,7 +92,6 @@ export function NavDropdownMenu({
       <button
         type="button"
         id={`nav-trigger-${id}`}
-        aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={`nav-menu-${id}`}
         onClick={() => onOpenChange(!isOpen)}
@@ -114,7 +113,6 @@ export function NavDropdownMenu({
       {isOpen && (
         <div
           id={`nav-menu-${id}`}
-          role="menu"
           aria-labelledby={`nav-trigger-${id}`}
           className="absolute left-0 top-full pt-2 z-50 w-76 origin-top-left text-[var(--label)]"
         >
@@ -127,7 +125,7 @@ export function NavDropdownMenu({
                   <button
                     key={item.id}
                     type="button"
-                    role="menuitem"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => {
                       onSelect(item.id);
                       onOpenChange(false);
