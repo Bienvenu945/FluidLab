@@ -74,7 +74,7 @@ export function DashboardHero({
   onOpenCommandPalette,
   onOpenAbout,
 }: DashboardHeroProps) {
-  const logoSrc = `${import.meta.env.BASE_URL}assets/brand/logo.svg`;
+  const logoSrc = `${import.meta.env.BASE_URL}assets/brand/wordmark.svg`;
 
   const shortcuts: Array<{
     id: string;
@@ -140,17 +140,11 @@ export function DashboardHero({
               <div className="inline-flex items-center gap-2.5">
                 <img
                   src={logoSrc}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-9 w-9 rounded-xl object-cover ring-1 ring-[var(--separator)]"
+                  alt="FluidLab"
+                  className="h-12 w-[min(56vw,250px)] object-contain object-left"
                 />
-                <div>
-                  <div className="font-display text-sm font-extrabold tracking-[0.16em] text-[var(--label)]">
-                    FLUIDLAB
-                  </div>
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--label-2)]">
-                    {isEn ? 'Fluid engineering workspace' : 'Environnement d’ingénierie des fluides'}
-                  </div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--label-2)]">
+                  {isEn ? 'Fluid engineering workspace' : 'Environnement d’ingénierie des fluides'}
                 </div>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--separator)] bg-[var(--surface-2)]/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--label-2)]">
