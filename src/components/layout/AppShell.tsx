@@ -450,7 +450,7 @@ export function AppShell({
       {/* Main Content Shell */}
       <div className="flex-1 max-w-[1440px] w-full mx-auto flex min-w-0">
         {!isHome && desktopSidebarOpen && (
-          <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 border-r border-[var(--separator)] bg-[var(--surface)]/80 py-5 px-3">
+          <aside className="no-print hidden lg:flex sticky top-[calc(4rem+env(safe-area-inset-top))] h-[calc(100dvh-4rem-env(safe-area-inset-top))] self-start flex-col w-60 shrink-0 overflow-y-auto overscroll-contain border-r border-[var(--separator)] bg-[var(--surface)]/80 py-5 px-3">
             <nav aria-label="Espaces FLUIDLAB" className="space-y-4">
               {dropdownDomains.map((domain) => (
                 <div key={domain.id} className="space-y-1">
