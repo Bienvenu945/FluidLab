@@ -26,7 +26,7 @@ import { MicroHydroPanel } from './MicroHydroPanel';
 interface TurbineAnalysisViewProps {
   settings: FluidLabSettings;
   onOpenHelp: () => void;
-  requestedTurbineType?: TurbineType | null;
+  requestedTurbineType?: TurbineType · null;
   onClearRequestedTurbineType?: () => void;
   onSendToReport?: (draft: TpReportRecord) => void;
 }
