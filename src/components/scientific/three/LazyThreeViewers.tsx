@@ -17,22 +17,6 @@ const FluidFlow3DViewerLazy = lazy(() =>
   import('./FluidFlow3DViewer').then((m) => ({ default: m.FluidFlow3DViewer }))
 );
 
-const Pump3DViewerLazy = lazy(() =>
-  import('./Pump3DViewer').then((m) => ({ default: m.Pump3DViewer }))
-);
-
-const PumpFamily3DViewerLazy = lazy(() =>
-  import('./PumpFamily3DViewer').then((m) => ({ default: m.PumpFamily3DViewer }))
-);
-
-const Turbine3DViewerLazy = lazy(() =>
-  import('./Turbine3DViewer').then((m) => ({ default: m.Turbine3DViewer }))
-);
-
-const Compressor3DViewerLazy = lazy(() =>
-  import('./Compressor3DViewer').then((m) => ({ default: m.Compressor3DViewer }))
-);
-
 const EfficiencyHill3DChartLazy = lazy(() =>
   import('./EfficiencyHill3DChart').then((m) => ({ default: m.EfficiencyHill3DChart }))
 );
@@ -56,6 +40,46 @@ function ThreeSceneFallback({ label, height = 340 }: { label: string; height?: n
   );
 }
 
+/**
+ * Placeholder temporaire pour les modèles d'équipements.
+ * Les scènes Three.js restent dans le dépôt, mais ne sont plus chargées
+ * tant que les modèles CAO SolidWorks ne sont pas prêts.
+ */
+function Machine3DComingSoon({
+  title,
+  height = 360,
+}: {
+  title: string;
+  height?: number;
+}) {
+  return (
+    <section
+      aria-label={`Visualisation 3D : ${title}`}
+      className="w-full rounded-2xl border border-[var(--separator)] bg-[var(--surface)] flex flex-col items-center justify-center gap-4 px-6 py-8 text-center"
+      style={{ minHeight: height }}
+    >
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--separator)] bg-[var(--tint)]/10 text-3xl text-[var(--tint)]" aria-hidden="true">
+        ◈
+      </div>
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--label-2)]">
+          Visualisation 3D
+        </p>
+        <h3 className="text-xl font-semibold text-[var(--label)]">
+          En cours de développement
+        </h3>
+        <p className="mx-auto max-w-md text-sm leading-relaxed text-[var(--label-2)]">
+          Le modèle 3D de {title} sera intégré dans une prochaine mise à jour,
+          après sa conception et sa préparation sous SOLIDWORKS.
+        </p>
+      </div>
+      <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
+        Fonctionnalité à venir
+      </span>
+    </section>
+  );
+}
+
 export function LazyFluidFlow3DViewer(props: FluidFlow3DViewerProps) {
   return (
     <Suspense fallback={<ThreeSceneFallback label="Chargement de la scène 3D d’écoulement…" height={props.height ?? 360} />}>
@@ -65,35 +89,19 @@ export function LazyFluidFlow3DViewer(props: FluidFlow3DViewerProps) {
 }
 
 export function LazyPump3DViewer(props: Pump3DViewerProps) {
-  return (
-    <Suspense fallback={<ThreeSceneFallback label="Chargement du prévisualisateur 3D de pompe…" height={props.height ?? 360} />}>
-      <Pump3DViewerLazy {...props} />
-    </Suspense>
-  );
+  return <Machine3DComingSoon title="la pompe" height={props.height ?? 360} />;
 }
 
 export function LazyPumpFamily3DViewer(props: PumpFamily3DViewerProps) {
-  return (
-    <Suspense fallback={<ThreeSceneFallback label="Chargement de la machine 3D…" height={props.height ?? 360} />}>
-      <PumpFamily3DViewerLazy {...props} />
-    </Suspense>
-  );
+  return <Machine3DComingSoon title="cette famille de pompes" height={props.height ?? 360} />;
 }
 
 export function LazyTurbine3DViewer(props: Turbine3DViewerProps) {
-  return (
-    <Suspense fallback={<ThreeSceneFallback label="Chargement de la turbine 3D…" height={props.height ?? 360} />}>
-      <Turbine3DViewerLazy {...props} />
-    </Suspense>
-  );
+  return <Machine3DComingSoon title="la turbine" height={props.height ?? 360} />;
 }
 
 export function LazyCompressor3DViewer(props: Compressor3DViewerProps) {
-  return (
-    <Suspense fallback={<ThreeSceneFallback label="Chargement du compresseur 3D…" height={props.height ?? 360} />}>
-      <Compressor3DViewerLazy {...props} />
-    </Suspense>
-  );
+  return <Machine3DComingSoon title="le compresseur" height={props.height ?? 360} />;
 }
 
 export function LazyEfficiencyHill3DChart(props: EfficiencyHill3DChartProps) {
