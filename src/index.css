@@ -35,6 +35,52 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  #root,
+  main#main-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Let flex/grid children shrink instead of forcing the page wider. */
+  main#main-content :where(.flex, .grid) > * {
+    min-width: 0;
+  }
+
+  /* Long French labels, identifiers and technical text must wrap on phones. */
+  main#main-content :where(p, li, dd, dt, span, a, label, h1, h2, h3, h4) {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  main#main-content :where(img, video, canvas, svg) {
+    max-width: 100%;
+  }
+
+  main#main-content table {
+    max-width: 100%;
+  }
+
+  /* Keep long equations inside their own region, never outside the viewport. */
+  main#main-content .katex-display,
+  main#main-content .formula-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
