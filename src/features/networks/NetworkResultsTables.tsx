@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { MathText } from '../../components/scientific/MathFormula';
 import { solveHardyCrossNetwork } from '../../physics/calculations/hardyCross';
 
@@ -17,7 +18,7 @@ const headCellClass =
 const bodyCellClass =
   'whitespace-nowrap border-b border-slate-100 px-3 py-3 text-right font-mono tabular-nums text-slate-700 transition-colors dark:border-slate-800/80 dark:text-slate-300';
 
-function TableFrame({ children, label }: { children: React.ReactNode; label: string }) {
+function TableFrame({ children, label }: { children: ReactNode; label: string }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950/40">
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/70 sm:px-4">
@@ -75,7 +76,7 @@ export function NetworkResultsTables({
             Darcy–Weisbach · Colebrook–White
           </span>
           <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            ε = 10⁻⁴ L/s
+            Tolérance 10⁻⁴ L/s
           </span>
         </div>
       </div>
