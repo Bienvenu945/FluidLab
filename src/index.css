@@ -257,6 +257,26 @@
   border-top: 1px solid var(--separator);
 }
 
+/* Keep dense engineering readouts readable on narrow screens. */
+@media (max-width: 640px) {
+  .group-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .group-row > :last-child {
+    max-width: 100%;
+  }
+
+  .group-row .tabular-nums {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .group-row {
   display: flex;
   align-items: center;
