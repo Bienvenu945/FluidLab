@@ -41,7 +41,7 @@ export function PartInfoPanel({
           <h4 className="text-[14px] font-semibold text-[var(--label)] leading-snug">
             {part.labelFr}
           </h4>
-          <div className="text-[11px] text-[var(--label-2)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+          <div className="text-xs text-[var(--label-2)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
             <span>{MACHINE_PART_GROUP_LABELS[part.group]}</span>
             {part.material && (
               <>
@@ -108,7 +108,7 @@ export function PartInfoPanel({
           <MathText text={part.role} />
         </p>
 
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono tabular-nums text-[var(--label-2)] border-t border-[var(--separator)] pt-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-[var(--label-2)] border-t border-[var(--separator)] pt-2">
           <span>Nœud : {part.meshName}</span>
           <span>Ordre d’éclatement : #{part.explodeOrder}</span>
         </div>
@@ -130,7 +130,7 @@ export function PartInfoPanel({
                   caption={spec.titleFr}
                   copyable
                 />
-                <div className="text-[11px] text-[var(--label-2)]">
+                <div className="text-xs text-[var(--label-2)]">
                   <MathText text={spec.variablesFr} /> | SI : {spec.unitSi}
                 </div>
               </div>

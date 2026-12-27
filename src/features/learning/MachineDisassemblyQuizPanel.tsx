@@ -234,7 +234,7 @@ export function MachineDisassemblyQuizPanel({
               {currentStepPart ? (
                 <div className="space-y-3 pt-1">
                   <div className="p-3.5 rounded-xl border border-[var(--tint)]/40 bg-[var(--surface-2)] space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[var(--label-2)]">
+                    <div className="flex items-center justify-between text-xs font-mono text-[var(--label-2)]">
                       <span>{currentStepPart.meshName}</span>
                       <span>
                         {MACHINE_PART_GROUP_LABELS[currentStepPart.group]}

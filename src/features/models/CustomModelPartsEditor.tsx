@@ -78,7 +78,7 @@ export function CustomModelPartsEditor({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[11px] font-mono text-[var(--label-2)] tabular-nums">
+                  <span className="text-xs font-mono text-[var(--label-2)] tabular-nums">
                     #{part.explodeOrder}
                   </span>
                   <span className="text-xs font-mono text-[var(--label-2)] truncate">
@@ -101,7 +101,7 @@ export function CustomModelPartsEditor({
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs">
                 <label className="md:col-span-4 space-y-1">
-                  <span className="block text-[11px] font-medium text-[var(--label-2)]">
+                  <span className="block text-xs font-medium text-[var(--label-2)]">
                     Nom affiché
                   </span>
                   <input
@@ -122,7 +122,7 @@ export function CustomModelPartsEditor({
                 </label>
 
                 <label className="md:col-span-3 space-y-1">
-                  <span className="block text-[11px] font-medium text-[var(--label-2)]">
+                  <span className="block text-xs font-medium text-[var(--label-2)]">
                     Sous-ensemble
                   </span>
                   <select
@@ -141,7 +141,7 @@ export function CustomModelPartsEditor({
                 </label>
 
                 <label className="md:col-span-5 space-y-1">
-                  <span className="block text-[11px] font-medium text-[var(--label-2)]">
+                  <span className="block text-xs font-medium text-[var(--label-2)]">
                     Rôle mécanique / matériau
                   </span>
                   <input
@@ -164,7 +164,7 @@ export function CustomModelPartsEditor({
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-[var(--label-2)]">Vecteur X</span>
+                  <span className="block text-xs text-[var(--label-2)]">Vecteur X</span>
                   <input
                     type="number"
                     step="0.1"
@@ -174,7 +174,7 @@ export function CustomModelPartsEditor({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-[var(--label-2)]">Vecteur Y</span>
+                  <span className="block text-xs text-[var(--label-2)]">Vecteur Y</span>
                   <input
                     type="number"
                     step="0.1"
@@ -184,7 +184,7 @@ export function CustomModelPartsEditor({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-[var(--label-2)]">Vecteur Z</span>
+                  <span className="block text-xs text-[var(--label-2)]">Vecteur Z</span>
                   <input
                     type="number"
                     step="0.1"
@@ -194,7 +194,7 @@ export function CustomModelPartsEditor({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-[var(--label-2)]">Distance (m)</span>
+                  <span className="block text-xs text-[var(--label-2)]">Distance (m)</span>
                   <input
                     type="number"
                     step="0.05"
@@ -211,7 +211,7 @@ export function CustomModelPartsEditor({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="block text-[11px] text-[var(--label-2)]">Ordre</span>
+                  <span className="block text-xs text-[var(--label-2)]">Ordre</span>
                   <input
                     type="number"
                     step="1"

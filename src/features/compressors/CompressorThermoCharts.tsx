@@ -314,7 +314,7 @@ export function CompressorThermoCharts({
               </p>
             </div>
             {activeCyclePoint && (
-              <div className="font-mono tabular-nums text-[11px] px-2.5 py-1 rounded-md border border-[var(--separator)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
+              <div className="font-mono tabular-nums text-xs px-2.5 py-1 rounded-md border border-[var(--separator)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
                 {activeCyclePoint.phaseLabelFr} | θ = {activeCyclePoint.thetaDeg.toFixed(0)}° | p ={' '}
                 {fmtTick(activeCyclePoint.pressureBar)} bar
               </div>
@@ -335,7 +335,7 @@ export function CompressorThermoCharts({
               </p>
             </div>
             {activeCyclePoint && (
-              <div className="font-mono tabular-nums text-[11px] px-2.5 py-1 rounded-md border border-[var(--separator)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
+              <div className="font-mono tabular-nums text-xs px-2.5 py-1 rounded-md border border-[var(--separator)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
                 T = {fmtTick(activeCyclePoint.tempCelsius)} °C ({fmtTick(activeCyclePoint.tempK)} K)
               </div>
             )}

@@ -10,6 +10,7 @@ import { FLUID_PRESETS } from '../../physics/fluids/fluids';
 import { coupleViscosityAndDensity } from '../../physics/fluids/customFluid';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface PumpSetupPanelProps {
   study: PumpStudyRecord;
@@ -216,16 +217,16 @@ export function PumpSetupPanel({
             <label htmlFor="pump-patm" className="text-[15px] font-medium text-[var(--label)]">
               <MathText text={"Pression atm $p_{\\text{atm}}$ (kPa)"} />
             </label>
-            <input
+            <ValidatedNumberInput
               id="pump-patm"
-              type="number"
-              inputMode="decimal"
-              step="0.1"
+              label="Pression atmosphérique"
+              unit="kPa"
+              strictlyPositive
               value={study.suction.pAtmKpa}
-              onChange={(e) =>
+              onValidChange={(val) =>
                 onSaveStudy({
                   ...study,
-                  suction: { ...study.suction, pAtmKpa: Number(e.target.value) || 101.325 },
+                  suction: { ...study.suction, pAtmKpa: val },
                 })
               }
               className="w-28 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -315,8 +316,9 @@ export function PumpSetupPanel({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] text-[var(--label-2)] mb-1">Nom du fluide</label>
+                <label htmlFor="pump-custom-fluid-name" className="block text-xs text-[var(--label-2)] mb-1">Nom du fluide</label>
                 <input
+                  id="pump-custom-fluid-name"
                   type="text"
                   value={study.fluidName}
                   onChange={(e) => onSaveStudy({ ...study, fluidName: e.target.value })}
@@ -324,32 +326,31 @@ export function PumpSetupPanel({
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[var(--label-2)] mb-1">
+                <label htmlFor="pump-custom-pv" className="block text-xs text-[var(--label-2)] mb-1">
                   <MathText text={"Tension de vapeur $p_v$ (kPa)"} />
                 </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
+                <ValidatedNumberInput
+                  id="pump-custom-pv"
+                  label="Tension de vapeur"
+                  unit="kPa"
+                  nonNegative
                   value={study.suction.vaporPressureKpa}
-                  onChange={(e) =>
+                  onValidChange={(val) =>
                     onSaveStudy({
                       ...study,
-                      suction: {
-                        ...study.suction,
-                        vaporPressureKpa: Math.max(0, Number(e.target.value) || 0),
-                      },
+                      suction: { ...study.suction, vaporPressureKpa: val },
                     })
                   }
                   className="w-full min-h-[38px] px-2.5 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[var(--label-2)] mb-1">
+                <label htmlFor="pump-custom-mu" className="block text-xs text-[var(--label-2)] mb-1">
                   <MathText text={"Viscosité dynamique $\\mu$"} />
                 </label>
                 <div className="flex gap-1">
                   <input
+                    id="pump-custom-mu"
                     type="number"
                     step="any"
                     value={
@@ -366,6 +367,7 @@ export function PumpSetupPanel({
                     className="w-full min-h-[38px] px-2 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                   <select
+                    aria-label="Unité de viscosité dynamique"
                     value={pumpViscUnit}
                     onChange={(e) => setPumpViscUnit(e.target.value as 'mPa.s' | 'Pa.s')}
                     className="min-h-[38px] px-1.5 font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -376,7 +378,7 @@ export function PumpSetupPanel({
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] text-[var(--label-2)] mb-1">
+                <label htmlFor="pump-custom-nu" className="block text-xs text-[var(--label-2)] mb-1">
                   <MathText text={"Viscosité cinématique $\\nu$"} />
                 </label>
                 <div className="flex gap-1">

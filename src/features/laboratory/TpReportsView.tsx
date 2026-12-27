@@ -384,7 +384,7 @@ export function TpReportsView({
                 {settings.pdfBranding?.organizationName?.trim() || 'FLUIDLAB — Rapport technique'}
               </div>
               {settings.pdfBranding?.subtitle?.trim() && (
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   {settings.pdfBranding.subtitle.trim()}
                 </div>
               )}
@@ -394,10 +394,11 @@ export function TpReportsView({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
           <div className="md:col-span-2">
-            <label className="no-print block text-xs font-medium text-slate-500 mb-1">
+            <label htmlFor="tp-report-title" className="no-print block text-xs font-medium text-slate-500 mb-1">
               Titre du rapport technique
             </label>
             <input
+              id="tp-report-title"
               type="text"
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
@@ -412,8 +413,9 @@ export function TpReportsView({
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <label className="block text-slate-500 mb-1">Auteur</label>
+              <label htmlFor="tp-report-author" className="block text-slate-500 mb-1">Auteur</label>
               <input
+                id="tp-report-author"
                 type="text"
                 value={draft.author}
                 onChange={(e) => setDraft({ ...draft, author: e.target.value })}
@@ -421,8 +423,9 @@ export function TpReportsView({
               />
             </div>
             <div>
-              <label className="block text-slate-500 mb-1">Date</label>
+              <label htmlFor="tp-report-date" className="block text-slate-500 mb-1">Date</label>
               <input
+                id="tp-report-date"
                 type="date"
                 value={draft.date}
                 onChange={(e) => setDraft({ ...draft, date: e.target.value })}
@@ -434,10 +437,11 @@ export function TpReportsView({
 
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
           <div>
-            <h2 className="font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="tp-report-objective" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               1. Objectif et contexte de l’étude
-            </h2>
+            </label>
             <textarea
+              id="tp-report-objective"
               rows={4}
               value={draft.objective}
               onChange={(e) => setDraft({ ...draft, objective: e.target.value })}
@@ -445,10 +449,11 @@ export function TpReportsView({
             />
           </div>
           <div>
-            <h2 className="font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="tp-report-protocol" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               2. Provenance des données & Protocole
-            </h2>
+            </label>
             <textarea
+              id="tp-report-protocol"
               rows={4}
               value={draft.protocol}
               onChange={(e) => setDraft({ ...draft, protocol: e.target.value })}
@@ -456,10 +461,11 @@ export function TpReportsView({
             />
           </div>
           <div>
-            <h2 className="font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label htmlFor="tp-report-hypotheses" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               3. Hypothèses & Méthode de calcul
-            </h2>
+            </label>
             <textarea
+              id="tp-report-hypotheses"
               rows={4}
               value={`${draft.hypotheses}${draft.methodDescription ? `\n${draft.methodDescription}` : ''}`}
               onChange={(e) => setDraft({ ...draft, hypotheses: e.target.value })}
@@ -506,15 +512,16 @@ export function TpReportsView({
         />
 
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <label htmlFor="tp-report-comments" className="block text-sm font-semibold text-slate-900 dark:text-white">
             5. Interprétation physique, limites et commentaires
-          </h2>
+          </label>
           {draft.limitsAndWarnings && (
             <div className="p-3 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200">
               <strong>Limites / Avertissements :</strong> {draft.limitsAndWarnings}
             </div>
           )}
           <textarea
+            id="tp-report-comments"
             rows={4}
             value={draft.comments}
             onChange={(e) => setDraft({ ...draft, comments: e.target.value })}

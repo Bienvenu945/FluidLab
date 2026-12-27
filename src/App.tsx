@@ -14,6 +14,7 @@ import { LIBRARY_ENTRIES } from './data/formulas/libraryData';
 import { DashboardView } from './features/dashboard/DashboardView';
 import type { HelpTopicId } from './features/help/HelpTutorialView';
 import type { ExercisesLearningTab } from './features/learning/ExercisesView';
+import type { LibraryViewMode } from './features/library/LibraryView';
 import type { LabExperimentId } from './features/simulations/VirtualLabView';
 import { useFluidLabWorkspace } from './hooks/useFluidLabWorkspace';
 import { I18nProvider } from './i18n/I18nContext';
@@ -77,6 +78,7 @@ export default function App() {
   const {
     workspace,
     activeProject,
+    corruptedBackup,
     toast,
     dismissToast,
     lastSavedAt,
@@ -106,6 +108,7 @@ export default function App() {
     handleUpdateSettings,
     handleRestoreBackup,
     handleResetAll,
+    handleDownloadCorruptedBackup,
   } = useFluidLabWorkspace();
 
   const [activeSection, setActiveSection] = useState<NavSectionId>(() =>
@@ -114,7 +117,7 @@ export default function App() {
   const [activeTool, setActiveTool] = useState<CalculatorToolId>('reynolds');
   const [activeExperiment, setActiveExperiment] = useState<LabExperimentId>('pipe_flow');
   const [selectedLibraryId, setSelectedLibraryId] = useState<string>(LIBRARY_ENTRIES[0].id);
-  const [helpTopic, setHelpTopic] = useState<HelpTopicId>('quickstart');
+  const [helpTopic, setHelpTopic] = useState<HelpTopicId>('beginner');
   const [reloadedCalculation, setReloadedCalculation] = useState<CalculationOutput | null>(null);
   const [seededTpDraft, setSeededTpDraft] = useState<TpReportRecord | null>(null);
   const [seededPumpStudy, setSeededPumpStudy] = useState<PumpStudyRecord | null>(null);
@@ -129,6 +132,7 @@ export default function App() {
     null
   );
   const [requestedCustomModelId, setRequestedCustomModelId] = useState<string | null>(null);
+  const [requestedLibraryMode, setRequestedLibraryMode] = useState<LibraryViewMode | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -268,6 +272,11 @@ export default function App() {
     navigateToSection('help');
   };
 
+  const openLibraryGallery = () => {
+    setRequestedLibraryMode('gallery');
+    navigateToSection('library');
+  };
+
   const openCatalogMachine = (machine: MachineDefinition) => {
     if (machine.family === 'pump') {
       const pType =
@@ -320,9 +329,40 @@ export default function App() {
           onOpenCalculator={openCalculatorTool}
           onOpenLabExperiment={openLabExperiment}
           onOpenLibraryEntry={openLibraryEntry}
+          onOpenGallery={openLibraryGallery}
           onOpenCatalogMachine={openCatalogMachine}
           onOpenCustomModel={openCustomModel}
         />
+
+        {corruptedBackup && (
+          <div
+            role="alert"
+            className="mb-5 p-4 rounded-xl border border-amber-400/60 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-950 dark:text-amber-100 space-y-2.5"
+          >
+            <div className="font-semibold text-sm">
+              Récupération de sauvegarde locale — enregistrement automatique suspendu
+            </div>
+            <p className="leading-relaxed">
+              {corruptedBackup.reason} Vos données brutes ont été préservées intactes pour éviter toute perte silencieuse.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleDownloadCorruptedBackup}
+                className="px-3.5 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-medium cursor-pointer"
+              >
+                Télécharger la sauvegarde brute (.json)
+              </button>
+              <button
+                type="button"
+                onClick={onResetAllData}
+                className="px-3.5 py-2 rounded-lg border border-amber-700/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 font-medium cursor-pointer"
+              >
+                Réinitialiser l’espace de travail
+              </button>
+            </div>
+          </div>
+        )}
 
       <ModuleErrorBoundary resetKey={activeSection}>
         <Suspense fallback={<ModuleSkeletonFallback />}>
@@ -339,6 +379,8 @@ export default function App() {
               onOpenCalculatorTool={openCalculatorTool}
               onOpenLabExperiment={openLabExperiment}
               onOpenLibraryEntry={openLibraryEntry}
+              onOpenHelpTopic={openHelpTopic}
+              onOpenGallery={openLibraryGallery}
               onOpenCommandPalette={() => setCommandPaletteOpen(true)}
             />
           )}
@@ -438,11 +480,15 @@ export default function App() {
               onToggleRead={handleToggleLibraryRead}
               customSources={workspace.customSources}
               activeProject={activeProject}
+              requestedViewMode={requestedLibraryMode}
+              onClearRequestedViewMode={() => setRequestedLibraryMode(null)}
               onAddCustomSource={handleAddCustomSource}
               onDeleteCustomSource={handleDeleteCustomSource}
               onOpenCalculatorTool={openCalculatorTool}
               onOpenLabExperiment={openLabExperiment}
               onOpenPumpsModule={() => navigateToSection('pumps')}
+              onNavigate={navigateToSection}
+              onOpenHelpTopic={openHelpTopic}
               onOpenGuidedTp={() => {
                 setRequestedExercisesTab('tp_guided');
                 navigateToSection('exercises');

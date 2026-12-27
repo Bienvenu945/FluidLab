@@ -87,39 +87,6 @@
   }
 }
 
-/* Custom desktop pointer integration (never hides native cursor inside WebGL canvases or inputs) */
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html.custom-cursor-active,
-  html.custom-cursor-active a,
-  html.custom-cursor-active button,
-  html.custom-cursor-active [role="button"],
-  html.custom-cursor-active [role="menuitem"] {
-    cursor: none !important;
-  }
-
-  html.custom-cursor-active canvas,
-  html.custom-cursor-active input,
-  html.custom-cursor-active textarea,
-  html.custom-cursor-active select,
-  html.custom-cursor-active [data-cursor="native"] {
-    cursor: auto !important;
-  }
-
-  html.custom-cursor-active canvas {
-    cursor: crosshair !important;
-  }
-}
-
-.custom-cursor-ring[data-mode="pointer"] {
-  border-color: rgba(56, 189, 248, 0.85);
-  background-color: rgba(56, 189, 248, 0.12);
-}
-
-.custom-cursor-ring[data-mode="magnetic"] {
-  border-color: rgba(6, 182, 212, 0.95);
-  background-color: rgba(56, 189, 248, 0.18);
-}
-
 /* Cursor Spotlight radial illumination */
 .spotlight-surface {
   --spotlight-x: 50%;

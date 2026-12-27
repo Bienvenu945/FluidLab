@@ -337,14 +337,19 @@ export function useCalculatorState({
       case 'section':
         res = calculateCircularArea({ diameter, diameterUnit, outputUnit: areaOutUnit });
         break;
-      case 'flow':
+      case 'flow': {
+        const parsedDensity = parseNum(density);
+        const densityKgM3 = Number.isFinite(parsedDensity)
+          ? toSI(parsedDensity, densityUnit, 'density')
+          : density;
         res = calculateFlowAndVelocity({
           mode: flowMode, diameter, diameterUnit, flowRate, flowRateUnit, velocity, velocityUnit,
           volume: volumeVal, volumeUnit, time: timeVal, timeUnit,
-          densityKgM3: Number(density) || 998.2,
+          densityKgM3,
           outputUnit: flowMode === 'find_velocity' ? velocityUnit : flowRateUnit,
         });
         break;
+      }
       case 'density':
         res = calculateDensity({
           mass: massVal, massUnit, volume: volumeVal, volumeUnit, gravity: settings.gravity, outputUnit: densityUnit,

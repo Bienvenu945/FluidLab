@@ -896,7 +896,14 @@ export function computeAffinityTransform(
     trimmingModel === 'constant_width_trim'
       ? Math.pow(nRatio, 3) * Math.pow(dRatio, 3)
       : Math.pow(nRatio, 3) * Math.pow(dRatio, 5);
-  const npshScale = Math.pow(nRatio, 2) * Math.pow(dRatio, 2);
+  // En similitude de vitesse pure, NPSHr varie comme (N2/N1)^2. Lors d'un rognage de roue (D2 < D1),
+  // la réduction du diamètre tend à augmenter le NPSHr réel : il ne faut jamais le minorer par (D2/D1)^2.
+  const npshScale = Math.pow(nRatio, 2);
+  if (hasDia && dRatio < 1 - 1e-4) {
+    warnings.push(
+      'NPSHr après rognage : à confirmer par la courbe constructeur (le rognage ne diminue pas le NPSHr requis).'
+    );
+  }
 
   assumptions.push(
     `Rapport de vitesse appliqué : N₂/N₁ = ${nRatio.toFixed(3)} (${targetSpeedRpm} / ${study.ratedSpeedRpm} tr/min).`
@@ -904,8 +911,8 @@ export function computeAffinityTransform(
   if (hasDia) {
     assumptions.push(
       trimmingModel === 'constant_width_trim'
-        ? `Rognage à largeur de sortie b₂ constante (D₂/D₁ = ${dRatio.toFixed(3)}) : Q ∝ (N₂/N₁)(D₂/D₁), H ∝ (N₂/N₁)²(D₂/D₁)², P ∝ (N₂/N₁)³(D₂/D₁)³.`
-        : `Similitude géométrique complète 3D (D₂/D₁ = ${dRatio.toFixed(3)}) : Q ∝ (N₂/N₁)(D₂/D₁)³, H ∝ (N₂/N₁)²(D₂/D₁)², P ∝ (N₂/N₁)³(D₂/D₁)⁵.`
+        ? `Rognage à largeur de sortie b₂ constante (D₂/D₁ = ${dRatio.toFixed(3)}) : Q ∝ (N₂/N₁)(D₂/D₁), H ∝ (N₂/N₁)²(D₂/D₁)², P ∝ (N₂/N₁)³(D₂/D₁)³, NPSHr non minoré par D₂/D₁.`
+        : `Similitude géométrique complète 3D (D₂/D₁ = ${dRatio.toFixed(3)}) : Q ∝ (N₂/N₁)(D₂/D₁)³, H ∝ (N₂/N₁)²(D₂/D₁)², P ∝ (N₂/N₁)³(D₂/D₁)⁵, NPSHr non minoré par D₂/D₁.`
     );
   }
   assumptions.push(

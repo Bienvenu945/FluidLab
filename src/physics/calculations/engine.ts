@@ -151,11 +151,21 @@ export function calculateFlowAndVelocity(params: {
   volumeUnit?: string;
   time?: number | string;
   timeUnit?: string;
-  densityKgM3?: number;
+  densityKgM3?: number | string;
   outputUnit?: string;
 }): EngineResult<CalculationOutput> {
   const errors: ValidationIssue[] = [];
-  const rho = params.densityKgM3 && params.densityKgM3 > 0 ? params.densityKgM3 : 998.2;
+  let rho = 998.2;
+  if (params.densityKgM3 !== undefined) {
+    const checkRho = validateNumericInput('density', 'Masse volumique (ρ)', params.densityKgM3, {
+      strictlyPositive: true,
+    });
+    if (checkRho.error) {
+      errors.push(checkRho.error);
+    } else {
+      rho = checkRho.value!;
+    }
+  }
 
   if (params.mode === 'volume_time') {
     const checkV = validateNumericInput('volume', 'Volume mesuré (V)', params.volume ?? '', {
@@ -604,7 +614,7 @@ export function calculateHydrostaticPressure(params: {
   const outUnit = params.outputUnit || 'kPa';
   const p_out = fromSI(p_si, outUnit, 'pressure');
   const deltaP_out = fromSI(deltaP_si, outUnit, 'pressure');
-  const waterColumnMeters = deltaP_si / (998.2 * g);
+  const waterColumnMeters = fromSI(deltaP_si, 'mCE', 'pressure');
 
   const warnings: string[] = [];
   if (rho_si < 10 && h_si > 100) {

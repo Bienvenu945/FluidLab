@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { PumpStudyRecord } from '../../core/models';
 import type { AffinityResult, PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 export interface PumpAffinityData extends AffinityResult {
   networkPoints: Array<{ x: number; y: number }>;
@@ -39,6 +41,7 @@ export function PumpAffinityTab({
   onChangeTrimModel,
   settings,
 }: PumpAffinityTabProps) {
+  const [hasInvalid, setHasInvalid] = useState(false);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div className="lg:col-span-4 space-y-4">
@@ -64,13 +67,14 @@ export function PumpAffinityTab({
             <label htmlFor="aff-rpm" className="text-[15px] font-medium text-[var(--label)]">
               <MathText text={"Vitesse $N_2$ (tr/min)"} />
             </label>
-            <input
+            <ValidatedNumberInput
               id="aff-rpm"
-              type="number"
-              inputMode="decimal"
-              step="25"
+              label="Vitesse N₂"
+              unit="tr/min"
+              strictlyPositive
               value={targetSpeedRpm}
-              onChange={(e) => onChangeTargetSpeedRpm(Number(e.target.value) || 0)}
+              onValidityChange={(ok) => setHasInvalid(!ok)}
+              onValidChange={onChangeTargetSpeedRpm}
               className="w-28 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -78,13 +82,14 @@ export function PumpAffinityTab({
             <label htmlFor="aff-diam" className="text-[15px] font-medium text-[var(--label)]">
               <MathText text={"Roue $D_2$ (mm)"} />
             </label>
-            <input
+            <ValidatedNumberInput
               id="aff-diam"
-              type="number"
-              inputMode="decimal"
-              step="5"
+              label="Diamètre D₂"
+              unit="mm"
+              strictlyPositive
               value={targetDiameterMm}
-              onChange={(e) => onChangeTargetDiameterMm(Number(e.target.value) || 0)}
+              onValidityChange={(ok) => setHasInvalid(!ok)}
+              onValidChange={onChangeTargetDiameterMm}
               className="w-28 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -105,6 +110,11 @@ export function PumpAffinityTab({
             </select>
           </div>
         </div>
+        {hasInvalid && (
+          <div role="alert" className="p-3 rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/10 text-xs text-[var(--warn)]">
+            Saisissez des valeurs strictement positives pour N₂ et D₂ pour mettre à jour la transposition.
+          </div>
+        )}
 
         {affinity && affinity.assumptions.length > 0 && (
           <ul className="list-none pl-0 space-y-1 text-[14px] text-[var(--label-2)]">

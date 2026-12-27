@@ -64,7 +64,7 @@ test.describe('FLUIDLAB — Parcours complets machines, modèles .glb, accessibi
     context,
   }) => {
     await page.goto('/parametres');
-    const selectLang = page.getByLabel(/Langue active|Active language/i);
+    const selectLang = page.getByLabel(/Langue de l’interface|Langue active|Active language|Interface language/i);
     await selectLang.selectOption('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByText('Custom 3D Models').first()).toBeVisible();

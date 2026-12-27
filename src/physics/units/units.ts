@@ -166,7 +166,6 @@ export function normalizeUnitToken(rawToken: string): string | null {
     Pa: 'Pa',
     kpa: 'kPa',
     kPa: 'kPa',
-    mpa: 'MPa',
     MPa: 'MPa',
     bar: 'bar',
     mbar: 'mbar',
@@ -200,6 +199,7 @@ export function normalizeUnitToken(rawToken: string): string | null {
     '%': '%',
     '-': '-',
   };
+  if (cleaned === 'mPa') return null;
   return map[cleaned] ?? map[cleaned.toLowerCase()] ?? null;
 }
 
@@ -267,7 +267,11 @@ export function validateNumericInput(
     max?: number;
   } = {}
 ): { value?: number; error?: ValidationIssue } {
-  if (rawValue === '' || rawValue === null || rawValue === undefined) {
+  if (
+    rawValue === null ||
+    rawValue === undefined ||
+    (typeof rawValue === 'string' && rawValue.trim() === '')
+  ) {
     return {
       error: {
         field,

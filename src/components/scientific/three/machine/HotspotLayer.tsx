@@ -49,7 +49,7 @@ export function HotspotLayer({
             aria-label={hotspot.textFr}
             aria-pressed={isSelected}
             title={hotspot.textFr}
-            className={`pointer-events-auto absolute top-0 left-0 inline-flex items-center gap-1.5 rounded-full border text-[11px] font-semibold transition-colors shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-500 ${
+            className={`pointer-events-auto absolute top-0 left-0 inline-flex items-center gap-1.5 rounded-full border text-xs font-semibold transition-colors shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-500 ${
               isSelected
                 ? 'bg-sky-600 text-white border-white px-2.5 py-1 z-20'
                 : 'bg-slate-950/90 text-white border-slate-400/70 hover:bg-sky-600 px-2 py-0.5'

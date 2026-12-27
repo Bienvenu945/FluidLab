@@ -8,7 +8,6 @@ interface BottomNavBarProps {
   activeSection: NavSectionId;
   onNavigate: (section: NavSectionId) => void;
   onOpenMenu: () => void;
-  isShowcase?: boolean;
 }
 
 interface BottomNavItem {
@@ -57,24 +56,17 @@ export function BottomNavBar({
   activeSection,
   onNavigate,
   onOpenMenu,
-  isShowcase = true,
 }: BottomNavBarProps) {
   const t = useI18n();
   const isEn = t.locale === 'en';
 
   return (
     <nav
-      aria-label={isEn ? 'Mobile navigation' : 'Navigation mobile principale'}
+      aria-label={isEn ? 'Mobile tab navigation' : 'Navigation mobile par onglets'}
       className="no-print fixed bottom-0 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none"
     >
       <div className="max-w-lg mx-auto px-4 pb-2 pt-1 pointer-events-auto">
-        <div
-          className={`flex items-center justify-around h-16 px-2 rounded-2xl border shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl transition-colors ${
-            isShowcase
-              ? 'bg-[#060C18]/92 border-white/12 text-slate-300'
-              : 'bg-[var(--surface)]/95 border-[var(--separator)] text-[var(--label-2)]'
-          }`}
-        >
+        <div className="flex items-center justify-around h-16 px-2 rounded-2xl border border-[var(--separator)] bg-[var(--surface)]/95 text-[var(--label-2)] shadow-lg backdrop-blur-xl transition-colors">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const label = isEn ? item.labelEn : item.labelFr;
@@ -96,30 +88,24 @@ export function BottomNavBar({
                 aria-label={label}
                 className={`relative flex flex-col items-center justify-center min-w-[56px] min-h-[48px] px-2 rounded-xl text-xs font-medium transition-colors cursor-pointer group ${
                   isActive
-                    ? isShowcase
-                      ? 'text-orange-400 font-semibold'
-                      : 'text-[var(--tint)] font-semibold'
-                    : isShowcase
-                      ? 'text-slate-400 hover:text-white'
-                      : 'text-[var(--label-2)] hover:text-[var(--label)]'
+                    ? 'text-[var(--tint)] font-semibold'
+                    : 'text-[var(--label-2)] hover:text-[var(--label)]'
                 }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="bottomNavIndicator"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className={`absolute -top-1 w-6 h-0.5 rounded-full ${
-                      isShowcase ? 'bg-orange-400 shadow-[0_0_8px_rgba(249,115,22,0.8)]' : 'bg-[var(--tint)]'
-                    }`}
+                    className="absolute -top-1 w-6 h-0.5 rounded-full bg-[var(--tint)]"
                   />
                 )}
                 <Icon
-                  className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${
-                    isActive ? 'scale-105' : 'opacity-80'
+                  className={`w-5 h-5 transition-transform duration-200 group-hover:scale-105 ${
+                    isActive ? 'scale-105' : 'opacity-85'
                   }`}
                   aria-hidden="true"
                 />
-                <span className="text-[10px] mt-1 tracking-tight truncate max-w-[64px]">
+                <span className="text-xs mt-0.5 tracking-tight truncate max-w-[72px]">
                   {label}
                 </span>
               </button>

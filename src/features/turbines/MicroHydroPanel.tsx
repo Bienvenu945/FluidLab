@@ -9,6 +9,7 @@ import {
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { formatScientific } from '../../physics/units/units';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface MicroHydroPanelProps {
   settings: FluidLabSettings;
@@ -118,14 +119,15 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
             <label htmlFor="mh-head" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Chute nette $H_n$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="mh-head"
-              type="number"
+              label="Chute nette"
+              unit="m"
               min={1}
               max={400}
               step={1}
               value={headNetM}
-              onChange={(e) => setHeadNetM(Math.max(1, Number(e.target.value) || 1))}
+              onValidChange={setHeadNetM}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -133,14 +135,15 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
             <label htmlFor="mh-flow" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Débit $Q_v$ (m³/s)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="mh-flow"
-              type="number"
+              label="Débit"
+              unit="m³/s"
               min={0.01}
               max={7}
               step={0.05}
               value={flowRateM3s}
-              onChange={(e) => setFlowRateM3s(Math.max(0.01, Number(e.target.value) || 0.01))}
+              onValidChange={setFlowRateM3s}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -148,14 +151,15 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
             <label htmlFor="mh-diam" className="text-[13px] font-medium text-[var(--label)]">
               Diamètre roue D (mm)
             </label>
-            <input
+            <ValidatedNumberInput
               id="mh-diam"
-              type="number"
+              label="Diamètre roue"
+              unit="mm"
               min={100}
               max={1500}
               step={20}
               value={wheelDiameterMm}
-              onChange={(e) => setWheelDiameterMm(Math.max(100, Number(e.target.value) || 100))}
+              onValidChange={setWheelDiameterMm}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -163,14 +167,15 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
             <label htmlFor="mh-rpm" className="text-[13px] font-medium text-[var(--label)]">
               Vitesse n (tr/min)
             </label>
-            <input
+            <ValidatedNumberInput
               id="mh-rpm"
-              type="number"
+              label="Vitesse"
+              unit="tr/min"
               min={50}
               max={2000}
               step={25}
               value={speedRpm}
-              onChange={(e) => setSpeedRpm(Math.max(50, Number(e.target.value) || 50))}
+              onValidChange={setSpeedRpm}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -229,19 +234,19 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
         <div className="lg:col-span-7 space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">Puissance utile P_u</div>
+              <div className="text-xs text-[var(--label-2)]">Puissance utile P_u</div>
               <div className="text-sm font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">
                 {fmt(res.shaftPowerKw, 1)} kW
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">Rendement η_g</div>
+              <div className="text-xs text-[var(--label-2)]">Rendement η_g</div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">
                 {fmt(res.efficiencyPercent, 1)} %
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">
+              <div className="text-xs text-[var(--label-2)]">
                 {microType === 'turgo' ? 'Rapport D/d (≥ 4)' : '1re / 2e impulsion'}
               </div>
               <div className="text-sm font-mono font-bold text-[var(--tint)] mt-0.5">
@@ -251,7 +256,7 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">
+              <div className="text-xs text-[var(--label-2)]">
                 {microType === 'turgo' ? 'Gain vitesse vs Pelton' : 'Débit admis Q_eff'}
               </div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">

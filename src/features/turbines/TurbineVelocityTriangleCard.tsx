@@ -96,7 +96,7 @@ export function TurbineVelocityTriangleCard({
                 w₁ = {fmt(triangle.w1Ms, 1)}
               </text>
             </svg>
-            <div className="grid grid-cols-2 gap-1 text-[11px] font-mono text-[var(--label-2)]">
+            <div className="grid grid-cols-2 gap-1 text-xs font-mono text-[var(--label-2)]">
               <span>c_u1 = {fmt(triangle.cu1Ms, 2)} m/s</span>
               <span>c_m1 = {fmt(triangle.cm1Ms, 2)} m/s</span>
             </div>
@@ -135,7 +135,7 @@ export function TurbineVelocityTriangleCard({
                 w₂ = {fmt(triangle.w2Ms, 1)}
               </text>
             </svg>
-            <div className="grid grid-cols-2 gap-1 text-[11px] font-mono text-[var(--label-2)]">
+            <div className="grid grid-cols-2 gap-1 text-xs font-mono text-[var(--label-2)]">
               <span>c_u2 = {fmt(triangle.cu2Ms, 2)} m/s</span>
               <span>c_m2 = {fmt(triangle.cm2Ms, 2)} m/s</span>
             </div>
@@ -150,7 +150,7 @@ export function TurbineVelocityTriangleCard({
             <h3 className="text-base font-semibold text-[var(--label)]">
               Cascade Grévesse (H → H_n → H_u) &amp; Bilan
             </h3>
-            <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
+            <span className="text-xs font-mono text-emerald-700 dark:text-emerald-300">
               Δ = {balanceResidual.toExponential(1)} kW
             </span>
           </div>
@@ -208,7 +208,7 @@ export function TurbineVelocityTriangleCard({
           {metrics.peltonDetails && (
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] text-xs space-y-1">
               <div className="font-semibold text-[var(--label)]">Cinématique Pelton (Grévesse pp. 163–169)</div>
-              <div className="grid grid-cols-2 gap-1 font-mono text-[11px] text-[var(--label-2)]">
+              <div className="grid grid-cols-2 gap-1 font-mono text-xs text-[var(--label-2)]">
                 <span>v₃ = {fmt(metrics.triangle.c1Ms, 1)} m/s</span>
                 <span>U_opt = {fmt(metrics.peltonDetails.uOptMs, 1)} m/s</span>
                 <span>Section S = {fmt(metrics.peltonDetails.jetSectionCm2, 1)} cm²</span>
@@ -222,7 +222,7 @@ export function TurbineVelocityTriangleCard({
               <div className="font-semibold text-[var(--label)]">
                 Diffuseur Francis (Grévesse pp. 172–174)
               </div>
-              <div className="grid grid-cols-2 gap-1 font-mono text-[11px] text-[var(--label-2)]">
+              <div className="grid grid-cols-2 gap-1 font-mono text-xs text-[var(--label-2)]">
                 <span>W₂₋₃ = {fmt(metrics.francisDetails.draftTubeRecoveryJKg, 1)} J/kg</span>
                 <span>v₃ = {fmt(metrics.francisDetails.diffuserExitVelMs, 2)} m/s</span>
                 <span>Δp_asp = {fmt(metrics.francisDetails.suctionDepressionKpa, 1)} kPa</span>

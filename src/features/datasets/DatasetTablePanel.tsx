@@ -69,7 +69,7 @@ export function DatasetTablePanel({
                           unit: q ? SI_UNITS[q] : col.unit,
                         });
                       }}
-                      className="text-[10px] px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 max-w-[95px]"
+                      className="text-xs px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 max-w-[95px]"
                     >
                       {QUANTITY_OPTIONS.map((opt) => (
                         <option key={opt.label} value={opt.value}>
@@ -80,7 +80,7 @@ export function DatasetTablePanel({
                     <select
                       value={col.unit}
                       onChange={(e) => onUpdateColumn(col.key, { unit: e.target.value })}
-                      className="text-[10px] font-mono px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                      className="text-xs font-mono px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                     >
                       {col.quantity ? (
                         getUnitsForQuantity(col.quantity).map((u) => (

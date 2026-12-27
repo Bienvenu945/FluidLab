@@ -169,7 +169,7 @@ export function MathFormula({
               <button
                 type="button"
                 onClick={() => void handleCopyLatex()}
-                className="no-print press inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-md border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--tint)] text-[11px] font-mono cursor-pointer transition-colors"
+                className="no-print press inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-md border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--tint)] text-xs font-mono cursor-pointer transition-colors"
                 title="Copier le code LaTeX"
               >
                 {copied ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}

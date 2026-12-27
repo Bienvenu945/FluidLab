@@ -277,7 +277,7 @@ export function SettingsView({
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Aucun logo</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Aucun logo</span>
               )}
             </div>
             <div className="space-y-1.5">
@@ -308,10 +308,10 @@ export function SettingsView({
                   </button>
                 )}
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-300">
+              <div className="text-xs text-slate-600 dark:text-slate-300">
                 PNG, JPEG, WebP ou SVG (redimensionnement automatique hors ligne, max 2 Mo).
               </div>
-              {logoError && <div className="text-[11px] text-rose-600 dark:text-rose-400">{logoError}</div>}
+              {logoError && <div className="text-xs text-rose-600 dark:text-rose-400">{logoError}</div>}
             </div>
           </div>
 

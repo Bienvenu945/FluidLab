@@ -133,7 +133,7 @@ export function SliderControl({
             className="w-20 min-h-[30px] px-1.5 py-0.5 text-right text-xs font-mono tabular-nums font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[#0066CC] dark:text-sky-400"
           />
           {unit !== '-' && (
-            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
               {unit}
             </span>
           )}
@@ -155,7 +155,7 @@ export function SliderControl({
 export function ReadoutCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
-      <div className="text-[11px] font-sans text-slate-600 dark:text-slate-300">
+      <div className="text-xs font-sans text-slate-600 dark:text-slate-300">
         <MathText text={label} />
       </div>
       <div className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{value}</div>

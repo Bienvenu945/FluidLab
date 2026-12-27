@@ -10,6 +10,7 @@ import {
   RotateCw,
   Trash2,
   Upload,
+  XCircle,
 } from 'lucide-react';
 import { EngineeringProject } from '../../core/models';
 import { CalculationOutput } from '../../physics/types';
@@ -193,8 +194,11 @@ export function HistoryView({
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="block text-slate-500 mb-1">Nom du projet *</label>
+                  <label htmlFor="hist-new-name" className="block text-slate-500 mb-1">
+                    Nom du projet *
+                  </label>
                   <input
+                    id="hist-new-name"
                     type="text"
                     required
                     value={newName}
@@ -204,8 +208,11 @@ export function HistoryView({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-500 mb-1">Responsable / Auteur</label>
+                  <label htmlFor="hist-new-author" className="block text-slate-500 mb-1">
+                    Responsable / Auteur
+                  </label>
                   <input
+                    id="hist-new-author"
                     type="text"
                     value={newAuthor}
                     onChange={(e) => setNewAuthor(e.target.value)}
@@ -213,8 +220,11 @@ export function HistoryView({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-500 mb-1">Laboratoire / Organisme</label>
+                  <label htmlFor="hist-new-affiliation" className="block text-slate-500 mb-1">
+                    Laboratoire / Organisme
+                  </label>
                   <input
+                    id="hist-new-affiliation"
                     type="text"
                     value={newAffiliation}
                     onChange={(e) => setNewAffiliation(e.target.value)}
@@ -223,8 +233,11 @@ export function HistoryView({
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-slate-500 mb-1">Objet de l’étude</label>
+                <label htmlFor="hist-new-desc" className="block text-xs text-slate-500 mb-1">
+                  Objet de l’étude
+                </label>
                 <textarea
+                  id="hist-new-desc"
                   rows={2}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
@@ -257,8 +270,11 @@ export function HistoryView({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <label className="block text-slate-500 mb-1">Nom du projet</label>
+                <label htmlFor="hist-active-name" className="block text-slate-500 mb-1">
+                  Nom du projet
+                </label>
                 <input
+                  id="hist-active-name"
                   type="text"
                   value={activeProject.name}
                   onChange={(e) => onUpdateActiveProjectMeta({ name: e.target.value })}
@@ -266,8 +282,11 @@ export function HistoryView({
                 />
               </div>
               <div>
-                <label className="block text-slate-500 mb-1">Auteur</label>
+                <label htmlFor="hist-active-author" className="block text-slate-500 mb-1">
+                  Auteur
+                </label>
                 <input
+                  id="hist-active-author"
                   type="text"
                   value={activeProject.author}
                   onChange={(e) => onUpdateActiveProjectMeta({ author: e.target.value })}
@@ -275,8 +294,11 @@ export function HistoryView({
                 />
               </div>
               <div>
-                <label className="block text-slate-500 mb-1">Affiliation / Service</label>
+                <label htmlFor="hist-active-affiliation" className="block text-slate-500 mb-1">
+                  Affiliation / Service
+                </label>
                 <input
+                  id="hist-active-affiliation"
                   type="text"
                   value={activeProject.affiliation}
                   onChange={(e) => onUpdateActiveProjectMeta({ affiliation: e.target.value })}
@@ -285,8 +307,11 @@ export function HistoryView({
               </div>
             </div>
             <div className="text-xs">
-              <label className="block text-slate-500 mb-1">Description / Notes d’étude</label>
+              <label htmlFor="hist-active-desc" className="block text-slate-500 mb-1">
+                Description / Notes d’étude
+              </label>
               <textarea
+                id="hist-active-desc"
                 rows={2}
                 value={activeProject.description}
                 onChange={(e) => onUpdateActiveProjectMeta({ description: e.target.value })}
@@ -544,11 +569,21 @@ export function HistoryView({
                   </div>
                 </div>
                 <span
-                  className={`text-xs font-semibold shrink-0 ${
+                  className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
                     att.isCorrect ? 'text-emerald-600' : 'text-rose-600'
                   }`}
                 >
-                  {att.isCorrect ? '✓ Validée' : '✕ À revoir'}
+                  {att.isCorrect ? (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Validée</span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>À revoir</span>
+                    </>
+                  )}
                 </span>
               </div>
             ))

@@ -335,7 +335,7 @@ export function HydraulicProfileChart({
           <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-1.5 text-[11px] shrink-0">
+        <div className="no-print flex flex-wrap items-center gap-1.5 text-xs shrink-0">
           <button
             type="button"
             onClick={() => setShowPressureKpa((v) => !v)}
@@ -393,7 +393,7 @@ export function HydraulicProfileChart({
       </div>
 
       {(error || loading) && (
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
           <span>{error || 'Calcul du profil hydraulique en cours…'}</span>
           {error && onRetry && (
             <button

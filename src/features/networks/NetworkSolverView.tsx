@@ -19,6 +19,7 @@ import { exportNetworkReportToPdf } from '../../services/export/pdfReport';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { FluidTemperaturePicker } from '../../components/scientific/FluidTemperaturePicker';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 import { NetworkTopologySvg } from './NetworkTopologySvg';
 import { NetworkResultsTables } from './NetworkResultsTables';
 
@@ -51,6 +52,13 @@ export function NetworkSolverView({
   const [activePresetId, setActivePresetId] = useState<string>(NETWORK_PRESETS[0].id);
   const [resultTab, setResultTab] = useState<'pipes' | 'nodes' | 'iterations'>('pipes');
   const [showFluidTemp, setShowFluidTemp] = useState(false);
+  const [invalidFields, setInvalidFields] = useState<Record<string, boolean>>({});
+
+  const setFieldValid = (key: string, valid: boolean) =>
+    setInvalidFields((prev) =>
+      Boolean(prev[key]) === !valid ? prev : { ...prev, [key]: !valid }
+    );
+  const hasInvalidInput = Object.values(invalidFields).some(Boolean);
 
   const solved = useMemo(
     () =>
@@ -67,16 +75,19 @@ export function NetworkSolverView({
   const handleLoadPreset = (presetId: string) => {
     const found = NETWORK_PRESETS.find((p) => p.id === presetId);
     if (!found) return;
+    setInvalidFields({});
     setActivePresetId(found.id);
     setNetwork(cloneSpec({ ...found, gravity: settings.gravity }));
   };
 
   const handleLoadSaved = (saved: SavedNetworkStudy) => {
+    setInvalidFields({});
     setActivePresetId(saved.id);
     setNetwork(cloneSpec(saved.spec));
   };
 
   const handleSaveCurrent = () => {
+    if (hasInvalidInput) return;
     const id = activePresetId.startsWith('saved_net_')
       ? activePresetId
       : `saved_net_${Date.now()}`;
@@ -132,16 +143,18 @@ export function NetworkSolverView({
           </button>
           <button
             type="button"
+            disabled={hasInvalidInput}
             onClick={handleSaveCurrent}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookmarkPlus className="w-3.5 h-3.5" />
             <span>Enregistrer dans le projet</span>
           </button>
           <button
             type="button"
+            disabled={hasInvalidInput}
             onClick={() => exportNetworkReportToPdf(network, solved, settings)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 disabled:opacity-50 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap shrink-0 cursor-pointer"
           >
             <FileDown className="w-3.5 h-3.5" />
             <span>Note de calcul PDF</span>
@@ -203,12 +216,27 @@ export function NetworkSolverView({
         />
       </div>
 
+      {hasInvalidInput && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 px-4 py-3 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-xs font-medium text-rose-800 dark:text-rose-200"
+        >
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>Calcul suspendu : corrigez les valeurs surlignées avant de relancer l’équilibrage Hardy–Cross.</span>
+        </div>
+      )}
+
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">État Hardy–Cross</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">État Hardy–Cross</div>
           <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
-            {solved.converged ? (
+            {hasInvalidInput ? (
+              <>
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>Saisie invalide</span>
+              </>
+            ) : solved.converged ? (
               <>
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Convergé</span>
@@ -223,35 +251,35 @@ export function NetworkSolverView({
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">Itérations</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">Itérations</div>
           <div className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-            {solved.iterations}
+            {hasInvalidInput ? '—' : solved.iterations}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">Fermeture boucle max</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">Fermeture boucle max</div>
           <div className="mt-1 text-lg font-bold font-mono tabular-nums text-sky-700 dark:text-sky-400">
-            {fmt(solved.maxLoopResidualM, 4)} m
+            {hasInvalidInput ? '—' : `${fmt(solved.maxLoopResidualM, 4)} m`}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">Bilan masse Kirchhoff</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">Bilan masse Kirchhoff</div>
           <div className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-            {fmt(solved.maxMassResidualLs, 4)} L/s
+            {hasInvalidInput ? '—' : `${fmt(solved.maxMassResidualLs, 4)} L/s`}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">Demande totale</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">Demande totale</div>
           <div className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-            {fmt(solved.totalDemandLs, 1)} L/s
+            {hasInvalidInput ? '—' : `${fmt(solved.totalDemandLs, 1)} L/s`}
           </div>
         </div>
       </div>
 
-      {solved.warnings.length > 0 && (
+      {!hasInvalidInput && solved.warnings.length > 0 && (
         <div className="space-y-2">
           {solved.warnings.map((w, idx) => (
             <div
@@ -292,8 +320,9 @@ export function NetworkSolverView({
 
           <div className="space-y-3">
             <div>
-              <label className="block text-[11px] text-slate-500 mb-1">Nom de l’étude réseau</label>
+              <label htmlFor="net-study-name" className="block text-xs text-slate-500 mb-1">Nom de l’étude réseau</label>
               <input
+                id="net-study-name"
                 type="text"
                 value={network.name}
                 onChange={(e) => setNetwork((prev) => ({ ...prev, name: e.target.value }))}
@@ -303,8 +332,9 @@ export function NetworkSolverView({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Fluide</label>
+                <label htmlFor="net-fluid-name" className="block text-xs text-slate-500 mb-1">Fluide</label>
                 <input
+                  id="net-fluid-name"
                   type="text"
                   value={network.fluidName}
                   onChange={(e) => setNetwork((prev) => ({ ...prev, fluidName: e.target.value }))}
@@ -312,37 +342,35 @@ export function NetworkSolverView({
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500 mb-1">
+                <label htmlFor="net-fluid-rho" className="block text-xs text-slate-500 mb-1">
                   <MathText text={"Masse vol. $\\rho$ (kg/m³)"} />
                 </label>
-                <input
-                  type="number"
-                  min={1}
-                  step="1"
+                <ValidatedNumberInput
+                  id="net-fluid-rho"
+                  label="Masse volumique"
+                  unit="kg/m³"
+                  strictlyPositive
                   value={network.fluidDensityKgM3}
-                  onChange={(e) =>
-                    setNetwork((prev) => ({
-                      ...prev,
-                      fluidDensityKgM3: Math.max(1, Number(e.target.value) || 998.2),
-                    }))
+                  onValidityChange={(ok) => setFieldValid('rho', ok)}
+                  onValidChange={(val) =>
+                    setNetwork((prev) => ({ ...prev, fluidDensityKgM3: val }))
                   }
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono tabular-nums text-xs"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500 mb-1">
+                <label htmlFor="net-fluid-mu" className="block text-xs text-slate-500 mb-1">
                   <MathText text={"Viscosité $\\mu$ (mPa·s)"} />
                 </label>
-                <input
-                  type="number"
+                <ValidatedNumberInput
+                  id="net-fluid-mu"
+                  label="Viscosité"
+                  unit="mPa·s"
                   min={0.01}
-                  step="0.05"
                   value={Number((network.fluidViscosityPaS * 1000).toFixed(3))}
-                  onChange={(e) =>
-                    setNetwork((prev) => ({
-                      ...prev,
-                      fluidViscosityPaS: Math.max(1e-5, (Number(e.target.value) || 1.002) / 1000),
-                    }))
+                  onValidityChange={(ok) => setFieldValid('mu', ok)}
+                  onValidChange={(val) =>
+                    setNetwork((prev) => ({ ...prev, fluidViscosityPaS: val / 1000 }))
                   }
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono tabular-nums text-xs"
                 />
@@ -381,44 +409,44 @@ export function NetworkSolverView({
                       {node.id} — {node.label}
                     </td>
                     <td className="p-1">
-                      <input
-                        type="number"
-                        step="0.5"
+                      <ValidatedNumberInput
+                        ariaLabel={`Cote z (m) du nœud ${node.id}`}
+                        label="Cote"
+                        unit="m"
                         value={node.elevationM}
-                        onChange={(e) =>
-                          updateNode(node.id, { elevationM: Number(e.target.value) || 0 })
-                        }
+                        onValidityChange={(ok) => setFieldValid(`node-z-${node.id}`, ok)}
+                        onValidChange={(val) => updateNode(node.id, { elevationM: val })}
                         className="w-16 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                       />
                     </td>
                     <td className="p-1">
                       {node.isFixedHead ? (
-                        <span className="text-[11px] font-sans text-slate-400">Source libre</span>
+                        <span className="text-xs font-sans text-slate-400">Source libre</span>
                       ) : (
-                        <input
-                          type="number"
-                          step="1"
+                        <ValidatedNumberInput
+                          ariaLabel={`Demande q (L/s) du nœud ${node.id}`}
+                          label="Demande"
+                          unit="L/s"
                           value={node.demandLs}
-                          onChange={(e) =>
-                            updateNode(node.id, { demandLs: Number(e.target.value) || 0 })
-                          }
+                          onValidityChange={(ok) => setFieldValid(`node-q-${node.id}`, ok)}
+                          onValidChange={(val) => updateNode(node.id, { demandLs: val })}
                           className="w-16 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                         />
                       )}
                     </td>
                     <td className="p-1">
                       {node.isFixedHead ? (
-                        <input
-                          type="number"
-                          step="0.5"
+                        <ValidatedNumberInput
+                          ariaLabel={`Charge imposée H₀ (m) du nœud ${node.id}`}
+                          label="Charge H₀"
+                          unit="m"
                           value={node.fixedHeadM ?? 40}
-                          onChange={(e) =>
-                            updateNode(node.id, { fixedHeadM: Number(e.target.value) || 0 })
-                          }
+                          onValidityChange={(ok) => setFieldValid(`node-h-${node.id}`, ok)}
+                          onValidChange={(val) => updateNode(node.id, { fixedHeadM: val })}
                           className="w-16 px-2 py-1 rounded border border-sky-300 dark:border-sky-800 bg-sky-50/40 dark:bg-sky-950/30"
                         />
                       ) : (
-                        <span className="text-[11px] font-sans text-slate-400">Calculée</span>
+                        <span className="text-xs font-sans text-slate-400">Calculée</span>
                       )}
                     </td>
                   </tr>
@@ -456,50 +484,49 @@ export function NetworkSolverView({
                     {pipe.fromNodeId} → {pipe.toNodeId}
                   </td>
                   <td className="p-1.5">
-                    <input
-                      type="number"
+                    <ValidatedNumberInput
+                      ariaLabel={`Longueur L (m) du tronçon ${pipe.id}`}
+                      label="Longueur"
+                      unit="m"
                       min={1}
-                      step="10"
                       value={pipe.lengthM}
-                      onChange={(e) =>
-                        updatePipe(pipe.id, { lengthM: Math.max(1, Number(e.target.value) || 1) })
-                      }
+                      onValidityChange={(ok) => setFieldValid(`pipe-l-${pipe.id}`, ok)}
+                      onValidChange={(val) => updatePipe(pipe.id, { lengthM: val })}
                       className="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                     />
                   </td>
                   <td className="p-1.5">
-                    <input
-                      type="number"
+                    <ValidatedNumberInput
+                      ariaLabel={`Diamètre D (mm) du tronçon ${pipe.id}`}
+                      label="Diamètre"
+                      unit="mm"
                       min={10}
-                      step="5"
                       value={pipe.diameterMm}
-                      onChange={(e) =>
-                        updatePipe(pipe.id, { diameterMm: Math.max(10, Number(e.target.value) || 20) })
-                      }
+                      onValidityChange={(ok) => setFieldValid(`pipe-d-${pipe.id}`, ok)}
+                      onValidChange={(val) => updatePipe(pipe.id, { diameterMm: val })}
                       className="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                     />
                   </td>
                   <td className="p-1.5">
-                    <input
-                      type="number"
-                      min={0}
-                      step="0.01"
+                    <ValidatedNumberInput
+                      ariaLabel={`Rugosité ε (mm) du tronçon ${pipe.id}`}
+                      label="Rugosité"
+                      unit="mm"
+                      nonNegative
                       value={pipe.roughnessMm}
-                      onChange={(e) =>
-                        updatePipe(pipe.id, { roughnessMm: Math.max(0, Number(e.target.value) || 0) })
-                      }
+                      onValidityChange={(ok) => setFieldValid(`pipe-eps-${pipe.id}`, ok)}
+                      onValidChange={(val) => updatePipe(pipe.id, { roughnessMm: val })}
                       className="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                     />
                   </td>
                   <td className="p-1.5">
-                    <input
-                      type="number"
-                      min={0}
-                      step="0.5"
+                    <ValidatedNumberInput
+                      ariaLabel={`Singularités K du tronçon ${pipe.id}`}
+                      label="Singularités"
+                      nonNegative
                       value={pipe.kSingular}
-                      onChange={(e) =>
-                        updatePipe(pipe.id, { kSingular: Math.max(0, Number(e.target.value) || 0) })
-                      }
+                      onValidityChange={(ok) => setFieldValid(`pipe-k-${pipe.id}`, ok)}
+                      onValidChange={(val) => updatePipe(pipe.id, { kSingular: val })}
                       className="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                     />
                   </td>
@@ -510,12 +537,14 @@ export function NetworkSolverView({
         </div>
       </div>
 
-      <NetworkResultsTables
-        resultTab={resultTab}
-        onChangeResultTab={setResultTab}
-        solved={solved}
-        fmt={fmt}
-      />
+      {!hasInvalidInput && (
+        <NetworkResultsTables
+          resultTab={resultTab}
+          onChangeResultTab={setResultTab}
+          solved={solved}
+          fmt={fmt}
+        />
+      )}
     </div>
   );
 }

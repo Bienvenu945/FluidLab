@@ -52,7 +52,7 @@ export function VirtualLabFluidPanel({
         <label htmlFor="lab-fluid" className="text-xs font-medium text-slate-700 dark:text-slate-300">
           Fluide d’essai
         </label>
-        <div className="flex gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px]">
+        <div className="flex gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs">
           <button
             type="button"
             onClick={() => onChangeFluidMode('preset')}
@@ -116,7 +116,7 @@ export function VirtualLabFluidPanel({
         <div className="p-3 rounded-xl border border-sky-200 dark:border-sky-800/70 bg-sky-50/40 dark:bg-sky-950/20 space-y-2.5 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-0.5">
                 Nom / État fluide
               </label>
               <input
@@ -127,7 +127,7 @@ export function VirtualLabFluidPanel({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-0.5">
                 Phase &amp; Teinte 3D
               </label>
               <div className="flex items-center gap-1.5">
@@ -158,7 +158,7 @@ export function VirtualLabFluidPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-0.5">
                 <MathText text={"Masse volumique $\\rho$"} />
               </label>
               <div className="flex gap-1">
@@ -200,7 +200,7 @@ export function VirtualLabFluidPanel({
             </div>
 
             <div>
-              <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-0.5">
                 <MathText text={"Température $T$ / Pression $P$"} />
               </label>
               <div className="flex gap-1">
@@ -228,7 +228,7 @@ export function VirtualLabFluidPanel({
             </div>
 
             <div>
-              <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-0.5">
                 <MathText text={"Viscosité dynamique $\\mu$"} />
               </label>
               <div className="flex gap-1">
@@ -270,7 +270,7 @@ export function VirtualLabFluidPanel({
             </div>
 
             <div>
-              <label className="block text-[11px] text-slate-600 dark:text-slate-300 mb-0.5">
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-0.5">
                 <MathText text={"Viscosité cinématique $\\nu$"} />
               </label>
               <div className="flex gap-1">
@@ -313,7 +313,7 @@ export function VirtualLabFluidPanel({
           </div>
 
           {(fluidValidation.errors.length > 0 || fluidValidation.warnings.length > 0) && (
-            <div className="space-y-1 text-[11px]">
+            <div className="space-y-1 text-xs">
               {fluidValidation.errors.map((err) => (
                 <div key={err} className="text-rose-600 dark:text-rose-400 font-medium">{err}</div>
               ))}

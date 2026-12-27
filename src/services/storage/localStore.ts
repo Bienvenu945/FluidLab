@@ -544,18 +544,70 @@ export function parseWorkspaceBackupJson(rawText: string): FluidLabState | null 
   }
 }
 
-export function loadWorkspaceState(): FluidLabState {
+export const CORRUPTED_BACKUP_KEY = 'fluidlab_workspace_corrupted_backup';
+
+export interface WorkspaceLoadResult {
+  status: 'ok' | 'empty' | 'corrupted';
+  state: FluidLabState;
+  rawCorrupted?: string;
+  reason?: string;
+}
+
+function preserveCorruptedPayload(raw: string): void {
   try {
-    const rawV2 = window.localStorage.getItem(STORAGE_KEY);
-    if (rawV2 && rawV2.length <= 4_500_000) {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(CORRUPTED_BACKUP_KEY, raw);
+    }
+  } catch {
+    // Ignore quota errors while keeping rawCorrupted in memory for download
+  }
+}
+
+export function loadWorkspaceDetailed(): WorkspaceLoadResult {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return { status: 'empty', state: INITIAL_EMPTY_STATE };
+  }
+
+  let rawV2: string | null = null;
+  try {
+    rawV2 = window.localStorage.getItem(STORAGE_KEY);
+    if (rawV2 !== null && rawV2.length > 0) {
+      if (rawV2.length > 4_500_000) {
+        preserveCorruptedPayload(rawV2);
+        return {
+          status: 'corrupted',
+          state: INITIAL_EMPTY_STATE,
+          rawCorrupted: rawV2,
+          reason:
+            'La sauvegarde locale dépasse 4,5 Mo et n’a pas été rechargée afin d’éviter un blocage du navigateur.',
+        };
+      }
       const parsed = JSON.parse(rawV2) as unknown;
       const hydrated = sanitizeAndHydrateState(parsed);
-      if (hydrated) return hydrated;
+      if (hydrated) {
+        return { status: 'ok', state: hydrated };
+      }
+      preserveCorruptedPayload(rawV2);
+      return {
+        status: 'corrupted',
+        state: INITIAL_EMPTY_STATE,
+        rawCorrupted: rawV2,
+        reason: 'Structure de données locale invalide ou incompatible.',
+      };
     }
 
     // Migrate legacy v1 state seamlessly
     const rawV1 = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (rawV1 && rawV1.length <= 2_000_000) {
+    if (rawV1 !== null && rawV1.length > 0) {
+      if (rawV1.length > 2_000_000) {
+        preserveCorruptedPayload(rawV1);
+        return {
+          status: 'corrupted',
+          state: INITIAL_EMPTY_STATE,
+          rawCorrupted: rawV1,
+          reason: 'Ancienne sauvegarde v1 trop volumineuse (> 2 Mo).',
+        };
+      }
       const parsed = JSON.parse(rawV1) as Record<string, unknown>;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         const settings = sanitizeSettings(parsed.settings);
@@ -564,31 +616,67 @@ export function loadWorkspaceState(): FluidLabState {
           : [];
         const migratedProj = createDefaultProject(settings.userName, calcs);
         return {
-          projects: [migratedProj],
-          activeProjectId: migratedProj.id,
-          activePumpStudyId: null,
-          calculations: calcs,
-          labSnapshots: Array.isArray(parsed.labSnapshots)
-            ? parsed.labSnapshots.filter(isValidSnapshot).slice(0, 50)
-            : [],
-          readLibraryIds: Array.isArray(parsed.readLibraryIds)
-            ? parsed.readLibraryIds.filter((id): id is string => typeof id === 'string').slice(0, 100)
-            : [],
-          exerciseAttempts: Array.isArray(parsed.exerciseAttempts)
-            ? parsed.exerciseAttempts.filter(isValidAttempt).slice(0, 100)
-            : [],
-          tpReports: Array.isArray(parsed.tpReports)
-            ? parsed.tpReports.filter(isValidTpReport).slice(0, 30)
-            : [],
-          customSources: [],
-          settings,
+          status: 'ok',
+          state: {
+            projects: [migratedProj],
+            activeProjectId: migratedProj.id,
+            activePumpStudyId: null,
+            calculations: calcs,
+            labSnapshots: Array.isArray(parsed.labSnapshots)
+              ? parsed.labSnapshots.filter(isValidSnapshot).slice(0, 50)
+              : [],
+            readLibraryIds: Array.isArray(parsed.readLibraryIds)
+              ? parsed.readLibraryIds.filter((id): id is string => typeof id === 'string').slice(0, 100)
+              : [],
+            exerciseAttempts: Array.isArray(parsed.exerciseAttempts)
+              ? parsed.exerciseAttempts.filter(isValidAttempt).slice(0, 100)
+              : [],
+            tpReports: Array.isArray(parsed.tpReports)
+              ? parsed.tpReports.filter(isValidTpReport).slice(0, 30)
+              : [],
+            customSources: [],
+            settings,
+          },
         };
       }
+      preserveCorruptedPayload(rawV1);
+      return {
+        status: 'corrupted',
+        state: INITIAL_EMPTY_STATE,
+        rawCorrupted: rawV1,
+        reason: 'Ancienne sauvegarde locale v1 invalide.',
+      };
     }
-    return INITIAL_EMPTY_STATE;
+
+    return { status: 'empty', state: INITIAL_EMPTY_STATE };
   } catch {
-    return INITIAL_EMPTY_STATE;
+    if (rawV2) {
+      preserveCorruptedPayload(rawV2);
+    } else {
+      try {
+        const fallbackRaw =
+          window.localStorage.getItem(STORAGE_KEY) ||
+          window.localStorage.getItem(LEGACY_STORAGE_KEY) ||
+          '';
+        if (fallbackRaw) {
+          preserveCorruptedPayload(fallbackRaw);
+          rawV2 = fallbackRaw;
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    return {
+      status: 'corrupted',
+      state: INITIAL_EMPTY_STATE,
+      rawCorrupted: rawV2 ?? undefined,
+      reason: 'Le contenu JSON enregistré dans le navigateur est illisible ou tronqué.',
+    };
   }
+}
+
+export function loadWorkspaceState(): FluidLabState {
+  return loadWorkspaceDetailed().state;
 }
 
 export function saveWorkspaceState(state: FluidLabState): { ok: boolean; error?: string } {
@@ -610,6 +698,7 @@ export function resetWorkspaceState(): FluidLabState {
   try {
     window.localStorage.removeItem(STORAGE_KEY);
     window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    window.localStorage.removeItem(CORRUPTED_BACKUP_KEY);
   } catch {
     // Ignore
   }

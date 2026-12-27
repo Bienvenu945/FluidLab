@@ -1,5 +1,6 @@
 import { PumpStudyRecord } from '../../core/models';
 import { MathText } from '../../components/scientific/MathFormula';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface PumpNetworkResistanceCardProps {
   study: PumpStudyRecord;
@@ -43,16 +44,15 @@ export function PumpNetworkResistanceCard({
           <label htmlFor="net-hg" className="text-[15px] font-medium text-[var(--label)]">
             <MathText text={"Hauteur géométrique $H_g$ (m)"} />
           </label>
-          <input
+          <ValidatedNumberInput
             id="net-hg"
-            type="number"
-            inputMode="decimal"
-            step="0.5"
+            label="Hauteur géométrique"
+            unit="m"
             value={study.network.staticHeadM}
-            onChange={(e) =>
+            onValidChange={(val) =>
               onSaveStudy({
                 ...study,
-                network: { ...study.network, staticHeadM: Number(e.target.value) || 0 },
+                network: { ...study.network, staticHeadM: val },
               })
             }
             className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -63,16 +63,15 @@ export function PumpNetworkResistanceCard({
           <label htmlFor="net-dp" className="text-[15px] font-medium text-[var(--label)]">
             <MathText text={"$\\Delta p$ réservoirs $p_2 - p_1$ (kPa)"} />
           </label>
-          <input
+          <ValidatedNumberInput
             id="net-dp"
-            type="number"
-            inputMode="decimal"
-            step="1"
+            label="Δp réservoirs"
+            unit="kPa"
             value={study.network.deltaPressureKpa}
-            onChange={(e) =>
+            onValidChange={(val) =>
               onSaveStudy({
                 ...study,
-                network: { ...study.network, deltaPressureKpa: Number(e.target.value) || 0 },
+                network: { ...study.network, deltaPressureKpa: val },
               })
             }
             className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -85,18 +84,16 @@ export function PumpNetworkResistanceCard({
               <label htmlFor="net-d" className="text-[15px] font-medium text-[var(--label)]">
                 <MathText text={"Diamètre conduite $D$ (mm)"} />
               </label>
-              <input
+              <ValidatedNumberInput
                 id="net-d"
-                type="number"
-                inputMode="decimal"
+                label="Diamètre"
+                unit="mm"
+                min={5}
                 value={study.network.pipeDiameterMm}
-                onChange={(e) =>
+                onValidChange={(val) =>
                   onSaveStudy({
                     ...study,
-                    network: {
-                      ...study.network,
-                      pipeDiameterMm: Math.max(5, Number(e.target.value) || 50),
-                    },
+                    network: { ...study.network, pipeDiameterMm: val },
                   })
                 }
                 className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -106,18 +103,16 @@ export function PumpNetworkResistanceCard({
               <label htmlFor="net-l" className="text-[15px] font-medium text-[var(--label)]">
                 <MathText text={"Longueur $L$ (m)"} />
               </label>
-              <input
+              <ValidatedNumberInput
                 id="net-l"
-                type="number"
-                inputMode="decimal"
+                label="Longueur"
+                unit="m"
+                nonNegative
                 value={study.network.pipeLengthM}
-                onChange={(e) =>
+                onValidChange={(val) =>
                   onSaveStudy({
                     ...study,
-                    network: {
-                      ...study.network,
-                      pipeLengthM: Math.max(0, Number(e.target.value) || 0),
-                    },
+                    network: { ...study.network, pipeLengthM: val },
                   })
                 }
                 className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -127,19 +122,16 @@ export function PumpNetworkResistanceCard({
               <label htmlFor="net-eps" className="text-[15px] font-medium text-[var(--label)]">
                 <MathText text={"Rugosité $\\varepsilon$ (mm)"} />
               </label>
-              <input
+              <ValidatedNumberInput
                 id="net-eps"
-                type="number"
-                inputMode="decimal"
-                step="0.005"
+                label="Rugosité"
+                unit="mm"
+                nonNegative
                 value={study.network.roughnessMm}
-                onChange={(e) =>
+                onValidChange={(val) =>
                   onSaveStudy({
                     ...study,
-                    network: {
-                      ...study.network,
-                      roughnessMm: Math.max(0, Number(e.target.value) || 0),
-                    },
+                    network: { ...study.network, roughnessMm: val },
                   })
                 }
                 className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -149,19 +141,15 @@ export function PumpNetworkResistanceCard({
               <label htmlFor="net-k" className="text-[15px] font-medium text-[var(--label)]">
                 <MathText text={"Singularités $\\sum K$ (-)"} />
               </label>
-              <input
+              <ValidatedNumberInput
                 id="net-k"
-                type="number"
-                inputMode="decimal"
-                step="0.5"
+                label="Singularités"
+                nonNegative
                 value={study.network.kSingular}
-                onChange={(e) =>
+                onValidChange={(val) =>
                   onSaveStudy({
                     ...study,
-                    network: {
-                      ...study.network,
-                      kSingular: Math.max(0, Number(e.target.value) || 0),
-                    },
+                    network: { ...study.network, kSingular: val },
                   })
                 }
                 className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -173,19 +161,15 @@ export function PumpNetworkResistanceCard({
             <label htmlFor="net-quad" className="text-[15px] font-medium text-[var(--label)]">
               <MathText text={"Coeff. $k$ (m/(m³/h)²)"} />
             </label>
-            <input
+            <ValidatedNumberInput
               id="net-quad"
-              type="number"
-              inputMode="decimal"
-              step="0.0005"
+              label="Coefficient k"
+              nonNegative
               value={study.network.quadCoeffK}
-              onChange={(e) =>
+              onValidChange={(val) =>
                 onSaveStudy({
                   ...study,
-                  network: {
-                    ...study.network,
-                    quadCoeffK: Math.max(0, Number(e.target.value) || 0),
-                  },
+                  network: { ...study.network, quadCoeffK: val },
                 })
               }
               className="w-28 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"

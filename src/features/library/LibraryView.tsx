@@ -4,6 +4,7 @@ import {
   BookCheck,
   BookOpen,
   Calculator,
+  Camera,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -13,11 +14,13 @@ import {
   PenLine,
   Search,
 } from 'lucide-react';
+import type { NavSectionId } from '../../components/layout/AppShell';
 import {
   BibliographicSource,
   EngineeringProject,
   PROVENANCE_LABELS,
 } from '../../core/models';
+import { REAL_EQUIPMENT_GALLERY } from '../../data/gallery/realEquipmentGallery';
 import { GUIDED_TP_SCENARIOS } from '../../data/exercises/tpScenariosData';
 import {
   BIBLIOGRAPHIC_REGISTRY,
@@ -27,9 +30,13 @@ import {
 import { CalculatorToolId } from '../../physics/types';
 import { searchLocalFluidKnowledge } from '../../services/rag/localRag';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
+import { RealEquipmentGallerySection } from '../dashboard/RealEquipmentGallerySection';
+import type { HelpTopicId } from '../help/HelpTutorialView';
 import { LabExperimentId } from '../simulations/VirtualLabView';
 import { LibraryRagPanel } from './LibraryRagPanel';
 import { LibraryRegistryPanel } from './LibraryRegistryPanel';
+
+export type LibraryViewMode = 'sheets' | 'rag' | 'registry' | 'gallery';
 
 interface LibraryViewProps {
   selectedEntryId: string;
@@ -38,12 +45,16 @@ interface LibraryViewProps {
   onToggleRead: (id: string) => void;
   customSources: BibliographicSource[];
   activeProject?: EngineeringProject;
+  requestedViewMode?: LibraryViewMode | null;
+  onClearRequestedViewMode?: () => void;
   onAddCustomSource: (src: BibliographicSource) => void;
   onDeleteCustomSource: (id: string) => void;
   onOpenCalculatorTool: (toolId: CalculatorToolId) => void;
   onOpenLabExperiment: (expId: LabExperimentId) => void;
   onOpenPumpsModule: () => void;
   onOpenGuidedTp?: () => void;
+  onNavigate?: (section: NavSectionId) => void;
+  onOpenHelpTopic?: (topic: HelpTopicId) => void;
 }
 
 export function LibraryView({
@@ -53,19 +64,30 @@ export function LibraryView({
   onToggleRead,
   customSources,
   activeProject,
+  requestedViewMode,
+  onClearRequestedViewMode,
   onAddCustomSource,
   onDeleteCustomSource,
   onOpenCalculatorTool,
   onOpenLabExperiment,
   onOpenPumpsModule,
   onOpenGuidedTp,
+  onNavigate,
+  onOpenHelpTopic,
 }: LibraryViewProps) {
-  const [viewMode, setViewMode] = useState<'sheets' | 'rag' | 'registry'>('sheets');
+  const [viewMode, setViewMode] = useState<LibraryViewMode>('sheets');
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [chapterFilter, setChapterFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [ragQuery, setRagQuery] = useState('Colebrook-White rugosité');
   const [includeProjectInRag, setIncludeProjectInRag] = useState(true);
+
+  useEffect(() => {
+    if (requestedViewMode) {
+      setViewMode(requestedViewMode);
+      onClearRequestedViewMode?.();
+    }
+  }, [requestedViewMode, onClearRequestedViewMode]);
 
   // Open detail automatically on mobile if selectedEntryId changes from external navigation
   useEffect(() => {
@@ -119,7 +141,7 @@ export function LibraryView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
+          <div className="inline-flex flex-wrap p-1 gap-0.5 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
             <button
               type="button"
               onClick={() => setViewMode('sheets')}
@@ -154,6 +176,18 @@ export function LibraryView({
             >
               Sources ({BIBLIOGRAPHIC_REGISTRY.length + customSources.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('gallery')}
+              className={`press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-lg cursor-pointer ${
+                viewMode === 'gallery'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
+              }`}
+            >
+              <Camera className="w-4 h-4" />
+              <span>Galerie ({REAL_EQUIPMENT_GALLERY.length})</span>
+            </button>
           </div>
           <div className="text-[14px] font-mono tabular-nums text-[var(--label-2)]">
             {readLibraryIds.length}/{LIBRARY_ENTRIES.length} lues
@@ -178,7 +212,13 @@ export function LibraryView({
         </span>
       </div>
 
-      {viewMode === 'rag' ? (
+      {viewMode === 'gallery' ? (
+        <RealEquipmentGallerySection
+          onNavigate={onNavigate ?? (() => undefined)}
+          onOpenCalculatorTool={onOpenCalculatorTool}
+          onOpenHelpTopic={onOpenHelpTopic}
+        />
+      ) : viewMode === 'rag' ? (
         <LibraryRagPanel
           ragQuery={ragQuery}
           onChangeRagQuery={setRagQuery}

@@ -170,7 +170,7 @@ export function VirtualLabControlsPanel({
         </h2>
 
         <div className="space-y-1.5">
-          <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+          <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
             Scénarios d’observation rapide
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -229,7 +229,7 @@ export function VirtualLabControlsPanel({
               <label htmlFor="lab-roughness" className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 <MathText text={"Matériau / Rugosité $\\varepsilon$"} />
               </label>
-              <div className="flex gap-1 p-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px]">
+              <div className="flex gap-1 p-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">
                 <button
                   type="button"
                   onClick={() => onChangeRoughnessMode('preset')}

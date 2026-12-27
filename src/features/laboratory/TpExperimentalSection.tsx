@@ -1,6 +1,7 @@
 import React, { MutableRefObject } from 'react';
 import { Trash2 } from 'lucide-react';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { TpReportRecord } from '../../services/storage/localStore';
 
@@ -62,10 +63,11 @@ export function TpExperimentalSection({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           <div>
-            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="tp-exp-model" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
               Modèle théorique de référence
             </label>
             <select
+              id="tp-exp-model"
               value={draft.experimentType}
               onChange={(e) => onExperimentTypeChange(e.target.value as TpReportRecord['experimentType'])}
               className="w-full px-2.5 py-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
@@ -76,17 +78,19 @@ export function TpExperimentalSection({
             </select>
           </div>
           <div>
-            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label htmlFor="tp-exp-rho" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
               <MathText text={"Masse volumique $\\rho$ (kg/m³)"} />
             </label>
-            <input
-              type="number"
-              step="0.1"
+            <ValidatedNumberInput
+              id="tp-exp-rho"
+              label="Masse volumique"
+              unit="kg/m³"
+              strictlyPositive
               value={draft.fixedParams.density}
-              onChange={(e) =>
+              onValidChange={(val) =>
                 onUpdateDraft((d) => ({
                   ...d,
-                  fixedParams: { ...d.fixedParams, density: Number(e.target.value) || 998.2 },
+                  fixedParams: { ...d.fixedParams, density: val },
                 }))
               }
               className="w-full px-2.5 py-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
@@ -94,16 +98,19 @@ export function TpExperimentalSection({
           </div>
           {draft.experimentType !== 'hydrostatics' && (
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label htmlFor="tp-exp-d1" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
                 <MathText text={"Diamètre $D_1$ (mm)"} />
               </label>
-              <input
-                type="number"
+              <ValidatedNumberInput
+                id="tp-exp-d1"
+                label="Diamètre D₁"
+                unit="mm"
+                strictlyPositive
                 value={draft.fixedParams.diameterMm}
-                onChange={(e) =>
+                onValidChange={(val) =>
                   onUpdateDraft((d) => ({
                     ...d,
-                    fixedParams: { ...d.fixedParams, diameterMm: Number(e.target.value) || 25 },
+                    fixedParams: { ...d.fixedParams, diameterMm: val },
                   }))
                 }
                 className="w-full px-2.5 py-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
@@ -112,17 +119,19 @@ export function TpExperimentalSection({
           )}
           {draft.experimentType === 'pipe_flow' && (
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label htmlFor="tp-exp-len" className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
                 <MathText text={"Longueur $L$ (m)"} />
               </label>
-              <input
-                type="number"
-                step="0.1"
+              <ValidatedNumberInput
+                id="tp-exp-len"
+                label="Longueur L"
+                unit="m"
+                nonNegative
                 value={draft.fixedParams.lengthM}
-                onChange={(e) =>
+                onValidChange={(val) =>
                   onUpdateDraft((d) => ({
                     ...d,
-                    fixedParams: { ...d.fixedParams, lengthM: Number(e.target.value) || 2 },
+                    fixedParams: { ...d.fixedParams, lengthM: val },
                   }))
                 }
                 className="w-full px-2.5 py-2 font-mono rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
@@ -138,10 +147,11 @@ export function TpExperimentalSection({
         </h2>
         <form onSubmit={onAddTrial} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
           <div>
-            <label className="block text-[11px] text-slate-500 mb-1">
+            <label htmlFor="tp-trial-param" className="block text-xs text-slate-500 mb-1">
               Paramètre ({draft.parameterUnit})
             </label>
             <input
+              id="tp-trial-param"
               type="text"
               value={paramInput}
               onChange={(e) => onParamInputChange(e.target.value)}
@@ -149,10 +159,11 @@ export function TpExperimentalSection({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-500 mb-1">
+            <label htmlFor="tp-trial-measured" className="block text-xs text-slate-500 mb-1">
               {draft.measuredLabel} mesurée ({draft.measuredUnit})
             </label>
             <input
+              id="tp-trial-measured"
               type="text"
               value={measuredInput}
               onChange={(e) => onMeasuredInputChange(e.target.value)}
@@ -160,10 +171,11 @@ export function TpExperimentalSection({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-slate-500 mb-1">
+            <label htmlFor="tp-trial-uncertainty" className="block text-xs text-slate-500 mb-1">
               Incertitude (± {draft.measuredUnit})
             </label>
             <input
+              id="tp-trial-uncertainty"
               type="text"
               value={uncertaintyInput}
               onChange={(e) => onUncertaintyInputChange(e.target.value)}

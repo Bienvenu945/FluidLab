@@ -7,6 +7,7 @@ import {
 } from '../../physics/fluids/fluidCorrelations';
 import { MathFormula } from './MathFormula';
 import { RangeWithSteppers } from '../ui/RangeWithSteppers';
+import { ValidatedNumberInput } from '../ui/ValidatedNumberInput';
 
 interface FluidTemperaturePickerProps {
   onApplyFluid: (props: {
@@ -61,12 +62,12 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
           <Thermometer className="w-3.5 h-3.5 text-sky-600" />
           <span>Corrélation thermophysique f(T)</span>
         </span>
-        <span className="text-[11px] text-slate-500 dark:text-slate-400">{computed.validityLabel}</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">{computed.validityLabel}</span>
       </div>
 
       <div className={`grid gap-2.5 ${compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
         <div>
-          <label className="block text-[11px] text-slate-500 mb-1">Famille de fluide</label>
+          <label className="block text-xs text-slate-500 mb-1">Famille de fluide</label>
           <select
             value={family}
             onChange={(e) => {
@@ -88,7 +89,7 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
         </div>
 
         <div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
             <span>Température T</span>
             <span className="font-mono tabular-nums font-semibold text-sky-700 dark:text-sky-400">
               {temperatureC.toFixed(1)} °C
@@ -111,15 +112,15 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
 
         {family === 'air' && (
           <div>
-            <label className="block text-[11px] text-slate-500 mb-1">Pression absolue (kPa)</label>
-            <input
-              type="number"
+            <label htmlFor="fluid-temp-pressure" className="block text-xs text-slate-500 mb-1">Pression absolue (kPa)</label>
+            <ValidatedNumberInput
+              id="fluid-temp-pressure"
+              label="Pression absolue"
+              unit="kPa"
               min={10}
               max={1000}
-              step={1}
               value={pressureKpa}
-              onChange={(e) => {
-                const p = Number(e.target.value) || 101.325;
+              onValidChange={(p) => {
                 setPressureKpa(p);
                 emitChange(family, temperatureC, p, glycolPercent);
               }}
@@ -130,7 +131,7 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
 
         {family === 'glycol_water' && (
           <div>
-            <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+            <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
               <span>Fraction MEG</span>
               <span className="font-mono tabular-nums font-semibold">{glycolPercent} %</span>
             </div>
@@ -151,9 +152,9 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono tabular-nums text-[11px] pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono tabular-nums text-xs pt-1">
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">
+          <div className="font-sans text-xs text-slate-500">
             Masse vol. <MathFormula latex="\rho" />
           </div>
           <div className="font-semibold text-slate-900 dark:text-white">
@@ -161,7 +162,7 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
           </div>
         </div>
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">
+          <div className="font-sans text-xs text-slate-500">
             Viscosité dyn. <MathFormula latex="\mu" />
           </div>
           <div className="font-semibold text-slate-900 dark:text-white">
@@ -169,7 +170,7 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
           </div>
         </div>
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">
+          <div className="font-sans text-xs text-slate-500">
             Viscosité cin. <MathFormula latex="\nu" />
           </div>
           <div className="font-semibold text-slate-900 dark:text-white">
@@ -177,7 +178,7 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
           </div>
         </div>
         <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <div className="font-sans text-[10px] text-slate-500">
+          <div className="font-sans text-xs text-slate-500">
             P. vapeur <MathFormula latex="p_v" />
           </div>
           <div className="font-semibold text-slate-900 dark:text-white">
@@ -187,7 +188,7 @@ export function FluidTemperaturePicker({ onApplyFluid, compact = false }: FluidT
       </div>
 
       {computed.warnings.length > 0 && (
-        <div className="text-[11px] text-amber-700 dark:text-amber-300">
+        <div className="text-xs text-amber-700 dark:text-amber-300">
           ▲ {computed.warnings[0]}
         </div>
       )}

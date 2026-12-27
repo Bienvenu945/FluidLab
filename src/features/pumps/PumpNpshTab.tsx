@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { PumpStudyRecord } from '../../core/models';
 import type { PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 import { LazyPump3DViewer } from '../../components/scientific/three/LazyThreeViewers';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface PumpNpshTabProps {
   study: PumpStudyRecord;
@@ -20,6 +22,13 @@ export function PumpNpshTab({
   fmt,
   onSaveStudy,
 }: PumpNpshTabProps) {
+  const [invalidFields, setInvalidFields] = useState<Record<string, boolean>>({});
+  const setFieldValid = (field: string, isValid: boolean) =>
+    setInvalidFields((prev) =>
+      Boolean(prev[field]) === !isValid ? prev : { ...prev, [field]: !isValid }
+    );
+  const hasInvalidInput = Object.values(invalidFields).some(Boolean);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div className="lg:col-span-4 space-y-4">
@@ -37,16 +46,16 @@ export function PumpNpshTab({
             <label htmlFor="npsh-ptank" className="text-[15px] font-medium text-[var(--label)]">
               <MathText text={"Pression cuve $p_{\\text{rel}}$ (kPa)"} />
             </label>
-            <input
+            <ValidatedNumberInput
               id="npsh-ptank"
-              type="number"
-              inputMode="decimal"
-              step="1"
+              label="Pression cuve"
+              unit="kPa"
               value={study.suction.pTankRelKpa}
-              onChange={(e) =>
+              onValidityChange={(ok) => setFieldValid('pTank', ok)}
+              onValidChange={(val) =>
                 onSaveStudy({
                   ...study,
-                  suction: { ...study.suction, pTankRelKpa: Number(e.target.value) || 0 },
+                  suction: { ...study.suction, pTankRelKpa: val },
                 })
               }
               className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -56,19 +65,17 @@ export function PumpNpshTab({
             <label htmlFor="npsh-pv" className="text-[15px] font-medium text-[var(--label)]">
               <MathText text={"Tension vapeur $p_v$ (kPa)"} />
             </label>
-            <input
+            <ValidatedNumberInput
               id="npsh-pv"
-              type="number"
-              inputMode="decimal"
-              step="0.1"
+              label="Tension vapeur"
+              unit="kPa"
+              nonNegative
               value={study.suction.vaporPressureKpa}
-              onChange={(e) =>
+              onValidityChange={(ok) => setFieldValid('pv', ok)}
+              onValidChange={(val) =>
                 onSaveStudy({
                   ...study,
-                  suction: {
-                    ...study.suction,
-                    vaporPressureKpa: Math.max(0, Number(e.target.value) || 0),
-                  },
+                  suction: { ...study.suction, vaporPressureKpa: val },
                 })
               }
               className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -78,16 +85,16 @@ export function PumpNpshTab({
             <label htmlFor="npsh-z" className="text-[15px] font-medium text-[var(--label)]">
               <MathText text={"Cote aspiration $z_{\\text{asp}}$ (m)"} />
             </label>
-            <input
+            <ValidatedNumberInput
               id="npsh-z"
-              type="number"
-              inputMode="decimal"
-              step="0.25"
+              label="Cote aspiration"
+              unit="m"
               value={study.suction.zSuctionM}
-              onChange={(e) =>
+              onValidityChange={(ok) => setFieldValid('z', ok)}
+              onValidChange={(val) =>
                 onSaveStudy({
                   ...study,
-                  suction: { ...study.suction, zSuctionM: Number(e.target.value) || 0 },
+                  suction: { ...study.suction, zSuctionM: val },
                 })
               }
               className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -101,7 +108,8 @@ export function PumpNpshTab({
               id="npsh-dyn-toggle"
               type="checkbox"
               checked={Boolean(study.suction.useDynamicSuctionLoss)}
-              onChange={(e) =>
+              onChange={(e) => {
+                setInvalidFields({});
                 onSaveStudy({
                   ...study,
                   suction: {
@@ -112,8 +120,8 @@ export function PumpNpshTab({
                     suctionRoughnessMm: study.suction.suctionRoughnessMm ?? study.network.roughnessMm,
                     suctionKSingular: study.suction.suctionKSingular ?? 1.5,
                   },
-                })
-              }
+                });
+              }}
               className="w-5 h-5 accent-[var(--tint)] cursor-pointer"
             />
           </div>
@@ -122,19 +130,17 @@ export function PumpNpshTab({
               <label htmlFor="npsh-hf" className="text-[15px] font-medium text-[var(--label)]">
                 <MathText text={"Pertes aspiration constantes $h_f$ (m)"} />
               </label>
-              <input
+              <ValidatedNumberInput
                 id="npsh-hf"
-                type="number"
-                inputMode="decimal"
-                step="0.1"
+                label="Pertes aspiration"
+                unit="m"
+                nonNegative
                 value={study.suction.hfSuctionM}
-                onChange={(e) =>
+                onValidityChange={(ok) => setFieldValid('hf', ok)}
+                onValidChange={(val) =>
                   onSaveStudy({
                     ...study,
-                    suction: {
-                      ...study.suction,
-                      hfSuctionM: Math.max(0, Number(e.target.value) || 0),
-                    },
+                    suction: { ...study.suction, hfSuctionM: val },
                   })
                 }
                 className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -146,18 +152,17 @@ export function PumpNpshTab({
                 <label htmlFor="npsh-sd" className="text-[15px] font-medium text-[var(--label)]">
                   <MathText text={"Diamètre aspiration $D_{\\text{asp}}$ (mm)"} />
                 </label>
-                <input
+                <ValidatedNumberInput
                   id="npsh-sd"
-                  type="number"
-                  inputMode="decimal"
+                  label="Diamètre"
+                  unit="mm"
+                  min={5}
                   value={study.suction.suctionPipeDiameterMm ?? study.network.pipeDiameterMm}
-                  onChange={(e) =>
+                  onValidityChange={(ok) => setFieldValid('sd', ok)}
+                  onValidChange={(val) =>
                     onSaveStudy({
                       ...study,
-                      suction: {
-                        ...study.suction,
-                        suctionPipeDiameterMm: Math.max(5, Number(e.target.value) || 50),
-                      },
+                      suction: { ...study.suction, suctionPipeDiameterMm: val },
                     })
                   }
                   className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -167,18 +172,17 @@ export function PumpNpshTab({
                 <label htmlFor="npsh-sl" className="text-[15px] font-medium text-[var(--label)]">
                   <MathText text={"Longueur aspiration $L_{\\text{asp}}$ (m)"} />
                 </label>
-                <input
+                <ValidatedNumberInput
                   id="npsh-sl"
-                  type="number"
-                  inputMode="decimal"
+                  label="Longueur"
+                  unit="m"
+                  nonNegative
                   value={study.suction.suctionPipeLengthM ?? 10}
-                  onChange={(e) =>
+                  onValidityChange={(ok) => setFieldValid('sl', ok)}
+                  onValidChange={(val) =>
                     onSaveStudy({
                       ...study,
-                      suction: {
-                        ...study.suction,
-                        suctionPipeLengthM: Math.max(0, Number(e.target.value) || 0),
-                      },
+                      suction: { ...study.suction, suctionPipeLengthM: val },
                     })
                   }
                   className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -188,19 +192,17 @@ export function PumpNpshTab({
                 <label htmlFor="npsh-seps" className="text-[15px] font-medium text-[var(--label)]">
                   <MathText text={"Rugosité $\\varepsilon_{\\text{asp}}$ (mm)"} />
                 </label>
-                <input
+                <ValidatedNumberInput
                   id="npsh-seps"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.005"
+                  label="Rugosité"
+                  unit="mm"
+                  nonNegative
                   value={study.suction.suctionRoughnessMm ?? study.network.roughnessMm}
-                  onChange={(e) =>
+                  onValidityChange={(ok) => setFieldValid('seps', ok)}
+                  onValidChange={(val) =>
                     onSaveStudy({
                       ...study,
-                      suction: {
-                        ...study.suction,
-                        suctionRoughnessMm: Math.max(0, Number(e.target.value) || 0),
-                      },
+                      suction: { ...study.suction, suctionRoughnessMm: val },
                     })
                   }
                   className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -210,19 +212,16 @@ export function PumpNpshTab({
                 <label htmlFor="npsh-sk" className="text-[15px] font-medium text-[var(--label)]">
                   <MathText text={"Singularités $\\sum K_{\\text{asp}}$ (-)"} />
                 </label>
-                <input
+                <ValidatedNumberInput
                   id="npsh-sk"
-                  type="number"
-                  inputMode="decimal"
-                  step="0.5"
+                  label="Singularités"
+                  nonNegative
                   value={study.suction.suctionKSingular ?? 1.5}
-                  onChange={(e) =>
+                  onValidityChange={(ok) => setFieldValid('sk', ok)}
+                  onValidChange={(val) =>
                     onSaveStudy({
                       ...study,
-                      suction: {
-                        ...study.suction,
-                        suctionKSingular: Math.max(0, Number(e.target.value) || 0),
-                      },
+                      suction: { ...study.suction, suctionKSingular: val },
                     })
                   }
                   className="w-24 min-h-[44px] px-2.5 text-right text-[17px] font-mono tabular-nums rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
@@ -238,10 +237,10 @@ export function PumpNpshTab({
               <MathText text={study.suction.useDynamicSuctionLoss ? '$\\mathrm{NPSH}_a$ statique ($Q = 0$)' : '$\\mathrm{NPSH}_a$ disponible'} />
             </span>
             <span className="text-2xl font-bold font-mono tabular-nums text-[var(--water)]">
-              {fmt(analysis.npshaAtZeroFlowM, 2)} m
+              {hasInvalidInput ? 'Saisie invalide' : `${fmt(analysis.npshaAtZeroFlowM, 2)} m`}
             </span>
           </div>
-          {analysis.operatingPoint.npshrM !== null && (
+          {!hasInvalidInput && analysis.operatingPoint.npshrM !== null && (
             <div className="group-row">
               <span className="text-[15px] text-[var(--label-2)]">Marge au pt de fonct.</span>
               <span
@@ -260,9 +259,11 @@ export function PumpNpshTab({
               <MathText text={"$Q_{\\max}$ (marge $\\ge 0{,}5\\text{ m}$)"} />
             </span>
             <span className="text-[17px] font-bold font-mono tabular-nums text-[var(--label)]">
-              {analysis.qMaxCavitationUser != null
-                ? `${fmt(analysis.qMaxCavitationUser, 1)} ${study.qUnit}`
-                : 'Non atteint sur la plage'}
+              {hasInvalidInput
+                ? '—'
+                : analysis.qMaxCavitationUser != null
+                  ? `${fmt(analysis.qMaxCavitationUser, 1)} ${study.qUnit}`
+                  : 'Non atteint sur la plage'}
             </span>
           </div>
         </div>

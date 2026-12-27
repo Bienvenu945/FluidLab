@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { MagneticButton } from './MagneticButton';
 import { scrollToPageTop } from './motionUtils';
 
 interface BackToTopButtonProps {
@@ -40,19 +39,18 @@ export function BackToTopButton({
 
   return (
     <div
-      className={`no-print fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-40 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`no-print fixed right-4 bottom-24 sm:right-6 lg:bottom-6 z-40 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
     >
-      <MagneticButton
+      <button
         type="button"
-        strength={0.32}
         onClick={() => scrollToPageTop()}
         aria-label={label}
         title={label}
-        className="group relative w-12 h-12 rounded-full bg-slate-950/88 dark:bg-slate-900/90 text-slate-100 border border-cyan-400/30 shadow-[0_12px_30px_rgba(2,8,23,0.45)] backdrop-blur-xl hover:border-cyan-300/70 hover:text-cyan-300 cursor-pointer"
+        className="press group relative inline-flex items-center justify-center w-12 h-12 rounded-full bg-[var(--surface)]/95 text-[var(--label)] border border-[var(--separator)] shadow-lg backdrop-blur-xl hover:border-[var(--tint)] hover:text-[var(--tint)] cursor-pointer"
       >
         <svg
           aria-hidden="true"
@@ -64,7 +62,8 @@ export function BackToTopButton({
             cy="22"
             r={radius}
             fill="none"
-            stroke="rgba(148, 163, 184, 0.2)"
+            stroke="currentColor"
+            strokeOpacity="0.16"
             strokeWidth="2"
           />
           <circle
@@ -72,19 +71,19 @@ export function BackToTopButton({
             cy="22"
             r={radius}
             fill="none"
-            stroke="currentColor"
+            stroke="var(--tint)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            className="text-cyan-400 transition-[stroke-dashoffset] duration-150"
+            className="transition-[stroke-dashoffset] duration-150"
           />
         </svg>
         <ArrowUp
           className="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5"
           aria-hidden="true"
         />
-      </MagneticButton>
+      </button>
     </div>
   );
 }

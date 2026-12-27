@@ -431,7 +431,7 @@ export function CustomModelsView({
               <div className="rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-4 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
                   <label className="sm:col-span-5 space-y-1">
-                    <span className="block text-[11px] font-medium text-[var(--label-2)]">
+                    <span className="block text-xs font-medium text-[var(--label-2)]">
                       Nom du modèle dans FLUIDLAB
                     </span>
                     <input
@@ -447,7 +447,7 @@ export function CustomModelsView({
                   </label>
 
                   <label className="sm:col-span-3 space-y-1">
-                    <span className="block text-[11px] font-medium text-[var(--label-2)]">
+                    <span className="block text-xs font-medium text-[var(--label-2)]">
                       Famille machine
                     </span>
                     <select
@@ -464,7 +464,7 @@ export function CustomModelsView({
                   </label>
 
                   <label className="sm:col-span-4 space-y-1">
-                    <span className="block text-[11px] font-medium text-[var(--label-2)]">
+                    <span className="block text-xs font-medium text-[var(--label-2)]">
                       {t.models.explodeModeLabel}
                     </span>
                     <select

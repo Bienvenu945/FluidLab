@@ -8,7 +8,10 @@ import {
 import { MACHINE_PHYSICS_FORMULAS } from '../../src/physics/machines/common';
 import {
   evaluateFrancisDraftTube,
+  evaluateFrancisTurbine,
+  evaluateKaplanTurbine,
   evaluateMicroHydroTurbine,
+  evaluatePeltonTurbine,
   GREVESSE_NS_CLASSIFICATION_TABLE,
   recommendTurbineType,
 } from '../../src/physics/machines/turbines';
@@ -195,5 +198,128 @@ describe('Phase 3 — Référentiels analytiques turbines (Grévesse, Micro-hydr
     expect(bankiThird.qEffectiveM3s).toBeCloseTo(bankiFull.qEffectiveM3s / 3, 5);
     expect(bankiFull.efficiencyPercent).toBeGreaterThan(80);
     expect(bankiThird.efficiencyPercent).toBeGreaterThan(78);
+  });
+
+  it('Cohérence d’Euler (< 1 % d’écart) sur Pelton, Francis et Kaplan & rejet des valeurs ≤ 0', () => {
+    const peltonNominal = evaluatePeltonTurbine({
+      headNetM: 340,
+      wheelDiameterMm: 1400,
+      nozzleMaxDiameterMm: 120,
+      jetCount: 2,
+      needleOpeningPercent: 80,
+      deflectorCutPercent: 0,
+      speedRpm: 500,
+      nozzleVelocityCoeffCv: 0.985,
+      bucketExitAngleDeg: 173,
+      bucketFrictionCoeff: 0.92,
+      mechanicalEfficiencyPercent: 98,
+      fluidDensityKgM3: 998.2,
+    });
+    const peltonPartial = evaluatePeltonTurbine({
+      headNetM: 340,
+      wheelDiameterMm: 1400,
+      nozzleMaxDiameterMm: 120,
+      jetCount: 2,
+      needleOpeningPercent: 35,
+      deflectorCutPercent: 0,
+      speedRpm: 500,
+      nozzleVelocityCoeffCv: 0.985,
+      bucketExitAngleDeg: 173,
+      bucketFrictionCoeff: 0.92,
+      mechanicalEfficiencyPercent: 98,
+      fluidDensityKgM3: 998.2,
+    });
+
+    const francisNominal = evaluateFrancisTurbine({
+      headNetM: 85,
+      runnerInletDiameterMm: 1450,
+      runnerOutletRatio: 0.78,
+      distributorHeightRatio: 0.24,
+      guideVaneOpeningPercent: 82,
+      speedRpm: 375,
+      mechanicalEfficiencyPercent: 98,
+      suctionHeightM: 1.5,
+      draftTubeAreaRatio: 1.5,
+      fluidDensityKgM3: 998.2,
+      pAtmKpa: 101.325,
+      vaporPressureKpa: 2.34,
+    });
+    const francisPartial = evaluateFrancisTurbine({
+      headNetM: 85,
+      runnerInletDiameterMm: 1450,
+      runnerOutletRatio: 0.78,
+      distributorHeightRatio: 0.24,
+      guideVaneOpeningPercent: 40,
+      speedRpm: 375,
+      mechanicalEfficiencyPercent: 98,
+      suctionHeightM: 1.5,
+      draftTubeAreaRatio: 1.5,
+      fluidDensityKgM3: 998.2,
+      pAtmKpa: 101.325,
+      vaporPressureKpa: 2.34,
+    });
+
+    const kaplanConj = evaluateKaplanTurbine({
+      headNetM: 16,
+      runnerDiameterMm: 2400,
+      hubRatio: 0.42,
+      guideVaneOpeningPercent: 78,
+      bladePitchDeg: 24,
+      conjugateCamEnabled: true,
+      speedRpm: 187.5,
+      mechanicalEfficiencyPercent: 98,
+      suctionHeightM: -1.2,
+      fluidDensityKgM3: 998.2,
+      pAtmKpa: 101.325,
+      vaporPressureKpa: 2.34,
+    });
+    const kaplanFixed = evaluateKaplanTurbine({
+      headNetM: 16,
+      runnerDiameterMm: 2400,
+      hubRatio: 0.42,
+      guideVaneOpeningPercent: 45,
+      bladePitchDeg: 24,
+      conjugateCamEnabled: false,
+      speedRpm: 187.5,
+      mechanicalEfficiencyPercent: 98,
+      suctionHeightM: -1.2,
+      fluidDensityKgM3: 998.2,
+      pAtmKpa: 101.325,
+      vaporPressureKpa: 2.34,
+    });
+
+    for (const m of [
+      peltonNominal,
+      peltonPartial,
+      francisNominal,
+      francisPartial,
+      kaplanConj,
+      kaplanFixed,
+    ]) {
+      const pEulerFromHead = (998.2 * DEFAULT_GRAVITY_SI * m.qM3s * m.eulerHeadM) / 1000;
+      const relDiff = Math.abs(m.eulerPowerKw - pEulerFromHead) / Math.max(1e-6, pEulerFromHead);
+      expect(relDiff).toBeLessThan(0.01);
+
+      const t = m.triangle;
+      const hFromTriangle = (t.u1Ms * t.cu1Ms - t.u2Ms * t.cu2Ms) / DEFAULT_GRAVITY_SI;
+      const relHeadDiff = Math.abs(m.eulerHeadM - hFromTriangle) / Math.max(1e-6, m.eulerHeadM);
+      expect(relHeadDiff).toBeLessThan(0.01);
+    }
+
+    expect(() =>
+      evaluateFrancisTurbine({
+        headNetM: 0,
+        runnerInletDiameterMm: 1450,
+        runnerOutletRatio: 0.78,
+        distributorHeightRatio: 0.24,
+        guideVaneOpeningPercent: 82,
+        speedRpm: 375,
+        mechanicalEfficiencyPercent: 98,
+        suctionHeightM: 1.5,
+        fluidDensityKgM3: 998.2,
+        pAtmKpa: 101.325,
+        vaporPressureKpa: 2.34,
+      })
+    ).toThrow(RangeError);
   });
 });

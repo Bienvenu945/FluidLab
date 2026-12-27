@@ -110,9 +110,13 @@ export function TurbineAnalysisView({
         : kaplanSpec;
 
   const activeMetrics = useMemo(() => {
-    if (turbineType === 'pelton') return evaluatePeltonTurbine(peltonSpec, settings.gravity);
-    if (turbineType === 'francis') return evaluateFrancisTurbine(francisSpec, settings.gravity);
-    return evaluateKaplanTurbine(kaplanSpec, settings.gravity);
+    try {
+      if (turbineType === 'pelton') return evaluatePeltonTurbine(peltonSpec, settings.gravity);
+      if (turbineType === 'francis') return evaluateFrancisTurbine(francisSpec, settings.gravity);
+      return evaluateKaplanTurbine(kaplanSpec, settings.gravity);
+    } catch {
+      return null;
+    }
   }, [turbineType, peltonSpec, francisSpec, kaplanSpec, settings.gravity]);
 
   const liveParams = useMemo(
@@ -167,7 +171,7 @@ export function TurbineAnalysisView({
             Turbines hydrauliques 3D &amp; Euler
           </h1>
           <p className="text-sm text-[var(--label-2)] mt-1">
-            Pelton, Francis, Kaplan &amp; micro-centrales selon Grévesse (pp. 146–191) — coupes 3D animées, cascade H/H_n/H_u, diffuseur et choix par n_s.
+            Pelton, Francis, Kaplan &amp; micro-centrales selon Grévesse (pp. 146–191) — modèle pédagogique 1D à titre indicatif (ne remplace pas les courbes constructeur).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -237,11 +241,20 @@ export function TurbineAnalysisView({
               }`}
             >
               <div className="text-sm font-semibold">{tab.title}</div>
-              <div className="text-[11px] opacity-80">{tab.badge}</div>
+              <div className="text-xs opacity-80">{tab.badge}</div>
             </button>
           );
         })}
       </div>
+
+      {!activeMetrics && (
+        <div
+          role="alert"
+          className="px-4 py-3 rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/10 text-xs font-medium text-[var(--warn)]"
+        >
+          Paramètres hors domaine physique : la chute nette, la masse volumique et la vitesse doivent être strictement positives.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
@@ -249,7 +262,7 @@ export function TurbineAnalysisView({
           <div className="text-xl font-mono font-bold text-[var(--water)] mt-1">
             {activeMetrics ? `${fmt(activeMetrics.qM3s, 2)} m³/s` : '—'}
           </div>
-          <div className="text-[11px] text-[var(--label-2)] mt-0.5">
+          <div className="text-xs text-[var(--label-2)] mt-0.5">
             Max nominal : {activeMetrics ? `${fmt(activeMetrics.qMaxM3s, 2)} m³/s` : '—'}
           </div>
         </div>
@@ -262,7 +275,7 @@ export function TurbineAnalysisView({
                 ? `${fmt(activeMetrics.shaftPowerKw / 1000, 2)} MW`
                 : `${fmt(activeMetrics.shaftPowerKw, 1)} kW`}
           </div>
-          <div className="text-[11px] text-[var(--label-2)] mt-0.5">
+          <div className="text-xs text-[var(--label-2)] mt-0.5">
             Couple M : {activeMetrics ? `${fmt(activeMetrics.torqueNm / 1000, 2)} kN·m` : '—'}
           </div>
         </div>
@@ -271,7 +284,7 @@ export function TurbineAnalysisView({
           <div className="text-xl font-mono font-bold text-[var(--label)] mt-1">
             {activeMetrics ? `${fmt(activeMetrics.efficiencyPercent, 1)} %` : '—'}
           </div>
-          <div className="text-[11px] text-[var(--label-2)] mt-0.5">
+          <div className="text-xs text-[var(--label-2)] mt-0.5">
             H_u = {activeMetrics ? `${fmt(activeMetrics.usefulHeadM, 1)} m` : '—'} / H_n ={' '}
             {fmt(activeSpec.headNetM, 1)} m
           </div>
@@ -285,7 +298,7 @@ export function TurbineAnalysisView({
               ? `${fmt(activeMetrics.nqMetric, 1)} / ${fmt(activeMetrics.nsKwMetric, 0)}`
               : '—'}
           </div>
-          <div className="text-[11px] text-[var(--label-2)] mt-0.5">
+          <div className="text-xs text-[var(--label-2)] mt-0.5">
             U/c₁ ={' '}
             {activeMetrics
               ? fmt(activeMetrics.triangle.u1Ms / Math.max(0.01, activeMetrics.triangle.c1Ms), 2)

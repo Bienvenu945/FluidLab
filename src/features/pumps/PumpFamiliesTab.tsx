@@ -16,6 +16,7 @@ import {
   PumpFamilyType,
 } from '../../components/scientific/three/LazyThreeViewers';
 import { PumpFamiliesCharts } from './PumpFamiliesCharts';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface PumpFamiliesTabProps {
   settings: FluidLabSettings;
@@ -138,16 +139,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="gear-cyl" className="text-[14px] font-medium text-[var(--label)]">
                     Cylindrée (cm³/tr)
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="gear-cyl"
-                    type="number"
+                    label="Cylindrée"
+                    unit="cm³/tr"
                     min={1}
                     max={500}
                     step={1}
                     value={gearSpec.displacementCm3PerRev}
-                    onChange={(e) =>
-                      setGearSpec({ ...gearSpec, displacementCm3PerRev: Number(e.target.value) || 1 })
-                    }
+                    onValidChange={(val) => setGearSpec({ ...gearSpec, displacementCm3PerRev: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -155,16 +155,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="gear-rpm" className="text-[14px] font-medium text-[var(--label)]">
                     Vitesse N (tr/min)
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="gear-rpm"
-                    type="number"
+                    label="Vitesse"
+                    unit="tr/min"
                     min={100}
                     max={3600}
                     step={50}
                     value={gearSpec.speedRpm}
-                    onChange={(e) =>
-                      setGearSpec({ ...gearSpec, speedRpm: Number(e.target.value) || 100 })
-                    }
+                    onValidChange={(val) => setGearSpec({ ...gearSpec, speedRpm: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -172,16 +171,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="gear-dp" className="text-[14px] font-medium text-[var(--label)]">
                     <MathText text={"Pression $\\Delta P$ (bar)"} />
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="gear-dp"
-                    type="number"
+                    label="Pression"
+                    unit="bar"
                     min={1}
                     max={300}
                     step={5}
                     value={gearSpec.deltaPressureBar}
-                    onChange={(e) =>
-                      setGearSpec({ ...gearSpec, deltaPressureBar: Number(e.target.value) || 0 })
-                    }
+                    onValidChange={(val) => setGearSpec({ ...gearSpec, deltaPressureBar: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -189,19 +187,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="gear-mu" className="text-[14px] font-medium text-[var(--label)]">
                     <MathText text={"Viscosité $\\mu$ (mPa·s)"} />
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="gear-mu"
-                    type="number"
+                    label="Viscosité"
+                    unit="mPa·s"
                     min={0.5}
                     max={2000}
                     step={1}
                     value={Math.round(gearSpec.fluidViscosityPaS * 1000 * 10) / 10}
-                    onChange={(e) =>
-                      setGearSpec({
-                        ...gearSpec,
-                        fluidViscosityPaS: Math.max(0.0005, (Number(e.target.value) || 1) / 1000),
-                      })
-                    }
+                    onValidChange={(val) => setGearSpec({ ...gearSpec, fluidViscosityPaS: val / 1000 })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -289,26 +283,23 @@ export function PumpFamiliesTab({
                     Alésage d (mm) / Course L (mm)
                   </label>
                   <div className="flex gap-1.5">
-                    <input
+                    <ValidatedNumberInput
                       id="pis-d"
-                      type="number"
+                      ariaLabel="Alésage mm"
+                      unit="mm"
                       min={10}
                       max={300}
                       value={pistonSpec.pistonDiameterMm}
-                      onChange={(e) =>
-                        setPistonSpec({ ...pistonSpec, pistonDiameterMm: Number(e.target.value) || 20 })
-                      }
+                      onValidChange={(val) => setPistonSpec({ ...pistonSpec, pistonDiameterMm: val })}
                       className="w-16 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                     />
-                    <input
-                      aria-label="Course mm"
-                      type="number"
+                    <ValidatedNumberInput
+                      ariaLabel="Course mm"
+                      unit="mm"
                       min={10}
                       max={400}
                       value={pistonSpec.strokeMm}
-                      onChange={(e) =>
-                        setPistonSpec({ ...pistonSpec, strokeMm: Number(e.target.value) || 20 })
-                      }
+                      onValidChange={(val) => setPistonSpec({ ...pistonSpec, strokeMm: val })}
                       className="w-16 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                     />
                   </div>
@@ -317,16 +308,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="pis-rpm" className="text-[14px] font-medium text-[var(--label)]">
                     Vitesse N (tr/min)
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="pis-rpm"
-                    type="number"
+                    label="Vitesse"
+                    unit="tr/min"
                     min={20}
                     max={900}
                     step={10}
                     value={pistonSpec.speedRpm}
-                    onChange={(e) =>
-                      setPistonSpec({ ...pistonSpec, speedRpm: Number(e.target.value) || 60 })
-                    }
+                    onValidChange={(val) => setPistonSpec({ ...pistonSpec, speedRpm: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -334,16 +324,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="pis-h" className="text-[14px] font-medium text-[var(--label)]">
                     Hauteur refoulement H (m)
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="pis-h"
-                    type="number"
+                    label="Hauteur"
+                    unit="m"
                     min={1}
                     max={1000}
                     step={5}
                     value={pistonSpec.dischargeHeadM}
-                    onChange={(e) =>
-                      setPistonSpec({ ...pistonSpec, dischargeHeadM: Number(e.target.value) || 1 })
-                    }
+                    onValidChange={(val) => setPistonSpec({ ...pistonSpec, dischargeHeadM: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -390,16 +379,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="ax-d" className="text-[14px] font-medium text-[var(--label)]">
                     Diamètre hélice D (mm)
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="ax-d"
-                    type="number"
+                    label="Diamètre hélice"
+                    unit="mm"
                     min={100}
                     max={2500}
                     step={20}
                     value={axialSpec.tipDiameterMm}
-                    onChange={(e) =>
-                      setAxialSpec({ ...axialSpec, tipDiameterMm: Number(e.target.value) || 200 })
-                    }
+                    onValidChange={(val) => setAxialSpec({ ...axialSpec, tipDiameterMm: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -407,16 +395,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="ax-beta" className="text-[14px] font-medium text-[var(--label)]">
                     <MathText text={"Calage pales $\\beta_2$ (°)"} />
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="ax-beta"
-                    type="number"
+                    label="Calage pales"
+                    unit="°"
                     min={12}
                     max={36}
                     step={1}
                     value={axialSpec.bladePitchDeg}
-                    onChange={(e) =>
-                      setAxialSpec({ ...axialSpec, bladePitchDeg: Number(e.target.value) || 22 })
-                    }
+                    onValidChange={(val) => setAxialSpec({ ...axialSpec, bladePitchDeg: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -424,16 +411,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="ax-rpm" className="text-[14px] font-medium text-[var(--label)]">
                     Vitesse N (tr/min)
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="ax-rpm"
-                    type="number"
+                    label="Vitesse"
+                    unit="tr/min"
                     min={200}
                     max={2000}
                     step={20}
                     value={axialSpec.speedRpm}
-                    onChange={(e) =>
-                      setAxialSpec({ ...axialSpec, speedRpm: Number(e.target.value) || 980 })
-                    }
+                    onValidChange={(val) => setAxialSpec({ ...axialSpec, speedRpm: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>
@@ -441,16 +427,15 @@ export function PumpFamiliesTab({
                   <label htmlFor="ax-hg" className="text-[14px] font-medium text-[var(--label)]">
                     <MathText text={"Réseau $H_g$ (m)"} />
                   </label>
-                  <input
+                  <ValidatedNumberInput
                     id="ax-hg"
-                    type="number"
+                    label="Hauteur statique"
+                    unit="m"
                     min={0}
                     max={20}
                     step={0.2}
                     value={axialSpec.networkStaticHeadM}
-                    onChange={(e) =>
-                      setAxialSpec({ ...axialSpec, networkStaticHeadM: Number(e.target.value) || 0 })
-                    }
+                    onValidChange={(val) => setAxialSpec({ ...axialSpec, networkStaticHeadM: val })}
                     className="w-24 min-h-[40px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                   />
                 </div>

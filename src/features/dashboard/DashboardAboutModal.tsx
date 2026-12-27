@@ -21,13 +21,12 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--separator)]">
           <div className="flex items-center gap-3.5">
             <img
-              src={`${import.meta.env.BASE_URL}assets/aistudio/file_000000009f9c8211b9d9456486457061_36f55972.png`}
+              src={`${import.meta.env.BASE_URL}assets/brand/logo.webp`}
               alt="Logo FluidLab"
-              referrerPolicy="no-referrer"
               className="w-12 h-12 rounded-[12px] object-cover ring-1 ring-black/10 dark:ring-white/15 shrink-0"
             />
             <div>
-              <div className="text-[12px] font-semibold tracking-wider text-orange-500 dark:text-orange-400">
+              <div className="text-xs font-semibold tracking-wider text-[var(--tint)]">
                 SIMULER · CALCULER · EXPLORER
               </div>
               <h2

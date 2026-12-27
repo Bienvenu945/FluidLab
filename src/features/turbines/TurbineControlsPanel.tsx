@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
 import {
   FrancisSpec,
   KaplanSpec,
@@ -11,6 +11,7 @@ import { FluidLabSettings } from '../../services/storage/localStore';
 import { formatScientific } from '../../physics/units/units';
 import { MathText } from '../../components/scientific/MathFormula';
 import { RangeWithSteppers } from '../../components/ui/RangeWithSteppers';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface TurbineControlsPanelProps {
   turbineType: TurbineType;
@@ -48,19 +49,15 @@ export function TurbineControlsPanel({
             <label htmlFor="pelton-h" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Chute nette $H_n$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="pelton-h"
-              type="number"
+              label="Chute nette"
+              unit="m"
               min={20}
               max={1800}
               step={5}
               value={peltonSpec.headNetM}
-              onChange={(e) =>
-                onChangePelton({
-                  ...peltonSpec,
-                  headNetM: Math.max(20, Number(e.target.value) || 20),
-                })
-              }
+              onValidChange={(val) => onChangePelton({ ...peltonSpec, headNetM: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -68,19 +65,15 @@ export function TurbineControlsPanel({
             <label htmlFor="pelton-yg" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Pertes conduite $Y/g$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="pelton-yg"
-              type="number"
+              label="Pertes conduite"
+              unit="m"
               min={0}
               max={300}
               step={1}
               value={peltonSpec.conduitLossM ?? 0}
-              onChange={(e) =>
-                onChangePelton({
-                  ...peltonSpec,
-                  conduitLossM: Math.max(0, Number(e.target.value) || 0),
-                })
-              }
+              onValidChange={(val) => onChangePelton({ ...peltonSpec, conduitLossM: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -122,19 +115,15 @@ export function TurbineControlsPanel({
             <label htmlFor="pelton-rpm" className="text-[13px] font-medium text-[var(--label)]">
               Vitesse n (tr/min)
             </label>
-            <input
+            <ValidatedNumberInput
               id="pelton-rpm"
-              type="number"
+              label="Vitesse"
+              unit="tr/min"
               min={100}
               max={1500}
               step={25}
               value={peltonSpec.speedRpm}
-              onChange={(e) =>
-                onChangePelton({
-                  ...peltonSpec,
-                  speedRpm: Math.max(100, Number(e.target.value) || 100),
-                })
-              }
+              onValidChange={(val) => onChangePelton({ ...peltonSpec, speedRpm: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -142,19 +131,15 @@ export function TurbineControlsPanel({
             <label htmlFor="pelton-d" className="text-[13px] font-medium text-[var(--label)]">
               Diamètre roue D (mm)
             </label>
-            <input
+            <ValidatedNumberInput
               id="pelton-d"
-              type="number"
+              label="Diamètre roue"
+              unit="mm"
               min={400}
               max={4500}
               step={50}
               value={peltonSpec.wheelDiameterMm}
-              onChange={(e) =>
-                onChangePelton({
-                  ...peltonSpec,
-                  wheelDiameterMm: Math.max(400, Number(e.target.value) || 400),
-                })
-              }
+              onValidChange={(val) => onChangePelton({ ...peltonSpec, wheelDiameterMm: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -162,27 +147,30 @@ export function TurbineControlsPanel({
             <label htmlFor="pelton-jets" className="text-[13px] font-medium text-[var(--label)]">
               Nombre de jets (tuyères)
             </label>
-            <input
+            <ValidatedNumberInput
               id="pelton-jets"
-              type="number"
+              label="Nombre de jets"
               min={1}
               max={6}
               step={1}
               value={peltonSpec.jetCount}
-              onChange={(e) =>
-                onChangePelton({
-                  ...peltonSpec,
-                  jetCount: Math.max(1, Math.min(6, Number(e.target.value) || 1)),
-                })
-              }
+              onValidChange={(val) => onChangePelton({ ...peltonSpec, jetCount: Math.round(val) })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
           {activeMetrics?.peltonDetails && (
-            <div className="p-3 text-[11px] font-mono text-[var(--label-2)] bg-[var(--surface-2)] flex flex-wrap justify-between gap-2">
-              <span>
+            <div className="p-3 text-xs font-mono text-[var(--label-2)] bg-[var(--surface-2)] flex flex-wrap justify-between gap-2">
+              <span className="inline-flex items-center gap-1">
                 D/d = {fmt(activeMetrics.peltonDetails.wheelToJetNominalRatio, 1)}{' '}
-                {activeMetrics.peltonDetails.wheelToJetNominalRatio >= 9 ? '≥ 9 ✓' : '< 9 ⚠'}
+                {activeMetrics.peltonDetails.wheelToJetNominalRatio >= 9 ? (
+                  <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
+                    ≥ 9 <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
+                    &lt; 9 <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                  </span>
+                )}
               </span>
               <span>
                 Auget M={fmt(activeMetrics.peltonDetails.bucketDimsMm.M, 0)} / N=
@@ -200,19 +188,15 @@ export function TurbineControlsPanel({
             <label htmlFor="francis-h" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Chute nette $H_n$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="francis-h"
-              type="number"
-              min={10}
+              label="Chute nette"
+              unit="m"
+              min={5}
               max={500}
               step={2}
               value={francisSpec.headNetM}
-              onChange={(e) =>
-                onChangeFrancis({
-                  ...francisSpec,
-                  headNetM: Math.max(5, Number(e.target.value) || 5),
-                })
-              }
+              onValidChange={(val) => onChangeFrancis({ ...francisSpec, headNetM: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -220,19 +204,15 @@ export function TurbineControlsPanel({
             <label htmlFor="francis-yg" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Pertes conduite $Y/g$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="francis-yg"
-              type="number"
+              label="Pertes conduite"
+              unit="m"
               min={0}
               max={100}
               step={0.5}
               value={francisSpec.conduitLossM ?? 0}
-              onChange={(e) =>
-                onChangeFrancis({
-                  ...francisSpec,
-                  conduitLossM: Math.max(0, Number(e.target.value) || 0),
-                })
-              }
+              onValidChange={(val) => onChangeFrancis({ ...francisSpec, conduitLossM: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -256,19 +236,15 @@ export function TurbineControlsPanel({
             <label htmlFor="francis-rpm" className="text-[13px] font-medium text-[var(--label)]">
               Vitesse n (tr/min)
             </label>
-            <input
+            <ValidatedNumberInput
               id="francis-rpm"
-              type="number"
+              label="Vitesse"
+              unit="tr/min"
               min={60}
               max={1200}
               step={15}
               value={francisSpec.speedRpm}
-              onChange={(e) =>
-                onChangeFrancis({
-                  ...francisSpec,
-                  speedRpm: Math.max(60, Number(e.target.value) || 60),
-                })
-              }
+              onValidChange={(val) => onChangeFrancis({ ...francisSpec, speedRpm: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -276,19 +252,15 @@ export function TurbineControlsPanel({
             <label htmlFor="francis-d1" className="text-[13px] font-medium text-[var(--label)]">
               Diamètre roue D₁ (mm)
             </label>
-            <input
+            <ValidatedNumberInput
               id="francis-d1"
-              type="number"
+              label="Diamètre roue"
+              unit="mm"
               min={300}
               max={6000}
               step={50}
               value={francisSpec.runnerInletDiameterMm}
-              onChange={(e) =>
-                onChangeFrancis({
-                  ...francisSpec,
-                  runnerInletDiameterMm: Math.max(300, Number(e.target.value) || 300),
-                })
-              }
+              onValidChange={(val) => onChangeFrancis({ ...francisSpec, runnerInletDiameterMm: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -296,19 +268,14 @@ export function TurbineControlsPanel({
             <label htmlFor="francis-s3s2" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Évasement diffuseur $S_3/S_2$" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="francis-s3s2"
-              type="number"
+              label="Évasement diffuseur"
               min={1.0}
               max={3.5}
               step={0.1}
               value={francisSpec.draftTubeAreaRatio ?? 1.5}
-              onChange={(e) =>
-                onChangeFrancis({
-                  ...francisSpec,
-                  draftTubeAreaRatio: Math.max(1.0, Number(e.target.value) || 1.5),
-                })
-              }
+              onValidChange={(val) => onChangeFrancis({ ...francisSpec, draftTubeAreaRatio: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -339,19 +306,15 @@ export function TurbineControlsPanel({
             <label htmlFor="kaplan-h" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Chute nette $H_n$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="kaplan-h"
-              type="number"
+              label="Chute nette"
+              unit="m"
               min={2}
               max={75}
               step={0.5}
               value={kaplanSpec.headNetM}
-              onChange={(e) =>
-                onChangeKaplan({
-                  ...kaplanSpec,
-                  headNetM: Math.max(2, Number(e.target.value) || 2),
-                })
-              }
+              onValidChange={(val) => onChangeKaplan({ ...kaplanSpec, headNetM: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -359,19 +322,15 @@ export function TurbineControlsPanel({
             <label htmlFor="kaplan-yg" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Pertes amont $Y/g$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="kaplan-yg"
-              type="number"
+              label="Pertes amont"
+              unit="m"
               min={0}
               max={20}
               step={0.2}
               value={kaplanSpec.conduitLossM ?? 0}
-              onChange={(e) =>
-                onChangeKaplan({
-                  ...kaplanSpec,
-                  conduitLossM: Math.max(0, Number(e.target.value) || 0),
-                })
-              }
+              onValidChange={(val) => onChangeKaplan({ ...kaplanSpec, conduitLossM: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -435,19 +394,15 @@ export function TurbineControlsPanel({
             <label htmlFor="kaplan-rpm" className="text-[13px] font-medium text-[var(--label)]">
               Vitesse n (tr/min)
             </label>
-            <input
+            <ValidatedNumberInput
               id="kaplan-rpm"
-              type="number"
+              label="Vitesse"
+              unit="tr/min"
               min={50}
               max={600}
               step={5}
               value={kaplanSpec.speedRpm}
-              onChange={(e) =>
-                onChangeKaplan({
-                  ...kaplanSpec,
-                  speedRpm: Math.max(50, Number(e.target.value) || 50),
-                })
-              }
+              onValidChange={(val) => onChangeKaplan({ ...kaplanSpec, speedRpm: val })}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>

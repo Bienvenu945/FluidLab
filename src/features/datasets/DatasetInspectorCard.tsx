@@ -146,7 +146,7 @@ export function DatasetInspectorCard({
               { label: '$\\mathrm{NPSH}_r$ (m)', val: mapNpshr, set: onChangeMapNpshr },
             ].map((field) => (
               <div key={field.label}>
-                <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
                   <MathText text={field.label} />
                 </label>
                 <select

@@ -394,13 +394,13 @@ export function DatasetsView({
                     onClick={() => setSelectedId(ds.id)}
                     className="text-left flex-1 min-w-0 cursor-pointer"
                   >
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-xs text-slate-500 truncate">
                       {PROVENANCE_LABELS[ds.provenance]}
                     </div>
                     <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                       {ds.name}
                     </div>
-                    <div className="mt-1 text-[11px] font-mono text-slate-500">
+                    <div className="mt-1 text-xs font-mono text-slate-500">
                       {ds.rows.length} lignes | {ds.columns.length} col.
                     </div>
                   </button>

@@ -8,6 +8,7 @@ import {
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { formatScientific } from '../../physics/units/units';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
+import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface TurbineSelectorPanelProps {
   settings: FluidLabSettings;
@@ -82,7 +83,7 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
 
       {/* Worked presets from Grévesse */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-medium text-[var(--label-2)] inline-flex items-center gap-1">
+        <span className="text-xs font-medium text-[var(--label-2)] inline-flex items-center gap-1">
           <BookOpen className="w-3.5 h-3.5 text-[var(--tint)]" />
           <span>Cas d’application Grévesse :</span>
         </span>
@@ -96,7 +97,7 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
               setSpeedMode('manual');
               setManualSpeedRpm(p.speedRpm);
             }}
-            className="press px-2.5 py-1.5 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] hover:border-[var(--tint)] text-[11px] font-medium text-[var(--label)] cursor-pointer"
+            className="press px-2.5 py-1.5 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] hover:border-[var(--tint)] text-xs font-medium text-[var(--label)] cursor-pointer"
           >
             {p.label}
           </button>
@@ -109,14 +110,15 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
             <label htmlFor="sel-head" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Chute nette $H_n$ (m)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="sel-head"
-              type="number"
+              label="Chute nette"
+              unit="m"
               min={1}
               max={1800}
               step={1}
               value={headNetM}
-              onChange={(e) => setHeadNetM(Math.max(1, Number(e.target.value) || 1))}
+              onValidChange={setHeadNetM}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -124,14 +126,15 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
             <label htmlFor="sel-flow" className="text-[13px] font-medium text-[var(--label)]">
               <MathText text="Débit turbiné $Q_v$ (m³/s)" />
             </label>
-            <input
+            <ValidatedNumberInput
               id="sel-flow"
-              type="number"
-              min={0.02}
+              label="Débit"
+              unit="m³/s"
+              min={0.01}
               max={1000}
               step={0.1}
               value={flowRateM3s}
-              onChange={(e) => setFlowRateM3s(Math.max(0.01, Number(e.target.value) || 0.01))}
+              onValidChange={setFlowRateM3s}
               className="w-24 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
             />
           </div>
@@ -150,14 +153,14 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
                 <option value="manual">Manuel</option>
               </select>
               {speedMode === 'manual' && (
-                <input
-                  type="number"
+                <ValidatedNumberInput
                   min={50}
                   max={3000}
                   step={10}
                   value={manualSpeedRpm}
-                  onChange={(e) => setManualSpeedRpm(Math.max(50, Number(e.target.value) || 50))}
-                  aria-label="Vitesse manuelle en tours par minute"
+                  onValidChange={setManualSpeedRpm}
+                  ariaLabel="Vitesse manuelle en tours par minute"
+                  unit="tr/min"
                   className="w-20 min-h-[38px] px-2 text-right font-mono rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
                 />
               )}
@@ -171,13 +174,13 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
         <div className="lg:col-span-7 space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">Configuration</div>
+              <div className="text-xs text-[var(--label-2)]">Configuration</div>
               <div className="text-xs font-bold text-[var(--tint)] mt-0.5 leading-snug">
                 {rec.subConfigFr}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">
+              <div className="text-xs text-[var(--label-2)]">
                 <MathText text="$P_u$ estimée (η=0,85)" />
               </div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">
@@ -187,7 +190,7 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">
+              <div className="text-xs text-[var(--label-2)]">
                 <MathText text="$n_q$" />
               </div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">
@@ -195,7 +198,7 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-[11px] text-[var(--label-2)]">
+              <div className="text-xs text-[var(--label-2)]">
                 <MathText text="$n_s$ (kW)" />
               </div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">

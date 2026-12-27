@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { NavSectionId } from './AppShell';
 
@@ -15,7 +15,6 @@ interface NavDropdownMenuProps {
   items: DropdownNavItem[];
   activeSection: NavSectionId;
   isOpen: boolean;
-  isDarkShowcase: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (section: NavSectionId) => void;
 }
@@ -26,13 +25,13 @@ export function NavDropdownMenu({
   items,
   activeSection,
   isOpen,
-  isDarkShowcase,
   onOpenChange,
   onSelect,
 }: NavDropdownMenuProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const closeTimerRef = useRef<number | null>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const closeTimerRef = React.useRef<number | null>(null);
   const hasActiveChild = items.some((item) => item.id === activeSection);
+  const [hovered, setHovered] = useState(false);
 
   const clearTimer = () => {
     if (closeTimerRef.current !== null) {
@@ -68,31 +67,27 @@ export function NavDropdownMenu({
   }, [isOpen, onOpenChange]);
 
   const handleMouseEnter = () => {
+    setHovered(true);
     clearTimer();
     onOpenChange(true);
   };
 
   const handleMouseLeave = () => {
+    setHovered(false);
     clearTimer();
     closeTimerRef.current = window.setTimeout(() => {
       onOpenChange(false);
     }, 140);
   };
 
-  const triggerTextClass = isDarkShowcase
-    ? isOpen || hasActiveChild
-      ? 'text-cyan-300 bg-white/8'
-      : 'text-slate-200 hover:text-white hover:bg-white/6'
-    : isOpen || hasActiveChild
-      ? 'text-[var(--tint)] bg-cyan-500/10'
-      : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/6';
+  const triggerActive = isOpen || hasActiveChild || hovered;
 
   return (
     <div
       ref={containerRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="relative"
+      className="relative shrink-0"
     >
       <button
         type="button"
@@ -101,12 +96,16 @@ export function NavDropdownMenu({
         aria-expanded={isOpen}
         aria-controls={`nav-menu-${id}`}
         onClick={() => onOpenChange(!isOpen)}
-        className={`hover-feedback press min-h-[40px] px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${triggerTextClass}`}
+        className={`press min-h-[40px] px-2.5 xl:px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+          triggerActive
+            ? 'text-[var(--tint)] bg-[var(--surface-2)]'
+            : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-2)]'
+        }`}
       >
         <span>{label}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-cyan-400' : 'opacity-70'
+          className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${
+            isOpen ? 'rotate-180 text-[var(--tint)]' : 'opacity-70'
           }`}
           aria-hidden="true"
         />
@@ -117,19 +116,9 @@ export function NavDropdownMenu({
           id={`nav-menu-${id}`}
           role="menu"
           aria-labelledby={`nav-trigger-${id}`}
-          className={`absolute left-0 top-full pt-2 z-50 w-76 origin-top-left animate-in fade-in ${
-            isDarkShowcase
-              ? 'text-slate-100'
-              : 'text-[var(--label)]'
-          }`}
+          className="absolute left-0 top-full pt-2 z-50 w-76 origin-top-left text-[var(--label)]"
         >
-          <div
-            className={`rounded-[20px] border p-2 shadow-2xl backdrop-blur-2xl ${
-              isDarkShowcase
-                ? 'border-white/12 bg-[#0B1120]/95 shadow-[0_24px_60px_rgba(2,6,23,0.75)]'
-                : 'border-[var(--separator)] bg-[var(--surface)]/95 shadow-[0_20px_50px_rgba(15,23,42,0.16)]'
-            }`}
-          >
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-2 shadow-xl">
             <div className="space-y-0.5">
               {items.map((item) => {
                 const Icon = item.icon;
@@ -143,23 +132,17 @@ export function NavDropdownMenu({
                       onSelect(item.id);
                       onOpenChange(false);
                     }}
-                    className={`group w-full flex items-start gap-3 px-3 py-2.5 rounded-[12px] text-left transition-colors duration-150 cursor-pointer ${
+                    className={`group w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-150 cursor-pointer ${
                       active
-                        ? isDarkShowcase
-                          ? 'bg-cyan-400/14 text-cyan-300'
-                          : 'bg-cyan-500/12 text-[var(--tint)]'
-                        : isDarkShowcase
-                          ? 'text-slate-200 hover:bg-white/7 hover:text-white'
-                          : 'text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/6'
+                        ? 'bg-[var(--surface-2)] text-[var(--tint)]'
+                        : 'text-[var(--label)] hover:bg-[var(--surface-2)]'
                     }`}
                   >
                     <div
-                      className={`mt-0.5 w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 border transition-colors ${
+                      className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
                         active
-                          ? 'border-cyan-400/40 bg-cyan-400/15 text-cyan-400'
-                          : isDarkShowcase
-                            ? 'border-white/10 bg-white/5 text-slate-300 group-hover:border-cyan-400/35 group-hover:text-cyan-300'
-                            : 'border-[var(--separator)] bg-[var(--bg)] text-[var(--tint)] group-hover:border-cyan-400/40'
+                          ? 'border-[var(--tint)]/40 bg-[var(--surface)] text-[var(--tint)]'
+                          : 'border-[var(--separator)] bg-[var(--bg)] text-[var(--tint)]'
                       }`}
                     >
                       <Icon className="w-4 h-4" aria-hidden="true" />
@@ -174,11 +157,7 @@ export function NavDropdownMenu({
                           aria-hidden="true"
                         />
                       </div>
-                      <p
-                        className={`text-[11px] leading-snug mt-0.5 line-clamp-1 ${
-                          isDarkShowcase ? 'text-slate-400' : 'text-[var(--label-2)]'
-                        }`}
-                      >
+                      <p className="text-xs text-[var(--label-2)] leading-snug mt-0.5 line-clamp-1">
                         {item.description}
                       </p>
                     </div>

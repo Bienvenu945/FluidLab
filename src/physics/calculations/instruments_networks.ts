@@ -470,8 +470,14 @@ export function calculateNpshaTool(params: {
   const warnings: string[] = [];
   let categoryLabel = 'Condition d’aspiration positive';
   let marginM: number | null = null;
-  if (params.npshr !== undefined && params.npshr !== '') {
+  if (
+    params.npshr !== undefined &&
+    (typeof params.npshr !== 'string' || params.npshr.trim() !== '')
+  ) {
     const cReq = validateNumericInput('npshr', 'NPSHr constructeur', params.npshr, { nonNegative: true });
+    if (cReq.error) {
+      return { ok: false, errors: [cReq.error] };
+    }
     if (cReq.value !== undefined) {
       marginM = npsha - cReq.value;
       if (marginM < 0) {

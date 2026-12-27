@@ -92,7 +92,7 @@ export function MachinePartsTree({
           <h4 className="text-[13px] font-semibold text-[var(--label)]">
             Nomenclature ({parts.length} pièces)
           </h4>
-          <p className="text-[11px] text-[var(--label-2)]">
+          <p className="text-xs text-[var(--label-2)]">
             Flèches ↑/↓ puis Entrée pour inspecter
           </p>
         </div>
@@ -102,7 +102,7 @@ export function MachinePartsTree({
               type="button"
               onClick={onResetVisibility}
               title="Réafficher toutes les pièces"
-              className="min-h-[34px] px-2 text-[11px] font-medium rounded-lg border border-[var(--separator)] bg-[var(--surface)] text-[var(--tint)] inline-flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-600"
+              className="min-h-[34px] px-2 text-xs font-medium rounded-lg border border-[var(--separator)] bg-[var(--surface)] text-[var(--tint)] inline-flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-600"
             >
               <RotateCcw className="w-3 h-3" aria-hidden="true" />
               <span>Tout</span>
@@ -130,7 +130,7 @@ export function MachinePartsTree({
           if (items.length === 0) return null;
           return (
             <div key={groupKey} role="group" aria-label={MACHINE_PART_GROUP_LABELS[groupKey]} className="space-y-1">
-              <div className="px-1.5 text-[11px] font-semibold text-[var(--label-2)]">
+              <div className="px-1.5 text-xs font-semibold text-[var(--label-2)]">
                 {MACHINE_PART_GROUP_LABELS[groupKey]}
               </div>
               <div className="space-y-1">

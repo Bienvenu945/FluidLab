@@ -623,7 +623,7 @@ export function ScientificChart({
           {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="no-print flex flex-wrap items-center gap-1.5 text-xs">
           {allowLogScale && (
             <>
               <button
@@ -781,7 +781,7 @@ export function ScientificChart({
       </div>
 
       {/* Interactive Cursor & Regression Status Strip */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded border border-slate-200 dark:border-slate-800">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded border border-slate-200 dark:border-slate-800">
         <div>
           {hoverInfo ? (
             <span className="text-slate-900 dark:text-slate-100 font-semibold">
@@ -804,7 +804,7 @@ export function ScientificChart({
       </div>
 
       {(error || loading) && (
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-[11px] px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-1.5 rounded border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
           <span>{error || 'Calcul scientifique en cours…'}</span>
           {error && onRetry && (
             <button

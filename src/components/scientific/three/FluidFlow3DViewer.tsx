@@ -867,7 +867,7 @@ export function FluidFlow3DViewer({
               Prévisualisateur 3D CFD (Three.js / WebGL)
             </h3>
             <span
-              className="px-2 py-0.5 rounded-md text-[11px] font-semibold border"
+              className="px-2 py-0.5 rounded-md text-xs font-semibold border"
               style={{
                 color: regime.color,
                 borderColor: `${regime.color}55`,
@@ -936,7 +936,7 @@ export function FluidFlow3DViewer({
 
         {/* Piezometer Heads Readout (Top-Left solid card, no backdrop-filter) */}
         {showPiezometers && piezometerHeadsM && (
-          <div className="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1.5 rounded-lg bg-white/92 dark:bg-slate-900/92 border border-slate-200 dark:border-slate-700 text-[10px] font-mono tabular-nums text-slate-700 dark:text-slate-200 space-y-0.5">
+          <div className="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1.5 rounded-lg bg-white/92 dark:bg-slate-900/92 border border-slate-200 dark:border-slate-700 text-xs font-mono tabular-nums text-slate-700 dark:text-slate-200 space-y-0.5">
             <div className="font-semibold text-sky-700 dark:text-sky-400">
               Piézomètres (LP en mCE)
             </div>
@@ -953,14 +953,14 @@ export function FluidFlow3DViewer({
           <button
             type="button"
             onClick={() => setHudCollapsed((v) => !v)}
-            className="px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white/92 dark:bg-slate-900/92 text-[10px] font-medium text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-0.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white/92 dark:bg-slate-900/92 text-xs font-medium text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
           >
             {hudCollapsed ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
             <span>{hudCollapsed ? 'Afficher contrôles 3D' : 'Masquer HUD'}</span>
           </button>
 
           {!hudCollapsed && (
-            <div className="flex flex-wrap items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/94 dark:bg-slate-900/94 shadow-md text-[11px]">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/94 dark:bg-slate-900/94 shadow-md text-xs">
               <button
                 type="button"
                 onClick={() => setShowStreamlines((v) => !v)}

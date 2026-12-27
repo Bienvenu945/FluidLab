@@ -57,7 +57,7 @@ export function MachineDockControls({
 }: MachineDockControlsProps) {
   return (
     <div className="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none flex justify-center items-end z-20">
-      <div className="pointer-events-auto w-full max-w-[900px] bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-[11px] shadow-md">
+      <div className="pointer-events-auto w-full max-w-[900px] bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="font-semibold text-slate-900 dark:text-white truncate">
@@ -75,7 +75,7 @@ export function MachineDockControls({
                   type="button"
                   onClick={onToggleHotspots}
                   aria-pressed={hotspotsEnabled}
-                  className={`min-h-[32px] px-2 rounded-md border text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer ${
+                  className={`min-h-[32px] px-2 rounded-md border text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
                     hotspotsEnabled
                       ? 'bg-sky-600 text-white border-sky-600'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -89,7 +89,7 @@ export function MachineDockControls({
                   type="button"
                   onClick={onTogglePartsTree}
                   aria-pressed={partsTreeOpen}
-                  className={`min-h-[32px] px-2 rounded-md border text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer ${
+                  className={`min-h-[32px] px-2 rounded-md border text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
                     partsTreeOpen
                       ? 'bg-sky-600 text-white border-sky-600'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -104,7 +104,7 @@ export function MachineDockControls({
                   onClick={onToggleGhostMode}
                   aria-pressed={ghostMode}
                   title="Mode fantôme sur les pièces non sélectionnées"
-                  className={`min-h-[32px] px-2 rounded-md border text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer ${
+                  className={`min-h-[32px] px-2 rounded-md border text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
                     ghostMode
                       ? 'bg-sky-600 text-white border-sky-600'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -120,7 +120,7 @@ export function MachineDockControls({
               <button
                 type="button"
                 onClick={onClearIsolation}
-                className="min-h-[32px] px-2 rounded-md border border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                className="min-h-[32px] px-2 rounded-md border border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
               >
                 <X className="w-3 h-3" />
                 <span>Fin isolement</span>
@@ -169,7 +169,7 @@ export function MachineDockControls({
                           key={m}
                           type="button"
                           onClick={() => onChangeExplodeMode(m)}
-                          className={`px-2 py-1 text-[10px] font-medium cursor-pointer ${
+                          className={`px-2 py-1 text-xs font-medium cursor-pointer ${
                             explodeMode === m
                               ? 'bg-sky-600 text-white'
                               : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -190,7 +190,7 @@ export function MachineDockControls({
                         onChangeSectionConfig({ ...sectionConfig, enabled: !sectionConfig.enabled })
                       }
                       aria-pressed={sectionConfig.enabled}
-                      className={`min-h-[30px] px-2 rounded-md border text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer ${
+                      className={`min-h-[30px] px-2 rounded-md border text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
                         sectionConfig.enabled
                           ? 'bg-sky-600 text-white border-sky-600'
                           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
@@ -208,7 +208,7 @@ export function MachineDockControls({
                               key={ax}
                               type="button"
                               onClick={() => onChangeSectionConfig({ ...sectionConfig, axis: ax })}
-                              className={`px-2 py-1 text-[10px] font-mono uppercase cursor-pointer ${
+                              className={`px-2 py-1 text-xs font-mono uppercase cursor-pointer ${
                                 sectionConfig.axis === ax
                                   ? 'bg-sky-600 text-white'
                                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -242,7 +242,7 @@ export function MachineDockControls({
                               inverted: !sectionConfig.inverted,
                             })
                           }
-                          className="px-2 py-1 text-[10px] rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                          className="px-2 py-1 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
                         >
                           Inv.
                         </button>

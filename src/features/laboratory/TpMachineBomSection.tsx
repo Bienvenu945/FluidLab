@@ -237,7 +237,7 @@ export function TpMachineBomSection({
                     alt={`Vue assemblée 3D — ${machineSnapshot.machineLabelFr}`}
                     className="w-full h-56 object-contain bg-slate-100 dark:bg-slate-950"
                   />
-                  <figcaption className="px-3 py-2 text-[11px] font-mono text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+                  <figcaption className="px-3 py-2 text-xs font-mono text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
                     Fig. 2A : Vue 3D assemblée ({machineSnapshot.machineLabelFr})
                   </figcaption>
                 </figure>
@@ -249,7 +249,7 @@ export function TpMachineBomSection({
                     alt={`Vue éclatée numérotée — ${machineSnapshot.machineLabelFr}`}
                     className="w-full h-56 object-contain bg-slate-100 dark:bg-slate-950"
                   />
-                  <figcaption className="px-3 py-2 text-[11px] font-mono text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+                  <figcaption className="px-3 py-2 text-xs font-mono text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
                     Fig. 2B : Vue éclatée avec repères numérotés (1..N)
                   </figcaption>
                 </figure>
@@ -276,7 +276,7 @@ export function TpMachineBomSection({
                     <td className="px-3 py-2 font-mono font-bold text-sky-700 dark:text-sky-400 tabular-nums">
                       {row.index}
                     </td>
-                    <td className="px-3 py-2 font-mono text-[11px] text-slate-500">
+                    <td className="px-3 py-2 font-mono text-xs text-slate-500">
                       {row.meshName}
                     </td>
                     <td className="px-3 py-2 font-semibold text-slate-900 dark:text-white">
@@ -288,7 +288,7 @@ export function TpMachineBomSection({
                     <td className="px-3 py-2 text-slate-600 dark:text-slate-300">
                       {row.role}
                     </td>
-                    <td className="px-3 py-2 font-mono text-[11px] text-slate-500">
+                    <td className="px-3 py-2 font-mono text-xs text-slate-500">
                       {row.material}
                     </td>
                   </tr>

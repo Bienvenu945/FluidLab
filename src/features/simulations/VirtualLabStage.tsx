@@ -261,7 +261,7 @@ export function VirtualLabStage({
                         <div style={{ width: `${(bar.loss / maxBar) * 100}%` }} className="bg-rose-500/80" title="Perte de charge ΔH" />
                       )}
                     </div>
-                    <div className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300 space-y-0.5">
+                    <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 space-y-0.5">
                       <div>
                         <MathText text={`Pression $p/(\\rho g)$ : ${fmt(bar.hp)} m | Cinétique $v^2/(2g)$ : ${fmt(bar.hv)} m`} />
                       </div>

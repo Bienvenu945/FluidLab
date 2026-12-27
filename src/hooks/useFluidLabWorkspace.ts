@@ -21,16 +21,36 @@ import {
   FluidLabState,
   getActiveProject,
   LabSnapshotRecord,
-  loadWorkspaceState,
+  loadWorkspaceDetailed,
   resetWorkspaceState,
   sanitizeAndHydrateState,
   saveWorkspaceState,
   TpReportRecord,
   updateActiveProjectInState,
+  WorkspaceLoadResult,
 } from '../services/storage/localStore';
 
+export interface CorruptedWorkspaceBackup {
+  raw: string;
+  reason: string;
+}
+
 export function useFluidLabWorkspace() {
-  const [workspace, setWorkspace] = useState<FluidLabState>(() => loadWorkspaceState());
+  const initialLoadRef = useRef<WorkspaceLoadResult | null>(null);
+  if (!initialLoadRef.current) {
+    initialLoadRef.current = loadWorkspaceDetailed();
+  }
+  const [workspace, setWorkspace] = useState<FluidLabState>(initialLoadRef.current.state);
+  const [corruptedBackup, setCorruptedBackup] = useState<CorruptedWorkspaceBackup | null>(() =>
+    initialLoadRef.current?.status === 'corrupted'
+      ? {
+          raw: initialLoadRef.current.rawCorrupted ?? '',
+          reason:
+            initialLoadRef.current.reason ??
+            'Données locales illisibles ou corrompues.',
+        }
+      : null
+  );
   const [toast, setToast] = useState<ToastNotice | null>(null);
   const [idbReady, setIdbReady] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
@@ -41,15 +61,26 @@ export function useFluidLabWorkspace() {
   const toastTimerRef = useRef<number | null>(null);
   const latestWorkspaceRef = useRef(workspace);
   latestWorkspaceRef.current = workspace;
+  const corruptedRef = useRef(corruptedBackup);
+  corruptedRef.current = corruptedBackup;
 
   const activeProject = getActiveProject(workspace);
 
   useEffect(() => {
     let active = true;
-    void loadWorkspaceFromIndexedDb().then((stored) => {
+    void loadWorkspaceFromIndexedDb().then((res) => {
       if (!active) return;
+      if (res.status === 'corrupted') {
+        setCorruptedBackup((prev) =>
+          prev ?? {
+            raw: res.rawCorrupted ?? '',
+            reason: res.reason ?? 'Données locales illisibles ou corrompues.',
+          }
+        );
+        return;
+      }
       skipNextBroadcastRef.current = true;
-      setWorkspace(stored);
+      setWorkspace(res.state);
       setIdbReady(true);
     });
     void requestPersistentStorage();
@@ -108,8 +139,9 @@ export function useFluidLabWorkspace() {
     );
   };
 
-  // Debounced persistence + unload flush + explicit error notification
+  // Debounced persistence + unload flush + explicit error notification (suspended while corrupted recovery is active)
   useEffect(() => {
+    if (corruptedBackup) return;
     const persistNow = async (snapshot: FluidLabState) => {
       const lsRes = saveWorkspaceState(snapshot);
       const idbRes = idbReady ? await saveWorkspaceToIndexedDb(snapshot) : { ok: true };
@@ -130,10 +162,11 @@ export function useFluidLabWorkspace() {
     }, 450);
 
     return () => window.clearTimeout(timer);
-  }, [workspace, idbReady]);
+  }, [workspace, idbReady, corruptedBackup]);
 
   useEffect(() => {
     const flushOnLeave = () => {
+      if (corruptedRef.current) return;
       saveWorkspaceState(latestWorkspaceRef.current);
       if (idbReady) {
         void saveWorkspaceToIndexedDb(latestWorkspaceRef.current);
@@ -468,8 +501,27 @@ export function useFluidLabWorkspace() {
   const handleResetAll = () => {
     const empty = resetWorkspaceState();
     void clearIndexedDbWorkspace();
+    setCorruptedBackup(null);
     setWorkspace(empty);
+    setIdbReady(true);
     showToast('info', 'Toutes les données locales (IndexedDB et cache) ont été effacées.');
+  };
+
+  const handleDownloadCorruptedBackup = () => {
+    if (!corruptedBackup) return;
+    const content =
+      corruptedBackup.raw ||
+      window.localStorage.getItem('fluidlab_workspace_corrupted_backup') ||
+      window.localStorage.getItem('fluidlab_workspace_v2') ||
+      '';
+    const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fluidlab_sauvegarde_brute_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('success', 'Sauvegarde brute téléchargée.');
   };
 
   const selectPumpStudyId = (id: string) => {
@@ -479,6 +531,7 @@ export function useFluidLabWorkspace() {
   return {
     workspace,
     activeProject,
+    corruptedBackup,
     toast,
     dismissToast: () => setToast(null),
     lastSavedAt,
@@ -508,5 +561,6 @@ export function useFluidLabWorkspace() {
     handleUpdateSettings,
     handleRestoreBackup,
     handleResetAll,
+    handleDownloadCorruptedBackup,
   };
 }

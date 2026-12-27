@@ -1,5 +1,4 @@
 export { BackToTopButton } from './BackToTopButton';
-export { CustomCursor } from './CustomCursor';
 export { MagneticButton } from './MagneticButton';
 export {
   canUsePointerMotion,

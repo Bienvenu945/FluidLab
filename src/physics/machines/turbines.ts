@@ -595,9 +595,19 @@ export function evaluatePeltonTurbine(
   spec: PeltonSpec,
   gravity = DEFAULT_GRAVITY_SI
 ): TurbineCommonMetrics {
+  if (!Number.isFinite(spec.headNetM) || spec.headNetM <= 0) {
+    throw new RangeError('La chute nette H_n doit être strictement positive (> 0 m).');
+  }
+  if (!Number.isFinite(spec.fluidDensityKgM3) || spec.fluidDensityKgM3 <= 0) {
+    throw new RangeError('La masse volumique ρ doit être strictement positive (> 0 kg/m³).');
+  }
+  if (!Number.isFinite(spec.speedRpm) || spec.speedRpm <= 0) {
+    throw new RangeError('La vitesse de rotation N doit être strictement positive (> 0 tr/min).');
+  }
+
   const warnings: string[] = [];
-  const rho = Math.max(100, spec.fluidDensityKgM3);
-  const Hn = Math.max(1, spec.headNetM);
+  const rho = spec.fluidDensityKgM3;
+  const Hn = spec.headNetM;
   const conduitLossM = Math.max(0, spec.conduitLossM ?? 0);
   const grossHeadM = Hn + conduitLossM;
   const D = Math.max(0.1, spec.wheelDiameterMm / 1000);
@@ -605,7 +615,7 @@ export function evaluatePeltonTurbine(
   const nJets = Math.max(1, Math.min(6, Math.round(spec.jetCount)));
   const openFrac = Math.max(0.02, Math.min(1, spec.needleOpeningPercent / 100));
   const defFrac = Math.max(0, Math.min(1, spec.deflectorCutPercent / 100));
-  const rpm = Math.max(10, spec.speedRpm);
+  const rpm = spec.speedRpm;
   const cv = Math.max(0.85, Math.min(1, spec.nozzleVelocityCoeffCv));
   const clampedBeta2 = Math.max(130, Math.min(176, spec.bucketExitAngleDeg));
   const beta2Rad = (clampedBeta2 * Math.PI) / 180;
@@ -613,10 +623,12 @@ export function evaluatePeltonTurbine(
   const etaM = Math.max(0.7, Math.min(0.995, spec.mechanicalEfficiencyPercent / 100));
 
   const computeAt = (opFrac: number, rpmVal: number, defCutFrac: number) => {
-    const c1 = cv * Math.sqrt(2 * gravity * Hn);
+    const nozzleQuality = 1 - 0.14 * Math.pow(1 - opFrac, 2);
+    const c1Ideal = cv * Math.sqrt(2 * gravity * Hn);
+    const c1 = c1Ideal * Math.sqrt(nozzleQuality);
     const areaMax = nJets * ((Math.PI * dMax * dMax) / 4);
-    const qMax = areaMax * c1;
-    const q = qMax * opFrac;
+    const qMax = areaMax * c1Ideal;
+    const q = areaMax * c1 * opFrac;
     const u = (Math.PI * D * rpmVal) / 60;
     const w1 = c1 - u;
     const w2 = psi * w1;
@@ -624,8 +636,8 @@ export function evaluatePeltonTurbine(
     const cu2 = u + w2 * Math.cos(beta2Rad);
     const eulerHead = Math.max(0, (u * (cu1 - cu2)) / gravity);
     const pHydKw = (rho * gravity * q * Hn) / 1000;
-    const nozzleQuality = 1 - 0.14 * Math.pow(1 - opFrac, 2);
-    const pEulerKw = ((rho * gravity * q * eulerHead) / 1000) * nozzleQuality * (1 - defCutFrac);
+    const qWheel = q * (1 - defCutFrac);
+    const pEulerKw = (rho * gravity * qWheel * eulerHead) / 1000;
     const hydLossKw = Math.max(0, pHydKw - pEulerKw);
     const mechLossKw = pEulerKw * (1 - etaM);
     const pShaftKw = Math.max(0, pEulerKw - mechLossKw);
@@ -779,9 +791,19 @@ export function evaluateFrancisTurbine(
   spec: FrancisSpec,
   gravity = DEFAULT_GRAVITY_SI
 ): TurbineCommonMetrics {
+  if (!Number.isFinite(spec.headNetM) || spec.headNetM <= 0) {
+    throw new RangeError('La chute nette H_n doit être strictement positive (> 0 m).');
+  }
+  if (!Number.isFinite(spec.fluidDensityKgM3) || spec.fluidDensityKgM3 <= 0) {
+    throw new RangeError('La masse volumique ρ doit être strictement positive (> 0 kg/m³).');
+  }
+  if (!Number.isFinite(spec.speedRpm) || spec.speedRpm <= 0) {
+    throw new RangeError('La vitesse de rotation N doit être strictement positive (> 0 tr/min).');
+  }
+
   const warnings: string[] = [];
-  const rho = Math.max(100, spec.fluidDensityKgM3);
-  const Hn = Math.max(2, spec.headNetM);
+  const rho = spec.fluidDensityKgM3;
+  const Hn = spec.headNetM;
   const conduitLossM = Math.max(0, spec.conduitLossM ?? 0);
   const grossHeadM = Hn + conduitLossM;
   const d1 = Math.max(0.15, spec.runnerInletDiameterMm / 1000);
@@ -789,7 +811,7 @@ export function evaluateFrancisTurbine(
   const b0Ratio = Math.max(0.1, Math.min(0.45, spec.distributorHeightRatio));
   const b0 = d1 * b0Ratio;
   const openPct = Math.max(15, Math.min(100, spec.guideVaneOpeningPercent));
-  const rpm = Math.max(30, spec.speedRpm);
+  const rpm = spec.speedRpm;
   const etaM = Math.max(0.75, Math.min(0.995, spec.mechanicalEfficiencyPercent / 100));
   const suctionH = spec.suctionHeightM;
   const areaRatioS3S2 = Math.max(1.0, Math.min(4.0, spec.draftTubeAreaRatio ?? 1.5));
@@ -800,34 +822,31 @@ export function evaluateFrancisTurbine(
 
   const computeAt = (opPct: number, rpmVal: number) => {
     const opFrac = Math.max(0.15, Math.min(1, opPct / 100));
-    const alpha1Deg = 7 + 27 * opFrac;
+    const alpha1Deg = 6 + 21 * opFrac;
     const alpha1Rad = (alpha1Deg * Math.PI) / 180;
     const u1 = (Math.PI * d1 * rpmVal) / 60;
     const u2 = u1 * r2Ratio;
     const cJetRef = Math.sqrt(2 * gravity * Hn);
-    const cm1 = 0.28 * cJetRef * (opFrac / nominalOpenFrac) * Math.sin(alpha1Rad) * 2.1;
+    const cm1 = 0.285 * cJetRef * (opFrac / nominalOpenFrac);
     const cu1 = cm1 / Math.tan(alpha1Rad);
     const c1 = Math.hypot(cm1, cu1);
     const w1 = Math.hypot(cm1, cu1 - u1);
-    const qMax =
-      Math.PI *
-      d1 *
-      b0 *
-      (0.28 * cJetRef * (1 / nominalOpenFrac) * Math.sin((34 * Math.PI) / 180) * 2.1);
+    const qMax = Math.PI * d1 * b0 * (0.285 * cJetRef * (1 / nominalOpenFrac));
     const q = Math.PI * d1 * b0 * cm1;
 
     const cm2 = cm1 * (1 / Math.max(0.4, r2Ratio * r2Ratio)) * 0.72;
     const uOpt = 0.68 * cJetRef;
-    const cu2 = (u1 - uOpt) * 0.45 + (opFrac - nominalOpenFrac) * 0.55 * u2;
-    const c2 = Math.hypot(cm2, cu2);
-    const w2 = Math.hypot(cm2, cu2 - u2);
-    const eulerHead = Math.min(Hn * 0.97, Math.max(0, (u1 * cu1 - u2 * cu2) / gravity));
-
     const offOp = 0.36 * Math.pow(opFrac - nominalOpenFrac, 2);
     const offSpd = 0.45 * Math.pow((u1 - uOpt) / Math.max(1, uOpt), 2);
-    const etaHyd = Math.max(0.25, 1 - 0.065 - offOp - offSpd);
+    const etaHyd = Math.max(0.25, 1 - 0.075 - offOp - offSpd);
+    const eulerHead = Hn * etaHyd;
+    // Résoudre cu2 depuis la loi d'Euler exacte : H_Euler = (U1*cu1 - U2*cu2) / g
+    const cu2 = (u1 * cu1 - gravity * eulerHead) / Math.max(0.1, u2);
+    const c2 = Math.hypot(cm2, cu2);
+    const w2 = Math.hypot(cm2, u2 - cu2);
+
     const pHydKw = (rho * gravity * q * Hn) / 1000;
-    const pEulerKw = pHydKw * etaHyd;
+    const pEulerKw = (rho * gravity * q * eulerHead) / 1000;
     const hydLossKw = Math.max(0, pHydKw - pEulerKw);
     const mechLossKw = pEulerKw * (1 - etaM);
     const pShaftKw = Math.max(0, pEulerKw - mechLossKw);
@@ -978,9 +997,19 @@ export function evaluateKaplanTurbine(
   spec: KaplanSpec,
   gravity = DEFAULT_GRAVITY_SI
 ): TurbineCommonMetrics {
+  if (!Number.isFinite(spec.headNetM) || spec.headNetM <= 0) {
+    throw new RangeError('La chute nette H_n doit être strictement positive (> 0 m).');
+  }
+  if (!Number.isFinite(spec.fluidDensityKgM3) || spec.fluidDensityKgM3 <= 0) {
+    throw new RangeError('La masse volumique ρ doit être strictement positive (> 0 kg/m³).');
+  }
+  if (!Number.isFinite(spec.speedRpm) || spec.speedRpm <= 0) {
+    throw new RangeError('La vitesse de rotation N doit être strictement positive (> 0 tr/min).');
+  }
+
   const warnings: string[] = [];
-  const rho = Math.max(100, spec.fluidDensityKgM3);
-  const Hn = Math.max(1.5, spec.headNetM);
+  const rho = spec.fluidDensityKgM3;
+  const Hn = spec.headNetM;
   const conduitLossM = Math.max(0, spec.conduitLossM ?? 0);
   const grossHeadM = Hn + conduitLossM;
   const dExt = Math.max(0.2, spec.runnerDiameterMm / 1000);
@@ -990,7 +1019,7 @@ export function evaluateKaplanTurbine(
   const openPct = Math.max(15, Math.min(100, spec.guideVaneOpeningPercent));
   const pitchDeg = spec.bladePitchDeg;
   const conjugate = spec.conjugateCamEnabled;
-  const rpm = Math.max(30, spec.speedRpm);
+  const rpm = spec.speedRpm;
   const etaM = Math.max(0.75, Math.min(0.995, spec.mechanicalEfficiencyPercent / 100));
   const suctionH = spec.suctionHeightM;
   const pAtm = spec.pAtmKpa;
@@ -1000,7 +1029,6 @@ export function evaluateKaplanTurbine(
     const opFrac = Math.max(0.15, Math.min(1, opPct / 100));
     const optPitch = 8 + 24 * opFrac;
     const effPitchDeg = conj ? optPitch : pitchVal;
-    const pitchRad = (effPitchDeg * Math.PI) / 180;
 
     const uMean = (Math.PI * dMean * rpmVal) / 60;
     const cRef = Math.sqrt(2 * gravity * Hn);
@@ -1008,18 +1036,11 @@ export function evaluateKaplanTurbine(
     const q = qMax * (0.65 * opFrac + 0.35 * (effPitchDeg / 32));
     const cm = annularArea > 0 ? q / annularArea : 0;
 
-    const alpha1Deg = 18 + 38 * opFrac;
+    const alpha1Deg = 14 + 34 * opFrac;
     const alpha1Rad = (alpha1Deg * Math.PI) / 180;
     const cu1 = cm / Math.tan(alpha1Rad);
     const c1 = Math.hypot(cm, cu1);
     const w1 = Math.hypot(cm, cu1 - uMean);
-
-    const idealTan = uMean > 0 ? cm / uMean : 0.4;
-    const pitchMismatch = Math.tan(pitchRad) - idealTan * 1.15;
-    const cu2 = uMean * pitchMismatch * 0.45;
-    const c2 = Math.hypot(cm, cu2);
-    const w2 = Math.hypot(cm, uMean - cu2);
-    const eulerHead = Math.min(Hn * 0.96, Math.max(0, (uMean * (cu1 - cu2)) / gravity));
 
     const speedOpt = 1.35 * cRef;
     const offSpeed = 0.32 * Math.pow((uMean - speedOpt) / Math.max(1, speedOpt), 2);
@@ -1027,8 +1048,14 @@ export function evaluateKaplanTurbine(
       ? 0.04 * Math.pow(opFrac - 0.72, 2)
       : (0.75 * Math.pow(effPitchDeg - optPitch, 2)) / 400;
     const etaHyd = Math.max(0.28, 0.945 - offSpeed - mismatch);
+    const eulerHead = Hn * etaHyd;
+    // Résoudre cu2 depuis la loi d'Euler exacte : H_Euler = U_moy * (cu1 - cu2) / g
+    const cu2 = (uMean * cu1 - gravity * eulerHead) / Math.max(0.1, uMean);
+    const c2 = Math.hypot(cm, cu2);
+    const w2 = Math.hypot(cm, uMean - cu2);
+
     const pHydKw = (rho * gravity * q * Hn) / 1000;
-    const pEulerKw = pHydKw * etaHyd;
+    const pEulerKw = (rho * gravity * q * eulerHead) / 1000;
     const hydLossKw = Math.max(0, pHydKw - pEulerKw);
     const mechLossKw = pEulerKw * (1 - etaM);
     const pShaftKw = Math.max(0, pEulerKw - mechLossKw);

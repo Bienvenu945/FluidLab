@@ -1,4 +1,9 @@
-import { FluidLabState, loadWorkspaceState, sanitizeAndHydrateState } from './localStore';
+import {
+  FluidLabState,
+  loadWorkspaceDetailed,
+  sanitizeAndHydrateState,
+  WorkspaceLoadResult,
+} from './localStore';
 
 const DB_NAME = 'fluidlab_indexed_db';
 const DB_VERSION = 1;
@@ -40,10 +45,13 @@ function getFluidLabDb(): Promise<IDBDatabase> {
   return cachedDbPromise;
 }
 
-export async function loadWorkspaceFromIndexedDb(): Promise<FluidLabState> {
-  const localFallback = loadWorkspaceState();
+export async function loadWorkspaceFromIndexedDb(): Promise<WorkspaceLoadResult> {
+  const localResult = loadWorkspaceDetailed();
+  if (localResult.status === 'corrupted') {
+    return localResult;
+  }
   if (!hasIndexedDb()) {
-    return localFallback;
+    return localResult;
   }
 
   try {
@@ -58,14 +66,16 @@ export async function loadWorkspaceFromIndexedDb(): Promise<FluidLabState> {
 
     if (raw && typeof raw === 'object') {
       const hydrated = sanitizeAndHydrateState(raw);
-      if (hydrated) return hydrated;
+      if (hydrated) return { status: 'ok', state: hydrated };
     }
 
-    await saveWorkspaceToIndexedDb(localFallback);
-    return localFallback;
+    if (localResult.status === 'ok') {
+      await saveWorkspaceToIndexedDb(localResult.state);
+    }
+    return localResult;
   } catch {
     cachedDbPromise = null;
-    return localFallback;
+    return localResult;
   }
 }
 

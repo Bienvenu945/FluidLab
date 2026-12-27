@@ -4,6 +4,7 @@ import {
   BookOpen,
   Box,
   Calculator,
+  Camera,
   CornerDownLeft,
   Database,
   Fan,
@@ -52,6 +53,7 @@ interface CommandPaletteProps {
   onOpenCalculator: (toolId: CalculatorToolId) => void;
   onOpenLabExperiment: (expId: LabExperimentId) => void;
   onOpenLibraryEntry: (entryId: string) => void;
+  onOpenGallery?: () => void;
   onOpenCatalogMachine?: (machine: MachineDefinition) => void;
   onOpenCustomModel?: (modelId: string) => void;
 }
@@ -84,6 +86,7 @@ export function CommandPalette({
   onOpenCalculator,
   onOpenLabExperiment,
   onOpenLibraryEntry,
+  onOpenGallery,
   onOpenCatalogMachine,
   onOpenCustomModel,
 }: CommandPaletteProps) {
@@ -179,6 +182,15 @@ export function CommandPalette({
         keywords: 'rapport pdf tp export logo',
         icon: FileSpreadsheet,
         onRun: () => onNavigate('tp'),
+      },
+      {
+        id: 'nav_gallery',
+        category: 'Navigation',
+        title: 'Photothèque Réelle : Fluides, Machines & Écoulements (32 photos)',
+        subtitle: 'Comportement des fluides, cavitation, tourbillons & turbomachines',
+        keywords: 'photo photos galerie fluides machines reels cavitation tourbillons laminar turbulent',
+        icon: Camera,
+        onRun: () => (onOpenGallery ? onOpenGallery() : onNavigate('library')),
       },
       {
         id: 'nav_help',
@@ -461,7 +473,7 @@ export function CommandPalette({
                     </div>
                   </div>
                   {active && (
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-sky-700 dark:text-sky-300 shrink-0">
+                    <span className="hidden sm:inline-flex items-center gap-1 text-xs font-mono text-sky-700 dark:text-sky-300 shrink-0">
                       <CornerDownLeft className="w-3 h-3" />
                       Ouvrir
                     </span>
@@ -472,7 +484,7 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
           <span>↑↓ naviguer | Entrée exécuter | Échap fermer</span>
           <span className="font-mono">Ctrl / ⌘ + K</span>
         </div>

@@ -201,8 +201,8 @@ export function CompressorAnalysisView({
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Compresseurs & Thermodynamique des gaz
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Piston à espace mort, double vis à rapport interne V_i, centrifuge à carte de pompage et bilans isentropique / polytropique.
+          <p className="text-sm text-[var(--label-2)]">
+            Piston, double vis et centrifuge — modèle thermodynamique 1D à but pédagogique (estimations isentropiques et polytropiques).
           </p>
         </div>
 
@@ -304,40 +304,40 @@ export function CompressorAnalysisView({
             </h2>
             <div className="grid grid-cols-2 gap-3 font-mono tabular-nums">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-[11px] font-sans text-slate-500">Rapport de pression r</div>
+                <div className="text-xs font-sans text-slate-500">Rapport de pression r</div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
                   {activeMetrics ? fmt(activeMetrics.pressureRatioTotal, 2) : '—'}
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs text-slate-500">
                   Par étage : {activeMetrics ? fmt(activeMetrics.pressureRatioPerStage, 2) : '—'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-[11px] font-sans text-slate-500">Température refoulement T₂</div>
+                <div className="text-xs font-sans text-slate-500">Température refoulement T₂</div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
                   {activeMetrics ? `${fmt(activeMetrics.t2ActualStageK - 273.15, 1)} °C` : '—'}
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs text-slate-500">
                   Isen. T₂s : {activeMetrics ? `${fmt(activeMetrics.t2IsentropicStageK - 273.15, 1)} °C` : '—'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-[11px] font-sans text-slate-500">Débit aspiré Q₁ / ṁ</div>
+                <div className="text-xs font-sans text-slate-500">Débit aspiré Q₁ / ṁ</div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
                   {activeMetrics ? `${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h` : '—'}
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs text-slate-500">
                   ṁ = {activeMetrics ? `${fmt(activeMetrics.massFlowKgS, 4)} kg/s` : '—'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-[11px] font-sans text-slate-500">Rendements η_v / η_s</div>
+                <div className="text-xs font-sans text-slate-500">Rendements η_v / η_s</div>
                 <div className="text-lg font-bold text-sky-600 dark:text-sky-400">
                   {activeMetrics
                     ? `${fmt(activeMetrics.volumetricEfficiencyPct, 1)} % / ${fmt(activeMetrics.isentropicEfficiencyPct, 1)} %`
                     : '—'}
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs text-slate-500">
                   Couple : {activeMetrics ? `${fmt(activeMetrics.shaftTorqueNm, 1)} N·m` : '—'}
                 </div>
               </div>
@@ -357,7 +357,7 @@ export function CompressorAnalysisView({
               <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Bilan énergétique fermé (1er Principe)
               </h2>
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Δ = {eb ? `${eb.energyBalanceResidualKw.toExponential(1)} kW` : '—'}
               </span>

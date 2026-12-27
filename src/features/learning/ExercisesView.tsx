@@ -264,7 +264,10 @@ export function ExercisesView({
                     {ex.chapterTitle} | {ex.difficulty} | {ex.type === 'qcm' ? 'QCM' : 'Numérique'}
                   </span>
                   {isSolved && (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-medium">✓ Validé</span>
+                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Validé</span>
+                    </span>
                   )}
                 </div>
                 <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
