@@ -123,11 +123,11 @@ export function NetworkResultsTables({
               <tr>
                 <th scope="col" className={`${headCellClass} text-left`}>Conduite</th>
                 <th scope="col" className={`${headCellClass} text-left`}>Sens orienté</th>
-                <th scope="col" className={headCellClass}><MathText text={\"Débit $Q$ (L/s)\"} /></th>
-                <th scope="col" className={headCellClass}><MathText text={\"Vitesse $v$ (m/s)\"} /></th>
-                <th scope="col" className={headCellClass}><MathText text={\"Reynolds $Re$\"} /></th>
-                <th scope="col" className={headCellClass}><MathText text={\"Facteur $f$\"} /></th>
-                <th scope="col" className={headCellClass}><MathText text={\"Perte $\\Delta H$ (m)\"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Débit $Q$ (L/s)"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Vitesse $v$ (m/s)"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Reynolds $Re$"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Facteur $f$"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Perte $\\Delta H$ (m)"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -156,9 +156,9 @@ export function NetworkResultsTables({
             <thead>
               <tr>
                 <th scope="col" className={`${headCellClass} text-left`}>Nœud</th>
-                <th scope="col" className={headCellClass}><MathText text={\"Cote $z$ (m)\"} /></th>
-                <th scope="col" className={headCellClass}><MathText text={\"Demande $q$ (L/s)\"} /></th>
-                <th scope="col" className={headCellClass}><MathText text={\"Charge $H$ (m)\"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Cote $z$ (m)"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Demande $q$ (L/s)"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Charge $H$ (m)"} /></th>
                 <th scope="col" className={headCellClass}>Pression (mCE)</th>
                 <th scope="col" className={headCellClass}>Pression (kPa)</th>
               </tr>
@@ -188,7 +188,7 @@ export function NetworkResultsTables({
             <thead>
               <tr>
                 <th scope="col" className={`${headCellClass} text-left`}>Itération</th>
-                <th scope="col" className={headCellClass}><MathText text={\"Correction max $|\\Delta Q|$ (L/s)\"} /></th>
+                <th scope="col" className={headCellClass}><MathText text={"Correction max $|\\Delta Q|$ (L/s)"} /></th>
                 <th scope="col" className={headCellClass}>Résidu fermeture maille max (m)</th>
               </tr>
             </thead>
