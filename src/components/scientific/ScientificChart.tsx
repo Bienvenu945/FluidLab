@@ -611,19 +611,19 @@ export function ScientificChart({
       className={
         isMaximized
           ? 'w-full flex-1 min-h-0 flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 gap-3 shadow-2xl'
-          : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3'
+          : 'min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4 space-y-3 shadow-sm'
       }
     >
       {/* Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 shrink-0">
+      <div className="flex min-w-0 flex-col md:flex-row md:items-start md:justify-between gap-3 shrink-0">
         <div className="min-w-0">
-          <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
+          <h3 className="text-sm sm:text-base font-semibold leading-snug text-slate-900 dark:text-white break-words">
             {title}
           </h3>
-          {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400 break-words">{subtitle}</p>}
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-1.5 text-xs">
+        <div className="no-print flex w-full min-w-0 flex-wrap items-center gap-1.5 text-xs md:w-auto md:justify-end">
           {allowLogScale && (
             <>
               <button
@@ -781,7 +781,7 @@ export function ScientificChart({
       </div>
 
       {/* Interactive Cursor & Regression Status Strip */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded border border-slate-200 dark:border-slate-800">
+      <div className="shrink-0 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800">
         <div>
           {hoverInfo ? (
             <span className="text-slate-900 dark:text-slate-100 font-semibold">
@@ -820,7 +820,7 @@ export function ScientificChart({
 
       {/* Apache ECharts Canvas Container */}
       <div
-        className={`relative rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 overflow-hidden ${
+        className={`relative min-w-0 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 overflow-hidden ${
           isMaximized ? 'flex-1 min-h-[260px]' : ''
         }`}
       >
