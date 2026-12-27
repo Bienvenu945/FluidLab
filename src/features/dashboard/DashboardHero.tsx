@@ -74,7 +74,7 @@ export function DashboardHero({
   onOpenCommandPalette,
   onOpenAbout,
 }: DashboardHeroProps) {
-  const logoSrc = `${import.meta.env.BASE_URL}assets/brand/logo.webp`;
+  const logoSrc = `${import.meta.env.BASE_URL}assets/brand/logo.svg`;
 
   const shortcuts: Array<{
     id: string;
