@@ -180,10 +180,10 @@ export function CalculatorResultPanel({
         </div>
 
         {result.warnings.length > 0 && (
-          <div className="p-4 rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/8 text-[14px] text-[var(--warn)] space-y-1">
+          <div className="p-4 rounded-xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 text-amber-900 dark:text-amber-100 text-[14px] space-y-1.5">
             <div className="font-semibold flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>Limites et avertissements</span>
+              <span>Points de vigilance à prendre en compte</span>
             </div>
             <ul className="list-none pl-0 space-y-1">
               {result.warnings.map((w, idx) => (
