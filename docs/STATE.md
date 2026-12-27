@@ -23,7 +23,7 @@ Dernière mise à jour : Phase 6 (Import `.glb` utilisateur en IndexedDB, éclat
 - **Pédagogie, TP & Quiz 3D** (`src/data/exercises/tpScenariosData.ts`, `machineQuizData.ts`, `GuidedTpScenariosPanel.tsx`, `MachineDisassemblyQuizPanel.tsx`, `TpMachineBomSection.tsx`) : 4 scénarios TP guidés (`Observer -> Manipuler -> Mesurer -> Conclure`) reliés à la bibliothèque scientifique, mode démontage pas à pas et quiz interactif sur les 10 machines du catalogue.
 - **Modèles 3D utilisateur (.glb) & Éclatement automatique** (`src/services/storage/customGlbStore.ts`, `src/components/scientific/three/machine/autoExplodeGlb.ts`, `CustomGlb3DViewer.tsx`, `src/features/models/CustomModelsView.tsx`, `CustomModelPartsEditor.tsx`) : glisser-déposer `.glb` validé (`<= 15 Mo`, `<= 250 000` triangles), stocké hors ligne dans IndexedDB (`fluidlab_custom_models_db`), normalisé autour de l’origine, éclaté automatiquement (`auto`, `radial`, `axial_z`, `axial_y`), export/import JSON et rapport PDF Courier BOM.
 - **Catalogue indexé, i18n FR/EN & accessibilité** (`CommandPalette.tsx`, `src/i18n/translations.ts`, `I18nContext.tsx`, `MachinePartsTree.tsx`) : les 10 machines du catalogue et les modèles `.glb` utilisateur sont indexés dans `Ctrl/Cmd + K` ; navigation clavier (`ArrowUp`/`ArrowDown`/`Home`/`End`) dans la liste des pièces ; français par défaut + anglais technique dans *Paramètres*.
-- **Pipeline CAO & licences** : `docs/MODELS_PIPELINE.md` et `public/models/LICENSES.md`.
+- **Pipeline CAO & licences** : `docs/architecture/pipeline-modeles-3d.md` et `public/models/LICENSES.md`.
 - **Hors-ligne & stockage** (`vite.config.ts`, `indexedDbStore.ts`, `localStore.ts`, `customGlbStore.ts`, `vercel.json`) : PWA Workbox sans CDN externe, synchronisation multi-onglets `BroadcastChannel`, en-têtes CSP stricts et rewrites SPA Vercel prêts pour la production.
 - **Périmètre respecté** : aucune trace d’assistant IA dans l’interface (`@google/genai` exclu du code actif).
 
@@ -56,7 +56,7 @@ Dernière mise à jour : Phase 6 (Import `.glb` utilisateur en IndexedDB, éclat
 - **Catalogue & physique des pièces** : `src/physics/machines/common.ts` (dictionnaire de formules KaTeX liées aux organes + lois de similitude) et `src/data/machines/catalog.ts` (`CENTRIFUGAL_PUMP_DEFINITION` avec les 21 pièces `PART_<id>` de l’Annexe A.1 et 9 repères numérotés).
 - **Noyau 3D générique** (`src/components/scientific/three/machine/`) : `PartRegistry.ts`, `ExplodedController.ts`, `SectionPlane.ts`, `loadMachineModel.ts` (Draco local dans `public/decoders/draco/` + MeshoptDecoder + repli procédural), `HotspotLayer.tsx`, `MachinePartsTree.tsx`, `PartInfoPanel.tsx`, `MachineDockControls.tsx`, `MachineWebGLFallback.tsx` et `MachineViewer.tsx`.
 - **Migration premier client** : `pumpProceduralBuilder.ts` + `Pump3DViewer.tsx` migré sur `MachineViewer` en conservant intégralement les modes `cutaway`, `cavitation`, `series_parallel` et la télémétrie temps réel.
-- **Documentation** : `docs/MODELS_PIPELINE.md` (Annexe B) et `public/models/LICENSES.md`.
+- **Documentation** : `docs/architecture/pipeline-modeles-3d.md` (Annexe B) et `public/models/LICENSES.md`.
 - **Tests & vérifications** : `tests/physics/phase1_machine_3d.test.ts` (7 tests dont éclatement 0→1, ordre séquentiel, sélection/isolement/fantôme, plan de coupe, repli procédural et 20 cycles création/disposition sans erreur) ; `npm run lint`, `npm run test` et `npm run build` validés.
 
 ---

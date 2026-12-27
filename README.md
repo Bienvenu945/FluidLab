@@ -228,13 +228,13 @@ Le dépôt ne déclare pas actuellement de service de synchronisation cloud ni d
 
 ## Documentation technique
 
-Les documents de référence sont dans [`docs/`](./docs/) :
+Les documents de référence sont regroupés dans [`docs/`](./docs/) :
 
 - [État technique du projet](./docs/STATE.md) — fonctionnalités répertoriées, phases livrées et état déclaré.
 - [Feuille de route](./docs/ROADMAP.md) — orientations et règles de développement.
-- [Pipeline des modèles 3D](./docs/MODELS_PIPELINE.md) — préparation et intégration des modèles.
-- [Architecture 3D des pompes](./docs/PUMP_3D_ARCHITECTURE.md) — vues et composants Three.js.
-- [Audits FLUIDLAB](./docs/) — analyses techniques antérieures et recommandations.
+- [Pipeline des modèles 3D](./docs/architecture/pipeline-modeles-3d.md) — préparation et intégration des modèles.
+- [Architecture 3D des pompes](./docs/architecture/visualisation-3d-pompes.md) — vues et composants Three.js.
+- [Audits FLUIDLAB](./docs/audits/) — analyses techniques antérieures et recommandations.
 
 Les audits sont des documents datés : vérifier leur date et leur périmètre avant d'appliquer une recommandation. Un constat ancien ne décrit pas nécessairement le code courant.
 
@@ -251,7 +251,7 @@ FLUIDLAB est un outil pédagogique et d'aide à l'analyse. Les résultats dépen
 
 Le dépôt contient déjà un ensemble important de fonctionnalités et une documentation technique. Cela ne signifie pas que tous les modules sont certifiés, que tous les appareils sont compatibles ou que tous les parcours ont été validés en production.
 
-Pour connaître les éléments déclarés livrés et les écarts recensés, consulter [`docs/STATE.md`](./docs/STATE.md), [`docs/ROADMAP.md`](./docs/ROADMAP.md) et les audits datés de `docs/`.
+Pour connaître les éléments déclarés livrés et les écarts recensés, consulter [`docs/STATE.md`](./docs/STATE.md), [`docs/ROADMAP.md`](./docs/ROADMAP.md) et les audits datés de `docs/audits/`.
 
 ## Contribution
 

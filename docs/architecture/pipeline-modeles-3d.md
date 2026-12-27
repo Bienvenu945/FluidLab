@@ -1,4 +1,4 @@
-# Pipeline de préparation et d’optimisation des modèles 3D (`docs/MODELS_PIPELINE.md`)
+# Pipeline de préparation et d’optimisation des modèles 3D (`docs/architecture/pipeline-modeles-3d.md`)
 
 Ce document formalise la convention CAO → glTF appliquée aux machines hydrauliques et thermiques dans FLUIDLAB afin de garantir la compatibilité avec `MachineViewer`, l’éclatement automatique/guidé et le fonctionnement 100 % hors ligne (PWA).
 
