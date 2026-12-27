@@ -21,9 +21,9 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--separator)]">
           <div className="flex items-center gap-3.5">
             <img
-              src={`${import.meta.env.BASE_URL}assets/brand/logo.svg`}
+              src={`${import.meta.env.BASE_URL}assets/brand/wordmark.svg`}
               alt="Logo FluidLab"
-              className="w-12 h-12 rounded-[12px] object-cover ring-1 ring-black/10 dark:ring-white/15 shrink-0"
+              className="h-12 w-[min(48vw,220px)] object-contain object-left shrink-0"
             />
             <div>
               <div className="text-xs font-semibold tracking-wider text-[var(--tint)]">
