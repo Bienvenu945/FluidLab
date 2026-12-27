@@ -61,7 +61,7 @@ export function MobileNavDrawer({
         <div className="px-4 h-16 flex items-center justify-between border-b border-[var(--separator)] shrink-0">
           <div className="inline-flex min-w-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-[var(--label)]">
             <img
-              src={`${import.meta.env.BASE_URL}assets/brand/logo.webp`}
+              src={`${import.meta.env.BASE_URL}assets/brand/logo.svg`}
               alt=""
               aria-hidden="true"
               className="w-8 h-8 rounded-[9px] object-cover ring-1 ring-[var(--separator)] shrink-0"
