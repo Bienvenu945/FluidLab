@@ -24,7 +24,7 @@ Document destiné à l’agent de développement (Google AI Studio). Il complèt
 |---|---|---|
 | Stack | React 19, TypeScript, Vite, Tailwind 4, three 0.187, ECharts, KaTeX, jsPDF, PWA, Vitest, serveur Express | `package.json`, `server.ts` |
 | Physique | Moteur de calcul, pompes, réseaux, Hardy–Cross, instruments | `src/physics/calculations/` (`engine.ts`, `pumps.ts`, `hardyCross.ts`, `instruments_networks.ts`, `books_models.ts`) |
-| 3D pompes | Vue écorchée, cavitation, série/parallèle, colline de rendement, écoulement | `src/components/scientific/three/` (`Pump3DViewer.tsx`, `FluidFlow3DViewer.tsx`, `EfficiencyHill3DChart.tsx`, `threeUtils.ts`) et `docs/PUMP_3D_ARCHITECTURE.md` |
+| 3D pompes | Vue écorchée, cavitation, série/parallèle, colline de rendement, écoulement | `src/components/scientific/three/` (`Pump3DViewer.tsx`, `FluidFlow3DViewer.tsx`, `EfficiencyHill3DChart.tsx`, `threeUtils.ts`) et `docs/architecture/visualisation-3d-pompes.md` |
 | Schémas et courbes | Moody, schémas hydrauliques SVG, profil hydraulique, sélecteur de température | `MoodyDiagram.tsx`, `HydraulicSchematics.tsx`, `HydraulicProfileChart.tsx`, `FluidTemperaturePicker.tsx` |
 | Modules | calculator, dashboard, datasets, help, history, laboratory, learning, library, networks, pumps, settings, simulations | `src/features/*` |
 
@@ -123,7 +123,7 @@ interface MachineDefinition {
 - [ ] Plan de coupe réglable (`clippingPlanes`) en complément de l’éclaté.
 - [ ] Fiche pièce (`PartInfoPanel`) : nom, rôle, matériau, formule liée affichée en KaTeX.
 - [ ] Repères numérotés (hotspots) qui suivent la pièce, désactivables.
-- [ ] `docs/MODELS_PIPELINE.md` (voir annexe B) et `public/models/LICENSES.md`.
+- [ ] `docs/architecture/pipeline-modeles-3d.md` (voir annexe B) et `public/models/LICENSES.md`.
 - [ ] Migrer `Pump3DViewer` comme premier client, sans perdre ses modes `cutaway`, `cavitation`, `series_parallel`.
 
 **Acceptation** : tests unitaires de `ExplodedController` (facteur 0 = position d’origine, facteur 1 = vecteur × distance) ; pas de fuite mémoire (`renderer.info.memory` stable après 20 montages/démontages) ; 30 images/s minimum sur le téléphone de référence ; animation remplacée par un changement instantané si `prefers-reduced-motion` ; échec WebGL géré avec un message et une image de repli.
@@ -223,7 +223,7 @@ interface MachineDefinition {
 - Vis : `rotor_male`, `rotor_female`, `casing`, `bearings`, `inlet_port`, `outlet_port`, `slide_valve`.
 - Centrifuge : `impeller`, `diffuser`, `volute`, `shaft`, `labyrinth_seal`, `bearings`, `inlet_guide_vanes`.
 
-## Annexe B — Convention des modèles 3D (`docs/MODELS_PIPELINE.md`)
+## Annexe B — Convention des modèles 3D (`docs/architecture/pipeline-modeles-3d.md`)
 
 1. **Source** : SolidWorks, Fusion, FreeCAD ou modèle libre → export **STEP**.
 2. **Nettoyage** : import dans Blender ou FreeCAD, suppression des vis et détails inutiles, décimation, une pièce = un objet.
