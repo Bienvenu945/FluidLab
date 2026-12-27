@@ -768,6 +768,7 @@ export function buildReportPdfDocument(
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
+    drawFluidLabWatermark(doc);
     drawEngineeringPageChrome(doc, refCode, i, totalPages);
   }
 
@@ -965,6 +966,7 @@ export function buildNetworkPdfDocument(
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
+    drawFluidLabWatermark(doc);
     drawEngineeringPageChrome(doc, refCode, i, totalPages);
   }
 
