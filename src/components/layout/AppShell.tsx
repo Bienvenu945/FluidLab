@@ -279,7 +279,7 @@ export function AppShell({
     }
   };
 
-  const logoUrl = `${import.meta.env.BASE_URL}assets/brand/logo.webp`;
+  const logoUrl = `${import.meta.env.BASE_URL}assets/brand/logo.svg`;
 
   return (
     <div className="min-h-dvh flex flex-col overflow-x-hidden bg-[var(--bg)] text-[var(--label)]">
