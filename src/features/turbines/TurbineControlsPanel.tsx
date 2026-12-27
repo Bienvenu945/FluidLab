@@ -780,7 +780,7 @@ export function TurbineControlsPanel({
           {activeMetrics.warnings.map((w, idx) => (
             <div
               key={idx}
-              className="p-3 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/35 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2"
+              className="flex min-w-0 items-start gap-2.5 rounded-xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 p-3.5 text-xs leading-relaxed text-amber-900 dark:text-amber-100"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{w}</span>
