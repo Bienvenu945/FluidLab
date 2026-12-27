@@ -488,8 +488,8 @@ fluidlab/
 │   ├── components/
 │   └── integration/
 ├── docs/
-│   ├── architecture.md
-│   ├── scientific-models.md
+│   ├── architecture/vue-generale.md
+│   ├── architecture/modeles-scientifiques.md
 │   └── user-guide.md
 ├── package.json
 ├── tsconfig.json
@@ -1003,8 +1003,8 @@ Il est conseillé de conserver :
 -   `README.md` : présentation et démarrage ;
 -   `ROADMAP.md` : étapes et état d'avancement ;
 -   `CHANGELOG.md` : changements par version ;
--   `docs/scientific-models.md` : modèles et hypothèses ;
--   `docs/architecture.md` : architecture technique.
+-   `docs/architecture/modeles-scientifiques.md` (document à rédiger) : modèles et hypothèses ;
+-   `docs/architecture/vue-generale.md` (document à rédiger) : architecture technique.
 
 # 13. Gestion des risques
 
