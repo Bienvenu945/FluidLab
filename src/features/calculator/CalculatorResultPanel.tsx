@@ -330,7 +330,7 @@ export function CalculatorResultPanel({
             <MathText text={result.interpretation} />
           </p>
           <p className="text-[13px] text-[var(--label-2)]">
-            Références : {result.model.references.join(' | ')}
+            Références : {result.model.references.join(' · ')}
           </p>
         </div>
       </section>
