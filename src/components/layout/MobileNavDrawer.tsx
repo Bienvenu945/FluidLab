@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, Compass, Download, X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
 import type { NavSectionId } from './AppShell';
@@ -36,13 +36,21 @@ export function MobileNavDrawer({
   const t = useI18n();
   const [mobileGroupOpen, setMobileGroupOpen] = useState<string>('machines');
 
+  useEffect(() => {
+    if (!open) return;
+    const activeDomain = domains.find((domain) =>
+      domain.items.some((item) => item.id === activeSection)
+    );
+    setMobileGroupOpen(activeDomain?.id ?? 'machines');
+  }, [open, activeSection, domains]);
+
   if (!open) return null;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Menu FLUIDLAB"
+      aria-labelledby="fluidlab-mobile-nav-title"
       onClick={onClose}
       className="no-print lg:hidden fixed inset-0 z-50 flex bg-black/50 backdrop-blur-sm"
     >
@@ -51,26 +59,26 @@ export function MobileNavDrawer({
         className="w-80 max-w-[86vw] h-full flex flex-col border-r border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] shadow-2xl overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="px-4 h-16 flex items-center justify-between border-b border-[var(--separator)] shrink-0">
-          <div className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-[var(--label)]">
+          <div className="inline-flex min-w-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-[var(--label)]">
             <img
               src={`${import.meta.env.BASE_URL}assets/brand/logo.webp`}
               alt=""
               aria-hidden="true"
               className="w-8 h-8 rounded-[9px] object-cover ring-1 ring-[var(--separator)] shrink-0"
             />
-            <span>FLUIDLAB</span>
+            <h2 id="fluidlab-mobile-nav-title" className="truncate">FLUIDLAB</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer le menu"
+            aria-label={t.locale === 'en' ? 'Close navigation' : 'Fermer le menu'}
             className="press min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[var(--label-2)] hover:bg-[var(--surface-2)] cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        <nav aria-label="Menu mobile FLUIDLAB" className="p-3 space-y-2 flex-1">
+        <nav aria-label={t.locale === 'en' ? 'FLUIDLAB mobile navigation' : 'Menu mobile FLUIDLAB'} className="p-3 space-y-2 flex-1">
           <button
             type="button"
             onClick={() => onSelect('dashboard')}
@@ -96,13 +104,14 @@ export function MobileNavDrawer({
                   type="button"
                   onClick={() => setMobileGroupOpen(expanded ? '' : domain.id)}
                   aria-expanded={expanded}
-                  className="w-full min-h-[44px] px-3 py-2 flex items-center justify-between text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
+                  className="w-full min-h-[44px] px-3 py-2 flex items-center justify-between gap-3 text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
                 >
-                  <span>{domain.label}</span>
+                  <span className="min-w-0 text-left">{domain.label}</span>
                   <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-200 ${
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
                       expanded ? 'rotate-180 text-[var(--tint)]' : 'opacity-70'
                     }`}
+                    aria-hidden="true"
                   />
                 </button>
                 {expanded && (
@@ -123,7 +132,7 @@ export function MobileNavDrawer({
                           }`}
                         >
                           <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span className="truncate">{item.label}</span>
+                          <span className="min-w-0 truncate text-left">{item.label}</span>
                         </button>
                       );
                     })}
@@ -149,7 +158,7 @@ export function MobileNavDrawer({
               onClick={onInstallAction}
               className="press w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[var(--tint)]/40 bg-[var(--surface-2)] text-[var(--tint)] cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{installLabel}</span>
             </button>
           )}
