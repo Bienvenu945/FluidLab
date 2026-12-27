@@ -1,0 +1,59 @@
+name: Update Bun lockfile
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-bun-lockfile
+  cancel-in-progress: false
+
+jobs:
+  update-lockfile:
+    name: Regenerate and propose bun.lock
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      - name: Regenerate lockfile from package.json
+        run: bun install
+
+      - name: Verify frozen lockfile
+        run: bun install --frozen-lockfile
+
+      - name: Create a focused pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if git diff --quiet -- bun.lock; then
+            echo "bun.lock is already synchronized."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          BRANCH="chore/sync-bun-lockfile-${RUN_ID}"
+          git switch -c "$BRANCH"
+          git add bun.lock
+          git commit -m "fix(deps): synchronize Bun lockfile"
+          git push --set-upstream origin "$BRANCH"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "fix(deps): synchronize bun.lock" \
+            --body "Regenerates bun.lock from the current package.json using Bun 1.5.0, then verifies it with bun install --frozen-lockfile. Only bun.lock is included."
