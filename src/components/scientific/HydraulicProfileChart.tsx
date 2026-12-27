@@ -179,7 +179,7 @@ export function HydraulicProfileChart({
             <div style="font-weight:600;margin-bottom:3px;">x = ${escapeChartHtml(fmt(pt.xM, 2))} m</div>
             <div>Charge totale (LCT) H : <strong>${escapeChartHtml(fmt(pt.totalEnergyHeadM, 3))} m</strong></div>
             <div>Ligne piézométrique (LP) : <strong>${escapeChartHtml(fmt(pt.piezometricHeadM, 3))} m</strong></div>
-            <div>Pression p : <strong>${escapeChartHtml(fmt(pt.pressureKpa, 2))} kPa</strong> | v = <strong>${escapeChartHtml(fmt(pt.velocityMs, 2))} m/s</strong></div>
+            <div>Pression p : <strong>${escapeChartHtml(fmt(pt.pressureKpa, 2))} kPa</strong> · v = <strong>${escapeChartHtml(fmt(pt.velocityMs, 2))} m/s</strong></div>
           </div>`;
         },
       },
