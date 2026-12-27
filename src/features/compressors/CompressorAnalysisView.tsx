@@ -24,7 +24,7 @@ import { CompressorThermoCharts } from './CompressorThermoCharts';
 interface CompressorAnalysisViewProps {
   settings: FluidLabSettings;
   onOpenHelp: () => void;
-  requestedCompressorType?: CompressorType | null;
+  requestedCompressorType?: CompressorType · null;
   onClearRequestedCompressorType?: () => void;
   onSendToReport?: (draft: TpReportRecord) => void;
 }
