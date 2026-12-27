@@ -361,9 +361,9 @@ export function PumpAnalysisView({
               {analysis.missingData.map((msg, i) => (
                 <div
                   key={`miss-${i}`}
-                  className="flex items-start gap-2.5 px-4 py-3 rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] text-[14px] text-[var(--label)]"
+                  className="flex min-w-0 items-start gap-2.5 px-4 py-3 rounded-[14px] border border-sky-200/80 dark:border-sky-800/50 bg-sky-50/60 dark:bg-sky-950/15 text-[14px] leading-relaxed text-[var(--label)]"
                 >
-                  <AlertTriangle className="w-4 h-4 text-[var(--warn)] shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
                   <span>
                     <strong>Donnée absente / incomplète :</strong> {msg}
                   </span>
@@ -372,9 +372,9 @@ export function PumpAnalysisView({
               {analysis.warnings.map((w, i) => (
                 <div
                   key={`warn-${i}`}
-                  className="flex items-start gap-2.5 px-4 py-3 rounded-[14px] border border-[var(--warn)]/40 bg-[var(--warn)]/8 text-[14px] text-[var(--warn)]"
+                  className="flex min-w-0 items-start gap-2.5 px-4 py-3 rounded-[14px] border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 text-[14px] leading-relaxed text-amber-900 dark:text-amber-100"
                 >
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <span>{w}</span>
                 </div>
               ))}
