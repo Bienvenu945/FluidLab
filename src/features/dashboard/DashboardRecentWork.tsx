@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Calculator, FileSpreadsheet, FolderKanban, Gauge } from 'lucide-react';
+import { ArrowRight, Calculator, FileSpreadsheet, FolderKanban, Gauge, Clock3 } from 'lucide-react';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import type { EngineeringProject } from '../../core/models';
 import type { CalculatorToolId } from '../../physics/types';
@@ -75,78 +75,109 @@ export function DashboardRecentWork({
       .slice(0, 3);
   }, [activeProject, state.calculations, state.tpReports, isEn, onOpenCalculatorTool, onNavigate]);
 
+  const formatDate = (value: string) => {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat(isEn ? 'en' : 'fr', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+  };
+
   return (
     <section
       aria-label={isEn ? 'Recent work' : 'Travaux récents'}
-      className="max-w-2xl mx-auto space-y-3"
+      className="mx-auto w-full max-w-6xl space-y-4"
     >
-      <div className="flex items-center justify-between gap-3 px-1">
-        <h2 className="text-sm font-semibold text-[var(--label)]">
-          {isEn ? 'Recent work' : 'Travaux récents'}
-        </h2>
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--tint)]">
+            <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+            {isEn ? 'Workspace activity' : 'Activité de l’espace'}
+          </div>
+          <h2 className="text-lg font-bold text-[var(--label)]">
+            {isEn ? 'Recent work' : 'Travaux récents'}
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--label-2)]">
+            {isEn ? 'Pick up where you left off.' : 'Reprenez une étude là où vous l’avez laissée.'}
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => onNavigate('history')}
-          className="press inline-flex items-center gap-1.5 text-xs font-medium text-[var(--label-2)] hover:text-[var(--tint)] transition-colors cursor-pointer"
+          className="press inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--label-2)] transition-colors hover:border-[var(--tint)] hover:text-[var(--tint)]"
         >
-          <FolderKanban className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="truncate max-w-[200px]">
+          <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="max-w-[180px] truncate">
             {activeProject?.name || (isEn ? 'Projects' : 'Projets')}
           </span>
-          <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </button>
       </div>
 
       {recentItems.length === 0 ? (
-        <div className="group-list">
-          <div className="group-row flex-wrap sm:flex-nowrap">
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="text-sm font-medium text-[var(--label)]">
-                {isEn ? 'Ready for your first hydraulic study' : 'Prêt pour votre première étude hydraulique'}
+        <div className="relative overflow-hidden rounded-2xl border border-dashed border-[var(--separator)] bg-[var(--surface)] p-5 sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)]/10 text-[var(--tint)]">
+                <Calculator className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-sm font-semibold text-[var(--label)]">
+                  {isEn ? 'Your workspace is ready' : 'Votre espace de travail est prêt'}
+                </h3>
+                <p className="max-w-xl text-xs leading-relaxed text-[var(--label-2)] sm:text-sm">
+                  {isEn
+                    ? 'Start an SI calculation, analyse a pump curve or create your first laboratory report. Your recent work will appear here.'
+                    : 'Lancez un calcul SI, analysez une courbe de pompe ou créez votre premier rapport de laboratoire. Vos travaux récents apparaîtront ici.'}
+                </p>
               </div>
-              <p className="text-xs text-[var(--label-2)]">
-                {isEn
-                  ? 'Launch an SI solver or explore a 3D turbomachinery assembly.'
-                  : 'Lancez un solveur SI ou inspectez une machine tournante en 3D.'}
-              </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('calculator')}
-              className="press shrink-0 min-h-[38px] px-3.5 rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="press inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--tint)] px-4 text-xs font-bold text-white shadow-sm transition-opacity hover:opacity-90 dark:text-slate-950"
             >
-              <span>{isEn ? 'Start' : 'Commencer'}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isEn ? 'Open solvers' : 'Ouvrir les calculateurs'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
       ) : (
-        <div className="group-list">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {recentItems.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.id} className="group-row">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-9 h-9 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] flex items-center justify-center text-[var(--tint)] shrink-0">
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-[var(--label)] truncate">
-                      {item.title}
-                    </div>
-                    <div className="text-xs text-[var(--label-2)] truncate">
-                      {item.kindLabel} · {item.detail}
-                    </div>
-                  </div>
+              <article
+                key={item.id}
+                className="group min-w-0 rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--tint)] hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--tint)]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="rounded-full border border-[var(--separator)] bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--label-2)]">
+                    {item.kindLabel}
+                  </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={item.onResume}
-                  className="press shrink-0 min-h-[36px] px-3 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] hover:border-[var(--tint)] hover:text-[var(--tint)] text-xs font-medium text-[var(--label)] cursor-pointer transition-colors"
-                >
-                  {isEn ? 'Resume' : 'Reprendre'}
-                </button>
-              </div>
+                <h3 className="mt-4 truncate text-sm font-bold text-[var(--label)]">{item.title}</h3>
+                <p className="mt-1 min-h-10 break-words text-xs leading-relaxed text-[var(--label-2)]">
+                  {item.detail}
+                </p>
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--separator)] pt-3">
+                  <span className="truncate text-[10px] text-[var(--label-2)]">{formatDate(item.timestamp)}</span>
+                  <button
+                    type="button"
+                    onClick={item.onResume}
+                    className="press inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-[var(--tint)] transition-colors hover:bg-[var(--tint)]/10"
+                  >
+                    {isEn ? 'Resume' : 'Reprendre'}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
             );
           })}
         </div>

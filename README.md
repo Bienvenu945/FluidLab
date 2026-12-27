@@ -62,8 +62,8 @@ Les calculs sont organisés autour des unités SI et de fonctions dédiées dans
 
 ### Visualisation et apprentissage
 
-- Graphiques scientifiques 2D et surfaces/visualisations 3D avec ECharts et Three.js.
-- Modèles de machines, vues éclatées, repères et fiches de pièces.
+- Graphiques scientifiques 2D avec ECharts ; les composants de visualisation 3D sont conservés dans le dépôt, mais leurs panneaux affichent actuellement le statut « En cours de développement ». 
+- Catalogue, modèles et composants de machines 3D conservés pour une remise en service ultérieure ; l'affichage interactif n'est pas annoncé comme opérationnel dans la version actuelle.
 - Laboratoire virtuel, scénarios de travaux pratiques et exercices.
 - Bibliothèque de formules, ressources et aide intégrée.
 - Historique des calculs et jeux de données.
@@ -151,13 +151,13 @@ cd FluidLab
 ### Installer les dépendances
 
 ```bash
-npm ci
+bun install --frozen-lockfile
 ```
 
 ### Démarrer en développement
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 Le serveur de développement Express/Vite utilise le port `3000` par défaut. Si nécessaire, il peut être remplacé avec la variable d'environnement `PORT`.
@@ -165,8 +165,8 @@ Le serveur de développement Express/Vite utilise le port `3000` par défaut. Si
 ### Construire et prévisualiser la version de production
 
 ```bash
-npm run build
-npm run preview
+bun run build
+bun run preview
 ```
 
 Vite génère la version de production dans `dist/`. La commande `preview` sert ce build localement pour vérification.
@@ -184,33 +184,33 @@ Copier ce fichier vers `.env` uniquement si une configuration locale est nécess
 
 | Commande | Rôle |
 |---|---|
-| `npm run dev` | Lance le serveur de développement Express/Vite |
-| `npm run build` | Produit le build web/PWA |
-| `npm run preview` | Prévisualise le build Vite |
-| `npm run lint` | Vérifie les types TypeScript avec `tsc --noEmit` |
-| `npm test` | Exécute les tests Vitest |
-| `npm run test:e2e` | Exécute les tests de bout en bout Playwright |
-| `npm run start` | Lance le serveur Express en mode production |
-| `npm run clean` | Supprime les répertoires/fichiers de sortie prévus par le script |
+| `bun run dev` | Lance le serveur de développement Express/Vite |
+| `bun run build` | Produit le build web/PWA |
+| `bun run preview` | Prévisualise le build Vite |
+| `bun run lint` | Vérifie les types TypeScript avec `tsc --noEmit` |
+| `bun run test` | Exécute les tests Vitest |
+| `bun run test:e2e` | Exécute les tests de bout en bout Playwright |
+| `bun run start` | Lance le serveur Express en mode production |
+| `bun run clean` | Supprime les répertoires/fichiers de sortie prévus par le script |
 
 Pour lancer les tests E2E localement, construire d'abord l'application puis installer le navigateur Playwright si nécessaire :
 
 ```bash
-npm run build
-npx playwright install chromium
-npm run test:e2e
+bun run build
+bunx playwright install chromium
+bun run test:e2e
 ```
 
 ## Tests et qualité
 
 La CI définie dans `.github/workflows/ci.yml` se déclenche lors des `push` et des `pull_request` vers `main` ou `master`. Elle exécute actuellement :
 
-1. installation reproductible avec `npm ci` ;
-2. vérification TypeScript via `npm run lint` ;
-3. tests unitaires et scientifiques via `npm test` ;
-4. build de production via `npm run build`.
+1. installation reproductible avec `bun install --frozen-lockfile` ;
+2. vérification TypeScript via `bun run lint` ;
+3. tests unitaires et scientifiques via `bun run test` ;
+4. build de production via `bun run build`.
 
-La configuration Playwright existe dans le dépôt, mais la CI actuelle ne lance pas encore `npm run test:e2e`.
+La configuration Playwright existe dans le dépôt, mais la CI actuelle ne lance pas encore `bun run test:e2e`.
 
 Avant de proposer une modification du moteur scientifique, ajouter ou adapter les tests numériques correspondants. Vérifier les unités, les domaines de validité, les cas limites et la cohérence dimensionnelle des résultats.
 
@@ -270,9 +270,9 @@ Flux de contribution recommandé :
 ```bash
 git checkout -b feat/nom-de-la-fonctionnalite
 # effectuer les changements
-npm run lint
-npm test
-npm run build
+bun run lint
+bun run test
+bun run build
 git commit -m "feat: décrire le changement"
 git push -u origin feat/nom-de-la-fonctionnalite
 ```
