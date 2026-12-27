@@ -121,7 +121,7 @@ export function CalculatorResultPanel({
   return (
     <div className="lg:col-span-7 space-y-6">
       {/* Primary Engineering Instrument Readout */}
-      <section className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 sm:p-6 space-y-5">
+      <section className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-3 sm:p-5 lg:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--separator)]">
           <div className="min-w-0">
             <div className="text-[13px] text-[var(--label-2)]">
@@ -215,7 +215,7 @@ export function CalculatorResultPanel({
                       </div>
                     )}
                   </div>
-                  <div className="shrink-0 text-right font-mono tabular-nums text-[17px] font-semibold text-[var(--label)]">
+                  <div className="w-full sm:w-auto min-w-0 flex flex-wrap items-baseline justify-end gap-x-1.5 gap-y-0.5 text-right font-mono tabular-nums text-[17px] font-semibold text-[var(--label)]">
                     {fmt(sec.value)}{' '}
                     <span className="text-[14px] font-normal text-[var(--label-2)]">
                       {sec.unit}
@@ -274,7 +274,7 @@ export function CalculatorResultPanel({
                     (<MathFormula latex={inp.symbol} />)
                   </span>
                 </span>
-                <div className="flex items-baseline gap-3 shrink-0 font-mono tabular-nums text-right ml-auto">
+                <div className="w-full sm:w-auto min-w-0 flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1 font-mono tabular-nums text-right ml-auto">
                   <span className="text-[15px] font-semibold text-[var(--label)]">
                     {fmt(inp.value)} {inp.unit}
                   </span>
