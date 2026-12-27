@@ -2,6 +2,33 @@
 @import "katex/dist/katex.min.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* One FLUIDLAB blue scale for all interface accents (sky/cyan utilities resolve identically). */
+@theme {
+  --color-sky-50: #eff4ff;
+  --color-sky-100: #dce7ff;
+  --color-sky-200: #bbd0ff;
+  --color-sky-300: #8fb0f5;
+  --color-sky-400: #6d96e8;
+  --color-sky-500: #1045ad;
+  --color-sky-600: #0d3b95;
+  --color-sky-700: #0b327e;
+  --color-sky-800: #092a69;
+  --color-sky-900: #082456;
+  --color-sky-950: #061a3f;
+  --color-cyan-50: #eff4ff;
+  --color-cyan-100: #dce7ff;
+  --color-cyan-200: #bbd0ff;
+  --color-cyan-300: #8fb0f5;
+  --color-cyan-400: #6d96e8;
+  --color-cyan-500: #1045ad;
+  --color-cyan-600: #0d3b95;
+  --color-cyan-700: #0b327e;
+  --color-cyan-800: #092a69;
+  --color-cyan-900: #082456;
+  --color-cyan-950: #061a3f;
+}
+
+
 :root {
   --bg: #F2F2F7;
   --surface: #FFFFFF;
@@ -9,8 +36,11 @@
   --label: #0F172A;
   --label-2: rgb(51 65 85 / 0.88);
   --separator: rgb(60 60 67 / 0.18);
-  --tint: #0066CC;
-  --water: #30B0C7;
+  --tint: #1045AD;
+  --brand-primary: #1045AD;
+  --brand-primary-hover: #0D3B95;
+  --brand-primary-soft: rgb(16 69 173 / 0.12);
+  --water: #1045AD;
   --warn: #C93400;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -24,8 +54,11 @@
   --label: #F8FAFC;
   --label-2: rgb(235 235 245 / 0.74);
   --separator: rgb(84 84 88 / 0.55);
-  --tint: #40C8E0;
-  --water: #40C8E0;
+  --tint: #6D96E8;
+  --brand-primary: #1045AD;
+  --brand-primary-hover: #0D3B95;
+  --brand-primary-soft: rgb(109 150 232 / 0.16);
+  --water: #6D96E8;
   --warn: #FF9F0A;
 }
 
@@ -144,7 +177,7 @@
   opacity: var(--spotlight-opacity, 0);
   background: radial-gradient(
     var(--spotlight-radius, 460px) circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
-    var(--spotlight-color, rgba(56, 189, 248, 0.14)),
+    var(--spotlight-color, rgba(16, 69, 173, 0.14)),
     transparent 68%
   );
 }

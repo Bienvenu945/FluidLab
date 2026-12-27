@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import fluidLabWordmarkSvg from '../../assets/brand/fluidlab-wordmark.svg?raw';
 import autoTable from 'jspdf-autotable';
 import { HardyCrossSolveOutput, MeshedNetworkSpec } from '../../physics/calculations/hardyCross';
 import { formatScientific } from '../../physics/units/units';
@@ -65,6 +66,22 @@ function buildReferenceCode(report: TpReportRecord): string {
   const datePart = (report.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
   const idTail = (report.id || '001').slice(-4).toUpperCase().replace(/[^A-Z0-9]/g, '0');
   return `FLD-${prefix}-${datePart}-${idTail}`;
+}
+
+function drawFluidLabWatermark(doc: jsPDF): void {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const watermarkSvg = fluidLabWordmarkSvg.replace(/#1045ad/gi, '#E6EDF9');
+  const width = Math.min(142, pageWidth - 48);
+  const height = width / (1438 / 563);
+  const x = (pageWidth - width) / 2;
+  const y = (pageHeight - height) / 2;
+  try {
+    // jsPDF's SVG plugin rasterizes the original vector mark for crisp PDF output.
+    doc.addSvgAsImage(watermarkSvg, x, y, width, height, 'fluidlab-report-watermark');
+  } catch {
+    // Keep report generation available if a browser lacks the optional SVG rasterizer.
+  }
 }
 
 function drawEngineeringPageChrome(
@@ -262,7 +279,7 @@ export function buildReportPdfDocument(
 
   doc.setFont(REPORT_FONT, 'bold');
   doc.setFontSize(8.2);
-  doc.setTextColor(2, 132, 199);
+  doc.setTextColor(16, 69, 173);
   const orgLabel = branding?.organizationName?.trim()
     ? `${branding.organizationName.trim()}  //  FLUIDLAB`
     : 'FLUIDLAB  //  LABORATOIRE DE MECANIQUE DES FLUIDES & TURBOMACHINES';
@@ -751,6 +768,7 @@ export function buildReportPdfDocument(
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
+    drawFluidLabWatermark(doc);
     drawEngineeringPageChrome(doc, refCode, i, totalPages);
   }
 
@@ -948,6 +966,7 @@ export function buildNetworkPdfDocument(
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
+    drawFluidLabWatermark(doc);
     drawEngineeringPageChrome(doc, refCode, i, totalPages);
   }
 

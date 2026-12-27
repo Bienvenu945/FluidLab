@@ -30,7 +30,7 @@ export default defineConfig(({ command }) => {
           short_name: 'FLUIDLAB',
           description:
             'Logiciel scientifique hors-ligne de mécanique des fluides, pompes et hydraulique.',
-          theme_color: '#0066cc',
+          theme_color: '#1045ad',
           background_color: '#f2f2f7',
           display: 'standalone',
           start_url: normalizedBase,
