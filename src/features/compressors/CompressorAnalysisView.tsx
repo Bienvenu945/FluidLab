@@ -24,7 +24,7 @@ import { CompressorThermoCharts } from './CompressorThermoCharts';
 interface CompressorAnalysisViewProps {
   settings: FluidLabSettings;
   onOpenHelp: () => void;
-  requestedCompressorType?: CompressorType · null;
+  requestedCompressorType?: CompressorType | null;
   onClearRequestedCompressorType?: () => void;
   onSendToReport?: (draft: TpReportRecord) => void;
 }
@@ -182,14 +182,14 @@ export function CompressorAnalysisView({
   };
 
   const telemetrySummary = activeMetrics
-    ? `r = ${fmt(activeMetrics.pressureRatioTotal, 2)} | T₂ = ${fmt(
+    ? `r = ${fmt(activeMetrics.pressureRatioTotal, 2)} · T₂ = ${fmt(
         activeMetrics.t2ActualStageK - 273.15,
         1
-      )} °C | Q₁ = ${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h | P_arbre = ${fmt(
+       )} °C · Q₁ = ${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h · P_arbre = ${fmt(
         activeMetrics.energyBalance.shaftPowerKw,
         2
       )} kW`
-    : `N = ${fmt(activeSpec.speedRpm, 0)} tr/min | p₁ = ${fmt(activeSpec.p1Bar, 2)} bar`;
+    : `N = ${fmt(activeSpec.speedRpm, 0)} tr/min · p₁ = ${fmt(activeSpec.p1Bar, 2)} bar`;
 
   const eb = activeMetrics?.energyBalance ?? null;
 
