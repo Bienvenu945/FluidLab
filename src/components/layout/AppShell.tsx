@@ -279,7 +279,7 @@ export function AppShell({
     }
   };
 
-  const logoUrl = `${import.meta.env.BASE_URL}assets/brand/logo.svg`;
+  const logoUrl = `${import.meta.env.BASE_URL}assets/brand/wordmark.svg`;
 
   return (
     <div className="min-h-dvh flex flex-col overflow-x-hidden bg-[var(--bg)] text-[var(--label)]">
@@ -333,11 +333,9 @@ export function AppShell({
             >
               <img
                 src={logoUrl}
-                alt=""
-                aria-hidden="true"
-                className="w-8 h-8 rounded-[9px] object-cover ring-1 ring-[var(--separator)] shrink-0"
+                alt="FluidLab"
+                className="h-9 w-[clamp(112px,13vw,164px)] object-contain shrink-0"
               />
-              <span>FLUIDLAB</span>
             </button>
           </div>
 

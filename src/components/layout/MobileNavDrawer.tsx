@@ -59,14 +59,13 @@ export function MobileNavDrawer({
         className="w-80 max-w-[86vw] h-full flex flex-col border-r border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] shadow-2xl overflow-y-auto pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="px-4 h-16 flex items-center justify-between border-b border-[var(--separator)] shrink-0">
-          <div className="inline-flex min-w-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-[var(--label)]">
+          <div className="flex min-w-0 items-center">
             <img
-              src={`${import.meta.env.BASE_URL}assets/brand/logo.svg`}
-              alt=""
-              aria-hidden="true"
-              className="w-8 h-8 rounded-[9px] object-cover ring-1 ring-[var(--separator)] shrink-0"
+              src={`${import.meta.env.BASE_URL}assets/brand/wordmark.svg`}
+              alt="FluidLab"
+              className="h-9 w-[min(42vw,164px)] object-contain object-left"
             />
-            <h2 id="fluidlab-mobile-nav-title" className="truncate">FLUIDLAB</h2>
+            <h2 id="fluidlab-mobile-nav-title" className="sr-only">FLUIDLAB</h2>
           </div>
           <button
             type="button"
