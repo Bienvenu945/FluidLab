@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 360" role="img" aria-labelledby="title desc">
+  <title id="title">FluidLab</title>
+  <desc id="desc">Logo FluidLab bleu avec trois rubans fluides stylisés.</desc>
+  <g fill="#1045ad">
+    <text x="8" y="258" font-family="Inter, Arial, Helvetica, sans-serif" font-size="238" font-weight="600" letter-spacing="-11">FluidLab</text>
+    <g transform="translate(790 10)">
+      <path d="M38 12C94 22 112 62 96 113C82 158 29 181 17 229C7 270 29 304 78 340C17 314-14 270-7 222C0 173 47 147 57 104C65 70 55 39 38 12Z"/>
+      <path d="M129 24C188 58 202 104 181 151C160 197 102 219 92 267C84 303 102 332 139 350C86 339 52 306 57 263C63 215 116 190 137 147C155 109 150 69 129 24Z"/>
+      <path d="M235 57C287 92 317 141 307 194C297 245 249 268 239 311C235 329 242 343 255 356C207 343 185 314 194 277C205 229 257 203 270 158C280 122 261 86 235 57Z"/>
+    </g>
+  </g>
+</svg>
