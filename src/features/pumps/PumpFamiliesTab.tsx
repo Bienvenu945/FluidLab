@@ -20,7 +20,7 @@ import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface PumpFamiliesTabProps {
   settings: FluidLabSettings;
-  requestedFamily?: PumpFamilyType | null;
+  requestedFamily?: PumpFamilyType · null;
   onClearRequestedFamily?: () => void;
 }
 
