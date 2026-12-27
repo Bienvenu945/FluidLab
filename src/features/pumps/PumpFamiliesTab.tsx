@@ -20,7 +20,7 @@ import { ValidatedNumberInput } from '../../components/ui/ValidatedNumberInput';
 
 interface PumpFamiliesTabProps {
   settings: FluidLabSettings;
-  requestedFamily?: PumpFamilyType · null;
+  requestedFamily?: PumpFamilyType | null;
   onClearRequestedFamily?: () => void;
 }
 
@@ -703,10 +703,10 @@ export function PumpFamiliesTab({
             }}
             telemetrySummary={
               family === 'gear'
-                ? `Cyl=${gearSpec.displacementCm3PerRev} cm³/tr | N=${gearSpec.speedRpm} tr/min | Q=${gearEval ? fmt(gearEval.qNetLMin, 1) : '—'} L/min | ηv=${gearEval ? fmt(gearEval.volumetricEfficiencyPercent, 1) : '—'} %`
+                ? `Cyl=${gearSpec.displacementCm3PerRev} cm³/tr · N=${gearSpec.speedRpm} tr/min · Q=${gearEval ? fmt(gearEval.qNetLMin, 1) : '—'} L/min · ηv=${gearEval ? fmt(gearEval.volumetricEfficiencyPercent, 1) : '—'} %`
                 : family === 'piston'
-                  ? `${pistonSpec.cylinderCount} cyl (${pistonSpec.actingMode === 'double' ? 'double' : 'simple'}) | N=${pistonSpec.speedRpm} tr/min | Qmoy=${pistonEval ? fmt(pistonEval.qMeanLMin, 1) : '—'} L/min`
-                  : `D=${axialSpec.tipDiameterMm} mm | β₂=${axialSpec.bladePitchDeg}° | N=${axialSpec.speedRpm} tr/min | Q=${axialEval ? fmt(axialEval.operatingPoint.qM3h, 0) : '—'} m³/h`
+                  ? `${pistonSpec.cylinderCount} cyl (${pistonSpec.actingMode === 'double' ? 'double' : 'simple'}) · N=${pistonSpec.speedRpm} tr/min | Qmoy=${pistonEval ? fmt(pistonEval.qMeanLMin, 1) : '—'} L/min`
+                  : `D=${axialSpec.tipDiameterMm} mm · β₂=${axialSpec.bladePitchDeg}° · N=${axialSpec.speedRpm} tr/min | Q=${axialEval ? fmt(axialEval.operatingPoint.qM3h, 0) : '—'} m³/h`
             }
           />
 
