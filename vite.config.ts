@@ -7,7 +7,8 @@ import {blaShieldPlugin} from './src/utils/blaShieldPlugin';
 
 export default defineConfig(({ command }) => {
   const basePath = process.env.VITE_BASE_PATH || '/';
-  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
+  const withLeading = basePath.startsWith('/') ? basePath : `/${basePath}`;
+  const normalizedBase = withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
 
   return {
     base: normalizedBase,
@@ -23,7 +24,14 @@ export default defineConfig(({ command }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        injectRegister: false,
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'favicon-64.png',
+          'assets/brand/symbol.svg',
+          'assets/brand/wordmark.svg',
+        ],
         manifest: {
           id: normalizedBase,
           name: 'FLUIDLAB — Ingénierie des fluides',
@@ -31,7 +39,8 @@ export default defineConfig(({ command }) => {
           description:
             'Logiciel scientifique hors-ligne de mécanique des fluides, pompes et hydraulique.',
           theme_color: '#1045ad',
-          background_color: '#f2f2f7',
+          background_color: '#f3f5f9',
+          lang: 'fr',
           display: 'standalone',
           start_url: normalizedBase,
           scope: normalizedBase,
@@ -59,26 +68,35 @@ export default defineConfig(({ command }) => {
           ],
           icons: [
             {
-              src: `${normalizedBase}pwa-192x192.png`,
+              src: `${normalizedBase}pwa-brand-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${normalizedBase}pwa-512x512.png`,
+              src: `${normalizedBase}pwa-brand-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: `${normalizedBase}pwa-maskable-512x512.png`,
+              src: `${normalizedBase}pwa-brand-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
             },
+            {
+              src: `${normalizedBase}assets/brand/symbol.svg`,
+              sizes: 'any',
+              type: 'image/svg+xml',
+              purpose: 'any',
+            },
           ],
         },
         workbox: {
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,webp,svg,woff,woff2}'],
           globIgnores: [
