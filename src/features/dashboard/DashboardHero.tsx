@@ -10,6 +10,7 @@ import {
   Search,
   Waves,
 } from 'lucide-react';
+import { TopographyBackground } from '../../components/effects/TopographyBackground';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import type { CalculatorToolId } from '../../physics/types';
 import type { HelpTopicId } from '../help/HelpTutorialView';
@@ -134,7 +135,8 @@ export function DashboardHero({
               'radial-gradient(ellipse at 88% 12%, color-mix(in srgb, var(--water) 19%, transparent), transparent 42%), radial-gradient(ellipse at 8% 100%, color-mix(in srgb, var(--tint) 11%, transparent), transparent 48%)',
           }}
         />
-        <div className="grid items-center gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] lg:gap-8 lg:px-10 lg:py-10">
+        <TopographyBackground />
+        <div className="relative z-10 grid items-center gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] lg:gap-8 lg:px-10 lg:py-10">
           <div className="min-w-0 space-y-6">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-2.5">
