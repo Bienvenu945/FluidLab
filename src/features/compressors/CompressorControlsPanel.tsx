@@ -8,6 +8,7 @@ import {
   PistonCompressorSpec,
   ScrewCompressorSpec,
 } from '../../physics/machines/compressors';
+import { MathText } from '../../components/scientific/MathFormula';
 import { RangeWithSteppers } from '../../components/ui/RangeWithSteppers';
 
 interface CompressorControlsPanelProps {
@@ -169,7 +170,7 @@ export function CompressorControlsPanel({
         <div className="space-y-1 text-xs">
           <div className="flex justify-between">
             <label htmlFor="comp-p1" className="font-medium text-slate-600 dark:text-slate-300">
-              Pression aspiration p₁
+              <MathText text="Pression aspiration $p_1$" />
             </label>
             <span className="font-mono tabular-nums font-semibold">
               {activeCommon.p1Bar.toFixed(2)} bar
@@ -196,7 +197,7 @@ export function CompressorControlsPanel({
           <div className="space-y-1 text-xs">
             <div className="flex justify-between">
               <label htmlFor="comp-p2" className="font-medium text-slate-600 dark:text-slate-300">
-                Pression refoulement p₂
+                <MathText text="Pression refoulement $p_2$" />
               </label>
               <span className="font-mono tabular-nums font-semibold">
                 {activeCommon.p2Bar.toFixed(2)} bar
@@ -217,7 +218,7 @@ export function CompressorControlsPanel({
           <div className="space-y-1 text-xs">
             <div className="flex justify-between">
               <label htmlFor="comp-t1" className="font-medium text-slate-600 dark:text-slate-300">
-                Température T₁
+                <MathText text="Température $T_1$" />
               </label>
               <span className="font-mono tabular-nums font-semibold">
                 {activeCommon.t1Celsius.toFixed(0)} °C
@@ -275,7 +276,9 @@ export function CompressorControlsPanel({
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-medium text-slate-600 dark:text-slate-300">Masse molaire M (g/mol)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">
+              <MathText text="Masse molaire $M$ (g/mol)" />
+            </span>
             <input
               type="number"
               min={2}
@@ -291,7 +294,9 @@ export function CompressorControlsPanel({
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-medium text-slate-600 dark:text-slate-300">Rapport adiabatique γ = cp/cv</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">
+              <MathText text={'Rapport adiabatique $\\gamma = c_p/c_v$'} />
+            </span>
             <input
               type="number"
               min={1.05}
@@ -318,7 +323,9 @@ export function CompressorControlsPanel({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {compressorType !== 'centrifugal' && (
               <label className="block space-y-1">
-                <span className="font-medium text-slate-600 dark:text-slate-300">Température aspiration T₁ (°C)</span>
+                <span className="font-medium text-slate-600 dark:text-slate-300">
+                  <MathText text="Température aspiration $T_1$ (°C)" />
+                </span>
                 <input
                   type="number"
                   min={-50}
@@ -347,7 +354,9 @@ export function CompressorControlsPanel({
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-medium text-slate-600 dark:text-slate-300">Rendement mécanique η_m (%)</span>
+              <span className="font-medium text-slate-600 dark:text-slate-300">
+                <MathText text={'Rendement mécanique $\\eta_m$ (%)'} />
+              </span>
               <input
                 type="number"
                 min={50}
@@ -366,7 +375,9 @@ export function CompressorControlsPanel({
             {compressorType === 'piston' && (
               <>
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-300">Course piston L_c (mm)</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    <MathText text="Course piston $L_c$ (mm)" />
+                  </span>
                   <input
                     type="number"
                     min={30}
@@ -380,8 +391,9 @@ export function CompressorControlsPanel({
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-300">Nombre de cylindres z</span>
-                  <input
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    <MathText text="Nombre de cylindres $z$" />
+                  </span>  <input
                     type="number"
                     min={1}
                     max={12}
@@ -419,7 +431,9 @@ export function CompressorControlsPanel({
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-300">Exposant polytropique n</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    <MathText text="Exposant polytropique $n$" />
+                  </span>
                   <input
                     type="number"
                     min={1.02}
@@ -441,7 +455,9 @@ export function CompressorControlsPanel({
             {compressorType === 'centrifugal' && (
               <>
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-300">Diamètre roue D₂ (mm)</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    <MathText text="Diamètre roue $D_2$ (mm)" />
+                  </span>
                   <input
                     type="number"
                     min={100}
@@ -475,7 +491,9 @@ export function CompressorControlsPanel({
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-300">Vitesse nominale N_nom (tr/min)</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    <MathText text={'Vitesse nominale $N_{\\text{nom}}$ (tr/min)'} />
+                  </span>
                   <input
                     type="number"
                     min={2000}
@@ -492,7 +510,9 @@ export function CompressorControlsPanel({
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-300">Taux nominal par étage r₀</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    <MathText text="Taux nominal par étage $r_0$" />
+                  </span>
                   <input
                     type="number"
                     min={1.15}
@@ -521,7 +541,7 @@ export function CompressorControlsPanel({
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <label htmlFor="piston-n" className="font-medium text-slate-600 dark:text-slate-300">
-                  Exposant polytropique n
+                  <MathText text="Exposant polytropique $n$" />
                 </label>
                 <span className="font-mono tabular-nums font-semibold">
                   {pistonSpec.polytropicExponentN.toFixed(2)}
@@ -542,7 +562,7 @@ export function CompressorControlsPanel({
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <label htmlFor="piston-eps" className="font-medium text-slate-600 dark:text-slate-300">
-                  Espace mort ε₀
+                  <MathText text={'Espace mort $\\varepsilon_0$'} />
                 </label>
                 <span className="font-mono tabular-nums font-semibold">
                   {(pistonSpec.clearanceRatio * 100).toFixed(1)} %
@@ -563,7 +583,7 @@ export function CompressorControlsPanel({
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <label htmlFor="piston-rpm" className="font-medium text-slate-600 dark:text-slate-300">
-                  Vitesse vilebrequin N
+                  <MathText text="Vitesse vilebrequin $N$" />
                 </label>
                 <span className="font-mono tabular-nums font-semibold">
                   {pistonSpec.speedRpm} tr/min
@@ -584,7 +604,7 @@ export function CompressorControlsPanel({
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <label htmlFor="piston-bore" className="font-medium text-slate-600 dark:text-slate-300">
-                  Alésage D / Course Lc
+                  <MathText text="Alésage $D$ / Course $L_c$" />
                 </label>
                 <span className="font-mono tabular-nums font-semibold">
                   {pistonSpec.boreMm} / {pistonSpec.strokeMm} mm
@@ -616,7 +636,9 @@ export function CompressorControlsPanel({
               </button>
               {cyclePaused && (
                 <div className="inline-flex items-center gap-2 text-xs">
-                  <span className="text-slate-600 dark:text-slate-300">Angle θ :</span>
+                  <span className="text-slate-600 dark:text-slate-300">
+                    <MathText text={'Angle $\\theta$ :'} />
+                  </span>
                   <RangeWithSteppers
                     compact
                     ariaLabel="Angle vilebrequin"
@@ -675,7 +697,7 @@ export function CompressorControlsPanel({
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <label htmlFor="screw-vi" className="font-medium text-slate-600 dark:text-slate-300">
-                  Rapport volumétrique Vᵢ
+                  <MathText text="Rapport volumétrique $V_i$" />
                 </label>
                 <span className="font-mono tabular-nums font-semibold">
                   {screwSpec.builtInVolumeRatioVi.toFixed(2)}
@@ -764,7 +786,7 @@ export function CompressorControlsPanel({
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <label htmlFor="cent-q1" className="font-medium text-slate-600 dark:text-slate-300">
-                  Débit aspiré Q₁
+                  <MathText text="Débit aspiré $Q_1$" />
                 </label>
                 <span className="font-mono tabular-nums font-semibold">
                   {centrifugalSpec.actualInletFlowM3h.toFixed(0)} m³/h
@@ -791,7 +813,7 @@ export function CompressorControlsPanel({
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <label htmlFor="cent-rpm" className="font-medium text-slate-600 dark:text-slate-300">
-                  Vitesse N
+                  <MathText text="Vitesse $N$" />
                 </label>
                 <span className="font-mono tabular-nums font-semibold">
                   {centrifugalSpec.speedRpm} tr/min

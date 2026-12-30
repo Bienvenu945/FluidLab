@@ -23,7 +23,6 @@ import {
   RotateCcw,
   Search,
   Settings,
-  Sparkles,
   Volume2,
   Wrench,
   X,
@@ -31,6 +30,9 @@ import {
 } from 'lucide-react';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import { MathFormula, MathText } from '../../components/scientific/MathFormula';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Input } from '../../components/ui/input';
 import {
   GLOSSARY_ITEMS,
   GlossaryCategory,
@@ -62,14 +64,21 @@ interface HelpTutorialViewProps {
   onOpenLabExperiment: (expId: LabExperimentId) => void;
 }
 
-const TOPICS: Array<{ id: HelpTopicId; labelFr: string; labelEn: string; icon: typeof BookOpen; badge?: string }> = [
-  { id: 'beginner', labelFr: 'Pas-à-pas Débutant', labelEn: 'Beginner Walkthrough', icon: GraduationCap, badge: 'Sans jargon' },
-  { id: 'glossary', labelFr: 'Décodeur d’Abréviations', labelEn: 'Acronym Decoder', icon: BookOpen, badge: '25 termes' },
-  { id: 'cases', labelFr: 'Cas Réels d’Atelier', labelEn: 'Field Case Studies', icon: Lightbulb, badge: '10 cas' },
-  { id: 'diagnostics', labelFr: 'Diagnostic & Pannes', labelEn: 'Diagnostics & Noise', icon: Wrench, badge: '8 fiches' },
+const TOPICS: Array<{
+  id: HelpTopicId;
+  labelFr: string;
+  labelEn: string;
+  icon: typeof BookOpen;
+  countFr?: string;
+  countEn?: string;
+}> = [
+  { id: 'beginner', labelFr: 'Pas-à-pas Débutant', labelEn: 'Beginner Guide', icon: GraduationCap, countFr: 'Essentiel', countEn: 'Core' },
+  { id: 'glossary', labelFr: 'Décodeur de Termes', labelEn: 'Term Decoder', icon: BookOpen, countFr: '25', countEn: '25' },
+  { id: 'cases', labelFr: 'Cas Réels d’Atelier', labelEn: 'Field Cases', icon: Lightbulb, countFr: '10', countEn: '10' },
+  { id: 'diagnostics', labelFr: 'Diagnostic & Pannes', labelEn: 'Diagnostics', icon: Wrench, countFr: '8', countEn: '8' },
   { id: 'quickstart', labelFr: 'Démarrage rapide', labelEn: 'Quickstart', icon: Compass },
   { id: 'calculators', labelFr: 'Calculs SI', labelEn: 'SI Solvers', icon: Calculator },
-  { id: 'pumps', labelFr: 'Pompes & NPSH', labelEn: 'Pumps & NPSH', icon: Gauge },
+  { id: 'pumps', labelFr: 'Pompes & Cavitation', labelEn: 'Pumps & NPSH', icon: Gauge },
   { id: 'lab', labelFr: 'Banc 1D & Moody', labelEn: '1D Lab & Moody', icon: Activity },
   { id: 'networks', labelFr: 'Réseaux maillés', labelEn: 'Looped Networks', icon: Network },
   { id: 'datasets', labelFr: 'Données & PDF', labelEn: 'Data & PDF', icon: Database },
@@ -78,211 +87,267 @@ const TOPICS: Array<{ id: HelpTopicId; labelFr: string; labelEn: string; icon: t
 
 const QUICKSTART_STEPS: Array<{
   num: string;
-  title: string;
-  desc: string;
-  actionLabel: string;
+  titleFr: string;
+  titleEn: string;
+  descFr: string;
+  descEn: string;
+  actionLabelFr: string;
+  actionLabelEn: string;
   onAction: (props: HelpTutorialViewProps) => void;
 }> = [
   {
     num: '01',
-    title: 'Organiser votre projet d’étude',
-    desc: 'Chaque calcul, jeu de mesures, pompe et réseau maillé est rattaché au projet actif et sauvegardé automatiquement dans votre navigateur (IndexedDB).',
-    actionLabel: 'Ouvrir Projets',
+    titleFr: 'Organiser votre projet d’étude',
+    titleEn: 'Organize your engineering project',
+    descFr:
+      'Chaque calcul, jeu de mesures, étude de pompe et réseau maillé est rattaché au projet actif et sauvegardé automatiquement localement dans votre navigateur.',
+    descEn:
+      'Every calculation, imported dataset, pump study, and pipe network is linked to your active project and saved automatically in your browser.',
+    actionLabelFr: 'Ouvrir Projets',
+    actionLabelEn: 'Open Projects',
     onAction: (p) => p.onNavigate('history'),
   },
   {
     num: '02',
-    title: 'Normaliser et vérifier vos calculs en unités SI',
-    desc: 'Saisissez vos grandeurs dans l’unité de votre choix (mm, bar, L/min, m³/h) : le moteur convertit en SI, résout l’équation exacte et détaille chaque étape.',
-    actionLabel: 'Ouvrir Calculs SI',
+    titleFr: 'Normaliser et vérifier vos calculs en unités SI',
+    titleEn: 'Normalize and verify calculations in SI units',
+    descFr:
+      'Saisissez vos grandeurs dans l’unité de votre choix ($\\text{mm}$, $\\text{bar}$, $\\text{L/min}$, $\\text{m}^3\\text{/h}$) : le moteur convertit en unités SI, résout l’équation exacte et détaille chaque étape.',
+    descEn:
+      'Enter quantities in any unit ($\\text{mm}$, $\\text{bar}$, $\\text{L/min}$, $\\text{m}^3\\text{/h}$): the solver converts to SI, computes the exact physics equation, and prints every step.',
+    actionLabelFr: 'Ouvrir Calculs SI',
+    actionLabelEn: 'Open SI Solvers',
     onAction: (p) => p.onOpenCalculator('head_loss'),
   },
   {
     num: '03',
-    title: 'Dimensionner vos pompes et prévenir la cavitation',
-    desc: 'Saisissez la courbe $H(Q)$, calculez automatiquement le rendement $\\eta = \\frac{\\rho g Q H}{P_{\\text{abs}}}$, tracez le point de fonctionnement et vérifiez la marge $\\text{NPSH}_a - \\text{NPSH}_r$.',
-    actionLabel: 'Ouvrir Pompes',
+    titleFr: 'Dimensionner vos pompes et prévenir la cavitation',
+    titleEn: 'Size centrifugal pumps and prevent cavitation',
+    descFr:
+      'Saisissez la courbe $H(Q)$, calculez le rendement $\\eta = \\frac{\\rho g Q H}{P_{\\text{abs}}}$, tracez le point de fonctionnement et vérifiez la marge $\\mathrm{NPSH}_a - \\mathrm{NPSH}_r$.',
+    descEn:
+      'Enter your $H(Q)$ curve, compute hydraulic efficiency $\\eta = \\frac{\\rho g Q H}{P_{\\text{abs}}}$, locate the operating point, and verify $\\mathrm{NPSH}_a - \\mathrm{NPSH}_r$ margin.',
+    actionLabelFr: 'Ouvrir Pompes',
+    actionLabelEn: 'Open Pumps',
     onAction: (p) => p.onNavigate('pumps'),
   },
   {
     num: '04',
-    title: 'Explorer les régimes sur le banc 1D et le diagramme de Moody',
-    desc: 'Faites varier diamètre $D$, débit $Q$, rugosité $\\varepsilon$ et température $f(T)$ pour observer l’évolution en direct sur Poiseuille, Colebrook–White, Bernoulli et Venturi.',
-    actionLabel: 'Ouvrir Banc 1D',
+    titleFr: 'Explorer les régimes sur le banc 1D et le diagramme de Moody',
+    titleEn: 'Explore flow regimes on the 1D bench and Moody chart',
+    descFr:
+      'Faites varier diamètre $D$, débit $Q$, rugosité $\\varepsilon$ et température $f(T)$ pour observer en direct Poiseuille, Colebrook–White, Bernoulli et Venturi.',
+    descEn:
+      'Vary pipe diameter $D$, flow rate $Q$, roughness $\\varepsilon$, and fluid temperature $f(T)$ to inspect Poiseuille, Colebrook–White, Bernoulli, and Venturi live.',
+    actionLabelFr: 'Ouvrir Banc 1D',
+    actionLabelEn: 'Open 1D Lab',
     onAction: (p) => p.onOpenLabExperiment('pipe_flow'),
   },
   {
     num: '05',
-    title: 'Importer vos mesures CSV/XLSX et exporter en PDF',
-    desc: 'Contrôlez la qualité de vos relevés expérimentaux, ajustez les courbes par régression et générez un rapport technique PDF avec le logo de votre laboratoire.',
-    actionLabel: 'Ouvrir Rapports PDF',
+    titleFr: 'Importer vos mesures CSV/XLSX et exporter en PDF',
+    titleEn: 'Import CSV/XLSX data and export engineering PDF reports',
+    descFr:
+      'Contrôlez la qualité de vos relevés expérimentaux, ajustez vos courbes par régression polynomiale ($R^2$) et générez un rapport technique PDF.',
+    descEn:
+      'Validate experimental measurements, fit curves via polynomial regression ($R^2$), and export a printable laboratory PDF report.',
+    actionLabelFr: 'Ouvrir Rapports PDF',
+    actionLabelEn: 'Open PDF Reports',
     onAction: (p) => p.onNavigate('tp'),
   },
 ];
 
-const FAQ_ITEMS: Array<{ q: string; a: string }> = [
+const FAQ_ITEMS: Array<{ qFr: string; qEn: string; aFr: string; aEn: string }> = [
   {
-    q: 'Comment agrandir un graphique pour mieux lire les courbes ?',
-    a: 'Cliquez sur l’icône d’agrandissement (carré fléché) dans la barre d’outils en haut à droite de n’importe quel graphique ou diagramme de Moody. Le graphique s’ouvre alors en plein écran avec zoom, infobulles au survol, régression et export CSV/SVG/PNG. Appuyez sur Échap ou sur « Réduire » pour revenir à la vue normale.',
+    qFr: 'Comment agrandir un graphique pour mieux lire les courbes ?',
+    qEn: 'How do I expand a chart for detailed curve inspection?',
+    aFr: 'Cliquez sur le bouton d’agrandissement en haut à droite de n’importe quel graphique ou diagramme de Moody. Le graphique s’ouvre en plein écran avec zoom, curseur interactif, régression et export CSV, SVG ou PNG. Appuyez sur Échap pour revenir.',
+    aEn: 'Click the expand icon at the top-right corner of any chart or Moody diagram. It opens full-screen with zoom, tooltips, regression fitting, and CSV/SVG/PNG export. Press Esc to close.',
   },
   {
-    q: 'Pourquoi un calcul affiche-t-il un message d’erreur au lieu d’un résultat ?',
-    a: 'FLUIDLAB n’ajuste jamais silencieusement des données invalides. Si un diamètre est nul, une pression absolue négative, un rapport $\\beta = \\frac{d}{D} \\ge 1$ ou une viscosité négative, le moteur bloque le calcul et indique précisément le paramètre hors domaine.',
+    qFr: 'Pourquoi un calcul affiche-t-il une erreur au lieu d’un résultat ?',
+    qEn: 'Why does a solver return a validation alert instead of a number?',
+    aFr: 'FLUIDLAB ne corrige jamais silencieusement des grandeurs invalides. Si un diamètre est nul, une pression absolue négative, un rapport $\\beta = \\frac{d}{D} \\ge 1$ ou une viscosité $\\mu \\le 0$, le moteur signale explicitement le paramètre hors domaine.',
+    aEn: 'FLUIDLAB never silently alters invalid physical inputs. If a diameter is zero, absolute pressure is negative, diameter ratio $\\beta = \\frac{d}{D} \\ge 1$, or viscosity $\\mu \\le 0$, the solver flags the exact out-of-range parameter.',
   },
   {
-    q: 'Comment éviter le manque de rendement ou la cavitation sur une pompe ?',
-    a: 'Dans l’onglet Pompes, renseignez la pression de vapeur saturante $p_v(T)$ (ou sélectionnez votre fluide via la corrélation $f(T)$), l’altitude d’aspiration $z_{\\text{asp}}$ et les pertes de charge à l’aspiration $h_{f,\\text{asp}}$. Maintenez toujours $\\text{NPSH}_a \\ge \\text{NPSH}_r + 0{,}5\\text{ m}$ et privilégiez le vannage au refoulement plutôt qu’à l’aspiration.',
+    qFr: 'Comment vérifier et prévenir la cavitation sur une pompe ?',
+    qEn: 'How do I verify and prevent pump cavitation?',
+    aFr: 'Dans l’onglet Pompes, renseignez la pression de vapeur saturante $p_v(T)$, la hauteur d’aspiration $z_{\\text{asp}}$ et les pertes de charge à l’aspiration $h_{f,\\text{asp}}$. Maintenez toujours $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$ et régulez le débit au refoulement.',
+    aEn: 'In the Pumps tab, enter vapor pressure $p_v(T)$, static suction height $z_{\\text{suc}}$, and suction friction loss $h_{f,\\text{suc}}$. Keep $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$ and throttle only on the discharge side.',
   },
   {
-    q: 'Quelle formule utilise le solveur pour le facteur de frottement f ?',
-    a: 'En régime laminaire ($Re < 2\\,300$), le solveur applique la loi exacte de Hagen–Poiseuille $f = \\frac{64}{Re}$. En régime turbulent ($Re \\ge 4\\,000$), il résout l’équation implicite de Colebrook–White par itération à haute précision. La zone de transition ($2\\,300 \\le Re < 4\\,000$) utilise une interpolation continue entre les deux branches.',
+    qFr: 'Quelle méthode résout le facteur de frottement $f$ de Darcy–Weisbach ?',
+    qEn: 'Which equation computes the Darcy–Weisbach friction factor $f$?',
+    aFr: 'En régime laminaire ($Re < 2\\,300$), le solveur applique la loi exacte de Hagen–Poiseuille $f = \\frac{64}{Re}$. En régime turbulent ($Re \\ge 4\\,000$), il résout numériquement l’équation implicite de Colebrook–White à $10^{-10}$ près.',
+    aEn: 'In laminar flow ($Re < 2\\,300$), the engine uses exact Hagen–Poiseuille $f = \\frac{64}{Re}$. In turbulent flow ($Re \\ge 4\\,000$), it iterates the implicit Colebrook–White equation to $10^{-10}$ tolerance.',
   },
   {
-    q: 'Mes données et projets quittent-ils mon ordinateur ou mon téléphone ?',
-    a: 'Non. Tous les calculs scientifiques, courbes ECharts, imports CSV/XLSX, exercices et rapports PDF s’exécutent localement dans votre navigateur. Vos projets sont stockés sur l’appareil (IndexedDB + localStorage) et exportables à tout moment au format JSON depuis Paramètres.',
+    qFr: 'Mes projets quittent-ils mon poste ou mon téléphone ?',
+    qEn: 'Do my calculations and projects leave my computer?',
+    aFr: 'Non. Tous les solveurs physiques, graphiques, imports de tableaux et exports PDF s’exécutent localement dans votre navigateur (IndexedDB et stockage local), avec sauvegarde JSON manuelle possible depuis Paramètres.',
+    aEn: 'No. Every physics solver, chart, spreadsheet import, and PDF export runs locally inside your browser (IndexedDB and local storage), with optional JSON backup in Settings.',
   },
   {
-    q: 'Comment retrouver rapidement un calculateur, un fluide ou une fiche de cours ?',
-    a: 'Utilisez le bouton Rechercher dans la barre supérieure (ou le raccourci clavier Ctrl+K / ⌘+K sur ordinateur) pour ouvrir la palette de commandes, ou utilisez la recherche documentaire de l’Accueil et de la Bibliothèque.',
+    qFr: 'Comment retrouver rapidement un calculateur, un fluide ou une fiche ?',
+    qEn: 'How can I quickly jump to a solver, fluid preset, or engineering sheet?',
+    aFr: 'Utilisez le bouton Rechercher dans la barre supérieure (ou $\\text{Ctrl}+K$ / $\\text{Cmd}+K$) pour ouvrir la palette de commandes, ou utilisez la recherche documentaire de la Bibliothèque.',
+    aEn: 'Use the Search button in the top bar (or $\\text{Ctrl}+K$ / $\\text{Cmd}+K$) to open the command palette, or search directly inside the Scientific Library.',
   },
 ];
 
 const DIAGNOSTICS_DATA = [
   {
-    symptomFr: 'La pompe émet un bruit assourdissant de gravier ou de billes de verre broyées',
-    symptomEn: 'Pump emits a loud rattling sound like gravel or crushed glass',
-    causeFr: 'Cavitation hydrodynamique pure. La pression à l’aspiration chute sous la pression de vapeur : des micro-bulles se forment puis implosent avec une force destructrice contre la roue.',
-    causeEn: 'Hydrodynamic cavitation. Suction pressure drops below vapor pressure, creating vapor cavities that implode against the impeller.',
+    symptomFr: 'La pompe émet un bruit de gravier ou de billes broyées',
+    symptomEn: 'Pump emits a loud gravel-rattling sound',
+    causeFr:
+      'Cavitation hydrodynamique active : la pression à l’aspiration chute sous $p_v(T)$ ($\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$), provoquant l’implosion de bulles de vapeur contre la roue.',
+    causeEn:
+      'Active hydrodynamic cavitation: suction pressure falls below $p_v(T)$ ($\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$), causing vapor bubbles to implode violently on the impeller.',
     actionsFr: [
-      'Ouvrez immédiatement la vanne d’aspiration à 100 % (ne jamais réguler le débit à l’aspiration).',
-      'Nettoyez le panier-filtre d’aspiration colmaté.',
-      'Si possible, augmentez le diamètre de la conduite d’arrivée ou descendez la pompe plus près du liquide.',
-      'Réglez le débit UNIQUEMENT avec la vanne de refoulement (située après la pompe).',
+      'Ouvrir la vanne d’aspiration à $100\\,\\%$ (ne jamais étrangler le débit avant la pompe).',
+      'Nettoyer la crépine ou le filtre d’aspiration colmaté.',
+      'Augmenter le diamètre d’aspiration ou abaisser l’axe de pompe pour accroître $z_{\\text{asp}}$.',
+      'Réguler le débit uniquement sur la vanne de refoulement aval.',
     ],
     actionsEn: [
-      'Fully open suction valve (never throttle flow on suction side).',
-      'Clean clogged suction strainer.',
-      'Increase suction pipe diameter or lower pump closer to water surface.',
-      'Throttle flow exclusively with the discharge valve downstream.',
+      'Open the suction valve $100\\,\\%$ (never throttle upstream of the impeller).',
+      'Clean any clogged suction strainer or foot valve.',
+      'Increase suction pipe diameter or lower pump elevation to raise $z_{\\text{suc}}$.',
+      'Throttle flow exclusively via the downstream discharge valve.',
     ],
     toolId: 'npsha' as CalculatorToolId,
   },
   {
-    symptomFr: 'Le moteur tourne normalement mais le débit est nul ou très faible',
-    symptomEn: 'Motor runs smoothly but flow rate is zero or severely restricted',
-    causeFr: 'Hauteur de relevage trop importante (la HMT demandée par votre réseau dépasse la capacité maximale de la pompe) ou pompe désamorcée contenant une poche d’air.',
-    causeEn: 'Excessive head requirement (system TDH exceeds pump shut-off head) or airlock / loss of prime.',
+    symptomFr: 'Le moteur tourne mais le débit reste nul ou très faible',
+    symptomEn: 'Motor runs smoothly yet flow rate is zero or negligible',
+    causeFr:
+      'Hauteur de réseau supérieure à la hauteur de coupure $H_0$ de la pompe, ou poche d’air bloquant l’amorçage dans la volute.',
+    causeEn:
+      'System required head exceeds pump shut-off head $H_0$, or airlock prevents priming inside the volute.',
     actionsFr: [
-      'Vérifiez la purge d’air du corps de pompe et remplissez-la d’eau avant démarrage.',
-      'Vérifiez que le clapet de pied de crépine ne fuit pas.',
-      'Calculez la HMT exacte de votre réseau avec notre outil Pertes de charge pour vérifier la compatibilité.',
+      'Purger l’air du corps de pompe et remplir intégralement la colonne d’aspiration.',
+      'Vérifier l’étanchéité du clapet de pied de crépine.',
+      'Calculer la $H_{\\text{MT}}$ totale du réseau pour vérifier que $H_0 > H_{\\text{MT}}$.',
     ],
     actionsEn: [
-      'Purge air from pump volute and re-prime completely with liquid.',
-      'Check foot valve seal for leaks.',
-      'Compute accurate system head with our Head Loss solver to ensure pump sizing matches.',
+      'Vent trapped air from the volute and completely prime the suction column.',
+      'Inspect the suction foot check valve for leakage.',
+      'Compute total system $\\mathrm{TDH}$ to ensure $H_0 > H_{\\text{TDH}}$.',
     ],
     toolId: 'head_loss' as CalculatorToolId,
   },
   {
-    symptomFr: 'Vibrations rythmiques et sifflement aigu dans les tuyaux métalliques',
-    symptomEn: 'Periodic vibrations and high-pitched singing tone in metal piping',
-    causeFr: 'Allée de tourbillons de Von Kármán à la fréquence de Strouhal, ou vitesse d’écoulement excessive (> 2,5 m/s) provoquant des turbulences sévères.',
-    causeEn: 'Von Kármán vortex shedding at Strouhal frequency or excessive velocity (> 2.5 m/s) generating severe turbulence.',
+    symptomFr: 'Vibrations périodiques et sifflement aigu dans la tuyauterie',
+    symptomEn: 'Periodic pipe vibrations and high-pitched acoustic singing',
+    causeFr:
+      'Échappement tourbillonnaire de Strouhal ($f \\approx 0{,}21\\frac{v}{D}$) ou vitesse excessive ($v > 2{,}5\\text{ m/s}$ dans l’eau).',
+    causeEn:
+      'Strouhal vortex shedding ($f \\approx 0{,}21\\frac{v}{D}$) or excessive liquid velocity ($v > 2{,}5\\text{ m/s}$).',
     actionsFr: [
-      'Vérifiez la vitesse : si V > 2,5 m/s, augmentez le diamètre du tuyau.',
-      'Fixez des colliers antivibratoires avec manchons élastiques.',
-      'Évitez de placer une vanne ou un coude serré immédiatement avant l’entrée d’une pompe ou d’un débitmètre.',
+      'Si $v > 2{,}5\\text{ m/s}$, passer au diamètre nominal supérieur afin de réduire $v \\propto 1/D^2$.',
+      'Poser des colliers antivibratoires amortis près des coudes et organes de réglage.',
+      'Respecter $5$ à $10\\,D$ de longueur droite avant pompes et débitmètres.',
     ],
     actionsEn: [
-      'Check flow velocity: if V > 2.5 m/s, upgrade to a larger pipe diameter.',
-      'Install anti-vibration pipe brackets with rubber sleeves.',
-      'Ensure at least 5 to 10 straight pipe diameters before pumps and meters.',
+      'If $v > 2{,}5\\text{ m/s}$, upsize pipe diameter so velocity drops via $v \\propto 1/D^2$.',
+      'Add cushioned pipe supports near bends and throttling valves.',
+      'Maintain $5$ to $10\\,D$ of straight pipe upstream of pumps and flowmeters.',
     ],
     toolId: 'head_loss' as CalculatorToolId,
   },
   {
-    symptomFr: 'Violent coup de bélier (claquement sec et ébranlement des canalisations à l’arrêt)',
-    symptomEn: 'Severe water hammer (loud metallic thud and pipe shake upon closing)',
-    causeFr: 'Arrêt instantané de la masse d’eau en mouvement. L’énergie cinétique se transforme en une brutale onde de surpression (loi d’Allievi).',
-    causeEn: 'Abrupt deceleration of moving fluid mass. Kinetic energy converts into a destructive shock surge wave.',
+    symptomFr: 'Coup de bélier violent à la fermeture de vanne ou à l’arrêt pompe',
+    symptomEn: 'Severe water hammer shock upon valve closure or pump trip',
+    causeFr:
+      'Décélération brutale de la colonne de fluide convertissant l’énergie cinétique en onde de pression d’Allievi ($\\Delta p = \\rho\\,a\\,\\Delta v$).',
+    causeEn:
+      'Sudden fluid deceleration converting kinetic energy into an Allievi–Joukowsky pressure surge ($\\Delta p = \\rho\\,a\\,\\Delta v$).',
     actionsFr: [
-      'Ne fermez jamais les vannes quart-de-tour brutalement : prenez 5 à 10 secondes.',
-      'Installez un clapet anti-retour à fermeture amortie ou un antibélier à membrane près de la vanne.',
-      'Sur les pompes de puissance, prévoyez un démarreur progressif ou variateur de vitesse.',
+      'Allonger le temps de fermeture des vannes à $5\\text{–}10\\text{ s}$ minimum.',
+      'Installer un clapet anti-retour à fermeture amortie ou un réservoir antibélier.',
+      'Équiper les moteurs de variateurs de fréquence à rampe d’arrêt progressive.',
     ],
     actionsEn: [
-      'Close quarter-turn valves slowly over 5 to 10 seconds.',
-      'Install cushioned check valves or an expansion shock arrestor bladder.',
-      'Use soft starters or variable frequency drives on pump motors.',
+      'Extend valve closing time to $5\\text{–}10\\text{ s}$ minimum.',
+      'Install a damped non-return valve or hydro-pneumatic surge arrestor.',
+      'Add soft-stop variable frequency drive ramps on motor starters.',
     ],
     toolId: 'compressible' as CalculatorToolId,
   },
   {
-    symptomFr: 'Le moteur électrique chauffe anormalement et disjoncte après quelques minutes',
-    symptomEn: 'Electric motor overheats and trips thermal overload breaker after a few minutes',
-    causeFr: 'Fonctionnement à débit excessif (trop à droite de la courbe caractéristique). Lorsque la résistance du réseau est plus faible que prévu, la pompe débite au maximum et la puissance absorbée P2 dépasse la puissance nominale du moteur.',
-    causeEn: 'Operating too far to the right of pump curve (run-out condition). Lower-than-expected system resistance drives flow and motor power demand beyond rated capacity.',
+    symptomFr: 'Échauffement et disjonction thermique du moteur électrique',
+    symptomEn: 'Electric motor overheating and thermal overload tripping',
+    causeFr:
+      'Point de fonctionnement trop à droite de la courbe ($Q \\gg Q_{\\text{BEP}}$) ou fluide plus dense ($\\rho > 1\\,000\\text{ kg/m}^3$), augmentant la puissance absorbée $P_{\\text{arbre}} = \\frac{\\rho g Q H}{\\eta}$.',
+    causeEn:
+      'Run-out operation far right of $Q_{\\text{BEP}}$ or high liquid density $\\rho$, driving shaft power $P_{\\text{shaft}} = \\frac{\\rho g Q H}{\\eta}$ above motor rating.',
     actionsFr: [
-      'Vannez légèrement le refoulement pour réduire le débit vers le point de meilleur rendement (BEP).',
-      'Vérifiez la densité du liquide : si le fluide est plus lourd que l’eau (saumure, boue), la puissance grimpe proportionnellement.',
-      'Calculez la puissance absorbée réelle avec notre module Pompes & Moteurs.',
+      'Brider légèrement la vanne de refoulement pour ramener le débit vers $[0{,}8 ; 1{,}1]\\,Q_{\\text{BEP}}$.',
+      'Vérifier $\\rho$ et la viscosité réelle $\\mu$ du fluide pompé.',
+      'Contrôler $P_{\\text{arbre}}$ et la marge moteur dans l’onglet Pompes.',
     ],
     actionsEn: [
-      'Partially throttle discharge valve to bring flow back toward BEP.',
-      'Verify fluid density: denser liquids draw proportionally higher electrical shaft power.',
-      'Check shaft power curve inside our Pump module.',
+      'Slightly throttle the discharge valve to bring flow back inside $[0{,}8 ; 1{,}1]\\,Q_{\\text{BEP}}$.',
+      'Verify fluid density $\\rho$ and operating viscosity $\\mu$.',
+      'Inspect shaft power demand across the full curve in the Pumps module.',
     ],
     toolId: 'volumetric_pump' as CalculatorToolId,
   },
   {
-    symptomFr: 'Fuite continue d’eau ou destruction rapide de la garniture mécanique d’arbre',
-    symptomEn: 'Continuous fluid leakage or rapid destruction of shaft mechanical seal',
-    causeFr: 'Fonctionnement prolongé à débit nul (vanne de refoulement fermée) : toute la puissance du moteur se transforme en chaleur dans le corps de pompe, l’eau se met à bouillir et détruit les faces de frottement de la garniture.',
-    causeEn: 'Deadhead operation (running with closed discharge valve): hydraulic power dissipates into intense internal heat, boiling fluid and burning mechanical seal faces.',
+    symptomFr: 'Fuite ou usure prématurée de la garniture mécanique d’arbre',
+    symptomEn: 'Mechanical shaft seal leakage or rapid face failure',
+    causeFr:
+      'Marche prolongée à débit nul ($Q \\approx 0$, vanne fermée) : la dissipation interne fait bouillir le film liquide lubrifiant la garniture.',
+    causeEn:
+      'Extended deadhead operation ($Q \\approx 0$) vaporizing the lubricating liquid film between mechanical seal faces.',
     actionsFr: [
-      'Ne laissez jamais tourner une pompe vanne fermée plus de 60 secondes.',
-      'Installez une boucle de recirculation minimale (by-pass avec orifice de sécurité).',
-      'Vérifiez l’alignement au comparateur entre l’arbre du moteur et l’arbre de la pompe.',
+      'Limiter la marche vanne fermée à moins de $60\\text{ s}$.',
+      'Installer une boucle de débit minimal continu avec orifice calibré.',
+      'Contrôler le lignage laser arbre moteur / arbre pompe.',
     ],
     actionsEn: [
-      'Never operate a centrifugal pump against a closed valve for more than 60 seconds.',
-      'Install a minimum continuous flow bypass line with an orifice plate.',
-      'Verify shaft dial indicator laser alignment.',
+      'Never run deadheaded for more than $60\\text{ s}$.',
+      'Install a continuous minimum-flow bypass recirculation orifice.',
+      'Verify laser shaft alignment between motor and pump.',
     ],
     toolId: 'head_loss' as CalculatorToolId,
   },
   {
-    symptomFr: 'Baisse progressive du débit de 20 à 40 % sur plusieurs mois d’utilisation',
-    symptomEn: 'Gradual 20% to 40% loss of delivered flow rate over several months',
-    causeFr: 'Entartrage, oxydation ou dépôt de bio-film sur les parois intérieures du tuyau. La rugosité relative ε/D augmente considérablement, multipliant les pertes de charge linéaires.',
-    causeEn: 'Scaling, bio-fouling or corrosion inside pipe walls. Relative roughness ε/D skyrockets, multiplying Darcy friction losses.',
+    symptomFr: 'Chute lente du débit de $20$ à $40\\,\\%$ après plusieurs mois',
+    symptomEn: 'Gradual $20$ to $40\\,\\%$ flow decline over months of operation',
+    causeFr:
+      'Entartrage ou encrassement augmentant la rugosité relative $\\varepsilon/D$ et réduisant le diamètre utile $D$ (effet en $1/D^5$).',
+    causeEn:
+      'Scaling or fouling increasing relative roughness $\\varepsilon/D$ and shrinking effective bore $D$ (amplified by $1/D^5$).',
     actionsFr: [
-      'Inspectez et détartrez un échantillon de conduite ou mesurez la perte de pression réelle manométrique.',
-      'Nettoyez les filtres et crépines de fond de cuve souvent encrassés.',
-      'Comparez la courbe actuelle avec le point d’origine dans le module Réseaux.',
+      'Mesurer l’écart de pression manométrique entre l’amont et l’aval d’un tronçon.',
+      'Nettoyer crépines, filtres et échangeurs encrassés.',
+      'Comparer la courbe mesurée au point nominal dans le module Réseaux.',
     ],
     actionsEn: [
-      'Inspect pipe sample for scaling and measure differential pressure drop.',
-      'Clean suction strainers and intake foot valves.',
-      'Compare current flow against design point in Looped Networks solver.',
+      'Measure differential pressure across suspected pipe sections.',
+      'Descale heat exchangers and clean suction strainers.',
+      'Compare measured operating flow against design conditions in Networks.',
     ],
     toolId: 'head_loss' as CalculatorToolId,
   },
   {
-    symptomFr: 'Deux pompes identiques montées en parallèle, mais une seule semble débiter',
-    symptomEn: 'Two identical parallel pumps operating together, but only one delivers flow',
-    causeFr: 'Point de fonctionnement situé au-dessus de la hauteur de coupure d’une des deux pompes (due à de légères différences d’usure de roue) ou clapet anti-retour d’une branche coincé fermé.',
-    causeEn: 'Operating head exceeds shut-off head of one pump (due to minor wear differences) or jammed discharge check valve.',
+    symptomFr: 'Deux pompes en parallèle, mais une seule assure le débit',
+    symptomEn: 'Two parallel pumps running, yet only one contributes flow',
+    causeFr:
+      'Hauteur de réseau supérieure à la hauteur de coupure $H_0$ de la pompe la plus usée ou clapet anti-retour bloqué fermé.',
+    causeEn:
+      'System operating head exceeds the worn pump shut-off head $H_0$, or one check valve is stuck closed.',
     actionsFr: [
-      'Vérifiez l’ouverture effective des clapets de refoulement sur chaque branche.',
-      'Dans notre onglet Pompes → Jumelage parallèle, tracez la courbe combinée 2×Q pour vérifier l’intersection avec votre réseau.',
-      'Sur les réseaux à forte pente statique, préférez le montage en série au montage en parallèle.',
+      'Contrôler la mobilité mécanique de chaque clapet de refoulement.',
+      'Tracer l’association parallèle $Q_{\\text{tot}}(H)$ dans Pompes pour valider l’intersection.',
+      'Pour les circuits à forte hauteur géométrique $H_g$, préférer un montage en série.',
     ],
     actionsEn: [
-      'Inspect discharge check valve mobility on each individual pump line.',
-      'Use our Parallel Combining tab to verify the exact 2xQ system intersection.',
-      'For high static lift systems, prefer series compounding over parallel staging.',
+      'Inspect discharge check valves on both parallel branches.',
+      'Plot combined parallel curves $Q_{\\text{tot}}(H)$ in the Pumps module.',
+      'For steep static head networks, stage pumps in series rather than parallel.',
     ],
     toolId: 'parallel_pipes' as CalculatorToolId,
   },
@@ -335,79 +400,163 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
     { id: 'machinery', label: isEn ? 'Meters & Networks' : 'Métrologie & Réseaux' },
   ];
 
+  const beginnerConcepts = [
+    {
+      num: '1',
+      titleFr: 'Masse volumique ($\\rho$) et viscosité ($\\mu$)',
+      titleEn: 'Density ($\\rho$) and viscosity ($\\mu$)',
+      bodyFr:
+        '**Masse volumique $\\rho$ :** masse par unité de volume ($1\\,000\\text{ kg/m}^3$ pour l’eau à $4\\,^\\circ\\text{C}$). **Viscosité $\\mu$ :** résistance interne à l’écoulement — faible pour l’eau ($1{,}002\\text{ mPa}\\cdot\\text{s}$), élevée pour les huiles ou la glycérine.',
+      bodyEn:
+        '**Density $\\rho$:** mass per unit volume ($1\\,000\\text{ kg/m}^3$ for water at $4\\,^\\circ\\text{C}$). **Viscosity $\\mu$:** internal shear resistance — low for water ($1{,}002\\text{ mPa}\\cdot\\text{s}$), high for heavy oils or glycerin.',
+    },
+    {
+      num: '2',
+      titleFr: 'Débit ($Q$) et conservation de la masse',
+      titleEn: 'Flow rate ($Q$) and continuity equation',
+      bodyFr:
+        'En régime incompressible stationnaire, le produit section par vitesse reste constant : $Q = A \\cdot v = \\frac{\\pi D^2}{4}v$. Réduire le diamètre accélère obligatoirement le fluide.',
+      bodyEn:
+        'For steady incompressible flow, area times mean speed remains constant: $Q = A \\cdot v = \\frac{\\pi D^2}{4}v$. Constraining pipe bore forces fluid velocity upward.',
+    },
+    {
+      num: '3',
+      titleFr: 'Pression ($p$) et pertes de charge ($\\Delta H$)',
+      titleEn: 'Pressure ($p$) and friction head loss ($\\Delta H$)',
+      bodyFr:
+        'La pression traduit l’effort exercé par le fluide ($1\\text{ bar} = 10^5\\text{ Pa} \\approx 10{,}2\\text{ mCE}$). Le frottement pariétal dissipe une charge $\\Delta H = f\\frac{L}{D}\\frac{v^2}{2g}$ qui varie comme $1/D^5$.',
+      bodyEn:
+        'Pressure represents fluid normal force per area ($1\\text{ bar} = 10^5\\text{ Pa} \\approx 10{,}2\\text{ m}$ water head). Wall friction dissipates head $\\Delta H = f\\frac{L}{D}\\frac{v^2}{2g}$, scaling steeply as $1/D^5$.',
+    },
+    {
+      num: '4',
+      titleFr: 'Pompage et seuil de cavitation ($\\mathrm{NPSH}_a$)',
+      titleEn: 'Pumping head and cavitation prevention ($\\mathrm{NPSH}_a$)',
+      bodyFr:
+        'Une pompe compense la hauteur géométrique $H_g$ et les pertes $\\Delta H$. À l’aspiration, il faut conserver $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$ pour empêcher la vaporisation froide ($p < p_v$).',
+      bodyEn:
+        'A pump supplies static lift $H_g$ plus friction $\\Delta H$. At the suction inlet, always maintain $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$ so liquid never flashes below $p_v(T)$.',
+    },
+  ];
+
+  const beginnerWorkflow = [
+    {
+      stepFr: 'ÉTAPE 1',
+      stepEn: 'STEP 1',
+      titleFr: 'Choisissez votre solveur',
+      titleEn: 'Pick the matching workspace',
+      descFr:
+        'Calculs unitaires de conduites ou débitmètres dans **Calculs**, courbes de pompes et cavitation dans **Machines**, ou visualisation 1D en direct dans **Labo 1D**.',
+      descEn:
+        'Run conduit and metering formulas in **Solvers**, pump/turbine curves in **Machines**, or live flow profiles in **1D Lab**.',
+      ctaFr: 'Ouvrir les solveurs',
+      ctaEn: 'Open Solvers',
+      action: () => onNavigate('calculator'),
+    },
+    {
+      stepFr: 'ÉTAPE 2',
+      stepEn: 'STEP 2',
+      titleFr: 'Saisissez vos unités librement',
+      titleEn: 'Enter familiar units freely',
+      descFr:
+        'Entrez vos diamètres en $\\text{mm}$ ou pouces, pressions en $\\text{bar}$ ou $\\text{psi}$, et débits en $\\text{L/s}$ ou $\\text{m}^3\\text{/h}$ : **FLUIDLAB normalise tout en unités SI** sans approximation.',
+      descEn:
+        'Enter bores in $\\text{mm}$ or inches, pressures in $\\text{bar}$ or $\\text{psi}$, and flow in $\\text{L/s}$ or $\\text{m}^3\\text{/h}$: **FLUIDLAB normalizes everything into SI units**.',
+      tagFr: 'Conversions SI automatiques',
+      tagEn: 'Automatic SI normalization',
+    },
+    {
+      stepFr: 'ÉTAPE 3',
+      stepEn: 'STEP 3',
+      titleFr: 'Vérifiez chaque étape algébrique',
+      titleEn: 'Inspect algebraic steps',
+      descFr:
+        'Chaque résultat affiche l’équation symbolique en $\\LaTeX$, la substitution numérique, le régime $Re$, le domaine de validité et les alertes physiques éventuelles.',
+      descEn:
+        'Every calculation displays symbolic equations, numerical substitutions, Reynolds regime $Re$, validity bounds, and diagnostic warnings.',
+      tagFr: 'Formules et substitutions détaillées',
+      tagEn: 'Transparent formula trace',
+    },
+    {
+      stepFr: 'ÉTAPE 4',
+      stepEn: 'STEP 4',
+      titleFr: 'Exportez votre compte rendu PDF',
+      titleEn: 'Export laboratory PDF report',
+      descFr:
+        'Compilez vos mesures, tableaux de résultats et courbes scientifiques haute résolution dans un rapport PDF structuré prêt pour la revue technique.',
+      descEn:
+        'Bundle your measurements, structured result tables, and high-resolution charts into a clean PDF report.',
+      ctaFr: 'Créer un rapport PDF',
+      ctaEn: 'Create PDF report',
+      action: () => onNavigate('tp'),
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Header with pedagogy reassurance banner */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-400 text-xs font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Accessible Learning & Field Guide' : 'Guide Accessible & Pédagogie de Terrain'}</span>
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--tint)] mb-1.5">
+            {isEn ? 'Engineering Guide & Interactive Reference' : 'Guide d’Ingénierie & Pédagogie Interactive'}
           </div>
           <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[var(--label)]">
-            {isEn ? 'Tutorial, Glossary & Guide' : 'Tutoriel, Décodeur & Guide Pratique'}
+            {isEn ? 'Tutorial, Glossary & Guide' : 'Aide, Tutoriel & Décodeur Technique'}
           </h1>
           <p className="text-[15px] text-[var(--label-2)] mt-1 max-w-2xl leading-relaxed">
             {isEn
-              ? 'Master fluid mechanics and use FLUIDLAB without intimidating technical jargon or obscure acronyms.'
-              : 'Apprenez la mécanique des fluides et maîtrisez FLUIDLAB facilement, sans jargon intimidant ni abréviations incompréhensibles.'}
+              ? 'Master fluid mechanics equations, hydraulic troubleshooting, and FLUIDLAB workflows step by step.'
+              : 'Maîtrisez pas à pas les lois de la mécanique des fluides, le diagnostic terrain et tous les solveurs FLUIDLAB avec notations mathématiques claires.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button
             type="button"
+            variant={activeTopic === 'beginner' ? 'default' : 'outline'}
             onClick={() => onSelectTopic('beginner')}
-            className={`press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl transition-all cursor-pointer ${
-              activeTopic === 'beginner'
-                ? 'bg-orange-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.35)]'
-                : 'border border-orange-500/30 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20'
-            }`}
           >
             <GraduationCap className="w-4 h-4" />
-            <span>{isEn ? 'Start Beginner Tour' : 'Tutoriel Débutant'}</span>
-          </button>
+            <span>{isEn ? 'Beginner Guide' : 'Tutoriel Débutant'}</span>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant={activeTopic === 'glossary' ? 'cyan' : 'outline'}
             onClick={() => onSelectTopic('glossary')}
-            className={`press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl border transition-all cursor-pointer ${
-              activeTopic === 'glossary'
-                ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400'
-                : 'border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] hover:border-cyan-400/50'
-            }`}
           >
-            <BookOpen className="w-4 h-4 text-cyan-400" />
-            <span>{isEn ? 'Acronym Decoder' : 'Décodeur d’Abréviations'}</span>
-          </button>
+            <BookOpen className="w-4 h-4" />
+            <span>{isEn ? 'Term Decoder' : 'Décodeur de Termes'}</span>
+          </Button>
         </div>
       </div>
 
       {/* Navigation Topics Strip */}
       <nav
-        aria-label="Rubriques d’aide et de formation"
+        aria-label={isEn ? 'Help and tutorial topics' : 'Rubriques d’aide et de formation'}
         className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
       >
-        {TOPICS.map((t) => {
-          const isActive = activeTopic === t.id;
-          const Icon = t.icon;
+        {TOPICS.map((topic) => {
+          const isActive = activeTopic === topic.id;
+          const Icon = topic.icon;
+          const countLabel = isEn ? topic.countEn : topic.countFr;
           return (
             <button
-              key={t.id}
+              key={topic.id}
               type="button"
-              onClick={() => onSelectTopic(t.id)}
+              onClick={() => onSelectTopic(topic.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`press min-h-[44px] px-3.5 rounded-xl border text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer inline-flex items-center gap-2 ${
+              className={`press min-h-[42px] px-3.5 rounded-xl border text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer inline-flex items-center gap-2 ${
                 isActive
-                  ? 'bg-[var(--surface)] border-orange-400 text-orange-400 shadow-sm font-semibold'
-                  : 'bg-[var(--surface)] border-[var(--separator)] text-[var(--label-2)] hover:text-[var(--label)] hover:border-white/20'
+                  ? 'bg-[var(--surface)] border-[var(--tint)] text-[var(--tint)] shadow-xs font-semibold'
+                  : 'bg-[var(--surface)] border-[var(--separator)] text-[var(--label-2)] hover:text-[var(--label)] hover:border-[var(--tint)]/50'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-orange-400' : 'text-[var(--label-2)]'}`} />
-              <span>{isEn ? t.labelEn : t.labelFr}</span>
-              {t.badge && (
-                <span className="px-1.5 py-0.5 rounded text-xs bg-orange-500/15 text-orange-300 font-normal">
-                  {t.badge}
+              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[var(--tint)]' : 'text-[var(--label-2)]'}`} />
+              <span>{isEn ? topic.labelEn : topic.labelFr}</span>
+              {countLabel && (
+                <span className="font-mono tabular-nums text-[11px] opacity-75">
+                  ({countLabel})
                 </span>
               )}
             </button>
@@ -416,182 +565,130 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
       </nav>
 
       {/* =========================================================================
-          TOPIC: BEGINNER (Pas-à-pas débutant sans jargon)
+          TOPIC: BEGINNER
       ========================================================================= */}
       {activeTopic === 'beginner' && (
         <div className="space-y-7">
-          {/* Welcome block */}
-          <section className="bg-gradient-to-br from-orange-500/10 via-[var(--surface)] to-[var(--surface)] border border-orange-500/25 rounded-2xl p-6 sm:p-7 space-y-4">
+          <Card className="p-6 sm:p-7 space-y-5">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[var(--brand-primary)]/12 dark:bg-[var(--tint)]/15 text-[var(--brand-primary)] dark:text-[var(--tint)] flex items-center justify-center shrink-0">
                 <GraduationCap className="w-6 h-6" />
               </div>
               <div className="space-y-1">
                 <h2 className="text-xl sm:text-2xl font-bold text-[var(--label)]">
-                  {isEn ? 'Fluid Mechanics in 4 Simple Concepts (No Jargon)' : 'La Mécanique des Fluides en 4 Idées Claires (Sans Jargon)'}
-                </h2>
-                <p className="text-sm sm:text-base text-[var(--label-2)] leading-relaxed">
                   {isEn
-                    ? 'No engineering degree required. Everything in fluids boils down to four tangible everyday physical rules.'
-                    : 'Pas besoin d’un doctorat en physique ! Tout le comportement des liquides et des gaz repose sur quatre règles simples de la vie quotidienne.'}
+                    ? 'Fluid Mechanics in 4 Clear Physical Principles'
+                    : 'La mécanique des fluides en 4 principes clairs'}
+                </h2>
+                <p className="text-sm text-[var(--label-2)] leading-relaxed">
+                  {isEn
+                    ? 'Every hydraulic calculation builds upon four concrete physical laws connecting mass, velocity, pressure, and pumping safety.'
+                    : 'Tout dimensionnement hydraulique s’appuie sur quatre relations physiques concrètes reliant masse, vitesse, pertes d’énergie et pompage.'}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-xl bg-[var(--surface-2)]/60 border border-[var(--separator)] space-y-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-orange-400">
-                  <span className="w-6 h-6 rounded-full bg-orange-500/20 text-orange-400 inline-flex items-center justify-center text-xs">1</span>
-                  <span>Le fluide : Masse ($\rho$) et Viscosité ($\mu$)</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {beginnerConcepts.map((concept) => (
+                <div
+                  key={concept.num}
+                  className="p-4 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] space-y-2"
+                >
+                  <div className="flex items-center gap-2.5 text-sm font-bold text-[var(--label)]">
+                    <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] text-white inline-flex items-center justify-center font-mono text-xs shrink-0">
+                      {concept.num}
+                    </span>
+                    <MathText text={isEn ? concept.titleEn : concept.titleFr} />
+                  </div>
+                  <p className="text-xs sm:text-sm text-[var(--label-2)] leading-relaxed">
+                    <MathText text={isEn ? concept.bodyEn : concept.bodyFr} />
+                  </p>
                 </div>
-                <p className="text-xs sm:text-sm text-[var(--label-2)] leading-relaxed">
-                  <strong>La masse volumique ($\rho$) :</strong> c’est simplement le poids d’un litre. 1 litre d’eau pèse 1 kg (1 000 kg/m³). L’huile est plus légère et flotte.<br />
-                  <strong>La viscosité ($\mu$) :</strong> c’est la facilité d’écoulement. L’eau coule vite, le miel résiste. Quand on chauffe de l’huile, elle devient plus fluide.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[var(--surface-2)]/60 border border-[var(--separator)] space-y-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-cyan-400">
-                  <span className="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 inline-flex items-center justify-center text-xs">2</span>
-                  <span>Le Débit ($Q$) et la Vitesse : La règle de l’entonnoir</span>
-                </div>
-                <p className="text-xs sm:text-sm text-[var(--label-2)] leading-relaxed">
-                  Le débit est le nombre de litres qui passent par minute. Si vous pincez un tuyau d’arrosage, le passage se rétrécit : pour que toute l’eau continue de sortir, <strong>elle est obligée d’accélérer</strong>. C’est la loi de conservation ($Q = S \times V$).
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[var(--surface-2)]/60 border border-[var(--separator)] space-y-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-amber-400">
-                  <span className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 inline-flex items-center justify-center text-xs">3</span>
-                  <span>La Pression ($P$) et les Pertes de charge ($h_f$)</span>
-                </div>
-                <p className="text-xs sm:text-sm text-[var(--label-2)] leading-relaxed">
-                  La pression est la poussée exercée par le liquide (1 bar = le poids de 10 mètres d’eau). Quand l’eau frotte contre l’intérieur d’un tuyau ou négocie des coudes, <strong>elle perd de la pression en route</strong> : ce sont les pertes de charge. Doubler le diamètre du tuyau divise les pertes par 32 !
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[var(--surface-2)]/60 border border-[var(--separator)] space-y-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-emerald-400">
-                  <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 inline-flex items-center justify-center text-xs">4</span>
-                  <span>La Pompe et le mystère de la Cavitation</span>
-                </div>
-                <p className="text-xs sm:text-sm text-[var(--label-2)] leading-relaxed">
-                  La pompe est le moteur qui pousse l’eau. Mais attention : si on étrangle l’entrée d’eau (aspiration), la pression s’effondre tellement que <strong>l’eau se met à bouillir à température ambiante</strong> ! Ces bulles de vapeur implosent et détruisent la turbine. C’est la cavitation.
-                </p>
-              </div>
+              ))}
             </div>
-          </section>
+          </Card>
 
-          {/* 4-Step User Workflow */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-[var(--label)]">
-                {isEn ? 'How to use FLUIDLAB in 4 effortless steps' : 'Comment utiliser l’application pas-à-pas en 4 étapes'}
+                {isEn ? 'FLUIDLAB Workflow in 4 Steps' : 'Utiliser FLUIDLAB en 4 étapes'}
               </h3>
-              <span className="text-xs font-mono text-orange-400">Guide officiel</span>
+              <span className="text-xs font-mono text-[var(--tint)]">
+                {isEn ? 'Standard Workflow' : 'Méthode complète'}
+              </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-xl p-5 space-y-2 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <span className="text-xs font-mono font-bold text-orange-400">ÉTAPE 1</span>
-                  <h4 className="font-semibold text-[var(--label)]">Choisissez votre objectif</h4>
-                  <p className="text-xs text-[var(--label-2)] leading-relaxed">
-                    Un calcul de tuyau ou de vanne ? Allez dans <strong>Calculs</strong>. Une pompe à dimensionner ? Allez dans <strong>Machines</strong>. Observer l’eau couler en direct ? Allez dans <strong>Labo 1D</strong>.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('calculator')}
-                  className="mt-3 press inline-flex items-center gap-1 text-xs font-semibold text-orange-400 hover:underline cursor-pointer"
-                >
-                  <span>Ouvrir les solveurs</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-xl p-5 space-y-2 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <span className="text-xs font-mono font-bold text-cyan-400">ÉTAPE 2</span>
-                  <h4 className="font-semibold text-[var(--label)]">Entrez vos chiffres librement</h4>
-                  <p className="text-xs text-[var(--label-2)] leading-relaxed">
-                    Tapez vos diamètres en mm ou pouces, vos pressions en bar ou psi, vos débits en L/min ou m³/h. <strong>FLUIDLAB convertit tout automatiquement</strong> sans risque de vous tromper.
-                  </p>
-                </div>
-                <div className="mt-3 text-xs text-cyan-400 font-medium inline-flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Conversions garanties</span>
-                </div>
-              </div>
-
-              <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-xl p-5 space-y-2 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <span className="text-xs font-mono font-bold text-amber-400">ÉTAPE 3</span>
-                  <h4 className="font-semibold text-[var(--label)]">Lisez la réponse expliquée</h4>
-                  <p className="text-xs text-[var(--label-2)] leading-relaxed">
-                    Le résultat s’affiche en gros caractères avec sa signification concrète, son schéma animé et les étapes mathématiques détaillées pour vos devoirs ou rapports.
-                  </p>
-                </div>
-                <div className="mt-3 text-xs text-amber-400 font-medium inline-flex items-center gap-1">
-                  <Info className="w-3.5 h-3.5" />
-                  <span>Étapes de calcul transparentes</span>
-                </div>
-              </div>
-
-              <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-xl p-5 space-y-2 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <span className="text-xs font-mono font-bold text-emerald-400">ÉTAPE 4</span>
-                  <h4 className="font-semibold text-[var(--label)]">Exportez votre fiche PDF</h4>
-                  <p className="text-xs text-[var(--label-2)] leading-relaxed">
-                    Générez un rapport technique imprimable au format PDF avec le logo de votre entreprise ou école, graphiques ECharts en haute résolution et tableau de relevés.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('tp')}
-                  className="mt-3 press inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:underline cursor-pointer"
-                >
-                  <span>Créer un rapport PDF</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              {beginnerWorkflow.map((w) => (
+                <Card key={w.stepEn} className="p-5 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <span className="text-xs font-mono font-bold text-[var(--tint)]">
+                      {isEn ? w.stepEn : w.stepFr}
+                    </span>
+                    <h4 className="font-semibold text-[var(--label)]">
+                      {isEn ? w.titleEn : w.titleFr}
+                    </h4>
+                    <p className="text-xs text-[var(--label-2)] leading-relaxed">
+                      <MathText text={isEn ? w.descEn : w.descFr} />
+                    </p>
+                  </div>
+                  {w.action ? (
+                    <button
+                      type="button"
+                      onClick={w.action}
+                      className="press inline-flex items-center gap-1 text-xs font-semibold text-[var(--tint)] hover:underline cursor-pointer self-start"
+                    >
+                      <span>{isEn ? w.ctaEn : w.ctaFr}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <div className="text-xs text-[var(--water)] font-medium inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>{isEn ? w.tagEn : w.tagFr}</span>
+                    </div>
+                  )}
+                </Card>
+              ))}
             </div>
           </section>
 
           {/* Interactive Beginner Self-Check Quiz */}
-          <section className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-6 sm:p-7 space-y-5">
+          <Card className="p-6 sm:p-7 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--separator)]">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--tint)]">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{isEn ? 'Interactive Self-Check' : 'Vérification Interactive des Acquis'}</span>
+                  <span>{isEn ? 'Interactive Self-Check' : 'Auto-évaluation interactive'}</span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-[var(--label)]">
-                  {isEn ? 'Test Your Intuition (5 Practical Questions)' : 'Vérifiez vos acquis : Mini-Quiz Pratique (5 questions)'}
+                  {isEn
+                    ? 'Test Your Engineering Intuition (5 Questions)'
+                    : 'Testez vos réflexes d’ingénierie (5 questions)'}
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--label-2)]">
                   {isEn
-                    ? 'Click an option to receive an immediate plain-language explanation—zero stress, zero math formulas required.'
-                    : 'Cliquez sur une réponse pour obtenir immédiatement l’explication claire de terrain, sans formule compliquée.'}
+                    ? 'Select an option to display immediate physical reasoning and equations.'
+                    : 'Choisissez une réponse pour afficher immédiatement l’explication physique et la relation associée.'}
                 </p>
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0">
                 <div className="px-3.5 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] text-xs font-semibold text-[var(--label)] tabular-nums">
                   {isEn ? 'Score' : 'Score'} :{' '}
-                  <span className="text-cyan-400 font-mono">
+                  <span className="text-[var(--tint)] font-mono">
                     {quizCorrectCount} / {TUTORIAL_SELF_CHECK_QUIZ.length}
                   </span>
                 </div>
                 {quizAnsweredCount > 0 && (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setQuizAnswers({})}
-                    className="press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-xs font-medium text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{isEn ? 'Reset' : 'Recommencer'}</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -606,14 +703,14 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                 return (
                   <div
                     key={q.id}
-                    className="rounded-xl border border-[var(--separator)] bg-[var(--surface-2)]/40 p-4 sm:p-5 space-y-3"
+                    className="rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex items-start gap-2.5">
-                      <span className="w-6 h-6 rounded-full bg-cyan-500/15 text-cyan-400 font-mono font-bold text-xs inline-flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)]/15 text-[var(--brand-primary)] dark:text-[var(--tint)] font-mono font-bold text-xs inline-flex items-center justify-center shrink-0 mt-0.5">
                         {qIdx + 1}
                       </span>
                       <p className="text-sm font-semibold text-[var(--label)] leading-snug">
-                        {isEn ? q.questionEn : q.questionFr}
+                        <MathText text={isEn ? q.questionEn : q.questionFr} />
                       </p>
                     </div>
 
@@ -623,15 +720,17 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                         const isRightOption = oIdx === q.correctIdx;
 
                         let btnClass =
-                          'border-[var(--separator)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)] hover:border-white/20';
+                          'border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] hover:border-[var(--tint)]';
                         if (hasAnswered) {
                           if (isRightOption) {
                             btnClass =
-                              'border-emerald-400/60 bg-emerald-500/15 text-emerald-300 font-semibold';
+                              'border-emerald-500/60 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 font-semibold';
                           } else if (isPicked && !isRightOption) {
-                            btnClass = 'border-rose-400/60 bg-rose-500/15 text-rose-300';
+                            btnClass =
+                              'border-rose-500/60 bg-rose-500/12 text-rose-800 dark:text-rose-300';
                           } else {
-                            btnClass = 'border-[var(--separator)] bg-[var(--surface)]/50 text-[var(--label-2)]/60';
+                            btnClass =
+                              'border-[var(--separator)] bg-[var(--surface)]/60 text-[var(--label-2)]';
                           }
                         }
 
@@ -648,12 +747,14 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                             className={`press text-left px-3.5 py-2.5 rounded-xl border text-xs leading-snug transition-colors cursor-pointer flex items-start gap-2 ${btnClass}`}
                           >
                             {hasAnswered && isRightOption && (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                             )}
                             {hasAnswered && isPicked && !isRightOption && (
-                              <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                              <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                             )}
-                            <span>{opt}</span>
+                            <span>
+                              <MathText text={opt} />
+                            </span>
                           </button>
                         );
                       })}
@@ -663,12 +764,14 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                       <div
                         className={`sm:ml-8 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed border flex items-start gap-2 ${
                           isCorrect
-                            ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200'
-                            : 'bg-amber-500/10 border-amber-400/30 text-amber-200'
+                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                            : 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
                         }`}
                       >
                         <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
-                        <span>{isEn ? q.explanationEn : q.explanationFr}</span>
+                        <span>
+                          <MathText text={isEn ? q.explanationEn : q.explanationFr} />
+                        </span>
                       </div>
                     )}
                   </div>
@@ -676,68 +779,62 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               })}
             </div>
 
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--separator)]">
+            <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--separator)]">
               <span className="text-xs text-[var(--label-2)]">
                 {isEn
-                  ? 'Want to explore real numerical examples or decode technical acronyms?'
-                  : 'Envie d’aller plus loin avec des cas chiffrés réels ou le décodeur d’abréviations ?'}
+                  ? 'Continue with real numerical field cases or inspect technical terms.'
+                  : 'Poursuivez avec les études de cas chiffrées ou le décodeur de termes.'}
               </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onSelectTopic('cases')}
-                  className="press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer"
-                >
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" size="sm" onClick={() => onSelectTopic('cases')}>
                   <span>{isEn ? 'Explore 10 Field Cases' : 'Voir les 10 cas réels'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectTopic('glossary')}
-                  className="press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 text-xs font-semibold cursor-pointer"
-                >
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => onSelectTopic('glossary')}>
                   <span>{isEn ? 'Open Decoder (25 terms)' : 'Ouvrir le Décodeur (25 termes)'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               </div>
             </div>
-          </section>
+          </Card>
         </div>
       )}
 
       {/* =========================================================================
-          TOPIC: GLOSSARY (Décodeur d'abréviations interactif)
+          TOPIC: GLOSSARY
       ========================================================================= */}
       {activeTopic === 'glossary' && (
         <div className="space-y-6">
-          {/* Search bar and category selector */}
-          <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-5 space-y-4">
+          <Card className="p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <h2 className="text-lg font-bold text-[var(--label)]">
-                  {isEn ? 'Interactive Acronym & Technical Term Decoder' : 'Décodeur Interactif de Sigles & Termes Techniques'}
+                  {isEn
+                    ? 'Interactive Technical Term & Symbol Decoder'
+                    : 'Décodeur interactif de sigles, symboles et notions'}
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--label-2)]">
                   {isEn
-                    ? 'Type any acronym (NPSH, Re, HMT, BEP, etc.) to get its plain-language definition, real-world metaphor, and engineering golden rule.'
-                    : 'Tapez un sigle (NPSH, Re, HMT, BEP, bar, etc.) pour obtenir son explication en français courant, sa métaphore et sa règle d’or.'}
+                    ? 'Search any symbol or acronym (NPSH, Re, TDH, BEP, bar) for its exact definition, physical intuition, and golden rule.'
+                    : 'Recherchez un sigle ou symbole (NPSH, Re, HMT, BEP, bar) pour obtenir sa définition claire, sa formule et sa règle d’or.'}
                 </p>
               </div>
 
               <div className="relative min-w-[260px]">
-                <Search className="w-4 h-4 text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
+                <Search className="w-4 h-4 text-[var(--tint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
                   type="text"
                   value={glossarySearch}
                   onChange={(e) => setGlossarySearch(e.target.value)}
-                  placeholder={isEn ? 'Search acronym or keyword...' : 'Chercher un sigle (NPSH, Re, HMT...)'}
-                  className="w-full pl-9 pr-8 py-2 rounded-xl text-xs sm:text-sm bg-[var(--surface-2)] border border-[var(--separator)] text-[var(--label)] placeholder:text-[var(--label-2)]/60 focus:outline-none focus:border-cyan-400"
+                  placeholder={isEn ? 'Search symbol or term...' : 'Chercher un sigle (NPSH, Re, HMT...)'}
+                  className="pl-9 pr-8 text-xs sm:text-sm"
                 />
                 {glossarySearch && (
                   <button
                     type="button"
+                    aria-label={isEn ? 'Clear search' : 'Effacer la recherche'}
                     onClick={() => setGlossarySearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -745,7 +842,6 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               </div>
             </div>
 
-            {/* Filter tags + count */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
                 {glossaryCategories.map((c) => {
@@ -757,8 +853,8 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                       onClick={() => setSelectedGlossaryCategory(c.id)}
                       className={`press text-xs px-3 py-1.5 rounded-lg border transition-colors cursor-pointer shrink-0 ${
                         isSelected
-                          ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 font-semibold'
-                          : 'bg-[var(--surface-2)]/50 border-[var(--separator)] text-[var(--label-2)] hover:text-[var(--label)]'
+                          ? 'bg-[var(--brand-primary)] border-[var(--brand-primary)] text-white font-semibold'
+                          : 'bg-[var(--surface-2)] border-[var(--separator)] text-[var(--label-2)] hover:text-[var(--label)]'
                       }`}
                     >
                       {c.label}
@@ -766,29 +862,29 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                   );
                 })}
               </div>
-              <span className="text-xs font-mono text-[var(--label-2)] shrink-0">
+              <span className="text-xs font-mono tabular-nums text-[var(--label-2)] shrink-0">
                 {filteredGlossary.length} / {GLOSSARY_ITEMS.length} {isEn ? 'terms' : 'termes'}
               </span>
             </div>
-          </div>
+          </Card>
 
-          {/* Cards List */}
           {filteredGlossary.length === 0 ? (
-            <div className="p-8 text-center bg-[var(--surface)] border border-[var(--separator)] rounded-2xl space-y-2">
+            <Card className="p-8 text-center space-y-2">
               <p className="text-sm text-[var(--label-2)]">
-                {isEn ? 'No term matches your search query.' : 'Aucun terme ne correspond à votre recherche.'}
+                {isEn ? 'No term matches your query.' : 'Aucun terme ne correspond à votre recherche.'}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() => {
                   setGlossarySearch('');
                   setSelectedGlossaryCategory('all');
                 }}
-                className="text-xs text-cyan-400 underline cursor-pointer"
               >
                 {isEn ? 'Reset filters' : 'Réinitialiser les filtres'}
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredGlossary.map((item) => {
@@ -800,81 +896,82 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                 const goldenRule = isEn ? item.goldenRuleEn : item.goldenRuleFr;
 
                 return (
-                  <div
+                  <Card
                     key={item.id}
-                    className={`rounded-2xl border transition-all p-5 space-y-3.5 ${
-                      isExpanded
-                        ? 'bg-[var(--surface)] border-cyan-400/50 shadow-[0_4px_24px_rgba(6,182,212,0.12)]'
-                        : 'bg-[var(--surface)] border-[var(--separator)] hover:border-white/20'
+                    className={`p-5 space-y-3.5 transition-colors ${
+                      isExpanded ? 'border-[var(--tint)]' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-base sm:text-lg font-bold text-cyan-400">
-                            {item.term}
+                      <div className="space-y-0.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-base sm:text-lg font-bold text-[var(--tint)]">
+                            {item.symbol ? <MathFormula latex={item.symbol} /> : item.term}
                           </span>
-                          <span className="px-2 py-0.5 rounded text-xs font-medium bg-white/5 border border-white/10 text-slate-300">
-                            {categoryLabel}
+                          <span className="text-xs font-medium text-[var(--label-2)]">
+                            | {categoryLabel}
                           </span>
                         </div>
                         <h3 className="text-xs sm:text-sm font-semibold text-[var(--label)] leading-snug">
-                          {fullName}
+                          <MathText text={fullName} />
                         </h3>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => setExpandedGlossaryId(isExpanded ? null : item.id)}
-                        className="w-8 h-8 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:text-white shrink-0 cursor-pointer"
-                        aria-label={isExpanded ? 'Réduire' : 'Déplier'}
+                        className="w-8 h-8 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] shrink-0 cursor-pointer"
+                        aria-label={
+                          isExpanded
+                            ? isEn ? 'Collapse' : 'Réduire'
+                            : isEn ? 'Expand' : 'Déplier'
+                        }
                       >
                         <ChevronDown
                           className={`w-4 h-4 transition-transform duration-200 ${
-                            isExpanded ? 'rotate-180 text-cyan-400' : ''
+                            isExpanded ? 'rotate-180 text-[var(--tint)]' : ''
                           }`}
                         />
                       </button>
                     </div>
 
-                    {/* Plain language definition */}
                     <div className="space-y-1">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                        {isEn ? 'In plain words' : 'En clair (sans jargon)'}
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--label-2)]">
+                        {isEn ? 'Physical meaning' : 'Sens physique'}
                       </div>
                       <p className="text-xs sm:text-sm text-[var(--label-2)] leading-relaxed">
-                        {definition}
+                        <MathText text={definition} />
                       </p>
                     </div>
 
-                    {/* Expanded details */}
                     {isExpanded && (
-                      <div className="pt-2 border-t border-[var(--separator)] space-y-3">
-                        <div className="rounded-xl bg-amber-500/[0.08] border border-amber-400/20 p-3 space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
-                            <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
-                            <span>{isEn ? 'Everyday Metaphor' : 'Image du quotidien'}</span>
+                      <div className="pt-3 border-t border-[var(--separator)] space-y-3">
+                        <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3 space-y-1">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                            <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                            <span>{isEn ? 'Physical Intuition' : 'Image concrète'}</span>
                           </div>
-                          <p className="text-xs text-slate-200 leading-relaxed">
-                            {analogy}
+                          <p className="text-xs text-[var(--label)] leading-relaxed">
+                            <MathText text={analogy} />
                           </p>
                         </div>
 
-                        <div className="rounded-xl bg-cyan-500/[0.08] border border-cyan-400/20 p-3 space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
+                        <div className="rounded-xl bg-sky-500/10 border border-sky-500/25 p-3 space-y-1">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)] dark:text-[var(--tint)]">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                             <span>{isEn ? 'Engineering Golden Rule' : 'Règle d’or pratique'}</span>
                           </div>
-                          <p className="text-xs text-slate-200 leading-relaxed">
-                            {goldenRule}
+                          <p className="text-xs text-[var(--label)] leading-relaxed">
+                            <MathText text={goldenRule} />
                           </p>
                         </div>
 
-                        {/* Direct action button */}
                         {(item.relatedToolId || item.relatedSection) && (
                           <div className="pt-1 flex justify-end">
-                            <button
+                            <Button
                               type="button"
+                              variant="cyan"
+                              size="sm"
                               onClick={() => {
                                 if (item.relatedToolId) {
                                   onOpenCalculator(item.relatedToolId);
@@ -882,16 +979,15 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                                   onNavigate(item.relatedSection);
                                 }
                               }}
-                              className="press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-semibold text-xs cursor-pointer"
                             >
-                              <span>{isEn ? 'Try in solver' : 'Tester dans le solveur'}</span>
+                              <span>{isEn ? 'Open in solver' : 'Tester dans le solveur'}</span>
                               <ArrowUpRight className="w-3.5 h-3.5" />
-                            </button>
+                            </Button>
                           </div>
                         )}
                       </div>
                     )}
-                  </div>
+                  </Card>
                 );
               })}
             </div>
@@ -900,23 +996,25 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
       )}
 
       {/* =========================================================================
-          TOPIC: CASES (3 Cas réels d'atelier pas-à-pas)
+          TOPIC: CASES
       ========================================================================= */}
       {activeTopic === 'cases' && (
         <div className="space-y-6">
-          <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-5 space-y-4">
+          <Card className="p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="space-y-1">
                 <h2 className="text-lg font-bold text-[var(--label)]">
-                  {isEn ? 'Practical Field Case Studies (Step-by-Step)' : 'Études de Cas Réelles d’Atelier (Pas-à-Pas)'}
+                  {isEn
+                    ? 'Practical Field Case Studies (Step-by-Step)'
+                    : 'Études de cas réelles d’atelier (pas-à-pas)'}
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--label-2)]">
                   {isEn
-                    ? 'Follow real sizing calculations for domestic and industrial installations with clear numerical examples and direct solver shortcuts.'
-                    : 'Suivez le dimensionnement réel d’installations domestiques et industrielles avec des chiffres concrets et un accès direct aux calculs.'}
+                    ? 'Follow worked numerical sizing across pumping, piping, air headers, and hydropower installations.'
+                    : 'Suivez le dimensionnement chiffré complet d’installations domestiques et industrielles avec accès direct aux solveurs.'}
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400 text-xs font-mono font-semibold shrink-0 self-start sm:self-auto">
+              <span className="text-xs font-mono font-semibold text-[var(--tint)] tabular-nums shrink-0">
                 {filteredCaseStudies.length} / {PRACTICAL_CASE_STUDIES.length} {isEn ? 'cases' : 'cas'}
               </span>
             </div>
@@ -938,8 +1036,8 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                     onClick={() => setCaseDifficultyFilter(lvl.id)}
                     className={`press text-xs px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-orange-500/20 border-orange-400 text-orange-300 font-semibold'
-                        : 'bg-[var(--surface-2)]/50 border-[var(--separator)] text-[var(--label-2)] hover:text-[var(--label)]'
+                        ? 'bg-[var(--brand-primary)] border-[var(--brand-primary)] text-white font-semibold'
+                        : 'bg-[var(--surface-2)] border-[var(--separator)] text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
                     {isEn ? lvl.labelEn : lvl.labelFr}
@@ -947,31 +1045,25 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                 );
               })}
             </div>
-          </div>
+          </Card>
 
           <div className="space-y-6">
             {filteredCaseStudies.map((study) => (
-              <div
-                key={study.id}
-                className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-6 sm:p-7 space-y-5"
-              >
+              <Card key={study.id} className="p-6 sm:p-7 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--separator)]">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-md bg-orange-500/15 text-orange-400 text-xs font-semibold">
-                        {isEn ? study.badgeEn : study.badgeFr}
-                      </span>
-                      <span className="text-xs text-[var(--label-2)]">
-                        Niveau : {isEn ? study.difficultyEn : study.difficultyFr}
-                      </span>
+                    <div className="text-xs font-mono text-[var(--tint)] font-semibold">
+                      {isEn ? study.badgeEn : study.badgeFr} |{' '}
+                      {isEn ? `Level: ${study.difficultyEn}` : `Niveau : ${study.difficultyFr}`}
                     </div>
                     <h3 className="text-base sm:text-xl font-bold text-[var(--label)]">
-                      {isEn ? study.titleEn : study.titleFr}
+                      <MathText text={isEn ? study.titleEn : study.titleFr} />
                     </h3>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
                     onClick={() => {
                       if (study.targetSection === 'calculator') {
                         onOpenCalculator(study.toolId);
@@ -979,138 +1071,144 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                         onNavigate(study.targetSection);
                       }
                     }}
-                    className="press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 text-white font-semibold text-xs shrink-0 cursor-pointer shadow-[0_0_15px_rgba(249,115,22,0.25)]"
                   >
                     <span>{isEn ? study.presetButtonLabelEn : study.presetButtonLabelFr}</span>
                     <ArrowUpRight className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[var(--surface-2)]/60 border border-[var(--separator)] text-xs sm:text-sm text-[var(--label)] leading-relaxed">
-                  <strong>Situation de départ :</strong> {isEn ? study.situationEn : study.situationFr}
+                <div className="p-4 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] text-xs sm:text-sm text-[var(--label)] leading-relaxed">
+                  <strong>{isEn ? 'Design brief:' : 'Situation de départ :'}</strong>{' '}
+                  <MathText text={isEn ? study.situationEn : study.situationFr} />
                 </div>
 
-                {/* Steps */}
                 <div className="space-y-3">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Déroulement du calcul pas-à-pas :
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--label-2)]">
+                    {isEn ? 'Step-by-step calculation:' : 'Déroulement du calcul pas-à-pas :'}
                   </h4>
                   <div className="space-y-2.5">
                     {study.steps.map((st) => (
                       <div
                         key={st.num}
-                        className="p-3.5 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm"
+                        className="p-3.5 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="w-6 h-6 rounded-full bg-orange-500/20 text-orange-400 font-bold text-xs inline-flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-[var(--brand-primary)] text-white font-mono font-bold text-xs inline-flex items-center justify-center shrink-0">
                             {st.num}
                           </span>
                           <div className="space-y-0.5">
-                            <strong className="text-[var(--label)]">{isEn ? st.actionEn : st.actionFr}</strong>
+                            <strong className="text-[var(--label)]">
+                              <MathText text={isEn ? st.actionEn : st.actionFr} />
+                            </strong>
                             <p className="text-[var(--label-2)] text-xs leading-relaxed">
-                              {isEn ? st.explanationEn : st.explanationFr}
+                              <MathText text={isEn ? st.explanationEn : st.explanationFr} />
                             </p>
                           </div>
                         </div>
-                        <div className="sm:text-right shrink-0 font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-1.5 rounded-lg border border-cyan-400/20">
-                          {isEn ? st.resultEn : st.resultFr}
+                        <div className="sm:text-right shrink-0 font-mono tabular-nums text-xs font-bold text-[var(--tint)] bg-[var(--surface)] px-3 py-1.5 rounded-lg border border-[var(--separator)]">
+                          <MathText text={isEn ? st.resultEn : st.resultFr} />
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/[0.08] p-4 text-xs sm:text-sm text-slate-200 space-y-1">
-                  <strong className="text-emerald-300 font-semibold block">
-                    {isEn ? 'Practical takeaway :' : 'À retenir pour vos installations :'}
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-xs sm:text-sm text-[var(--label)] space-y-1">
+                  <strong className="text-emerald-800 dark:text-emerald-300 font-semibold block">
+                    {isEn ? 'Engineering takeaway:' : 'À retenir pour vos installations :'}
                   </strong>
-                  <p className="leading-relaxed">{isEn ? study.takeawayEn : study.takeawayFr}</p>
+                  <p className="leading-relaxed">
+                    <MathText text={isEn ? study.takeawayEn : study.takeawayFr} />
+                  </p>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
       )}
 
       {/* =========================================================================
-          TOPIC: DIAGNOSTICS (Guide de diagnostic de pannes et bruits)
+          TOPIC: DIAGNOSTICS
       ========================================================================= */}
       {activeTopic === 'diagnostics' && (
         <div className="space-y-6">
-          <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-rose-400 text-sm font-semibold">
+              <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-sm font-semibold">
                 <Volume2 className="w-4 h-4" />
-                <span>{isEn ? 'Workshop Troubleshooting Guide' : 'Guide d’Aide au Diagnostic en Atelier'}</span>
+                <span>{isEn ? 'Workshop Troubleshooting Guide' : 'Guide de diagnostic en atelier'}</span>
               </div>
               <h2 className="text-lg font-bold text-[var(--label)]">
-                {isEn ? 'Troubleshooting & Noise Identification Guide' : 'Identifier et Résoudre les Bruits Anormaux & Pannes Réelles'}
+                {isEn
+                  ? 'Troubleshooting & Noise Identification Guide'
+                  : 'Identifier et résoudre les bruits anormaux & pannes'}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--label-2)]">
                 {isEn
-                  ? 'Recognize symptoms like cavitation rattles, flow whistling, water hammer thuds, and apply immediate engineering cures.'
-                  : 'Reconnaissez immédiatement les bruits suspects (gravier dans la pompe, sifflements de tuyau, coups de bélier) et appliquez la bonne solution sans attendre.'}
+                  ? 'Diagnose cavitation rattles, vortex singing, water hammer shocks, and motor overload with immediate corrective actions.'
+                  : 'Reconnaissez cavitation, vibrations tourbillonnaires, coups de bélier et surcharges moteur avec les remèdes adaptés.'}
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-mono font-semibold shrink-0 self-start sm:self-auto">
-              {DIAGNOSTICS_DATA.length} {isEn ? 'diagnostics' : 'fiches'}
+            <span className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400 shrink-0 tabular-nums">
+              {DIAGNOSTICS_DATA.length} {isEn ? 'sheets' : 'fiches'}
             </span>
-          </div>
+          </Card>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {DIAGNOSTICS_DATA.map((diag, idx) => (
-              <div
-                key={idx}
-                className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-5 space-y-4 flex flex-col justify-between"
-              >
+              <Card key={idx} className="p-5 space-y-4 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-start gap-2.5">
-                    <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                     <h3 className="font-semibold text-sm sm:text-base text-[var(--label)] leading-snug">
-                      {isEn ? diag.symptomEn : diag.symptomFr}
+                      <MathText text={isEn ? diag.symptomEn : diag.symptomFr} />
                     </h3>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-rose-500/[0.08] border border-rose-500/20 text-xs text-rose-200 leading-relaxed">
-                    <strong>Cause réelle :</strong> {isEn ? diag.causeEn : diag.causeFr}
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-900 dark:text-rose-200 leading-relaxed">
+                    <strong>{isEn ? 'Root cause:' : 'Cause physique :'}</strong>{' '}
+                    <MathText text={isEn ? diag.causeEn : diag.causeFr} />
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      Remèdes d’ingénieur recommandés :
+                    <span className="text-xs font-semibold text-[var(--label-2)] uppercase tracking-wider">
+                      {isEn ? 'Corrective engineering actions:' : 'Actions correctives recommandées :'}
                     </span>
                     <ul className="list-disc pl-4 space-y-1 text-xs text-[var(--label-2)] leading-relaxed">
                       {(isEn ? diag.actionsEn : diag.actionsFr).map((act, aIdx) => (
-                        <li key={aIdx}>{act}</li>
+                        <li key={aIdx}>
+                          <MathText text={act} />
+                        </li>
                       ))}
                     </ul>
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-[var(--separator)] flex justify-end">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => onOpenCalculator(diag.toolId)}
-                    className="press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--surface-2)] border border-[var(--separator)] hover:border-cyan-400 text-cyan-400 text-xs font-semibold cursor-pointer"
                   >
-                    <span>Vérifier dans le solveur</span>
+                    <span>{isEn ? 'Verify in solver' : 'Vérifier dans le solveur'}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
       )}
 
       {/* =========================================================================
-          TOPIC: QUICKSTART (Démarrage rapide en 5 étapes)
+          TOPIC: QUICKSTART
       ========================================================================= */}
       {activeTopic === 'quickstart' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <section className="lg:col-span-8 space-y-2">
             <h2 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
-              Parcours recommandé en 5 étapes
+              {isEn ? 'Recommended 5-step workflow' : 'Parcours recommandé en 5 étapes'}
             </h2>
             <div className="group-list">
               {QUICKSTART_STEPS.map((step) => (
@@ -1119,26 +1217,28 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                   className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <span className="font-mono tabular-nums text-[15px] font-bold text-orange-400 pt-0.5 shrink-0">
+                    <span className="font-mono tabular-nums text-[15px] font-bold text-[var(--tint)] pt-0.5 shrink-0">
                       {step.num}
                     </span>
                     <div className="space-y-1 min-w-0">
                       <h3 className="text-[16px] font-semibold text-[var(--label)]">
-                        {step.title}
+                        {isEn ? step.titleEn : step.titleFr}
                       </h3>
                       <p className="text-[14px] text-[var(--label-2)] leading-relaxed">
-                        <MathText text={step.desc} />
+                        <MathText text={isEn ? step.descEn : step.descFr} />
                       </p>
                     </div>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => step.onAction(props)}
-                    className="press inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-orange-400 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="shrink-0"
                   >
-                    <span>{step.actionLabel}</span>
+                    <span>{isEn ? step.actionLabelEn : step.actionLabelFr}</span>
                     <ChevronRight className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -1147,7 +1247,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
           <aside className="lg:col-span-4 space-y-4">
             <div className="space-y-2">
               <h2 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
-                Accès direct aux modules
+                {isEn ? 'Direct module links' : 'Accès direct aux modules'}
               </h2>
               <div className="group-list">
                 <button
@@ -1156,8 +1256,8 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                   className="group-row press w-full text-left cursor-pointer"
                 >
                   <span className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[var(--label)]">
-                    <Compass className="w-4 h-4 text-orange-400" />
-                    <span>Accueil &amp; Galerie Réelle</span>
+                    <Compass className="w-4 h-4 text-[var(--tint)]" />
+                    <span>{isEn ? 'Dashboard & Equipment Gallery' : 'Accueil & Galerie Réelle'}</span>
                   </span>
                   <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
                 </button>
@@ -1167,8 +1267,8 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                   className="group-row press w-full text-left cursor-pointer"
                 >
                   <span className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[var(--label)]">
-                    <GraduationCap className="w-4 h-4 text-cyan-400" />
-                    <span>Exercices corrigés &amp; Quiz</span>
+                    <GraduationCap className="w-4 h-4 text-[var(--tint)]" />
+                    <span>{isEn ? 'Solved Exercises & Quiz' : 'Exercices corrigés & Quiz'}</span>
                   </span>
                   <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
                 </button>
@@ -1179,33 +1279,37 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                 >
                   <span className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[var(--label)]">
                     <Settings className="w-4 h-4 text-[var(--label-2)]" />
-                    <span>Paramètres &amp; Logo PDF</span>
+                    <span>{isEn ? 'Settings & PDF Branding' : 'Paramètres & Logo PDF'}</span>
                   </span>
                   <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
                 </button>
               </div>
             </div>
 
-            <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 space-y-2.5">
+            <Card className="p-5 space-y-2.5">
               <div className="flex items-center gap-2 text-[15px] font-semibold text-[var(--label)]">
-                <Search className="w-4 h-4 text-orange-400" />
-                <span>Raccourcis clavier</span>
+                <Search className="w-4 h-4 text-[var(--tint)]" />
+                <span>{isEn ? 'Keyboard shortcuts' : 'Raccourcis clavier'}</span>
               </div>
               <div className="divide-y divide-[var(--separator)] text-[14px]">
                 <div className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[var(--label-2)]">Palette de commandes</span>
+                  <span className="text-[var(--label-2)]">
+                    {isEn ? 'Command palette' : 'Palette de commandes'}
+                  </span>
                   <kbd className="font-mono text-[13px] px-2 py-0.5 rounded border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]">
                     Ctrl / ⌘ + K
                   </kbd>
                 </div>
                 <div className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[var(--label-2)]">Fermer fenêtre / plein écran</span>
+                  <span className="text-[var(--label-2)]">
+                    {isEn ? 'Close dialog / fullscreen' : 'Fermer fenêtre / plein écran'}
+                  </span>
                   <kbd className="font-mono text-[13px] px-2 py-0.5 rounded border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]">
-                    Échap
+                    {isEn ? 'Esc' : 'Échap'}
                   </kbd>
                 </div>
               </div>
-            </div>
+            </Card>
           </aside>
         </div>
       )}
@@ -1216,51 +1320,109 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
       {activeTopic === 'calculators' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-4">
-            <section className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 sm:p-6 space-y-3">
+            <Card className="p-5 sm:p-6 space-y-3">
               <div className="flex items-center gap-2 text-[18px] font-semibold text-[var(--label)]">
-                <Calculator className="w-5 h-5 text-orange-400" />
-                <h2>Fonctionnement des calculateurs scientifiques SI</h2>
+                <Calculator className="w-5 h-5 text-[var(--tint)]" />
+                <h2>
+                  {isEn
+                    ? 'How SI Scientific Solvers Work'
+                    : 'Fonctionnement des calculateurs scientifiques SI'}
+                </h2>
               </div>
-              <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.08] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-slate-200">
+              <div className="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-[var(--label)]">
                 <span>
-                  <strong className="text-cyan-300">En clair (sans jargon) :</strong> « Unités SI » signifie simplement les unités de référence internationales (mètre, kilogramme, seconde). Vous pouvez entrer vos chiffres en mm, bars ou L/min : le logiciel s’occupe de toutes les conversions pour vous.
+                  <strong className="text-[var(--brand-primary)] dark:text-[var(--tint)]">
+                    {isEn ? 'Unit convention:' : 'Convention SI :'}
+                  </strong>{' '}
+                  <MathText
+                    text={
+                      isEn
+                        ? 'Inputs entered in $\\text{mm}$, $\\text{bar}$, or $\\text{L/min}$ are converted into SI ($\\text{m}$, $\\text{kg}$, $\\text{s}$, $\\text{Pa}$, $\\text{K}$) before evaluation.'
+                        : 'Vos grandeurs ($\\text{mm}$, $\\text{bar}$, $\\text{L/min}$) sont d’abord converties en unités SI ($\\text{m}$, $\\text{kg}$, $\\text{s}$, $\\text{Pa}$, $\\text{K}$) avant résolution.'
+                    }
+                  />
                 </span>
                 <button
                   type="button"
                   onClick={() => onSelectTopic('glossary')}
-                  className="shrink-0 font-semibold text-cyan-300 hover:underline cursor-pointer inline-flex items-center gap-1"
+                  className="shrink-0 font-semibold text-[var(--tint)] hover:underline cursor-pointer inline-flex items-center gap-1"
                 >
-                  <span>Décodeur</span>
+                  <span>{isEn ? 'Term Decoder' : 'Décodeur'}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
               <p className="text-[15px] text-[var(--label-2)] leading-relaxed">
-                Tous les calculateurs utilisent un moteur déterministe vérifié par tests unitaires. Vos entrées sont d’abord converties en unités SI de base (m, kg, s, Pa, K), puis résolues sans approximation cachée.
+                {isEn
+                  ? 'Every solver runs a deterministic physics kernel backed by unit tests without hidden approximations.'
+                  : 'Chaque calculateur exécute un noyau déterministe vérifié par tests unitaires, avec traçabilité complète des équations.'}
               </p>
               <ol className="list-decimal pl-5 space-y-2 text-[14px] text-[var(--label-2)] leading-relaxed">
                 <li>
-                  <strong className="text-[var(--label)]">Sélectionnez un modèle :</strong> Reynolds, Darcy–Weisbach, Poiseuille &amp; Stokes (Landau–Lifchitz), Écoulement compressible &amp; Mach, Pompe volumétrique (rendements moteur/transmission/pompe), Venturi, Pitot, Diaphragme ISO 5167-2, Conduites en parallèle ou NPSHa.
+                  <strong className="text-[var(--label)]">
+                    {isEn ? 'Select a physical model:' : 'Sélectionnez un modèle :'}
+                  </strong>{' '}
+                  <MathText
+                    text={
+                      isEn
+                        ? 'Reynolds ($Re$), Darcy–Weisbach, Poiseuille & Stokes, Compressible ($Ma$), Volumetric pump ($\\eta_{\\text{global}}$), Venturi, Pitot, Orifice, Parallel pipes, or $\\mathrm{NPSH}_a$.'
+                        : 'Reynolds ($Re$), Darcy–Weisbach, Poiseuille & Stokes, Compressible ($Ma$), Pompe volumétrique ($\\eta_{\\text{global}}$), Venturi, Pitot, Diaphragme ISO 5167-2, Conduites parallèles ou $\\mathrm{NPSH}_a$.'
+                    }
+                  />
                 </li>
                 <li>
-                  <strong className="text-[var(--label)]">Utilisez les préréglages ou la corrélation <MathFormula latex="f(T)" /> :</strong> Chargez rapidement un fluide catalogue (eau, huile, glycérine, air) ou calculez <MathFormula latex="\rho(T)" /> et <MathFormula latex="\mu(T)" /> à la température exacte.
+                  <strong className="text-[var(--label)]">
+                    {isEn ? 'Apply fluid correlations f(T):' : 'Utilisez les corrélations f(T) :'}
+                  </strong>{' '}
+                  <MathText
+                    text={
+                      isEn
+                        ? 'Pick a catalog fluid or compute $\\rho(T)$, $\\mu(T)$, and $p_v(T)$ directly at operating temperature.'
+                        : 'Chargez un fluide de référence ou calculez $\\rho(T)$, $\\mu(T)$ et $p_v(T)$ à la température exacte.'
+                    }
+                  />
                 </li>
                 <li>
-                  <strong className="text-[var(--label)]">Lisez la fiche de résolution complète :</strong> Valeur principale, grandeurs dérivées, étapes littérales avec substitutions numériques, schéma animé et diagramme de Moody associé.
+                  <strong className="text-[var(--label)]">
+                    {isEn ? 'Inspect full derivation steps:' : 'Consultez les étapes détaillées :'}
+                  </strong>{' '}
+                  {isEn
+                    ? 'Primary result, secondary quantities, symbolic steps, live schematic, and Moody operating point.'
+                    : 'Valeur principale, grandeurs dérivées, étapes symboliques, schéma animé et point sur Moody.'}
                 </li>
               </ol>
-            </section>
+            </Card>
 
             <section className="space-y-2">
               <h3 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
-                Accès direct aux modèles clés
+                {isEn ? 'Direct access to core solvers' : 'Accès direct aux modèles clés'}
               </h3>
               <div className="group-list">
                 {[
-                  { id: 'head_loss' as const, label: 'Pertes de charge (Darcy–Weisbach & Colebrook–White)' },
-                  { id: 'volumetric_pump' as const, label: 'Pompe volumétrique & chaîne de rendement global' },
-                  { id: 'stokes_poiseuille' as const, label: 'Poiseuille (§ 17) & Loi de Stokes (§ 20)' },
-                  { id: 'compressible' as const, label: 'Écoulement compressible, Mach & Saint-Venant' },
-                  { id: 'npsha' as const, label: 'NPSHa & marge anti-cavitation' },
+                  {
+                    id: 'head_loss' as const,
+                    labelFr: 'Pertes de charge (Darcy–Weisbach & Colebrook–White)',
+                    labelEn: 'Head Loss (Darcy–Weisbach & Colebrook–White)',
+                  },
+                  {
+                    id: 'volumetric_pump' as const,
+                    labelFr: 'Pompe volumétrique & chaîne de rendement ($\\eta_{\\text{global}}$)',
+                    labelEn: 'Volumetric Pump & Global Efficiency Chain ($\\eta_{\\text{global}}$)',
+                  },
+                  {
+                    id: 'stokes_poiseuille' as const,
+                    labelFr: 'Écoulement de Poiseuille & loi de Stokes',
+                    labelEn: 'Hagen–Poiseuille Flow & Stokes Drag Law',
+                  },
+                  {
+                    id: 'compressible' as const,
+                    labelFr: 'Écoulement compressible ($Ma$, Saint-Venant)',
+                    labelEn: 'Compressible Flow ($Ma$, Isentropic Stagnation)',
+                  },
+                  {
+                    id: 'npsha' as const,
+                    labelFr: 'Marge anti-cavitation ($\\mathrm{NPSH}_a$)',
+                    labelEn: 'Cavitation Margin ($\\mathrm{NPSH}_a$)',
+                  },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -1268,7 +1430,9 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                     onClick={() => onOpenCalculator(item.id)}
                     className="group-row press w-full text-left cursor-pointer"
                   >
-                    <span className="text-[15px] font-medium text-[var(--label)]">{item.label}</span>
+                    <span className="text-[15px] font-medium text-[var(--label)]">
+                      <MathText text={isEn ? item.labelEn : item.labelFr} />
+                    </span>
                     <ChevronRight className="w-4 h-4 text-[var(--label-2)] shrink-0" />
                   </button>
                 ))}
@@ -1276,16 +1440,32 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
             </section>
           </div>
 
-          <aside className="lg:col-span-4 bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 space-y-3">
+          <Card className="lg:col-span-4 p-5 space-y-3">
             <h3 className="text-[16px] font-semibold text-[var(--label)]">
-              Bonnes pratiques de saisie
+              {isEn ? 'Input best practices' : 'Bonnes pratiques de saisie'}
             </h3>
             <ul className="list-none pl-0 space-y-2 text-[14px] text-[var(--label-2)] leading-relaxed">
-              <li>Utilisez indifféremment le point ou la virgule comme séparateur décimal.</li>
-              <li>Vérifiez la valeur de pesanteur <MathFormula latex="g" /> dans Paramètres (<MathFormula latex="9{,}81" /> ou <MathFormula latex="9{,}80665\text{ m/s}^2" />).</li>
-              <li>Enregistrez vos calculs importants pour les recharger en un clic depuis l’historique du projet.</li>
+              <li>
+                {isEn
+                  ? 'Use either dot or comma as decimal separator.'
+                  : 'Utilisez indifféremment le point ou la virgule comme séparateur décimal.'}
+              </li>
+              <li>
+                <MathText
+                  text={
+                    isEn
+                      ? 'Check gravity $g$ in Settings ($9{,}81$ or $9{,}80665\\text{ m/s}^2$).'
+                      : 'Vérifiez la pesanteur $g$ dans Paramètres ($9{,}81$ ou $9{,}80665\\text{ m/s}^2$).'
+                  }
+                />
+              </li>
+              <li>
+                {isEn
+                  ? 'Save key runs to reload any calculation state from Project History.'
+                  : 'Enregistrez vos calculs importants pour les recharger depuis l’historique du projet.'}
+              </li>
             </ul>
-          </aside>
+          </Card>
         </div>
       )}
 
@@ -1293,32 +1473,36 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
           TOPIC: PUMPS
       ========================================================================= */}
       {activeTopic === 'pumps' && (
-        <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 sm:p-6 space-y-5">
+        <Card className="p-5 sm:p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--separator)]">
             <div className="flex items-center gap-2 text-[18px] font-semibold text-[var(--label)]">
-              <Gauge className="w-5 h-5 text-orange-400" />
-              <h2>Tutoriel complet : Pompes &amp; Cavitation</h2>
+              <Gauge className="w-5 h-5 text-[var(--tint)]" />
+              <h2>
+                {isEn ? 'Complete Guide: Pumps & Cavitation' : 'Tutoriel complet : Pompes & Cavitation'}
+              </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('pumps')}
-              className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-orange-500 text-white shrink-0 cursor-pointer"
-            >
-              <span>Ouvrir le module Pompes</span>
+            <Button type="button" onClick={() => onNavigate('pumps')}>
+              <span>{isEn ? 'Open Pumps Module' : 'Ouvrir le module Pompes'}</span>
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
 
-          <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.08] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-slate-200">
+          <div className="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-[var(--label)]">
             <span>
-              <strong className="text-cyan-300">En clair (sans jargon) :</strong> <strong>HMT</strong> = hauteur totale de poussée demandée à la pompe ; <strong>BEP</strong> = régime idéal sans usure ; <strong>NPSHa / NPSHr</strong> = marge de pression à l’entrée pour éviter que l’eau ne bouille à froid (cavitation).
+              <MathText
+                text={
+                  isEn
+                    ? '**Quick legend:** $\\mathrm{TDH}$ = required system elevation & loss head; $Q_{\\text{BEP}}$ = optimal efficiency point; $\\mathrm{NPSH}_a / \\mathrm{NPSH}_r$ = suction boiling margin.'
+                    : '**Repères :** $H_{\\text{MT}}$ = hauteur totale à fournir ; $Q_{\\text{BEP}}$ = point de meilleur rendement ; $\\mathrm{NPSH}_a / \\mathrm{NPSH}_r$ = marge de pression anti-cavitation.'
+                }
+              />
             </span>
             <button
               type="button"
               onClick={() => onSelectTopic('glossary')}
-              className="shrink-0 font-semibold text-cyan-300 hover:underline cursor-pointer inline-flex items-center gap-1"
+              className="shrink-0 font-semibold text-[var(--tint)] hover:underline cursor-pointer inline-flex items-center gap-1"
             >
-              <span>Voir le Décodeur</span>
+              <span>{isEn ? 'Open Decoder' : 'Voir le Décodeur'}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -1326,82 +1510,129 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[14px] text-[var(--label-2)] leading-relaxed">
             <div className="space-y-2.5">
               <h3 className="text-[15px] font-semibold text-[var(--label)]">
-                1. Courbe caractéristique &amp; rendement
+                {isEn ? '1. Characteristic curve & efficiency' : '1. Courbe caractéristique & rendement'}
               </h3>
               <p>
-                <MathText text={"Renseignez au minimum 3 points $(Q, H)$ issus d’une fiche constructeur ou d’un relevé de banc. Si vous saisissez $P_{\\text{abs}}$ sans $\\eta$, le logiciel calcule automatiquement le rendement hydraulique. Renseignez $\\eta_m$ et $\\eta_t$ pour obtenir $\\eta_{\\text{global}}$ et la puissance électrique absorbée."} />
+                <MathText
+                  text={
+                    isEn
+                      ? 'Enter at least 3 datasheet $(Q, H)$ points. Supplying $P_{\\text{abs}}$ computes hydraulic efficiency automatically, while $\\eta_m$ and $\\eta_t$ give $\\eta_{\\text{global}}$ and electrical power.'
+                      : 'Renseignez au minimum 3 points $(Q, H)$ issus d’une fiche constructeur. Saisir $P_{\\text{abs}}$ calcule le rendement hydraulique, puis $\\eta_m$ et $\\eta_t$ donnent $\\eta_{\\text{global}}$ et la puissance électrique.'
+                  }
+                />
               </p>
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-                <MathFormula latex="\eta = \frac{\rho g Q H}{P_{\text{abs}}}, \qquad \eta_{\text{global}} = \eta_m \cdot \eta_p \cdot \eta_t" block align="left" />
+                <MathFormula
+                  latex="\eta = \frac{\rho g Q H}{P_{\text{abs}}}, \qquad \eta_{\text{global}} = \eta_m \cdot \eta_p \cdot \eta_t"
+                  block
+                  align="left"
+                />
               </div>
             </div>
+
             <div className="space-y-2.5">
               <h3 className="text-[15px] font-semibold text-[var(--label)]">
-                2. Point de fonctionnement réseau
+                {isEn ? '2. Network operating point' : '2. Point de fonctionnement réseau'}
               </h3>
               <p>
-                <MathText text={"Choisissez entre une conduite physique réelle (Darcy–Weisbach + Colebrook–White + $H_g$ + $\\Delta p$ réservoirs) ou une loi quadratique simplifiée. L’intersection exacte détermine $(Q_{\\text{op}}, H_{\\text{op}})$ et l’écart au BEP."} />
+                <MathText
+                  text={
+                    isEn
+                      ? 'Intersect the pump curve with a physical Darcy–Weisbach pipe circuit or quadratic system curve $H_{\\text{sys}}(Q)$ to obtain $(Q_{\\text{op}}, H_{\\text{op}})$ and deviation from $Q_{\\text{BEP}}$.'
+                      : 'Croisez la courbe pompe avec un circuit physique (Darcy–Weisbach + Colebrook–White + $H_g$) ou une loi quadratique pour trouver $(Q_{\\text{op}}, H_{\\text{op}})$ et l’écart au $Q_{\\text{BEP}}$.'
+                  }
+                />
               </p>
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-                <MathFormula latex="H_{\text{pompe}}(Q) = H_{\text{réseau}}(Q) = H_g + k\,Q^2" block align="left" />
+                <MathFormula
+                  latex="H_{\text{pompe}}(Q) = H_{\text{réseau}}(Q) = H_g + k\,Q^2"
+                  block
+                  align="left"
+                />
               </div>
             </div>
+
             <div className="space-y-2.5">
               <h3 className="text-[15px] font-semibold text-[var(--label)]">
-                3. Lois d’affinité &amp; rognage de roue
+                {isEn ? '3. Affinity laws & impeller trimming' : '3. Lois d’affinité & rognage de roue'}
               </h3>
               <p>
-                <MathText text={"Simulez un changement de vitesse de rotation $N_2$ ou un rognage de roue $D_2$. Le mode « Rognage à largeur constante » s’applique aux pompes centrifuges usuelles avec alerte automatique au-delà de $15\\,\\%$ de réduction."} />
+                <MathText
+                  text={
+                    isEn
+                      ? 'Simulate variable speed $N_2$ or impeller trimming $D_2$ with automatic alerts whenever diameter reduction exceeds $15\\,\\%$.'
+                      : 'Simulez une variation de vitesse $N_2$ ou un rognage $D_2$ avec alerte automatique au-delà de $15\\,\\%$ de réduction de diamètre.'
+                  }
+                />
               </p>
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-                <MathFormula latex="\frac{Q_2}{Q_1} = \frac{N_2}{N_1}\frac{D_2}{D_1}, \quad \frac{H_2}{H_1} = \left(\frac{N_2}{N_1}\right)^2\left(\frac{D_2}{D_1}\right)^2, \quad \frac{P_2}{P_1} = \left(\frac{N_2}{N_1}\right)^3\left(\frac{D_2}{D_1}\right)^3" block align="left" />
+                <MathFormula
+                  latex="\frac{Q_2}{Q_1} = \frac{N_2}{N_1}\frac{D_2}{D_1}, \quad \frac{H_2}{H_1} = \left(\frac{N_2}{N_1}\right)^2\left(\frac{D_2}{D_1}\right)^2, \quad \frac{P_2}{P_1} = \left(\frac{N_2}{N_1}\right)^3\left(\frac{D_2}{D_1}\right)^3"
+                  block
+                  align="left"
+                />
               </div>
             </div>
+
             <div className="space-y-2.5">
               <h3 className="text-[15px] font-semibold text-[var(--label)]">
-                4. NPSHa(Q) dynamique &amp; protection cavitation
+                {isEn ? '4. Dynamic NPSHa(Q) & cavitation safety' : '4. NPSHa(Q) dynamique & protection cavitation'}
               </h3>
               <p>
-                <MathText text={"Dans l’onglet « 4. NPSHa & Cavitation », les pertes à l’aspiration évoluent avec le débit $Q$. Le graphique superpose $\\text{NPSH}_a(Q)$ et $\\text{NPSH}_r(Q)$ afin d’identifier le débit maximal admissible sans cavitation ($\\text{NPSH}_a \\ge \\text{NPSH}_r + 0{,}5\\text{ m}$)."} />
+                <MathText
+                  text={
+                    isEn
+                      ? 'Track suction losses vs flow rate and superimpose $\\mathrm{NPSH}_a(Q)$ against $\\mathrm{NPSH}_r(Q)$ to verify safe margin $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$.'
+                      : 'Superposez $\\mathrm{NPSH}_a(Q)$ et $\\mathrm{NPSH}_r(Q)$ pour déterminer le débit maximal admissible sans cavitation ($\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$).'
+                  }
+                />
               </p>
               <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-                <MathFormula latex="\text{NPSH}_a(Q) = \frac{p_{\text{atm}} + p_{\text{rel}} - p_v(T)}{\rho g} + z_{\text{asp}} - h_{f,\text{asp}}(Q)" block align="left" />
+                <MathFormula
+                  latex="\mathrm{NPSH}_a(Q) = \frac{p_{\text{atm}} + p_{\text{rel}} - p_v(T)}{\rho g} + z_{\text{asp}} - h_{f,\text{asp}}(Q)"
+                  block
+                  align="left"
+                />
               </div>
             </div>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* =========================================================================
           TOPIC: LAB
       ========================================================================= */}
       {activeTopic === 'lab' && (
-        <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 sm:p-6 space-y-5">
+        <Card className="p-5 sm:p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--separator)]">
             <div className="flex items-center gap-2 text-[18px] font-semibold text-[var(--label)]">
-              <Activity className="w-5 h-5 text-orange-400" />
-              <h2>Banc d’essai 1D &amp; Diagramme de Moody</h2>
+              <Activity className="w-5 h-5 text-[var(--tint)]" />
+              <h2>
+                {isEn ? '1D Interactive Bench & Moody Diagram' : 'Banc d’essai 1D & Diagramme de Moody'}
+              </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenLabExperiment('pipe_flow')}
-              className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-orange-500 text-white shrink-0 cursor-pointer"
-            >
-              <span>Ouvrir le Banc 1D</span>
+            <Button type="button" onClick={() => onOpenLabExperiment('pipe_flow')}>
+              <span>{isEn ? 'Open 1D Bench' : 'Ouvrir le Banc 1D'}</span>
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
 
-          <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.08] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-slate-200">
+          <div className="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-[var(--label)]">
             <span>
-              <strong className="text-cyan-300">En clair (sans jargon) :</strong> Le <strong>Banc 1D</strong> est un laboratoire virtuel pour voir l’écoulement réagir en direct, et le <strong>diagramme de Moody</strong> est la carte universelle qui donne la force de frottement du tuyau selon sa rugosité et la vitesse.
+              <MathText
+                text={
+                  isEn
+                    ? 'The **1D Bench** visualizes velocity profiles and hydraulic grade lines in real time alongside the Moody $f(Re, \\varepsilon/D)$ chart.'
+                    : 'Le **Banc 1D** visualise en direct le profil de vitesse et la ligne piézométrique en couplage avec le diagramme de Moody $f(Re, \\varepsilon/D)$.'
+                }
+              />
             </span>
             <button
               type="button"
               onClick={() => onSelectTopic('glossary')}
-              className="shrink-0 font-semibold text-cyan-300 hover:underline cursor-pointer inline-flex items-center gap-1"
+              className="shrink-0 font-semibold text-[var(--tint)] hover:underline cursor-pointer inline-flex items-center gap-1"
             >
-              <span>Voir le Décodeur</span>
+              <span>{isEn ? 'Open Decoder' : 'Voir le Décodeur'}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -1409,75 +1640,109 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[14px] text-[var(--label-2)] leading-relaxed">
             <div className="space-y-2">
               <h3 className="text-[15px] font-semibold text-[var(--label)]">
-                4 montages paramétriques en direct
+                {isEn ? '4 live parametric rigs' : '4 montages paramétriques en direct'}
               </h3>
               <p>
-                Basculez entre Écoulement en conduite, Théorème de Bernoulli, Venturimètre différentiel et Hydrostatique. Utilisez les scénarios rapides (laminaire visqueux, transition, turbulent rugueux) pour observer l’effet sur la ligne piézométrique et le profil de vitesse.
+                {isEn
+                  ? 'Switch between Pipe Flow, Bernoulli Theorem, Differential Venturi, and Hydrostatics using quick scenarios across laminar, transitional, and rough turbulent regimes.'
+                  : 'Basculez entre Écoulement en conduite, Théorème de Bernoulli, Venturimètre différentiel et Hydrostatique avec scénarios laminaire, transitoire et turbulent rugueux.'}
               </p>
             </div>
             <div className="space-y-2">
               <h3 className="text-[15px] font-semibold text-[var(--label)]">
-                Relevés &amp; export vers les TP
+                {isEn ? 'Snapshots & lab report export' : 'Relevés & export vers les TP'}
               </h3>
               <p>
-                Cliquez sur « Enregistrer le relevé » pour archiver une configuration, ou sur « Ouvrir en TP » pour pré-remplir un rapport technique avec les paramètres physiques du banc.
+                {isEn
+                  ? 'Archive any bench run or launch directly into a structured Lab Report with populated physical telemetry.'
+                  : 'Archivez vos relevés ou ouvrez directement un compte rendu de TP pré-rempli avec les paramètres physiques du banc.'}
               </p>
             </div>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* =========================================================================
           TOPIC: NETWORKS
       ========================================================================= */}
       {activeTopic === 'networks' && (
-        <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 sm:p-6 space-y-5">
+        <Card className="p-5 sm:p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--separator)]">
             <div className="flex items-center gap-2 text-[18px] font-semibold text-[var(--label)]">
-              <Network className="w-5 h-5 text-orange-400" />
-              <h2>Solveur de réseaux maillés (Hardy–Cross)</h2>
+              <Network className="w-5 h-5 text-[var(--tint)]" />
+              <h2>
+                {isEn ? 'Looped Network Solver (Hardy–Cross)' : 'Solveur de réseaux maillés (Hardy–Cross)'}
+              </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('networks')}
-              className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 text-[14px] font-semibold rounded-xl bg-orange-500 text-white shrink-0 cursor-pointer"
-            >
-              <span>Ouvrir Réseaux</span>
+            <Button type="button" onClick={() => onNavigate('networks')}>
+              <span>{isEn ? 'Open Networks' : 'Ouvrir Réseaux'}</span>
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
 
-          <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.08] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-slate-200">
+          <div className="rounded-xl border border-sky-500/25 bg-sky-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs leading-relaxed text-[var(--label)]">
             <span>
-              <strong className="text-cyan-300">En clair (sans jargon) :</strong> Un <strong>réseau maillé</strong> est un circuit de tuyaux reliés en boucles fermées (comme les rues d’une ville). La méthode de <strong>Hardy–Cross</strong> répartit automatiquement l’eau pour que chaque carrefour soit équilibré.
+              <MathText
+                text={
+                  isEn
+                    ? 'A **looped network** interconnects pipes in closed meshes. **Hardy–Cross** iterates loop corrections $\\Delta Q$ until every junction satisfies $\\sum Q = 0$.'
+                    : 'Un **réseau maillé** relie les tronçons en boucles fermées. La méthode **Hardy–Cross** ajuste les débits de boucle $\\Delta Q$ jusqu’à équilibrer chaque maille.'
+                }
+              />
             </span>
             <button
               type="button"
               onClick={() => onSelectTopic('glossary')}
-              className="shrink-0 font-semibold text-cyan-300 hover:underline cursor-pointer inline-flex items-center gap-1"
+              className="shrink-0 font-semibold text-[var(--tint)] hover:underline cursor-pointer inline-flex items-center gap-1"
             >
-              <span>Voir le Décodeur</span>
+              <span>{isEn ? 'Open Decoder' : 'Voir le Décodeur'}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <ol className="list-decimal pl-5 space-y-2.5 text-[14px] text-[var(--label-2)] leading-relaxed">
             <li>
-              <strong className="text-[var(--label)]">Définissez nœuds et mailles :</strong>{' '}
-              <MathText text={"déclarez les cotes altimétriques et soutirages aux nœuds (bilan $\\sum Q = 0$ vérifié automatiquement), puis les tronçons ($L$, $D$, rugosité $\\varepsilon$, singularités $\\sum K$)."} />
+              <strong className="text-[var(--label)]">
+                {isEn ? 'Define nodes and pipes:' : 'Définissez nœuds et mailles :'}
+              </strong>{' '}
+              <MathText
+                text={
+                  isEn
+                    ? 'set nodal elevations and demands ($\\sum Q = 0$ checked automatically), plus pipe segments ($L$, $D$, $\\varepsilon$, $\\sum K$).'
+                    : 'déclarez cotes et soutirages aux nœuds (bilan $\\sum Q = 0$ vérifié), puis tronçons ($L$, $D$, rugosité $\\varepsilon$, singularités $\\sum K$).'
+                }
+              />
             </li>
             <li>
-              <strong className="text-[var(--label)]">Intégrez une pompe sur un tronçon :</strong> associez si besoin une hauteur de refoulement ou courbe quadratique sur une branche motrice.
+              <strong className="text-[var(--label)]">
+                {isEn ? 'Include booster pumps:' : 'Intégrez une pompe sur un tronçon :'}
+              </strong>{' '}
+              {isEn
+                ? 'optionally assign a booster head or quadratic pump curve onto a pipe branch.'
+                : 'associez si besoin une hauteur de refoulement ou courbe quadratique sur une branche motrice.'}
             </li>
             <li>
-              <strong className="text-[var(--label)]">Lancez l’équilibrage :</strong>{' '}
-              <MathText text={"le solveur itératif ajuste les débits de boucle $\\Delta Q$ jusqu’à atteindre la tolérance d’énergie $\\sum \\Delta H = 0$, puis affiche vitesses, pertes par tronçon et pressions piézométriques nodales."} />
+              <strong className="text-[var(--label)]">
+                {isEn ? 'Run iterative balancing:' : 'Lancez l’équilibrage :'}
+              </strong>{' '}
+              <MathText
+                text={
+                  isEn
+                    ? 'iterate loop corrections $\\Delta Q$ until $\\sum \\Delta H = 0$, then read velocities, pipe losses, and nodal piezometric heads.'
+                    : 'le solveur ajuste $\\Delta Q$ jusqu’à $\\sum \\Delta H = 0$ et affiche vitesses, pertes par tronçon et pressions nodales.'
+                }
+              />
             </li>
           </ol>
+
           <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-            <MathFormula latex="\sum_{\text{nœud}} Q = 0, \qquad \sum_{\text{maille}} \Delta H = 0, \qquad \Delta Q = -\frac{\sum h_f}{2\sum |h_f / Q|}" block align="left" />
+            <MathFormula
+              latex="\sum_{\text{nœud}} Q = 0, \qquad \sum_{\text{maille}} \Delta H = 0, \qquad \Delta Q = -\frac{\sum h_f}{2\sum |h_f / Q|}"
+              block
+              align="left"
+            />
           </div>
-        </div>
+        </Card>
       )}
 
       {/* =========================================================================
@@ -1485,27 +1750,52 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
       ========================================================================= */}
       {activeTopic === 'datasets' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section className="lg:col-span-7 bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 sm:p-6 space-y-4">
+          <Card className="lg:col-span-7 p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2 text-[18px] font-semibold text-[var(--label)]">
-              <Maximize2 className="w-5 h-5 text-orange-400" />
-              <h2>Exploiter les graphiques scientifiques</h2>
+              <Maximize2 className="w-5 h-5 text-[var(--tint)]" />
+              <h2>
+                {isEn ? 'Working with Scientific Charts & Data' : 'Exploiter les graphiques et données'}
+              </h2>
             </div>
-            <ul className="list-none pl-0 space-y-2 text-[14px] text-[var(--label-2)] leading-relaxed">
+            <ul className="list-none pl-0 space-y-2.5 text-[14px] text-[var(--label-2)] leading-relaxed">
               <li>
-                <strong className="text-[var(--label)]">Agrandir en plein écran :</strong> le bouton <span className="font-mono text-[var(--label)]">Maximiser</span> (carré fléché) ouvre n’importe quel graphique ou diagramme de Moody en plein écran (fermeture par bouton Réduire ou touche Échap).
+                <strong className="text-[var(--label)]">
+                  {isEn ? 'Fullscreen inspection:' : 'Agrandir en plein écran :'}
+                </strong>{' '}
+                {isEn
+                  ? 'click Expand in any chart toolbar to zoom, inspect crosshair values, or export.'
+                  : 'cliquez sur Maximiser dans la barre de tout graphique ou Moody pour inspecter au curseur (fermeture par Échap).'}
               </li>
               <li>
-                <strong className="text-[var(--label)]">Échelles &amp; zoom :</strong> basculez Log X / Log Y (lorsque toutes les valeurs sont strictement positives), zoomez avec les boutons + / −, le curseur inférieur ou la molette, puis réinitialisez la vue avec l’icône de retour.
+                <strong className="text-[var(--label)]">
+                  {isEn ? 'Log scales & zoom:' : 'Échelles logarithmiques & zoom :'}
+                </strong>{' '}
+                <MathText
+                  text={
+                    isEn
+                      ? 'toggle $\\log X$ / $\\log Y$ on strictly positive datasets and zoom interactively.'
+                      : 'basculez $\\log X$ / $\\log Y$ sur données positives et zoomez avec les commandes intégrées.'
+                  }
+                />
               </li>
               <li>
-                <strong className="text-[var(--label)]">Régression &amp; exports :</strong> affichez une régression polynomiale (degré 1 ou 2 avec R²), cliquez sur les séries de la légende pour les masquer, ou exportez directement en CSV, SVG ou PNG.
+                <strong className="text-[var(--label)]">
+                  {isEn ? 'Regression & exports:' : 'Régression & exports :'}
+                </strong>{' '}
+                <MathText
+                  text={
+                    isEn
+                      ? 'overlay degree 1 or 2 polynomial regressions with $R^2$ and export CSV, SVG, or PNG.'
+                      : 'affichez une régression polynomiale (degré 1 ou 2 avec $R^2$) et exportez en CSV, SVG ou PNG.'
+                  }
+                />
               </li>
             </ul>
-          </section>
+          </Card>
 
           <section className="lg:col-span-5 space-y-2">
             <h3 className="px-1 text-[13px] font-medium text-[var(--label-2)]">
-              Modules de données et sauvegarde
+              {isEn ? 'Data & backup modules' : 'Modules de données et sauvegarde'}
             </h3>
             <div className="group-list">
               <button
@@ -1514,8 +1804,8 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                 className="group-row press w-full text-left cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[var(--label)]">
-                  <Database className="w-4 h-4 text-orange-400" />
-                  <span>Données CSV / XLSX</span>
+                  <Database className="w-4 h-4 text-[var(--tint)]" />
+                  <span>{isEn ? 'CSV / XLSX Datasets' : 'Données CSV / XLSX'}</span>
                 </span>
                 <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
               </button>
@@ -1525,8 +1815,8 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                 className="group-row press w-full text-left cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[var(--label)]">
-                  <FileSpreadsheet className="w-4 h-4 text-cyan-400" />
-                  <span>Rapports techniques PDF</span>
+                  <FileSpreadsheet className="w-4 h-4 text-[var(--tint)]" />
+                  <span>{isEn ? 'PDF Technical Reports' : 'Rapports techniques PDF'}</span>
                 </span>
                 <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
               </button>
@@ -1537,7 +1827,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               >
                 <span className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[var(--label)]">
                   <FolderKanban className="w-4 h-4 text-[var(--label-2)]" />
-                  <span>Projets &amp; Sauvegardes JSON</span>
+                  <span>{isEn ? 'Projects & JSON Backups' : 'Projets & Sauvegardes JSON'}</span>
                 </span>
                 <ChevronRight className="w-4 h-4 text-[var(--label-2)]" />
               </button>
@@ -1552,17 +1842,19 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
       {activeTopic === 'faq' && (
         <section className="space-y-2">
           <div className="flex items-center gap-2 px-1">
-            <HelpCircle className="w-4 h-4 text-orange-400" />
+            <HelpCircle className="w-4 h-4 text-[var(--tint)]" />
             <h2 className="text-[13px] font-medium text-[var(--label-2)]">
-              Questions fréquentes &amp; dépannage
+              {isEn ? 'Frequently asked questions & troubleshooting' : 'Questions fréquentes & dépannage'}
             </h2>
           </div>
 
           <div className="group-list">
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = openFaqIdx === idx;
+              const qText = isEn ? item.qEn : item.qFr;
+              const aText = isEn ? item.aEn : item.aFr;
               return (
-                <div key={item.q}>
+                <div key={item.qFr}>
                   <button
                     type="button"
                     aria-expanded={isOpen}
@@ -1570,17 +1862,17 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                     className="group-row press w-full text-left cursor-pointer"
                   >
                     <span className="text-[15px] font-semibold text-[var(--label)] pr-3">
-                      {item.q}
+                      <MathText text={qText} />
                     </span>
                     <ChevronDown
                       className={`w-4 h-4 text-[var(--label-2)] shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180 text-orange-400' : ''
+                        isOpen ? 'rotate-180 text-[var(--tint)]' : ''
                       }`}
                     />
                   </button>
                   {isOpen && (
                     <div className="px-4 pb-4 pt-1 text-[14px] text-[var(--label-2)] leading-relaxed bg-[var(--surface-2)]/50">
-                      <MathText text={item.a} />
+                      <MathText text={aText} />
                     </div>
                   )}
                 </div>

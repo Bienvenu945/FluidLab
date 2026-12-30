@@ -11,6 +11,8 @@ import {
   Waves,
 } from 'lucide-react';
 import { TopographyBackground } from '../../components/effects/TopographyBackground';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import type { CalculatorToolId } from '../../physics/types';
 import type { HelpTopicId } from '../help/HelpTutorialView';
@@ -28,7 +30,7 @@ interface DashboardHeroProps {
 
 /**
  * Potential flow streamlines around a unit cylinder: psi = y * (1 - R^2 / r^2).
- * The SVG is decorative; it is not presented as a live CFD result.
+ * Decorative engineering illustration; not presented as a live CFD solver output.
  */
 function buildCylinderStreamlines(): Array<{ id: string; d: string; opacity: number; slow?: boolean }> {
   const cx = 180;
@@ -57,7 +59,7 @@ function buildCylinderStreamlines(): Array<{ id: string; d: string; opacity: num
     return {
       id: `stream_${idx}`,
       d: pts.join(' '),
-      opacity: Math.abs(psi) <= 12 ? 0.8 : 0.45,
+      opacity: Math.abs(psi) <= 12 ? 0.85 : 0.45,
       slow: Math.abs(psi) >= 21,
     };
   });
@@ -124,39 +126,36 @@ export function DashboardHero({
   return (
     <section
       aria-label={isEn ? 'Engineering workspace' : 'Espace de travail ingénierie'}
-      className="w-full max-w-6xl mx-auto space-y-6 sm:space-y-8"
+      className="mx-auto w-full max-w-6xl space-y-6 sm:space-y-8"
     >
-      <div className="relative isolate overflow-hidden rounded-[28px] border border-[var(--separator)] bg-[var(--surface)] shadow-sm">
+      <Card className="relative isolate overflow-hidden rounded-[26px] shadow-sm">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 opacity-70"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-75"
           style={{
             background:
-              'radial-gradient(ellipse at 88% 12%, color-mix(in srgb, var(--water) 19%, transparent), transparent 42%), radial-gradient(ellipse at 8% 100%, color-mix(in srgb, var(--tint) 11%, transparent), transparent 48%)',
+              'radial-gradient(ellipse at 88% 12%, color-mix(in srgb, var(--brand-primary) 20%, transparent), transparent 44%), radial-gradient(ellipse at 8% 100%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 48%)',
           }}
         />
         <TopographyBackground />
-        <div className="relative z-10 grid items-center gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] lg:gap-8 lg:px-10 lg:py-10">
+
+        <div className="relative z-10 grid items-center gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(240px,320px)] lg:gap-8 lg:px-10 lg:py-10">
           <div className="min-w-0 space-y-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-3">
                 <img
                   src={logoSrc}
                   alt="FluidLab"
-                  className="h-12 w-[min(56vw,250px)] object-contain object-left"
+                  className="h-11 w-[min(54vw,240px)] object-contain object-left"
                 />
-                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--label-2)]">
-                  {isEn ? 'Fluid engineering workspace' : 'Environnement d’ingénierie des fluides'}
-                </div>
+                <span className="border-l border-[var(--separator)] pl-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--label-2)]">
+                  {isEn ? 'Fluid engineering · SI' : 'Ingénierie des fluides · SI'}
+                </span>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--separator)] bg-[var(--surface-2)]/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--label-2)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                {isEn ? 'SI workspace' : 'Espace de travail SI'}
-              </span>
             </div>
 
             <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--tint)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--tint)]">
                 {isEn ? 'Engineering starts with a clear model' : 'L’ingénierie commence par un modèle clair'}
               </p>
               <h1 className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-[var(--label)] sm:text-4xl lg:text-[2.75rem]">
@@ -164,46 +163,59 @@ export function DashboardHero({
               </h1>
               <p className="max-w-xl text-sm leading-relaxed text-[var(--label-2)] sm:text-base">
                 {isEn
-                  ? 'Calculate, analyse and document hydraulic systems with a consistent scientific workflow.'
+                  ? 'Calculate, analyse and document hydraulic systems in a consistent scientific environment.'
                   : 'Calculez, analysez et documentez vos systèmes hydrauliques dans un environnement scientifique cohérent.'}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenCommandPalette}
-              aria-label={
-                isEn
-                  ? 'Search a solver, 3D machine or reference equation'
-                  : 'Rechercher un solveur, une machine ou une formule'
-              }
-              className="press group flex min-h-[56px] w-full max-w-2xl items-center justify-between gap-3 rounded-2xl border border-[var(--separator)] bg-[var(--surface)] px-4 text-left shadow-sm transition-colors hover:border-[var(--tint)]"
-            >
-              <span className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)]/10 text-[var(--tint)]">
-                  <Search className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-[var(--label)]">
-                    {isEn ? 'Find a tool, machine or equation' : 'Rechercher un outil, une machine ou une formule'}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                aria-label={
+                  isEn
+                    ? 'Search a solver, 3D machine or reference equation'
+                    : 'Rechercher un solveur, une machine ou une formule'
+                }
+                className="press group flex min-h-[54px] flex-1 items-center justify-between gap-3 rounded-2xl border border-[var(--separator)] bg-[var(--surface)] px-4 text-left shadow-xs transition-colors hover:border-[var(--tint)]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--tint)]">
+                    <Search className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="block truncate text-xs text-[var(--label-2)]">
-                    {isEn ? 'Search across the FLUIDLAB workspace' : 'Explorer les outils de votre environnement FLUIDLAB'}
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-[var(--label)]">
+                      {isEn ? 'Find a tool, machine or equation' : 'Rechercher un outil, une machine ou une formule'}
+                    </span>
+                    <span className="block truncate text-xs text-[var(--label-2)]">
+                      {isEn ? 'Search across the FLUIDLAB workspace' : 'Explorer les outils de votre environnement FLUIDLAB'}
+                    </span>
                   </span>
                 </span>
-              </span>
-              <kbd className="hidden shrink-0 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] px-2 py-1 font-mono text-[11px] text-[var(--label-2)] sm:inline-flex">
-                Ctrl K
-              </kbd>
-              <Search className="h-4 w-4 shrink-0 text-[var(--label-2)] sm:hidden" aria-hidden="true" />
-            </button>
+                <kbd className="hidden shrink-0 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs text-[var(--label-2)] sm:inline-flex">
+                  Ctrl K
+                </kbd>
+                <Search className="h-4 w-4 shrink-0 text-[var(--label-2)] sm:hidden" aria-hidden="true" />
+              </button>
+
+              <Button
+                type="button"
+                variant="default"
+                size="lg"
+                onClick={() => onNavigate('calculator')}
+                className="min-h-[54px] shrink-0 rounded-2xl px-5"
+              >
+                <Calculator className="h-4 w-4" aria-hidden="true" />
+                <span>{isEn ? 'SI Solvers' : 'Calculs SI'}</span>
+              </Button>
+            </div>
           </div>
 
-          <div className="relative mx-auto hidden w-full max-w-[300px] lg:block" aria-hidden="true">
+          <div className="relative mx-auto hidden w-full max-w-[304px] lg:block" aria-hidden="true">
             <div className="absolute inset-5 rounded-full bg-[var(--tint)]/10 blur-3xl" />
-            <div className="relative rounded-[26px] border border-[var(--separator)] bg-[var(--surface)]/65 p-4 shadow-inner backdrop-blur-xl">
+            <div className="relative rounded-3xl border border-[var(--separator)] bg-[var(--surface)]/80 p-4 shadow-inner backdrop-blur-xl">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--label-2)]">
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--label-2)]">
                   {isEn ? 'Flow field' : 'Champ d’écoulement'}
                 </span>
                 <Activity className="h-4 w-4 text-[var(--tint)]" />
@@ -214,8 +226,8 @@ export function DashboardHero({
                     key={line.id}
                     d={line.d}
                     fill="none"
-                    stroke={line.slow ? 'var(--water)' : 'var(--tint)'}
-                    strokeWidth="1.35"
+                    stroke={line.slow ? 'var(--brand-primary)' : 'var(--tint)'}
+                    strokeWidth="1.4"
                     strokeOpacity={line.opacity}
                     strokeLinecap="round"
                     className={`fluid-stream-line ${line.slow ? 'flow-slow' : 'flow-med'}`}
@@ -224,14 +236,14 @@ export function DashboardHero({
                 <circle cx="180" cy="46" r="17" fill="var(--surface)" stroke="var(--separator)" strokeWidth="1.5" />
                 <circle cx="180" cy="46" r="2.5" fill="var(--tint)" />
               </svg>
-              <div className="mt-3 flex items-center justify-between border-t border-[var(--separator)] pt-3 text-[10px] text-[var(--label-2)]">
+              <div className="mt-3 flex items-center justify-between border-t border-[var(--separator)] pt-3 text-xs text-[var(--label-2)]">
                 <span>{isEn ? 'Potential flow · 2D' : 'Écoulement potentiel · 2D'}</span>
                 <span className="font-mono">ψ = f(x, y)</span>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </Card>
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2 px-1">
@@ -243,12 +255,12 @@ export function DashboardHero({
               {isEn ? 'Go straight to your most-used engineering tools.' : 'Accédez directement aux outils essentiels.'}
             </p>
           </div>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--label-2)]">
+          <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--label-2)]">
             {isEn ? '5 workspaces' : '5 raccourcis'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
           {shortcuts.map((item, index) => {
             const Icon = item.icon;
             return (
@@ -256,16 +268,16 @@ export function DashboardHero({
                 key={item.id}
                 type="button"
                 onClick={item.onClick}
-                className="press group flex min-h-[76px] min-w-0 items-center gap-3 rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-3 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--tint)] hover:shadow-md"
+                className="press group flex min-h-[78px] min-w-0 items-center gap-3 rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-3.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--tint)] hover:shadow-md cursor-pointer"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--tint)] transition-colors group-hover:bg-[var(--tint)]/10">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--tint)] transition-colors group-hover:border-[var(--tint)]/40 group-hover:bg-[var(--accent)]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-[var(--label)]">{item.label}</span>
                   <span className="mt-0.5 block truncate text-xs text-[var(--label-2)]">{item.description}</span>
                 </span>
-                <span className="hidden font-mono text-[10px] text-[var(--label-2)] xl:block">0{index + 1}</span>
+                <span className="hidden font-mono text-xs text-[var(--label-2)] xl:block">0{index + 1}</span>
               </button>
             );
           })}
@@ -276,7 +288,7 @@ export function DashboardHero({
         <button
           type="button"
           onClick={() => (onOpenHelpTopic ? onOpenHelpTopic('beginner') : onNavigate('help'))}
-          className="press inline-flex min-h-[36px] items-center gap-1.5 transition-colors hover:text-[var(--tint)]"
+          className="press inline-flex min-h-[36px] items-center gap-1.5 transition-colors hover:text-[var(--tint)] cursor-pointer"
         >
           <BookOpen className="h-3.5 w-3.5 text-[var(--tint)]" aria-hidden="true" />
           <span>{isEn ? 'Beginner guide' : 'Guide de démarrage'}</span>
@@ -284,7 +296,7 @@ export function DashboardHero({
         <button
           type="button"
           onClick={() => onOpenLabExperiment('pipe_flow')}
-          className="press inline-flex min-h-[36px] items-center gap-1.5 transition-colors hover:text-[var(--tint)]"
+          className="press inline-flex min-h-[36px] items-center gap-1.5 transition-colors hover:text-[var(--tint)] cursor-pointer"
         >
           <Activity className="h-3.5 w-3.5 text-[var(--tint)]" aria-hidden="true" />
           <span>{isEn ? '1D & Moody Lab' : 'Banc 1D & Moody'}</span>
@@ -292,7 +304,7 @@ export function DashboardHero({
         <button
           type="button"
           onClick={onOpenAbout}
-          className="press inline-flex min-h-[36px] items-center gap-1.5 transition-colors hover:text-[var(--tint)]"
+          className="press inline-flex min-h-[36px] items-center gap-1.5 transition-colors hover:text-[var(--tint)] cursor-pointer"
         >
           <Info className="h-3.5 w-3.5 text-[var(--tint)]" aria-hidden="true" />
           <span>{isEn ? 'About FLUIDLAB' : 'À propos de FLUIDLAB'}</span>

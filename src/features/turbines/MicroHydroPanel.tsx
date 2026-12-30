@@ -71,7 +71,7 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
             <span>Micro-centrales hydro-électriques (Grévesse, pp. 184–189)</span>
           </h3>
           <p className="text-xs text-[var(--label-2)] mt-0.5">
-            De quelques dizaines à 1 000–2 000 kW : turbine Turgo (D/d ≥ 4) et turbine radiale Michell–Banki (Crossflow).
+            <MathText text={'De quelques dizaines à $1\\,000\\text{–}2\\,000\\text{ kW}$ : turbine Turgo ($D/d \\ge 4$) et turbine radiale Michell–Banki (Crossflow).'} />
           </p>
         </div>
 
@@ -149,7 +149,7 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
           </div>
           <div className="group-row">
             <label htmlFor="mh-diam" className="text-[13px] font-medium text-[var(--label)]">
-              Diamètre roue D (mm)
+              <MathText text="Diamètre roue $D$ (mm)" />
             </label>
             <ValidatedNumberInput
               id="mh-diam"
@@ -165,7 +165,7 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
           </div>
           <div className="group-row">
             <label htmlFor="mh-rpm" className="text-[13px] font-medium text-[var(--label)]">
-              Vitesse n (tr/min)
+              <MathText text="Vitesse $n$ (tr/min)" />
             </label>
             <ValidatedNumberInput
               id="mh-rpm"
@@ -234,20 +234,24 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
         <div className="lg:col-span-7 space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-xs text-[var(--label-2)]">Puissance utile P_u</div>
+              <div className="text-xs text-[var(--label-2)]">
+                <MathText text="Puissance utile $P_u$" />
+              </div>
               <div className="text-sm font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">
                 {fmt(res.shaftPowerKw, 1)} kW
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
-              <div className="text-xs text-[var(--label-2)]">Rendement η_g</div>
+              <div className="text-xs text-[var(--label-2)]">
+                <MathText text="Rendement $\eta_g$" />
+              </div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">
                 {fmt(res.efficiencyPercent, 1)} %
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
               <div className="text-xs text-[var(--label-2)]">
-                {microType === 'turgo' ? 'Rapport D/d (≥ 4)' : '1re / 2e impulsion'}
+                <MathText text={microType === 'turgo' ? 'Rapport $D/d$ ($\\ge 4$)' : '1re / 2e impulsion'} />
               </div>
               <div className="text-sm font-mono font-bold text-[var(--tint)] mt-0.5">
                 {microType === 'turgo'
@@ -257,7 +261,7 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
               <div className="text-xs text-[var(--label-2)]">
-                {microType === 'turgo' ? 'Gain vitesse vs Pelton' : 'Débit admis Q_eff'}
+                <MathText text={microType === 'turgo' ? 'Gain vitesse vs Pelton' : 'Débit admis $Q_{\\text{eff}}$'} />
               </div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">
                 {microType === 'turgo'
@@ -270,8 +274,8 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
           <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] space-y-2 text-xs text-[var(--label)]">
             {microType === 'turgo' ? (
               <p>
-                <strong>Turgo (Grévesse pp. 185–186) :</strong> le jet oblique attaque simultanément plusieurs augets.
-                La limite <span className="font-mono">D/d ≥ 4</span> (contre 9 pour une Pelton) permet de diviser le diamètre par deux et de doubler la vitesse de rotation à chute égale.
+                <strong>Turgo (Grévesse pp. 185–186) :</strong>{' '}
+                <MathText text="le jet oblique attaque simultanément plusieurs augets. La limite $D/d \ge 4$ (contre $9$ pour une Pelton) permet de diviser le diamètre par deux et de doubler la vitesse de rotation à chute égale." />
               </p>
             ) : (
               <p>
@@ -296,7 +300,7 @@ export function MicroHydroPanel({ settings }: MicroHydroPanelProps) {
                   key={i}
                   className="p-2.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/35 text-xs text-amber-950 dark:text-amber-200"
                 >
-                  {w}
+                  <MathText text={w} />
                 </div>
               ))}
             </div>

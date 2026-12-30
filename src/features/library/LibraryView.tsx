@@ -13,6 +13,7 @@ import {
   Gauge,
   PenLine,
   Search,
+  Table2,
 } from 'lucide-react';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import {
@@ -22,6 +23,7 @@ import {
 } from '../../core/models';
 import { REAL_EQUIPMENT_GALLERY } from '../../data/gallery/realEquipmentGallery';
 import { GUIDED_TP_SCENARIOS } from '../../data/exercises/tpScenariosData';
+import { ENGINEERING_TABLES_CATALOG } from '../../data/formulas/engineeringTablesData';
 import {
   BIBLIOGRAPHIC_REGISTRY,
   LIBRARY_CHAPTERS,
@@ -35,8 +37,9 @@ import type { HelpTopicId } from '../help/HelpTutorialView';
 import { LabExperimentId } from '../simulations/VirtualLabView';
 import { LibraryRagPanel } from './LibraryRagPanel';
 import { LibraryRegistryPanel } from './LibraryRegistryPanel';
+import { LibraryTablesPanel } from './LibraryTablesPanel';
 
-export type LibraryViewMode = 'sheets' | 'rag' | 'registry' | 'gallery';
+export type LibraryViewMode = 'sheets' | 'tables' | 'rag' | 'registry' | 'gallery';
 
 interface LibraryViewProps {
   selectedEntryId: string;
@@ -155,6 +158,18 @@ export function LibraryView({
             </button>
             <button
               type="button"
+              onClick={() => setViewMode('tables')}
+              className={`press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-lg cursor-pointer ${
+                viewMode === 'tables'
+                  ? 'bg-[var(--surface)] text-[var(--tint)] border border-[var(--separator)]'
+                  : 'text-[var(--label-2)]'
+              }`}
+            >
+              <Table2 className="w-4 h-4" />
+              <span>Tables SI ({ENGINEERING_TABLES_CATALOG.length})</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setViewMode('rag')}
               className={`press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-lg cursor-pointer ${
                 viewMode === 'rag'
@@ -218,6 +233,8 @@ export function LibraryView({
           onOpenCalculatorTool={onOpenCalculatorTool}
           onOpenHelpTopic={onOpenHelpTopic}
         />
+      ) : viewMode === 'tables' ? (
+        <LibraryTablesPanel onOpenRegistry={() => setViewMode('registry')} />
       ) : viewMode === 'rag' ? (
         <LibraryRagPanel
           ragQuery={ragQuery}
@@ -231,6 +248,7 @@ export function LibraryView({
             setViewMode('sheets');
             setMobileShowDetail(true);
           }}
+          onOpenTables={() => setViewMode('tables')}
           onOpenRegistry={() => setViewMode('registry')}
           onOpenPumpsModule={onOpenPumpsModule}
           onOpenCalculatorTool={onOpenCalculatorTool}
@@ -326,7 +344,7 @@ export function LibraryView({
                               selected ? 'text-[var(--tint)]' : 'text-[var(--label)]'
                             }`}
                           >
-                            {entry.title}
+                            <MathText text={entry.title} />
                           </div>
                           <p className="text-[13px] text-[var(--label-2)] line-clamp-1">
                             <MathText text={entry.summary} />
@@ -368,7 +386,7 @@ export function LibraryView({
                     Domaine : {activeEntry.chapterTitle}
                   </div>
                   <h2 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[var(--label)] mt-1">
-                    {activeEntry.title}
+                    <MathText text={activeEntry.title} />
                   </h2>
                 </div>
 

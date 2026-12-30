@@ -1,4 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { DatasetColumn, MeasurementDataset } from '../../core/models';
 import { QuantityType } from '../../physics/types';
 import { SI_UNITS, getUnitsForQuantity } from '../../physics/units/units';
@@ -31,123 +34,131 @@ export function DatasetTablePanel({
   onUpdateColumn,
 }: DatasetTablePanelProps) {
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+    <Card>
+      <CardHeader className="flex-row items-center justify-between space-y-0">
+        <CardTitle className="text-sm font-semibold">
           Tableau éditable et typage des unités
-        </h2>
-        <button
-          type="button"
-          onClick={onAddRow}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Ajouter une ligne</span>
-        </button>
-      </div>
+        </CardTitle>
+        <CardAction>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onAddRow}
+          >
+            <Plus className="h-3.5 w-3.5 text-[var(--tint)]" />
+            <span>Ajouter une ligne</span>
+          </Button>
+        </CardAction>
+      </CardHeader>
 
-      <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-        <table className="w-full text-xs text-left">
-          <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
-            <tr>
-              <th className="py-2 px-2 text-slate-400 font-mono">#</th>
-              {dataset.columns.map((col) => (
-                <th key={col.key} className="p-2 min-w-[140px]">
-                  <input
-                    type="text"
-                    value={col.label}
-                    onChange={(e) => onUpdateColumn(col.key, { label: e.target.value })}
-                    className="w-full font-semibold text-slate-800 dark:text-slate-200 bg-transparent border-b border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:outline-none pb-0.5"
-                  />
-                  <div className="flex gap-1 mt-1">
-                    <select
-                      value={col.quantity || ''}
-                      onChange={(e) => {
-                        const q = (e.target.value || undefined) as QuantityType | undefined;
-                        onUpdateColumn(col.key, {
-                          quantity: q,
-                          unit: q ? SI_UNITS[q] : col.unit,
-                        });
-                      }}
-                      className="text-xs px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 max-w-[95px]"
-                    >
-                      {QUANTITY_OPTIONS.map((opt) => (
-                        <option key={opt.label} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      value={col.unit}
-                      onChange={(e) => onUpdateColumn(col.key, { unit: e.target.value })}
-                      className="text-xs font-mono px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
-                    >
-                      {col.quantity ? (
-                        getUnitsForQuantity(col.quantity).map((u) => (
-                          <option key={u.id} value={u.id}>
-                            {u.symbol}
+      <CardContent>
+        <div className="overflow-hidden rounded-xl border border-[var(--separator)]">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-10 px-2.5 font-mono">#</TableHead>
+                {dataset.columns.map((col) => (
+                  <TableHead key={col.key} className="min-w-[150px] p-2.5 align-top">
+                    <input
+                      type="text"
+                      value={col.label}
+                      onChange={(e) => onUpdateColumn(col.key, { label: e.target.value })}
+                      className="w-full border-b border-[var(--separator)] bg-transparent pb-0.5 text-xs font-semibold text-[var(--label)] focus:border-[var(--tint)] focus:outline-none"
+                    />
+                    <div className="mt-1.5 flex gap-1">
+                      <select
+                        value={col.quantity || ''}
+                        onChange={(e) => {
+                          const q = (e.target.value || undefined) as QuantityType | undefined;
+                          onUpdateColumn(col.key, {
+                            quantity: q,
+                            unit: q ? SI_UNITS[q] : col.unit,
+                          });
+                        }}
+                        className="max-w-[100px] rounded-md border border-[var(--separator)] bg-[var(--surface)] px-1.5 py-0.5 text-xs text-[var(--label)]"
+                      >
+                        {QUANTITY_OPTIONS.map((opt) => (
+                          <option key={opt.label} value={opt.value}>
+                            {opt.label}
                           </option>
-                        ))
-                      ) : (
-                        <>
-                          <option value="-">-</option>
-                          <option value="%">%</option>
-                          <option value="m">m</option>
-                          <option value="m3/h">m³/h</option>
-                          <option value="L/s">L/s</option>
-                          <option value="kW">kW</option>
-                          <option value="kPa">kPa</option>
-                          <option value="bar">bar</option>
-                        </>
-                      )}
-                    </select>
-                  </div>
-                </th>
-              ))}
-              <th className="py-2 px-2"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
-            {dataset.rows.map((row, rIdx) => {
-              const isDup = dataset.quality.duplicateRowIndices.includes(rIdx);
-              return (
-                <tr key={rIdx} className={isDup ? 'bg-amber-50/40 dark:bg-amber-950/20' : ''}>
-                  <td className="py-1.5 px-2 text-slate-400">{rIdx + 1}</td>
-                  {dataset.columns.map((col) => {
-                    const val = row[col.key];
-                    const hasTypeErr = col.dataType === 'number' && typeof val === 'string';
-                    return (
-                      <td key={col.key} className="p-1">
-                        <input
-                          type="text"
-                          value={val === null || val === undefined ? '' : String(val)}
-                          onChange={(e) => onUpdateCell(rIdx, col.key, e.target.value)}
-                          placeholder="—"
-                          className={`w-full px-2 py-1 text-xs rounded border bg-white dark:bg-slate-950 ${
-                            hasTypeErr
-                              ? 'border-rose-400 text-rose-700 dark:text-rose-300'
-                              : 'border-slate-200 dark:border-slate-800'
-                          }`}
-                        />
-                      </td>
-                    );
-                  })}
-                  <td className="p-1 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onDeleteRow(rIdx)}
-                      aria-label="Supprimer la ligne"
-                      className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
+                        ))}
+                      </select>
+                      <select
+                        value={col.unit}
+                        onChange={(e) => onUpdateColumn(col.key, { unit: e.target.value })}
+                        className="rounded-md border border-[var(--separator)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-xs text-[var(--label)]"
+                      >
+                        {col.quantity ? (
+                          getUnitsForQuantity(col.quantity).map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {u.symbol}
+                            </option>
+                          ))
+                        ) : (
+                          <>
+                            <option value="-">-</option>
+                            <option value="%">%</option>
+                            <option value="m">m</option>
+                            <option value="m3/h">m³/h</option>
+                            <option value="L/s">L/s</option>
+                            <option value="kW">kW</option>
+                            <option value="kPa">kPa</option>
+                            <option value="bar">bar</option>
+                          </>
+                        )}
+                      </select>
+                    </div>
+                  </TableHead>
+                ))}
+                <TableHead className="w-10 px-2" />
+              </TableRow>
+            </TableHeader>
+            <TableBody className="font-mono tabular-nums">
+              {dataset.rows.map((row, rIdx) => {
+                const isDup = dataset.quality.duplicateRowIndices.includes(rIdx);
+                return (
+                  <TableRow
+                    key={rIdx}
+                    className={isDup ? 'bg-amber-500/10' : rIdx % 2 === 1 ? 'bg-[var(--surface-2)]/45' : ''}
+                  >
+                    <TableCell className="px-2.5 py-1.5 text-[var(--label-2)]">{rIdx + 1}</TableCell>
+                    {dataset.columns.map((col) => {
+                      const val = row[col.key];
+                      const hasTypeErr = col.dataType === 'number' && typeof val === 'string';
+                      return (
+                        <TableCell key={col.key} className="p-1.5">
+                          <input
+                            type="text"
+                            value={val === null || val === undefined ? '' : String(val)}
+                            onChange={(e) => onUpdateCell(rIdx, col.key, e.target.value)}
+                            placeholder="—"
+                            className={`w-full rounded-lg border bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--label)] focus:border-[var(--tint)] focus:outline-none ${
+                              hasTypeErr
+                                ? 'border-rose-400 text-rose-700 dark:text-rose-300'
+                                : 'border-[var(--separator)]'
+                            }`}
+                          />
+                        </TableCell>
+                      );
+                    })}
+                    <TableCell className="p-1.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => onDeleteRow(rIdx)}
+                        aria-label="Supprimer la ligne"
+                        className="rounded-lg p-1.5 text-[var(--label-2)] transition-colors hover:text-rose-600 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

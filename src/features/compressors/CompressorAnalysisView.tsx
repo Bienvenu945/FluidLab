@@ -12,7 +12,7 @@ import {
 } from '../../physics/machines/compressors';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings, TpReportRecord } from '../../services/storage/localStore';
-import { MathFormula } from '../../components/scientific/MathFormula';
+import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 import {
   LazyCompressor3DViewer,
   MachineViewerHandle,
@@ -273,7 +273,9 @@ export function CompressorAnalysisView({
               className="flex min-w-0 items-start gap-2.5 px-4 py-3 rounded-xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 text-amber-900 dark:text-amber-100 text-xs sm:text-sm leading-relaxed"
             >
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <span>{w}</span>
+              <span>
+                <MathText text={w} />
+              </span>
             </div>
           ))}
         </div>
@@ -297,14 +299,20 @@ export function CompressorAnalysisView({
           <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-2xl p-4 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Grandeurs thermodynamiques (
-              {activeMetrics
-                ? `${activeMetrics.gas.gas.formula}, γ = ${activeMetrics.gas.gamma.toFixed(3)}`
-                : activeSpec.gasId}
+              {activeMetrics ? (
+                <MathText
+                  text={`${activeMetrics.gas.gas.formula}, $\\gamma = ${activeMetrics.gas.gamma.toFixed(3)}$`}
+                />
+              ) : (
+                activeSpec.gasId
+              )}
               )
             </h2>
             <div className="grid grid-cols-2 gap-3 font-mono tabular-nums">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-xs font-sans text-slate-500">Rapport de pression r</div>
+                <div className="text-xs font-sans text-slate-500">
+                  <MathText text="Rapport de pression $r$" />
+                </div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
                   {activeMetrics ? fmt(activeMetrics.pressureRatioTotal, 2) : '—'}
                 </div>
@@ -313,25 +321,35 @@ export function CompressorAnalysisView({
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-xs font-sans text-slate-500">Température refoulement T₂</div>
+                <div className="text-xs font-sans text-slate-500">
+                  <MathText text="Température refoulement $T_2$" />
+                </div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
                   {activeMetrics ? `${fmt(activeMetrics.t2ActualStageK - 273.15, 1)} °C` : '—'}
                 </div>
                 <div className="text-xs text-slate-500">
-                  Isen. T₂s : {activeMetrics ? `${fmt(activeMetrics.t2IsentropicStageK - 273.15, 1)} °C` : '—'}
+                  <MathText
+                    text={`Isen. $T_{2s}$ : ${activeMetrics ? `${fmt(activeMetrics.t2IsentropicStageK - 273.15, 1)} °C` : '—'}`}
+                  />
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-xs font-sans text-slate-500">Débit aspiré Q₁ / ṁ</div>
+                <div className="text-xs font-sans text-slate-500">
+                  <MathText text={'Débit aspiré $Q_1$ / $\\dot{m}$'} />
+                </div>
                 <div className="text-lg font-bold text-slate-900 dark:text-white">
                   {activeMetrics ? `${fmt(activeMetrics.suctionFlowM3h, 1)} m³/h` : '—'}
                 </div>
                 <div className="text-xs text-slate-500">
-                  ṁ = {activeMetrics ? `${fmt(activeMetrics.massFlowKgS, 4)} kg/s` : '—'}
+                  <MathText
+                    text={`$\\dot{m} = ${activeMetrics ? `${fmt(activeMetrics.massFlowKgS, 4)}\\text{ kg/s}` : '\\text{—}'}$`}
+                  />
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-[var(--separator)]">
-                <div className="text-xs font-sans text-slate-500">Rendements η_v / η_s</div>
+                <div className="text-xs font-sans text-slate-500">
+                  <MathText text={'Rendements $\\eta_v$ / $\\eta_s$'} />
+                </div>
                 <div className="text-lg font-bold text-sky-600 dark:text-sky-400">
                   {activeMetrics
                     ? `${fmt(activeMetrics.volumetricEfficiencyPct, 1)} % / ${fmt(activeMetrics.isentropicEfficiencyPct, 1)} %`
@@ -345,8 +363,9 @@ export function CompressorAnalysisView({
 
             {activeMetrics && activeMetrics.intercoolingSavingPercent > 0.2 && (
               <div className="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200 font-mono tabular-nums">
-                Gain d’étagement refroidi ({compressorType === 'piston' ? pistonSpec.stagesCount : compressorType === 'screw' ? screwSpec.stagesCount : centrifugalSpec.stagesCount} étages) : −
-                {fmt(activeMetrics.intercoolingSavingPercent, 1)} % sur le travail isentropique (r_ét = r^(1/N))
+                <MathText
+                  text={`Gain d’étagement refroidi (${compressorType === 'piston' ? pistonSpec.stagesCount : compressorType === 'screw' ? screwSpec.stagesCount : centrifugalSpec.stagesCount} étages) : $-${fmt(activeMetrics.intercoolingSavingPercent, 1)}\\,\\%$ sur le travail isentropique ($r_{\\text{ét}} = r^{1/N}$)`}
+                />
               </div>
             )}
           </div>
@@ -359,37 +378,41 @@ export function CompressorAnalysisView({
               </h2>
               <span className="inline-flex items-center gap-1 text-xs font-mono text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Δ = {eb ? `${eb.energyBalanceResidualKw.toExponential(1)} kW` : '—'}
+                <MathText
+                  text={`$\\Delta = ${eb ? `${eb.energyBalanceResidualKw.toExponential(1)}\\text{ kW}` : '\\text{—}'}$`}
+                />
               </span>
             </div>
 
             <div className="divide-y divide-[var(--separator)] text-xs font-mono tabular-nums">
               <div className="py-1.5 flex justify-between">
                 <span className="font-sans text-slate-600 dark:text-slate-300">
-                  Puissance isentropique de référence P_s
+                  <MathText text="Puissance isentropique de référence $P_s$" />
                 </span>
                 <span className="font-semibold">{eb ? `${fmt(eb.isentropicPowerKw, 2)} kW` : '—'}</span>
               </div>
               <div className="py-1.5 flex justify-between">
                 <span className="font-sans text-slate-600 dark:text-slate-300">
-                  Variation d’enthalpie utile ΔḢ_gaz
+                  <MathText text={'Variation d’enthalpie utile $\\Delta \\dot{H}_{\\text{gaz}}$'} />
                 </span>
                 <span className="font-semibold">{eb ? `${fmt(eb.enthalpyRiseKw, 2)} kW` : '—'}</span>
               </div>
               <div className="py-1.5 flex justify-between">
                 <span className="font-sans text-slate-600 dark:text-slate-300">
-                  Chaleur évacuée (parois + échangeurs) Q̇_rejet
+                  <MathText text={'Chaleur évacuée (parois + échangeurs) $\\dot{Q}_{\\text{rejet}}$'} />
                 </span>
                 <span className="font-semibold">{eb ? `${fmt(eb.heatRejectedKw, 2)} kW` : '—'}</span>
               </div>
               <div className="py-1.5 flex justify-between">
                 <span className="font-sans text-slate-600 dark:text-slate-300">
-                  Pertes mécaniques paliers/segments P_méca
+                  <MathText text={'Pertes mécaniques paliers/segments $P_{\\text{méca}}$'} />
                 </span>
                 <span className="font-semibold">{eb ? `${fmt(eb.mechanicalLossesKw, 2)} kW` : '—'}</span>
               </div>
               <div className="pt-2 flex justify-between text-sm font-bold text-slate-900 dark:text-white">
-                <span className="font-sans">Puissance totale sur l’arbre P_arbre</span>
+                <span className="font-sans">
+                  <MathText text={'Puissance totale sur l’arbre $P_{\\text{arbre}}$'} />
+                </span>
                 <span>{eb ? `${fmt(eb.shaftPowerKw, 2)} kW` : '—'}</span>
               </div>
             </div>

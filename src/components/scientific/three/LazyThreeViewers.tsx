@@ -56,7 +56,7 @@ function DevelopmentPanel({
       </div>
 
       <div className="flex max-w-xl flex-col items-center gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--label-2)]">
+        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--label-2)]">
           {category}
         </span>
         <h3 className="text-lg font-semibold tracking-tight text-[var(--label)] sm:text-xl">
@@ -68,7 +68,7 @@ function DevelopmentPanel({
 
         <span
           role="status"
-          className="mt-2 inline-flex min-h-8 items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300"
+          className="mt-2 inline-flex min-h-8 items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300"
         >
           <Construction aria-hidden="true" size={14} />
           En cours de développement

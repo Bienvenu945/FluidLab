@@ -113,6 +113,7 @@ export function NavDropdownMenu({
       {isOpen && (
         <div
           id={`nav-menu-${id}`}
+          role="menu"
           aria-labelledby={`nav-trigger-${id}`}
           className="absolute left-0 top-full pt-2 z-50 w-76 origin-top-left text-[var(--label)]"
         >
@@ -125,6 +126,7 @@ export function NavDropdownMenu({
                   <button
                     key={item.id}
                     type="button"
+                    role="menuitem"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => {
                       onSelect(item.id);
@@ -132,14 +134,14 @@ export function NavDropdownMenu({
                     }}
                     className={`group w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-150 cursor-pointer ${
                       active
-                        ? 'bg-[var(--surface-2)] text-[var(--tint)]'
+                        ? 'bg-[var(--accent)] text-[var(--tint)]'
                         : 'text-[var(--label)] hover:bg-[var(--surface-2)]'
                     }`}
                   >
                     <div
                       className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
                         active
-                          ? 'border-[var(--tint)]/40 bg-[var(--surface)] text-[var(--tint)]'
+                          ? 'border-[var(--tint)]/45 bg-[var(--surface)] text-[var(--tint)]'
                           : 'border-[var(--separator)] bg-[var(--bg)] text-[var(--tint)]'
                       }`}
                     >
@@ -151,7 +153,7 @@ export function NavDropdownMenu({
                           {item.label}
                         </span>
                         <ChevronRight
-                          className="w-3.5 h-3.5 opacity-0 -translate-x-1 transition-all duration-150 group-hover:opacity-80 group-hover:translate-x-0 shrink-0"
+                          className="w-3.5 h-3.5 opacity-0 -translate-x-1 transition-all duration-150 group-hover:opacity-80 group-hover:translate-x-0 shrink-0 text-[var(--tint)]"
                           aria-hidden="true"
                         />
                       </div>

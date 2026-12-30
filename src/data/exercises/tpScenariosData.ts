@@ -1,3 +1,4 @@
+import { stripMathDelimiters } from '../../components/scientific/MathFormula';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import type { LabExperimentId } from '../../features/simulations/VirtualLabView';
 import { createReferenceExamplePumpStudy } from '../../features/pumps/pumpPresets';
@@ -46,7 +47,7 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
     domain: 'Machines hydrauliques',
     durationMin: 45,
     summary:
-      'Tracer H(Q), P(Q) et η(Q) à vitesse nominale, déterminer l’intersection avec le réseau Darcy–Weisbach et diagnostiquer la marge de cavitation.',
+      'Tracer $H(Q)$, $P(Q)$ et $\\eta(Q)$ à vitesse nominale, déterminer l’intersection avec le réseau Darcy–Weisbach et diagnostiquer la marge de cavitation.',
     libraryEntryId: 'lib_pumps_operating_point',
     libraryEntryTitle: 'Pompes rotodynamiques : courbes caractéristiques et point de fonctionnement',
     targetSection: 'pumps',
@@ -65,17 +66,17 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
         id: 'manipuler',
         labelFr: '2. Manipuler',
         instruction:
-          'Chargez « Exemple pompe », faites varier la vitesse de rotation N (1 150 → 1 750 tr/min) puis augmentez la perte de charge réseau ou l’usure des bagues.',
+          'Chargez « Exemple pompe », faites varier la vitesse de rotation $N$ ($1\\,150 \\to 1\\,750\\text{ tr/min}$) puis augmentez la perte de charge réseau ou l’usure des bagues.',
         checkpointPrompt:
-          'Vérifier que Q varie comme N, H comme N² et que l’usure des bagues accroît le débit de recirculation interne.',
+          'Vérifier que $Q \\propto N$, $H \\propto N^2$ et que l’usure des bagues accroît le débit de recirculation interne.',
       },
       {
         id: 'mesurer',
         labelFr: '3. Mesurer',
         instruction:
-          'Relevez le point de fonctionnement (Q_op, H_op, η_op, P_abs) et basculez dans l’onglet NPSHa & Cavitation pour contrôler la marge (NPSHa − NPSHr).',
+          'Relevez le point de fonctionnement ($Q_{\\text{op}}$, $H_{\\text{op}}$, $\\eta_{\\text{op}}$, $P_{\\text{abs}}$) et basculez dans l’onglet NPSHa & Cavitation pour contrôler la marge ($\\mathrm{NPSH}_a - \\mathrm{NPSH}_r$).',
         checkpointPrompt:
-          'Confirmer que NPSHa − NPSHr > 0,50 m afin d’éviter la vaporisation à l’entrée de la roue.',
+          'Confirmer que $\\mathrm{NPSH}_a - \\mathrm{NPSH}_r > 0{,}50\\text{ m}$ afin d’éviter la vaporisation à l’entrée de la roue.',
       },
       {
         id: 'conclure',
@@ -87,7 +88,7 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
       },
     ],
     expectedTakeaway:
-      'Le point de fonctionnement résulte de l’équilibre H_pompe(Q) = H_réseau(Q) ; le choix du diamètre de roue ou de la vitesse permet de placer ce point au voisinage du BEP tout en maintenant NPSHa > NPSHr + 0,5 m.',
+      'Le point de fonctionnement résulte de l’équilibre $H_{\\text{pompe}}(Q) = H_{\\text{réseau}}(Q)$ ; le choix du diamètre de roue ou de la vitesse permet de placer ce point au voisinage du BEP tout en maintenant $\\mathrm{NPSH}_a > \\mathrm{NPSH}_r + 0{,}5\\text{ m}$.',
   },
   {
     id: 'tp_colebrook_headloss',
@@ -96,7 +97,7 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
     domain: 'Hydraulique en charge',
     durationMin: 35,
     summary:
-      'Comparer les mesures de pertes de charge linéaires ΔH(Q) sur banc 1D aux prédictions de Poiseuille (laminaire) et Darcy–Weisbach / Colebrook–White (turbulent).',
+      'Comparer les mesures de pertes de charge linéaires $\\Delta H(Q)$ sur banc 1D aux prédictions de Poiseuille (laminaire) et Darcy–Weisbach / Colebrook–White (turbulent).',
     libraryEntryId: 'lib_darcy',
     libraryEntryTitle: 'Équation de Darcy-Weisbach et corrélation de Colebrook-White',
     targetSection: 'lab',
@@ -107,15 +108,15 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
         id: 'observer',
         labelFr: '1. Observer',
         instruction:
-          'Consultez la fiche scientifique Darcy–Weisbach & Colebrook–White puis observez le banc de conduite circulaire (D = 25 mm, L = 2 m).',
+          'Consultez la fiche scientifique Darcy–Weisbach & Colebrook–White puis observez le banc de conduite circulaire ($D = 25\\text{ mm}$, $L = 2\\text{ m}$).',
         checkpointPrompt:
-          'Repérer le rôle du nombre de Reynolds Re et de la rugosité relative k/D sur le facteur de frottement f.',
+          'Repérer le rôle du nombre de Reynolds $Re$ et de la rugosité relative $k/D$ sur le facteur de frottement $f$.',
       },
       {
         id: 'manipuler',
         labelFr: '2. Manipuler',
         instruction:
-          'Faites varier le débit Q de 0,25 à 1,05 L/s puis modifiez la rugosité de paroi (lisse vs acier corrodé).',
+          'Faites varier le débit $Q$ de $0{,}25$ à $1{,}05\\text{ L/s}$ puis modifiez la rugosité de paroi (lisse vs acier corrodé).',
         checkpointPrompt:
           'Observer le passage du régime laminaire / transitoire au régime turbulent rugueux sur les lignes piézométriques.',
       },
@@ -123,9 +124,9 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
         id: 'mesurer',
         labelFr: '3. Mesurer',
         instruction:
-          'Enregistrez 5 paliers (Q, ΔH ± u) et comparez l’écart relatif entre mesure et modèle SI dans le tableau expérimental.',
+          'Enregistrez $5$ paliers $(Q, \\Delta H \\pm u)$ et comparez l’écart relatif entre mesure et modèle SI dans le tableau expérimental.',
         checkpointPrompt:
-          'Vérifier que la pente ΔH(Q) croît quasi quadratiquement (ΔH ∝ Q²) en régime turbulent.',
+          'Vérifier que la pente $\\Delta H(Q)$ croît quasi quadratiquement ($\\Delta H \\propto Q^2$) en régime turbulent.',
       },
       {
         id: 'conclure',
@@ -137,7 +138,7 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
       },
     ],
     expectedTakeaway:
-      'En régime turbulent (Re > 4000), la perte de charge croît approximativement comme Q² et dépend fortement de la rugosité relative ε/D via l’équation implicite de Colebrook–White.',
+      'En régime turbulent ($Re > 4\\,000$), la perte de charge croît approximativement comme $Q^2$ et dépend fortement de la rugosité relative $\\varepsilon/D$ via l’équation implicite de Colebrook–White.',
   },
   {
     id: 'tp_turbine_euler_thoma',
@@ -146,7 +147,7 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
     domain: 'Turbomachines réceptrices',
     durationMin: 40,
     summary:
-      'Étudier la conversion d’énergie hydraulique selon Grévesse (H, H_n, H_u), les triangles des vitesses à l’entrée/sortie et l’enfoncement limite au-dessus du bief aval.',
+      'Étudier la conversion d’énergie hydraulique selon Grévesse ($H$, $H_n$, $H_u$), les triangles des vitesses à l’entrée/sortie et l’enfoncement limite au-dessus du bief aval.',
     libraryEntryId: 'lib_turbines_hydrauliques',
     libraryEntryTitle: 'Turbines hydrauliques (Pelton, Francis, Kaplan) & Micro-centrales (Grévesse)',
     targetSection: 'turbines',
@@ -159,35 +160,35 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
         instruction:
           'Dans Turbines 3D, inspectez successivement une turbine Pelton (jet libre, augets) et une Francis (bâche spirale, directrices mobiles, aspirateur).',
         checkpointPrompt:
-          'Distinguer une turbine à action (P_entrée = P_sortie = P_atm) d’une turbine à réaction sous pression.',
+          'Distinguer une turbine à action ($p_{\\text{entrée}} = p_{\\text{sortie}} = p_{\\text{atm}}$) d’une turbine à réaction sous pression.',
       },
       {
         id: 'manipuler',
         labelFr: '2. Manipuler',
         instruction:
-          'Sur la Francis, faites varier l’ouverture du vannage distributeur (40 % → 100 %) ainsi que la hauteur d’aspiration H_s.',
+          'Sur la Francis, faites varier l’ouverture du vannage distributeur ($40\\,\\% \\to 100\\,\\%$) ainsi que la hauteur d’aspiration $H_s$.',
         checkpointPrompt:
-          'Observer l’évolution du triangle des vitesses (U₁, c₁, w₁) et l’apparition d’un risque de cavitation lorsque σ_inst < σ_Thoma.',
+          'Observer l’évolution du triangle des vitesses ($U_1$, $c_1$, $w_1$) et l’apparition d’un risque de cavitation lorsque $\\sigma_{\\text{inst}} < \\sigma_{\\text{Thoma}}$.',
       },
       {
         id: 'mesurer',
         labelFr: '3. Mesurer',
         instruction:
-          'Relevez Q_v, P_u, η_g, n_q / n_s et comparez la hauteur utile H_u = (U₁·c_u1 − U₂·c_u2)/g à H_n.',
+          'Relevez $Q_v$, $P_u$, $\\eta_g$, $n_q / n_s$ et comparez la hauteur utile $H_u = (U_1 c_{u1} - U_2 c_{u2})/g$ à $H_n$.',
         checkpointPrompt:
-          'Contrôler le bilan énergétique fermé : P_hyd = P_u + pertes hydrauliques + pertes mécaniques.',
+          'Contrôler le bilan énergétique fermé : $P_{\\text{hyd}} = P_u + \\text{pertes hydrauliques} + \\text{pertes mécaniques}$.',
       },
       {
         id: 'conclure',
         labelFr: '4. Conclure',
         instruction:
-          'Justifiez le choix d’une Pelton, Francis ou Kaplan selon la chute nette H_n et la vitesse spécifique n_s puis exportez le rapport machine.',
+          'Justifiez le choix d’une Pelton, Francis ou Kaplan selon la chute nette $H_n$ et la vitesse spécifique $n_s$ puis exportez le rapport machine.',
         checkpointPrompt:
-          'Formuler une recommandation de calage altimétrique H_s vis-à-vis du nombre de Thoma.',
+          'Formuler une recommandation de calage altimétrique $H_s$ vis-à-vis du nombre de Thoma $\\sigma$.',
       },
     ],
     expectedTakeaway:
-      'Le rendement optimal exige un rapport U/c₁ adapté (≈ 0,46–0,48 pour Pelton) et une composante giratoire résiduelle c_u2 quasi nulle en sortie ; les turbines à réaction imposent une limite d’aspiration donnée par le critère de Thoma σ.',
+      'Le rendement optimal exige un rapport $U/c_1$ adapté ($\\approx 0{,}46\\text{–}0{,}48$ pour Pelton) et une composante giratoire résiduelle $c_{u2}$ quasi nulle en sortie ; les turbines à réaction imposent une limite d’aspiration donnée par le critère de Thoma $\\sigma$.',
   },
   {
     id: 'tp_compressor_pv_clearance',
@@ -196,7 +197,7 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
     domain: 'Thermodynamique des gaz',
     durationMin: 40,
     summary:
-      'Relier le mouvement bielle-manivelle 3D au diagramme P–V instantané, quantifier l’effet de l’espace mort ε₀ sur η_v et l’économie d’énergie par étagement à r^(1/N).',
+      'Relier le mouvement bielle-manivelle 3D au diagramme $P\\text{–}V$ instantané, quantifier l’effet de l’espace mort $\\varepsilon_0$ sur $\\eta_v$ et l’économie d’énergie par étagement à $r^{1/N}$.',
     libraryEntryId: 'lib_compressors',
     libraryEntryTitle: 'Compresseurs volumétriques & centrifuges (P–V, T–s, espace mort & pompage)',
     targetSection: 'compressors',
@@ -207,25 +208,25 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
         id: 'observer',
         labelFr: '1. Observer',
         instruction:
-          'Observez le compresseur à piston en mode pas-à-pas ou ralenti et synchronisez l’angle vilebrequin θ avec le point mobile sur le cycle P–V.',
+          'Observez le compresseur à piston en mode pas-à-pas ou ralenti et synchronisez l’angle vilebrequin $\\theta$ avec le point mobile sur le cycle $P\\text{–}V$.',
         checkpointPrompt:
-          'Repérer les 4 phases : admission, compression polytropique, refoulement et ré-expansion du gaz emprisonné dans l’espace mort.',
+          'Repérer les $4$ phases : admission, compression polytropique, refoulement et ré-expansion du gaz emprisonné dans l’espace mort.',
       },
       {
         id: 'manipuler',
         labelFr: '2. Manipuler',
         instruction:
-          'Augmentez le rapport de pression p₂/p₁ (ex. 1 → 8 bar) puis passez de 1 à 2 étages avec refroidissement intermédiaire.',
+          'Augmentez le rapport de pression $p_2/p_1$ (ex. $1 \\to 8\\text{ bar}$) puis passez de $1$ à $2$ étages avec refroidissement intermédiaire.',
         checkpointPrompt:
-          'Observer la chute de température T₂ et l’économie de travail mécanique apportée par l’étagement refroidi (r_ét = r^(1/N)).',
+          'Observer la chute de température $T_2$ et l’économie de travail mécanique apportée par l’étagement refroidi ($r_{\\text{ét}} = r^{1/N}$).',
       },
       {
         id: 'mesurer',
         labelFr: '3. Mesurer',
         instruction:
-          'Activez un défaut (fuite de segments ou clapet défaillant) et comparez le rendement volumétrique η_v, ṁ et le bilan du 1er principe.',
+          'Activez un défaut (fuite de segments ou clapet défaillant) et comparez le rendement volumétrique $\\eta_v$, $\\dot{m}$ et le bilan du 1er principe.',
         checkpointPrompt:
-          'Vérifier la fermeture du bilan Δ ≈ 0 kW : P_arbre = ΔḢ_gaz + Q̇_rejet + P_méca.',
+          'Vérifier la fermeture du bilan $\\Delta \\approx 0\\text{ kW}$ : $P_{\\text{arbre}} = \\Delta \\dot{H}_{\\text{gaz}} + \\dot{Q}_{\\text{rejet}} + P_{\\text{méca}}$.',
       },
       {
         id: 'conclure',
@@ -233,11 +234,11 @@ export const GUIDED_TP_SCENARIOS: GuidedTpScenario[] = [
         instruction:
           'Expliquez pourquoi un compresseur mono-étagé est limité en taux de compression et archivez le rapport technique PDF avec nomenclature.',
         checkpointPrompt:
-          'Synthétiser le rôle combiné de l’espace mort ε₀ et de l’échangeur intermédiaire.',
+          'Synthétiser le rôle combiné de l’espace mort $\\varepsilon_0$ et de l’échangeur intermédiaire.',
       },
     ],
     expectedTakeaway:
-      'La détente du gaz résiduel de l’espace mort réduit le rendement volumétrique η_v = 1 − ε₀(r^(1/n) − 1) ; l’étagement avec refroidissement isobare intermédiaire à r^(1/N) abaisse à la fois T₂ et le travail absorbé.',
+      'La détente du gaz résiduel de l’espace mort réduit le rendement volumétrique $\\eta_v = 1 - \\varepsilon_0(r^{1/n} - 1)$ ; l’étagement avec refroidissement isobare intermédiaire à $r^{1/N}$ abaisse à la fois $T_2$ et le travail absorbé.',
   },
 ];
 
@@ -247,6 +248,11 @@ export function buildTpReportFromScenario(
 ): TpReportRecord {
   const scenario =
     GUIDED_TP_SCENARIOS.find((s) => s.id === scenarioId) ?? GUIDED_TP_SCENARIOS[0];
+  const plainSummary = stripMathDelimiters(scenario.summary);
+  const plainTakeaway = stripMathDelimiters(scenario.expectedTakeaway);
+  const plainProtocol = scenario.stages
+    .map((s) => `${s.labelFr} : ${stripMathDelimiters(s.instruction)}`)
+    .join('\n');
 
   if (scenario.id === 'tp_pump_characteristic') {
     const refPump = createReferenceExamplePumpStudy();
@@ -257,8 +263,8 @@ export function buildTpReportFromScenario(
       id: `rep_tp_${Date.now()}`,
       title: `${scenario.code} — ${scenario.title}`,
       reportKind: 'guided_tp',
-      objective: `${scenario.summary}\n\nAttendu pédagogique : ${scenario.expectedTakeaway}`,
-      protocol: scenario.stages.map((s) => `${s.labelFr} : ${s.instruction}`).join('\n'),
+      objective: `${plainSummary}\n\nAttendu pédagogique : ${plainTakeaway}`,
+      protocol: plainProtocol,
       machineSnapshot: pumpDef
         ? {
             machineId: pumpDef.id,
@@ -270,7 +276,7 @@ export function buildTpReportFromScenario(
             bomRows: buildMachineBomRows(pumpDef),
           }
         : undefined,
-      comments: scenario.expectedTakeaway,
+      comments: plainTakeaway,
     };
   }
 
@@ -281,9 +287,9 @@ export function buildTpReportFromScenario(
       id: `rep_tp_${Date.now()}`,
       title: `${scenario.code} — ${scenario.title}`,
       reportKind: 'guided_tp',
-      objective: `${scenario.summary}\n\nAttendu pédagogique : ${scenario.expectedTakeaway}`,
-      protocol: scenario.stages.map((s) => `${s.labelFr} : ${s.instruction}`).join('\n'),
-      comments: `${ex.comments}\n${scenario.expectedTakeaway}`,
+      objective: `${plainSummary}\n\nAttendu pédagogique : ${plainTakeaway}`,
+      protocol: plainProtocol,
+      comments: `${ex.comments}\n${plainTakeaway}`,
     };
   }
 

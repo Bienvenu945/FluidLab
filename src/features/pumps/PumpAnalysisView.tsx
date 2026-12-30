@@ -27,6 +27,8 @@ import type {
 } from '../../components/scientific/three/LazyThreeViewers';
 import type { Pump3DMode } from '../../components/scientific/three/Pump3DViewer';
 import { createBlankPumpStudy, createReferenceExamplePumpStudy } from './pumpPresets';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 import { PumpSetupPanel } from './PumpSetupPanel';
 import { PumpOperatingTab } from './PumpOperatingTab';
 import { PumpAffinityData, PumpAffinityTab } from './PumpAffinityTab';
@@ -236,20 +238,21 @@ export function PumpAnalysisView({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             type="button"
+            variant="default"
             onClick={() => {
               const created = createBlankPumpStudy();
               onSaveStudy(created);
               onSelectStudyId(created.id);
             }}
-            className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Nouvelle pompe</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
             onClick={() => {
               const ex = createReferenceExamplePumpStudy();
               onSaveStudy(ex);
@@ -257,15 +260,15 @@ export function PumpAnalysisView({
               setTargetSpeedRpm(1750);
               setTargetDiameterMm(250);
             }}
-            className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] cursor-pointer"
           >
             <Beaker className="w-4 h-4 text-[var(--tint)]" />
             <span>Exemple pompe</span>
-          </button>
+          </Button>
           {study && (
             <>
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   const assembled = pumpViewerRef.current?.captureSnapshot({
                     explodeFactor: 0,
@@ -277,19 +280,19 @@ export function PumpAnalysisView({
                   });
                   onSendToReport(study, { assembled, exploded }, analysis);
                 }}
-                className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--label)] cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[var(--tint)]" />
                 <span>Rapport PDF</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
                 onClick={onOpenHelp}
-                className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface)] text-[var(--tint)] cursor-pointer"
+                className="text-[var(--tint)]"
               >
                 <HelpCircle className="w-4 h-4" />
                 <span>Tutoriel pompes</span>
-              </button>
+              </Button>
             </>
           )}
         </div>
@@ -337,14 +340,14 @@ export function PumpAnalysisView({
       )}
 
       {!study ? (
-        <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-10 text-center space-y-2">
+        <Card className="p-10 text-center space-y-2">
           <p className="text-[17px] font-medium text-[var(--label)]">
             Aucune étude de pompe active
           </p>
           <p className="text-[15px] text-[var(--label-2)] max-w-xl mx-auto">
             <MathText text={"Créez une nouvelle pompe pour saisir vos points constructeur ($Q$, $H$, $P$, $\\eta$, $\\mathrm{NPSH}_r$), importez un fichier CSV/XLSX depuis l’onglet Données ou chargez l’exemple type."} />
           </p>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-6">
           <PumpSetupPanel
@@ -365,7 +368,7 @@ export function PumpAnalysisView({
                 >
                   <AlertTriangle className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Donnée absente / incomplète :</strong> {msg}
+                    <strong>Donnée absente / incomplète :</strong> <MathText text={msg} />
                   </span>
                 </div>
               ))}
@@ -375,7 +378,9 @@ export function PumpAnalysisView({
                   className="flex min-w-0 items-start gap-2.5 px-4 py-3 rounded-[14px] border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 text-[14px] leading-relaxed text-amber-900 dark:text-amber-100"
                 >
                   <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <span>{w}</span>
+                  <span>
+                    <MathText text={w} />
+                  </span>
                 </div>
               ))}
             </div>
@@ -399,10 +404,10 @@ export function PumpAnalysisView({
                   key={t.id}
                   type="button"
                   onClick={() => setSubTab(t.id)}
-                  className={`press min-h-[44px] px-4 rounded-xl border text-[14px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`press min-h-[44px] px-4 rounded-xl border text-[14px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-[var(--surface)] border-[var(--tint)] text-[var(--tint)]'
-                      : 'bg-[var(--surface)] border-[var(--separator)] text-[var(--label-2)]'
+                      ? 'bg-[var(--accent)] border-[var(--tint)] text-[var(--tint)]'
+                      : 'bg-[var(--surface)] border-[var(--separator)] text-[var(--label-2)] hover:border-[var(--tint)]/50 hover:text-[var(--label)]'
                   }`}
                 >
                   <MathText text={t.label} />

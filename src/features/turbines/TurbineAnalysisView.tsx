@@ -222,9 +222,9 @@ export function TurbineAnalysisView({
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Type de turbine">
         {[
-          { id: 'pelton' as const, title: 'Pelton (action, jet libre)', badge: 'H > 300 m · n_s ∈ [2 ; 62]' },
-          { id: 'francis' as const, title: 'Francis (réaction mixte)', badge: '20 < H < 300 m · n_s ∈ [50 ; 800]' },
-          { id: 'kaplan' as const, title: 'Kaplan (axiale double réglage)', badge: 'H < 20 m · n_s ≥ 500' },
+          { id: 'pelton' as const, title: 'Pelton (action, jet libre)', badge: '$H > 300\\text{ m} \\cdot n_s \\in [2 ; 62]$' },
+          { id: 'francis' as const, title: 'Francis (réaction mixte)', badge: '$20 < H < 300\\text{ m} \\cdot n_s \\in [50 ; 800]$' },
+          { id: 'kaplan' as const, title: 'Kaplan (axiale double réglage)', badge: '$H < 20\\text{ m} \\cdot n_s \\ge 500$' },
         ].map((tab) => {
           const active = turbineType === tab.id;
           return (
@@ -241,7 +241,9 @@ export function TurbineAnalysisView({
               }`}
             >
               <div className="text-sm font-semibold">{tab.title}</div>
-              <div className="text-xs opacity-80">{tab.badge}</div>
+              <div className="text-xs opacity-80">
+                <MathText text={tab.badge} />
+              </div>
             </button>
           );
         })}
@@ -258,7 +260,9 @@ export function TurbineAnalysisView({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
-          <div className="text-xs text-[var(--label-2)]">Débit turbiné Q_v</div>
+          <div className="text-xs text-[var(--label-2)]">
+            <MathText text="Débit turbiné $Q_v$" />
+          </div>
           <div className="text-xl font-mono font-bold text-[var(--water)] mt-1">
             {activeMetrics ? `${fmt(activeMetrics.qM3s, 2)} m³/s` : '—'}
           </div>
@@ -267,7 +271,9 @@ export function TurbineAnalysisView({
           </div>
         </div>
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
-          <div className="text-xs text-[var(--label-2)]">Puissance utile P_u</div>
+          <div className="text-xs text-[var(--label-2)]">
+            <MathText text="Puissance utile $P_u$" />
+          </div>
           <div className="text-xl font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-1">
             {!activeMetrics
               ? '—'
@@ -276,17 +282,22 @@ export function TurbineAnalysisView({
                 : `${fmt(activeMetrics.shaftPowerKw, 1)} kW`}
           </div>
           <div className="text-xs text-[var(--label-2)] mt-0.5">
-            Couple M : {activeMetrics ? `${fmt(activeMetrics.torqueNm / 1000, 2)} kN·m` : '—'}
+            <MathText
+              text={`Couple $M$ : ${activeMetrics ? `${fmt(activeMetrics.torqueNm / 1000, 2)} kN·m` : '—'}`}
+            />
           </div>
         </div>
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
-          <div className="text-xs text-[var(--label-2)]">Rendement global η_g</div>
+          <div className="text-xs text-[var(--label-2)]">
+            <MathText text="Rendement global $\eta_g$" />
+          </div>
           <div className="text-xl font-mono font-bold text-[var(--label)] mt-1">
             {activeMetrics ? `${fmt(activeMetrics.efficiencyPercent, 1)} %` : '—'}
           </div>
           <div className="text-xs text-[var(--label-2)] mt-0.5">
-            H_u = {activeMetrics ? `${fmt(activeMetrics.usefulHeadM, 1)} m` : '—'} / H_n ={' '}
-            {fmt(activeSpec.headNetM, 1)} m
+            <MathText
+              text={`$H_u = ${activeMetrics ? `${fmt(activeMetrics.usefulHeadM, 1)}\\text{ m}` : '\\text{—}'}$ / $H_n = ${fmt(activeSpec.headNetM, 1)}\\text{ m}$`}
+            />
           </div>
         </div>
         <div className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--separator)]">
@@ -299,10 +310,13 @@ export function TurbineAnalysisView({
               : '—'}
           </div>
           <div className="text-xs text-[var(--label-2)] mt-0.5">
-            U/c₁ ={' '}
-            {activeMetrics
-              ? fmt(activeMetrics.triangle.u1Ms / Math.max(0.01, activeMetrics.triangle.c1Ms), 2)
-              : '—'}
+            <MathText
+              text={`$U/c_1 = ${
+                activeMetrics
+                  ? fmt(activeMetrics.triangle.u1Ms / Math.max(0.01, activeMetrics.triangle.c1Ms), 2)
+                  : '\\text{—}'
+              }$`}
+            />
           </div>
         </div>
       </div>

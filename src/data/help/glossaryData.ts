@@ -26,87 +26,95 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
   {
     id: 'npsha',
     term: 'NPSHa',
-    symbol: 'NPSH_a',
+    symbol: '\\mathrm{NPSH}_a',
     category: 'pumps',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Hauteur de charge nette absolue disponible (Net Positive Suction Head available)',
-    fullNameEn: 'Net Positive Suction Head available',
+    fullNameFr: 'Hauteur de charge nette absolue disponible à l’aspiration ($\\mathrm{NPSH}_a$)',
+    fullNameEn: 'Net Positive Suction Head Available ($\\mathrm{NPSH}_a$)',
     shortDefinitionFr:
-      'C’est la marge de pression réelle disponible à l’entrée de la pompe. Si cette pression devient trop faible, le liquide se met à bouillir spontanément à température ambiante, formant des bulles de vapeur qui rongent le métal de la pompe.',
+      'Marge de pression réelle disponible à l’entrée de la pompe au-dessus de la pression de vapeur saturante $p_v(T)$. Si cette pression devient trop faible, le liquide se met à bouillir spontanément à température ambiante, formant des bulles de vapeur destructrices.',
     shortDefinitionEn:
-      'The actual margin of absolute pressure available at the pump suction nozzle. If pressure falls below vapor pressure, fluid boils and destructive cavitation occurs.',
+      'The actual absolute pressure head margin above vapor pressure $p_v(T)$ at the pump suction flange. If pressure falls too low, the liquid boils into destructive vapor cavities.',
     plainAnalogyFr:
-      'Imaginez boire avec une paille : si vous aspirez trop brutalement dans une paille très fine, la paille s’écrase et le liquide n’arrive plus. C’est exactement ce que subit une pompe qui manque de NPSHa.',
+      'Imaginez boire avec une paille : si vous aspirez trop brutalement dans une paille très fine, la paille s’écrase et le liquide n’arrive plus. C’est exactement ce que subit une pompe qui manque de $\\mathrm{NPSH}_a$.',
     plainAnalogyEn:
-      'Like drinking through a crushed straw: sucking too hard produces vapor pockets and no flow.',
-    goldenRuleFr: 'Règle d’or : Toujours maintenir NPSHa ≥ NPSHr + 0,5 mètre pour protéger la pompe.',
-    goldenRuleEn: 'Golden rule: Always keep NPSHa ≥ NPSHr + 0.5 m to prevent damage.',
+      'Like drinking through a narrow straw: sucking too hard collapses the straw and chokes flow. A pump lacking $\\mathrm{NPSH}_a$ suffers the same starvation.',
+    goldenRuleFr:
+      'Règle d’or : toujours maintenir $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$ pour protéger la roue.',
+    goldenRuleEn:
+      'Golden rule: always keep $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$ to protect the impeller.',
     relatedToolId: 'npsha',
     relatedSection: 'pumps',
   },
   {
     id: 'npshr',
     term: 'NPSHr',
-    symbol: 'NPSH_r',
+    symbol: '\\mathrm{NPSH}_r',
     category: 'pumps',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Hauteur de charge nette requise par le fabricant (Net Positive Suction Head required)',
-    fullNameEn: 'Net Positive Suction Head required',
+    fullNameFr: 'Hauteur de charge nette requise par le constructeur ($\\mathrm{NPSH}_r$)',
+    fullNameEn: 'Net Positive Suction Head Required ($\\mathrm{NPSH}_r$)',
     shortDefinitionFr:
-      'C’est la pression minimale absolue qu’exige impérativement le constructeur de la pompe à son entrée pour fonctionner sans cavitation ni destruction prématurée.',
+      'Hauteur de charge minimale absolue exigée par le constructeur à l’entrée de la pompe pour assurer son fonctionnement sans chute de hauteur ni cavitation destructrice (critère usuel à $3\\,\\%$ de perte de charge ISO 9906).',
     shortDefinitionEn:
-      'The minimum suction head specified by the manufacturer to operate without cavitation.',
+      'Minimum suction head demanded by the pump manufacturer at the inlet flange to run without cavitation or head drop ($3\\,\\%$ head drop criterion per ISO 9906).',
     plainAnalogyFr:
-      'C’est l’ordonnance minimale du médecin pour le moteur : si vous lui fournissez moins de pression que cette valeur, la pompe s’étouffe et s’abîme.',
+      'C’est le minimum vital demandé par le moteur hydraulique : si le circuit lui fournit moins de pression que $\\mathrm{NPSH}_r$, la pompe s’étouffe et s’abîme.',
     plainAnalogyEn:
-      'The minimum pressure budget demanded by the pump manufacturer to keep its impellers safe.',
-    goldenRuleFr: 'Cette valeur est fournie sur la fiche technique de la pompe et augmente avec le débit.',
-    goldenRuleEn: 'Given in manufacturer data sheets; rises sharply with higher flow rates.',
+      'The minimum pressure budget required by the pump impeller: supplying less than $\\mathrm{NPSH}_r$ starves and damages the rotor.',
+    goldenRuleFr:
+      'Valeur fournie sur la courbe constructeur ; $\\mathrm{NPSH}_r(Q)$ augmente rapidement avec le débit $Q$.',
+    goldenRuleEn:
+      'Provided on manufacturer pump curves; $\\mathrm{NPSH}_r(Q)$ rises steeply as flow rate $Q$ increases.',
     relatedSection: 'pumps',
   },
   {
     id: 'hmt',
     term: 'HMT',
-    symbol: 'H',
+    symbol: 'H_{\\text{MT}}',
     category: 'pumps',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Hauteur Manométrique Totale (Hauteur d’élévation nette)',
-    fullNameEn: 'Total Dynamic Head (TDH)',
+    fullNameFr: 'Hauteur manométrique totale ($H_{\\text{MT}}$ ou $H$)',
+    fullNameEn: 'Total Dynamic Head ($\\mathrm{TDH}$ or $H$)',
     shortDefinitionFr:
-      'C’est l’effort total en mètres de colonne d’eau que la pompe doit fournir. Elle additionne la dénivellation réelle (hauteur à monter) et tous les frottements d’eau dans les tuyaux.',
+      'Énergie mécanique par unité de poids (exprimée en mètres de colonne de fluide) que la pompe communique au liquide pour vaincre le dénivelé géométrique $H_g$, l’écart de pression des réservoirs et toutes les pertes de charge $\\Delta H$.',
     shortDefinitionEn:
-      'The total mechanical head (in meters of liquid) that the pump must deliver to overcome elevation change and friction losses.',
+      'Mechanical energy per unit weight (in meters of fluid head) delivered by a pump to overcome static elevation lift $H_g$, vessel pressure differences, and total friction losses $\\Delta H$.',
     plainAnalogyFr:
-      'C’est comme gravir une montagne en portant un sac à dos : la hauteur de la montagne est la dénivellation géométrique, et le poids du vent contraire représente les pertes de charge.',
+      'C’est comme gravir une côte en portant un sac à dos : la hauteur de la colline représente le dénivelé $H_g$, et le vent contraire représente les frottements $\\Delta H$ dans les tuyaux.',
     plainAnalogyEn:
-      'Like climbing a hill: the height is static elevation, and the headwind represents pipe friction.',
-    goldenRuleFr: 'HMT = Hauteur géométrique + Pertes de charge totales (conduites + coudes et vannes).',
-    goldenRuleEn: 'TDH = Static elevation lift + Total pipe friction head losses.',
+      'Like climbing a hill against headwind: hill height is static lift $H_g$, and wind resistance represents pipe friction losses $\\Delta H$.',
+    goldenRuleFr:
+      '$H_{\\text{MT}} = H_g + \\frac{p_2 - p_1}{\\rho g} + \\Delta H_{\\text{totale}}$.',
+    goldenRuleEn:
+      '$\\mathrm{TDH} = H_g + \\frac{p_2 - p_1}{\\rho g} + \\Delta H_{\\text{total}}$.',
     relatedToolId: 'head_loss',
     relatedSection: 'pumps',
   },
   {
     id: 'reynolds',
-    term: 'Re (Reynolds)',
+    term: 'Re',
     symbol: 'Re',
     category: 'regimes',
     categoryLabelFr: 'Régimes d’écoulement',
     categoryLabelEn: 'Flow Regimes',
-    fullNameFr: 'Nombre de Reynolds (Indicateur de turbulence)',
-    fullNameEn: 'Reynolds Number',
+    fullNameFr: 'Nombre de Reynolds ($Re = \\rho v D / \\mu$)',
+    fullNameEn: 'Reynolds Number ($Re = \\rho v D / \\mu$)',
     shortDefinitionFr:
-      'Nombre sans unité qui sert de thermomètre de l’écoulement : il indique si le liquide glisse de manière calme et ordonnée (laminaire) ou s’il tourbillonne dans tous les sens de manière agitée (turbulent).',
+      'Nombre sans dimension qui compare les forces d’inertie aux forces de viscosité. Il indique si le fluide s’écoule en couches calmes et parallèles (laminaire) ou en tourbillons brassés (turbulent).',
     shortDefinitionEn:
-      'Dimensionless ratio of inertial to viscous forces indicating whether flow is calm and orderly (laminar) or chaotic and swirling (turbulent).',
+      'Dimensionless ratio of inertial to viscous forces indicating whether flow glides in orderly layers (laminar) or swirls chaotically (turbulent).',
     plainAnalogyFr:
-      'Pensez à la fumée d’une bougie : au départ, elle monte bien droite et lisse (laminaire), puis soudainement elle s’évase en volutes tourbillonnantes (turbulent).',
+      'Observez la fumée d’une bougie : elle monte d’abord bien droite et lisse (régime laminaire), puis se brise soudainement en volutes tourbillonnantes (régime turbulent).',
     plainAnalogyEn:
-      'Like candle smoke: smooth straight thread at first (laminar), then billowing chaotic swirls (turbulent).',
-    goldenRuleFr: 'Re < 2 300 = laminaire (calme) ; Re > 4 000 = turbulent (brassé) ; entre les deux = zone de transition.',
-    goldenRuleEn: 'Re < 2,300 = laminar; Re > 4,000 = turbulent; between 2,300 and 4,000 = transition zone.',
+      'Watch candle smoke: it rises in a smooth straight thread at first (laminar), then abruptly breaks into billowing swirls (turbulent).',
+    goldenRuleFr:
+      '$Re < 2\\,300$ : laminaire ; $2\\,300 \\le Re \\le 4\\,000$ : transition ; $Re > 4\\,000$ : turbulent.',
+    goldenRuleEn:
+      '$Re < 2\\,300$: laminar; $2\\,300 \\le Re \\le 4\\,000$: transitional; $Re > 4\\,000$: turbulent.',
     relatedToolId: 'reynolds',
     relatedSection: 'lab',
   },
@@ -117,39 +125,43 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     category: 'pumps',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Point de Meilleur Rendement (Best Efficiency Point)',
-    fullNameEn: 'Best Efficiency Point',
+    fullNameFr: 'Point de meilleur rendement ($Q_{\\text{BEP}}$)',
+    fullNameEn: 'Best Efficiency Point ($Q_{\\text{BEP}}$)',
     shortDefinitionFr:
-      'C’est le débit exact pour lequel la pompe consomme le moins d’électricité possible par rapport au volume d’eau pompé. À ce point, les vibrations et l’usure sont réduites au minimum.',
+      'Débit exact $Q_{\\text{BEP}}$ pour lequel la pompe convertit la puissance mécanique en puissance hydraulique avec le rendement maximal $\\eta_{\\max}$, tout en minimisant les vibrations radiales et l’usure des paliers.',
     shortDefinitionEn:
-      'The exact operating flow rate where the pump converts electrical energy into hydraulic power with maximum efficiency and minimum vibration.',
+      'Exact flow rate $Q_{\\text{BEP}}$ where a pump converts shaft power into hydraulic power at peak efficiency $\\eta_{\\max}$ with minimal radial shaft loads.',
     plainAnalogyFr:
-      'C’est le régime de croisière optimal d’une voiture (ex: à 90 km/h en 5ème vitesse) où le moteur consomme le moins et tourne sans à-coups.',
+      'C’est le régime de croisière idéal d’un véhicule où le moteur consomme le moins de carburant et tourne sans aucune vibration.',
     plainAnalogyEn:
-      'The cruising sweet spot of a car engine where fuel economy peaks and mechanical stress is lowest.',
-    goldenRuleFr: 'Toujours choisir une pompe dont le débit de fonctionnement normal se situe entre 80 % et 110 % du BEP.',
-    goldenRuleEn: 'Select pumps operating within 80% to 110% of their BEP.',
+      'The optimal highway cruising speed of an engine where fuel economy peaks and mechanical stress is lowest.',
+    goldenRuleFr:
+      'Maintenir le point de fonctionnement normal entre $0{,}8\\,Q_{\\text{BEP}}$ et $1{,}1\\,Q_{\\text{BEP}}$.',
+    goldenRuleEn:
+      'Select pumps operating reliably within $0{,}8\\,Q_{\\text{BEP}}$ to $1{,}1\\,Q_{\\text{BEP}}$.',
     relatedSection: 'pumps',
   },
   {
     id: 'pertes-charge',
-    term: 'Pertes de charge',
+    term: 'ΔH',
     symbol: 'h_f, \\Delta p',
     category: 'pressures',
     categoryLabelFr: 'Pression & Pertes',
     categoryLabelEn: 'Pressure & Losses',
-    fullNameFr: 'Pertes de charge linéaires et singulières (Frottements d’écoulement)',
-    fullNameEn: 'Frictional and Singular Head Losses',
+    fullNameFr: 'Pertes de charge linéaires et singulières ($h_f + h_s$)',
+    fullNameEn: 'Frictional and Singular Head Losses ($h_f + h_s$)',
     shortDefinitionFr:
-      'C’est l’énergie et la pression perdues par le fluide lors de son voyage dans les canalisations, causées par le frottement contre la paroi du tuyau et les turbulences dans les coudes, tés et vannes.',
+      'Énergie mécanique irréversiblement dissipée en chaleur par frottement du fluide contre la paroi ($h_f$) et par décollement dans les accessoires comme les coudes, tés et vannes ($h_s$).',
     shortDefinitionEn:
-      'The mechanical energy dissipating as heat due to internal fluid shear, pipe wall roughness, and fittings (valves, bends).',
+      'Irreversible mechanical energy dissipated into heat by pipe wall shear ($h_f$) and local turbulence across bends, valves, and tees ($h_s$).',
     plainAnalogyFr:
-      'Frottez rapidement vos mains l’une contre l’autre : cela chauffe et freine. L’eau subit exactement ce frottement contre l’intérieur des parois de tuyaux.',
+      'Frottez rapidement vos mains l’une contre l’autre : cela chauffe et freine le mouvement. Le fluide subit le même frottement le long des parois.',
     plainAnalogyEn:
-      'Like rubbing your hands together: friction produces resistance and heat, draining fluid energy along the pipe.',
-    goldenRuleFr: 'Doubler le diamètre d’un tuyau divise les pertes de charge par environ 32 ! La taille compte énormément.',
-    goldenRuleEn: 'Doubling pipe diameter reduces head loss by approximately a factor of 32 (D^5 law).',
+      'Rubbing your hands together creates drag and heat; flowing liquid experiences the exact same wall shear along pipes.',
+    goldenRuleFr:
+      'Selon Darcy–Weisbach ($\\Delta H \\propto Q^2 / D^5$), doubler le diamètre $D$ divise les pertes par $2^5 = 32$.',
+    goldenRuleEn:
+      'By Darcy–Weisbach ($\\Delta H \\propto Q^2 / D^5$), doubling diameter $D$ slashes friction losses by $2^5 = 32$.',
     relatedToolId: 'head_loss',
     relatedSection: 'calculator',
   },
@@ -160,104 +172,114 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     category: 'pumps',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Phénomène de cavitation hydrodynamique',
-    fullNameEn: 'Hydrodynamic Cavitation',
+    fullNameFr: 'Cavitation hydrodynamique et nombre de Thoma ($\\sigma$)',
+    fullNameEn: 'Hydrodynamic Cavitation & Thoma Number ($\\sigma$)',
     shortDefinitionFr:
-      'Formation subite de micro-bulles de vapeur lorsque la pression chute, suivie de leur implosion ultra-violente quelques millisecondes plus tard. Ces implosions créent des micro-jets capables de percer l’acier massif.',
+      'Formation brutale de poches de vapeur lorsque la pression locale $p$ descend sous $p_v(T)$, suivie de leur implosion violente dans les zones haute pression. Ces ondes de choc érodent rapidement l’acier et le bronze.',
     shortDefinitionEn:
-      'Vapor bubble formation when local pressure drops below saturation vapor pressure, followed by destructive microjet collapse.',
+      'Rapid vapor bubble formation when local pressure $p$ falls below vapor pressure $p_v(T)$, followed by violent microjet collapse in high-pressure regions that pits metal surfaces.',
     plainAnalogyFr:
-      'Imaginez des millions de coups de marteau microscopiques qui frappent le métal des ailettes de la pompe plusieurs milliers de fois par seconde.',
+      'Des millions de micro-coups de marteau frappent les pales de la roue plusieurs milliers de fois par seconde.',
     plainAnalogyEn:
-      'Millions of microscopic hammer blows hitting metal surfaces every second, pitting and eroding the impeller.',
-    goldenRuleFr: 'Si votre pompe fait un bruit de gravier ou de billes broyées, elle cavite : ouvrez la vanne d’aspiration ou abaissez la pompe.',
-    goldenRuleEn: 'A gravel-like rattling sound indicates cavitation: increase suction pressure immediately.',
+      'Millions of microscopic hammer blows striking metal impeller blades every second, eroding away alloy.',
+    goldenRuleFr:
+      'Un bruit de gravier signale une cavitation active : ouvrez la vanne d’aspiration et vérifiez $\\mathrm{NPSH}_a > \\mathrm{NPSH}_r$.',
+    goldenRuleEn:
+      'A gravel-rattling noise signals cavitation: raise suction pressure so $\\mathrm{NPSH}_a > \\mathrm{NPSH}_r$.',
     relatedToolId: 'npsha',
     relatedSection: 'pumps',
   },
   {
     id: 'coup-de-belier',
-    term: 'Coup de bélier',
+    term: 'Δp (Allievi)',
     symbol: '\\Delta p_{\\text{Allievi}}',
     category: 'pressures',
     categoryLabelFr: 'Pression & Pertes',
     categoryLabelEn: 'Pressure & Losses',
-    fullNameFr: 'Onde de surpression transitoire (Coup de bélier)',
-    fullNameEn: 'Water Hammer (Hydraulic Shock)',
+    fullNameFr: 'Coup de bélier — Onde de surpression transitoire d’Allievi–Joukowsky',
+    fullNameEn: 'Water Hammer — Allievi–Joukowsky Pressure Surge Wave',
     shortDefinitionFr:
-      'Onde de choc violente qui se produit lorsqu’on ferme brusquement une vanne ou lorsqu’une pompe s’arrête subitement. L’eau en mouvement percute l’obstacle et crée une surpression pouvant faire éclater les tuyaux.',
+      'Onde de surpression violente générée par l’arrêt brusque d’une colonne de fluide (fermeture rapide de vanne ou déclenchement de pompe). L’amplitude maximale suit $\\Delta p = \\rho\\,a\\,\\Delta v$.',
     shortDefinitionEn:
-      'Pressure surge wave caused by rapid momentum change when a valve closes abruptly or a pump trips.',
+      'Destructive pressure shock wave triggered by sudden fluid deceleration (abrupt valve closure or pump trip), bounded by $\\Delta p = \\rho\\,a\\,\\Delta v$.',
     plainAnalogyFr:
-      'Un train de marchandises lancé à 80 km/h qui s’arrête net contre un mur : tous les wagons se percutent avec fracas.',
+      'Un convoi lancé à pleine vitesse qui heurte un mur rigide : toute l’énergie du mouvement se convertit instantanément en choc mécanique.',
     plainAnalogyEn:
-      'A freight train hitting a solid barrier: momentum converts instantly into severe mechanical shock.',
-    goldenRuleFr: 'Toujours fermer les vannes progressivement (au moins 5 à 10 secondes sur les grosses canalisations).',
-    goldenRuleEn: 'Always close valves slowly to allow pressure waves to attenuate safely.',
+      'A heavy freight train hitting a concrete stop: momentum converts instantaneously into a severe shock wave.',
+    goldenRuleFr:
+      'Manœuvrer les vannes en temps long ($t_f > \\frac{2L}{a}$, souvent $5$ à $10\\text{ s}$) pour amortir l’onde d’Allievi.',
+    goldenRuleEn:
+      'Close valves gradually ($t_c > \\frac{2L}{a}$, typically $5$ to $10\\text{ s}$) to suppress the Joukowsky pressure peak.',
     relatedToolId: 'compressible',
   },
   {
     id: 'froude',
-    term: 'Fr (Froude)',
+    term: 'Fr',
     symbol: 'Fr',
     category: 'regimes',
     categoryLabelFr: 'Régimes d’écoulement',
     categoryLabelEn: 'Flow Regimes',
-    fullNameFr: 'Nombre de Froude (Régimes à surface libre : rivières et canaux)',
-    fullNameEn: 'Froude Number',
+    fullNameFr: 'Nombre de Froude ($Fr = v / \\sqrt{g y_h}$)',
+    fullNameEn: 'Froude Number ($Fr = v / \\sqrt{g y_h}$)',
     shortDefinitionFr:
-      'Compare la vitesse de l’eau à la vitesse de propagation des petites vagues à la surface. Il indique si l’eau coule paisiblement (fluvial, Fr < 1) ou dévale comme un torrent (torrentiel, Fr > 1).',
+      'Compare la vitesse d’écoulement $v$ à la célérité des ondes de gravité $\\sqrt{g y_h}$ dans les canaux à surface libre : distingue le régime fluvial ($Fr < 1$) du régime torrentiel ($Fr > 1$).',
     shortDefinitionEn:
-      'Ratio of flow velocity to gravity wave velocity in open channels: tranquil subcritical (Fr < 1) vs rapid supercritical (Fr > 1).',
+      'Ratio of flow velocity $v$ to surface gravity wave speed $\\sqrt{g y_h}$ in open channels: subcritical tranquil ($Fr < 1$) versus supercritical rapid ($Fr > 1$).',
     plainAnalogyFr:
-      'Lancez un caillou dans l’eau : si les ronds dans l’eau remontent vers l’amont, l’écoulement est fluvial (Fr < 1). Si le courant les emporte tous vers l’aval, l’eau va plus vite que ses propres vagues (Fr > 1).',
+      'Jetez un caillou dans un canal : si les ronds remontent vers l’amont, l’eau est calme ($Fr < 1$) ; s’ils sont emportés vers l’aval, l’écoulement est torrentiel ($Fr > 1$).',
     plainAnalogyEn:
-      'Toss a pebble: if ripples spread upstream, flow is tranquil (Fr < 1); if swept entirely downstream, flow is supercritical (Fr > 1).',
-    goldenRuleFr: 'Quand l’eau passe de Fr > 1 à Fr < 1, elle forme un ressaut hydraulique qui dissipe l’énergie destructive.',
-    goldenRuleEn: 'Transition from Fr > 1 to Fr < 1 creates a hydraulic jump that absorbs destructive energy.',
+      'Drop a pebble into a channel: if ripples travel upstream, flow is tranquil ($Fr < 1$); if swept entirely downstream, flow is supercritical ($Fr > 1$).',
+    goldenRuleFr:
+      'Le passage brutal de $Fr > 1$ à $Fr < 1$ forme un ressaut hydraulique dissipant l’énergie excédentaire.',
+    goldenRuleEn:
+      'Transitioning from $Fr > 1$ to $Fr < 1$ forms a hydraulic jump that dissipates excess kinetic energy.',
     relatedToolId: 'bernoulli',
     relatedSection: 'lab',
   },
   {
     id: 'strouhal',
-    term: 'St (Strouhal)',
+    term: 'St',
     symbol: 'St',
     category: 'regimes',
     categoryLabelFr: 'Régimes d’écoulement',
     categoryLabelEn: 'Flow Regimes',
-    fullNameFr: 'Nombre de Strouhal (Fréquence d’échappement des tourbillons)',
-    fullNameEn: 'Strouhal Number',
+    fullNameFr: 'Nombre de Strouhal ($St = f_{\\text{vortex}} D / v$)',
+    fullNameEn: 'Strouhal Number ($St = f_{\\text{vortex}} D / v$)',
     shortDefinitionFr:
-      'Mesure le rythme auquel les tourbillons se détachent alternativement derrière un obstacle immergé (tuyau, câble, cheminée). Ce phénomène est responsable des sifflements et des vibrations mécaniques.',
+      'Fréquence adimensionnelle caractérisant le détachement alterné des tourbillons de Bénard–von Kármán dans le sillage d’un obstacle cylindrique ou d’un doigt de gant.',
     shortDefinitionEn:
-      'Dimensionless frequency characterizing periodic vortex shedding in wakes behind immersed bluff bodies.',
+      'Dimensionless frequency characterizing periodic Bénard–von Kármán vortex shedding behind bluff cylinders or thermowells.',
     plainAnalogyFr:
-      'C’est le sifflement que vous entendez quand le vent souffle fort à travers les câbles électriques ou les barreaux d’une fenêtre.',
+      'C’est le sifflement rythmique produit par le vent fort qui frappe les câbles électriques ou les antennes.',
     plainAnalogyEn:
-      'The whistling singing tone generated by wind blowing across telephone cables or antenna rods.',
-    goldenRuleFr: 'Pour un cylindre, St ≈ 0,21 : la fréquence de vibration s’obtient par f = 0,21 × Vitesse / Diamètre.',
-    goldenRuleEn: 'For circular cylinders, St ≈ 0.21: vibration frequency f = 0.21 × V / D.',
+      'The whistling singing tone caused by strong wind blowing across power lines or antenna masts.',
+    goldenRuleFr:
+      'Pour un cylindre en régime sous-critique, $St \\approx 0{,}21$, d’où $f_{\\text{vortex}} \\approx 0{,}21\\frac{v}{D}$.',
+    goldenRuleEn:
+      'For circular cylinders, $St \\approx 0{,}21$, giving shedding frequency $f_{\\text{vortex}} \\approx 0{,}21\\frac{v}{D}$.',
     relatedToolId: 'head_loss',
   },
   {
     id: 'mach',
-    term: 'Mach (Ma)',
+    term: 'Ma',
     symbol: 'Ma',
     category: 'regimes',
     categoryLabelFr: 'Régimes d’écoulement',
     categoryLabelEn: 'Flow Regimes',
-    fullNameFr: 'Nombre de Mach (Vitesse par rapport au son dans un gaz)',
-    fullNameEn: 'Mach Number',
+    fullNameFr: 'Nombre de Mach ($Ma = v / c$)',
+    fullNameEn: 'Mach Number ($Ma = v / c$)',
     shortDefinitionFr:
-      'Rapport entre la vitesse réelle d’un gaz et la vitesse du son dans ce même gaz. En dessous de Mach 0,3, l’air se comporte comme un liquide incompressible ; au-dessus de Mach 1, il devient supersonique avec des ondes de choc.',
+      'Rapport entre la vitesse d’écoulement $v$ et la vitesse locale du son $c = \\sqrt{\\gamma R_s T}$. Au-delà de $Ma = 0{,}3$, les effets de compressibilité deviennent sensibles ; pour $Ma > 1$, des ondes de choc apparaissent.',
     shortDefinitionEn:
-      'Ratio of fluid velocity to local speed of sound. At Ma > 1, shock waves and supersonic expansion diamonds emerge.',
+      'Ratio of local flow speed $v$ to speed of sound $c = \\sqrt{\\gamma R_s T}$. Compressibility matters above $Ma = 0{,}3$, and shock waves occur for $Ma > 1$.',
     plainAnalogyFr:
-      'Comme une voiture qui roulerait plus vite que le klaxon qu’elle émet : personne ne l’entend arriver avant qu’elle ne soit déjà passée.',
+      'Voyager plus vite que son propre son : l’onde sonore s’accumule en cône de choc derrière l’avion ou dans la tuyère.',
     plainAnalogyEn:
-      'Moving faster than the sound you emit: arrival before warning, followed by a sonic boom.',
-    goldenRuleFr: 'Dans une tuyère de Laval (rétrécissement puis élargissement), le gaz atteint Mach 1 au col et devient supersonique dans le divergent.',
-    goldenRuleEn: 'A converging-diverging de Laval nozzle reaches Mach 1 at throat and goes supersonic downstream.',
+      'Moving faster than the sound you emit: acoustic waves coalesce into a shock cone.',
+    goldenRuleFr:
+      'Si $Ma < 0{,}3$, la variation de $\\rho$ reste inférieure à $5\\,\\%$ et Bernoulli incompressible s’applique.',
+    goldenRuleEn:
+      'When $Ma < 0{,}3$, density variation stays under $5\\,\\%$ and incompressible Bernoulli holds.',
     relatedToolId: 'compressible',
   },
   {
@@ -267,62 +289,68 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     category: 'machinery',
     categoryLabelFr: 'Accessoires & Métrologie',
     categoryLabelEn: 'Accessories & Metering',
-    fullNameFr: 'Tube de Venturi (Mesure de débit par rétrécissement progressif)',
-    fullNameEn: 'Venturi Tube Flowmeter',
+    fullNameFr: 'Tube de Venturi normalisé (norme ISO 5167-4)',
+    fullNameEn: 'Standardized Venturi Flowmeter (ISO 5167-4)',
     shortDefinitionFr:
-      'Appareil sans pièce mobile constitué d’un cône convergent et divergent. En rétrécissant le passage, le liquide accélère, ce qui fait baisser la pression locale. En mesurant cette baisse de pression, on calcule exactement le débit.',
+      'Débitmètre statique à convergent puis divergent progressif. L’accélération au col crée une dépression $\\Delta p = p_1 - p_2$ proportionnelle au carré du débit $Q^2$, avec faible perte résiduelle.',
     shortDefinitionEn:
-      'Constriction device that accelerates fluid to measure flow rate from the resulting static pressure drop (Bernoulli principle).',
+      'Differential pressure flowmeter featuring a smooth converging cone and recovery diffuser. Throat acceleration creates a pressure drop $\\Delta p \\propto Q^2$ with minimal permanent loss.',
     plainAnalogyFr:
-      'Pincez légèrement le bout d’un tuyau d’arrosage : le jet sort beaucoup plus vite ! Le Venturi utilise exactement ce principe pour mesurer l’eau sans l’abîmer.',
+      'Pincez doucement un tuyau souple : l’eau accélère au rétrécissement et la pression baisse localement.',
     plainAnalogyEn:
-      'Pinch the end of a garden hose: water spurts faster. Venturi measures this pressure drop to deduce flow rate.',
-    goldenRuleFr: 'Le Venturi engendre beaucoup moins de pertes d’énergie permanente qu’un simple diaphragme percé.',
-    goldenRuleEn: 'Venturi recovers most pressure, causing far less energy loss than an orifice plate.',
+      'Pinching a hose speeds up the stream locally while dropping static wall pressure at the throat.',
+    goldenRuleFr:
+      'Utiliser un rapport de diamètres $\\beta = D_2/D_1 \\in [0{,}3 ; 0{,}75]$ ($C_d \\approx 0{,}985$).',
+    goldenRuleEn:
+      'Keep diameter ratio within $\\beta = D_2/D_1 \\in [0{,}3 ; 0{,}75]$ ($C_d \\approx 0{,}985$).',
     relatedToolId: 'venturi',
     relatedSection: 'lab',
   },
   {
     id: 'viscosite',
-    term: 'Viscosité (μ et ν)',
+    term: 'μ / ν',
     symbol: '\\mu, \\nu',
     category: 'units',
     categoryLabelFr: 'Unités & Propriétés',
     categoryLabelEn: 'Units & Properties',
-    fullNameFr: 'Viscosité dynamique (μ en Pa·s) et cinématique (ν en m²/s ou cSt)',
-    fullNameEn: 'Dynamic and Kinematic Viscosity',
+    fullNameFr: 'Viscosité dynamique ($\\mu$) et viscosité cinématique ($\\nu = \\mu / \\rho$)',
+    fullNameEn: 'Dynamic ($\\mu$) & Kinematic ($\\nu = \\mu / \\rho$) Viscosity',
     shortDefinitionFr:
-      'Résistance interne d’un fluide au glissement et à l’écoulement. Un liquide peu visqueux (comme l’eau) coule immédiatement ; un liquide très visqueux (comme le miel ou l’huile froide) s’écoule très lentement.',
+      'Résistance interne d’un fluide au cisaillement entre couches voisines. La viscosité dynamique $\\mu$ s’exprime en $\\text{Pa}\\cdot\\text{s}$ et la viscosité cinématique $\\nu = \\mu/\\rho$ en $\\text{m}^2/\\text{s}$ (ou $\\text{cSt}$).',
     shortDefinitionEn:
-      'Internal resistance of fluid layers sliding against each other: dynamic (shear force) vs kinematic (shear divided by density).',
+      'Internal resistance of fluid layers to relative shear: dynamic viscosity $\\mu$ in $\\text{Pa}\\cdot\\text{s}$ and kinematic viscosity $\\nu = \\mu/\\rho$ in $\\text{m}^2/\\text{s}$.',
     plainAnalogyFr:
-      'Versez un verre d’eau puis une cuillère de miel : l’eau s’étale instantanément, le miel coule avec lourdeur. Le miel a une viscosité 10 000 fois supérieure !',
+      'Versez un verre d’eau puis une cuillère de miel : le miel oppose une résistance visqueuse $10\\,000$ fois plus forte que l’eau.',
     plainAnalogyEn:
-      'Pouring water vs pouring honey: honey resists shear 10,000 times more stubbornly.',
-    goldenRuleFr: 'La viscosité des liquides chute fortement quand la température monte (l’huile chaude est beaucoup plus fluide que l’huile froide).',
-    goldenRuleEn: 'Liquid viscosity plummets when heated (hot engine oil flows much faster than cold oil).',
+      'Compare pouring water against honey: honey resists internal shear roughly $10\\,000$ times more strongly.',
+    goldenRuleFr:
+      'Pour les liquides, $\\mu(T)$ chute fortement quand $T$ augmente ; pour les gaz, $\\mu(T)$ augmente légèrement avec $T$.',
+    goldenRuleEn:
+      'Liquid viscosity $\\mu(T)$ drops sharply upon heating, whereas gas viscosity rises mildly with $T$.',
     relatedToolId: 'stokes_poiseuille',
     relatedSection: 'calculator',
   },
   {
     id: 'pascal-bar',
-    term: 'Pression (Pa, bar, mCE)',
-    symbol: 'P, \\text{bar}, \\text{mCE}',
+    term: 'Pa / bar / mCE',
+    symbol: 'p, \\text{bar}, \\text{mCE}',
     category: 'units',
     categoryLabelFr: 'Unités & Propriétés',
     categoryLabelEn: 'Units & Properties',
-    fullNameFr: 'Unités de pression : Pascal (Pa), bar et mètres de colonne d’eau (mCE)',
-    fullNameEn: 'Pressure Units: Pascal, bar, and meters of liquid head',
+    fullNameFr: 'Unités de pression : pascal ($\\text{Pa}$), bar et mètre de colonne d’eau ($\\text{mCE}$)',
+    fullNameEn: 'Pressure Units: Pascal ($\\text{Pa}$), bar, and Meters of Water Head',
     shortDefinitionFr:
-      'Force exercée par le fluide sur chaque mètre carré de surface. 1 bar correspond à la pression atmosphérique habituelle ou au poids d’une colonne d’eau de 10 mètres de hauteur.',
+      'Force normale par unité de surface ($1\\text{ Pa} = 1\\text{ N/m}^2$). En hydraulique industrielle : $1\\text{ bar} = 10^5\\text{ Pa} \\approx 10{,}2\\text{ mCE}$ pour l’eau à $20\\,^\\circ\\text{C}$.',
     shortDefinitionEn:
-      'Force per unit area: 1 bar = 100,000 Pascals = approximately 10.2 meters of water head.',
+      'Normal force per unit area ($1\\text{ Pa} = 1\\text{ N/m}^2$): $1\\text{ bar} = 10^5\\text{ Pa} \\approx 10{,}2\\text{ m}$ of $20\\,^\\circ\\text{C}$ water head.',
     plainAnalogyFr:
-      'Plongez au fond d’une piscine à 10 mètres : la pression sur vos oreilles a doublé par rapport à la surface (2 bars au lieu de 1 bar).',
+      'À $10\\text{ m}$ sous la surface d’un bassin, le poids de l’eau ajoute environ $1\\text{ bar}$ aux $1\\text{ bar}$ atmosphériques.',
     plainAnalogyEn:
-      'Diving 10 meters deep: pressure doubles to 2 bar due to the weight of the water column above you.',
-    goldenRuleFr: '1 bar = 100 000 Pa ≈ 10,2 m de colonne d’eau. FLUIDLAB gère toutes ces conversions automatiquement.',
-    goldenRuleEn: '1 bar = 100,000 Pa ≈ 10.2 m head. FLUIDLAB converts all units transparently.',
+      'Diving $10\\text{ m}$ deep adds roughly $1\\text{ bar}$ of hydrostatic water column weight to surface pressure.',
+    goldenRuleFr:
+      '$p_{\\text{abs}} = p_{\\text{atm}} + p_{\\text{rel}}$ et $\\Delta H = \\frac{\\Delta p}{\\rho g}$. FLUIDLAB convertit toutes les unités en SI.',
+    goldenRuleEn:
+      '$p_{\\text{abs}} = p_{\\text{atm}} + p_{\\text{gauge}}$ and $\\Delta H = \\frac{\\Delta p}{\\rho g}$. FLUIDLAB converts all units into SI automatically.',
     relatedToolId: 'hydrostatics',
   },
   {
@@ -332,232 +360,254 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     category: 'machinery',
     categoryLabelFr: 'Réseaux maillés',
     categoryLabelEn: 'Looped Networks',
-    fullNameFr: 'Méthode d’équilibrage de réseaux maillés de Hardy-Cross',
-    fullNameEn: 'Hardy-Cross Loop Balancing Method',
+    fullNameFr: 'Méthode d’équilibrage des réseaux maillés de Hardy-Cross',
+    fullNameEn: 'Hardy-Cross Looped Pipe Network Balancing',
     shortDefinitionFr:
-      'Méthode mathématique itérative qui calcule automatiquement le débit et la pression dans chaque tuyau d’un réseau complexe comportant plusieurs boucles fermées (comme l’eau potable d’un quartier urbain).',
+      'Algorithme itératif résolvant simultanément la conservation des débits aux nœuds ($\\sum Q = 0$) et l’équilibre d’énergie sur chaque boucle fermée ($\\sum \\Delta H = 0$) par correction successive $\\Delta Q$.',
     shortDefinitionEn:
-      'Iterative method solving flow distribution and pressure in looped piping networks by balancing conservation of mass and loop energy.',
+      'Iterative relaxation method solving nodal continuity ($\\sum Q = 0$) and loop energy balance ($\\sum \\Delta H = 0$) via successive loop flow corrections $\\Delta Q$.',
     plainAnalogyFr:
-      'Comme des voitures qui cherchent le trajet le plus rapide dans les rues d’une ville : les flux s’équilibrent naturellement jusqu’à ce que la résistance soit égale partout.',
+      'Comme la circulation urbaine : les flux se répartissent naturellement entre les rues parallèles jusqu’à égaliser le temps de parcours.',
     plainAnalogyEn:
-      'Like traffic finding the path of least resistance across a road grid until loop delays balance out.',
-    goldenRuleFr: 'À chaque carrefour (nœud), ce qui entre est strictement égal à ce qui sort (bilan nul).',
-    goldenRuleEn: 'At every junction node, inflow strictly equals outflow (mass conservation).',
+      'Like traffic across parallel city streets: flow splits naturally until resistance matches along alternative paths.',
+    goldenRuleFr:
+      'À chaque nœud $\\sum Q_{\\text{entrant}} = \\sum Q_{\\text{sortant}}$ et sur chaque maille fermée $\\sum \\Delta H_i = 0$.',
+    goldenRuleEn:
+      'At every junction $\\sum Q_{\\text{in}} = \\sum Q_{\\text{out}}$, and around each closed loop $\\sum \\Delta H_i = 0$.',
     relatedSection: 'networks',
   },
   {
     id: 'dn',
-    term: 'DN (Diamètre Nominal)',
+    term: 'DN',
     symbol: 'DN',
     category: 'units',
     categoryLabelFr: 'Unités & Propriétés',
     categoryLabelEn: 'Units & Properties',
-    fullNameFr: 'Diamètre Nominal standardisé des tuyauteries et vannes (en mm)',
-    fullNameEn: 'Nominal Diameter (Standard pipe bore)',
+    fullNameFr: 'Diamètre nominal des tuyauteries et robinetteries ($\\mathrm{DN}$)',
+    fullNameEn: 'Nominal Pipe Diameter ($\\mathrm{DN}$)',
     shortDefinitionFr:
-      'Désignation standardisée de la taille interne d’un tuyau, d’une bride ou d’une vanne en millimètres (ex: DN 50 correspond à un passage intérieur d’environ 50 mm ou 2 pouces).',
+      'Désignation normalisée sans unité indiquant l’ordre de grandeur du diamètre de passage en millimètres (exemple : $\\mathrm{DN}\\,50 \\approx 2\\text{ pouces}$), utilisée pour apparier brides, raccords et vannes.',
     shortDefinitionEn:
-      'Standardized numerical designation of pipe internal size in millimeters (e.g. DN 50 ≈ 50mm inner bore / 2 inches).',
+      'Standardized dimensionless sizing index approximating inner pipe bore in millimeters (e.g. $\\mathrm{DN}\\,50 \\approx 2\\text{ in}$) for matching flanges and valves.',
     plainAnalogyFr:
-      'C’est la taille de vêtement des tuyaux : elle garantit qu’un raccord DN 50 s’emboîtera parfaitement sur une vanne DN 50.',
+      'C’est la pointure normalisée des canalisations : une bride $\\mathrm{DN}\\,80$ s’assemble exactement sur une vanne $\\mathrm{DN}\\,80$.',
     plainAnalogyEn:
-      'The standardized sizing code of piping: ensures a DN 50 flange matches a DN 50 valve bolt circle.',
-    goldenRuleFr: 'Attention : le diamètre extérieur réel dépend de l’épaisseur du métal ou du plastique.',
-    goldenRuleEn: 'Outer diameter varies based on pipe wall thickness and schedule rating.',
+      'Standardized pipe sizing code ensuring a $\\mathrm{DN}\\,80$ flange bolts cleanly to a $\\mathrm{DN}\\,80$ valve.',
+    goldenRuleFr:
+      'Dans les solveurs hydrauliques, toujours saisir le diamètre intérieur exact $D_{\\text{int}}$ (qui dépend de l’épaisseur de paroi).',
+    goldenRuleEn:
+      'Always enter exact inner diameter $D_{\\text{in}}$ in flow solvers since wall thickness varies by pipe schedule.',
     relatedToolId: 'head_loss',
     relatedSection: 'calculator',
   },
   {
     id: 'pn',
-    term: 'PN (Pression Nominale)',
+    term: 'PN',
     symbol: 'PN',
     category: 'pressures',
     categoryLabelFr: 'Pression & Pertes',
     categoryLabelEn: 'Pressure & Losses',
-    fullNameFr: 'Pression Nominale admissible en service continu à 20°C (en bar)',
-    fullNameEn: 'Nominal Pressure Rating (bar at 20°C)',
+    fullNameFr: 'Pression nominale admissible en service continu ($\\mathrm{PN}$)',
+    fullNameEn: 'Nominal Continuous Pressure Rating ($\\mathrm{PN}$)',
     shortDefinitionFr:
-      'Pression maximale en bar qu’un tuyau, une bride ou un raccord peut supporter en toute sécurité en continu à température ambiante (ex: PN 16 = résiste jusqu’à 16 bars).',
+      'Classe de tenue mécanique exprimant la pression maximale relative admissible en $\\text{bar}$ à $20\\,^\\circ\\text{C}$ (exemple : $\\mathrm{PN}\\,16$ résiste à $16\\text{ bar}$ en régime permanent).',
     shortDefinitionEn:
-      'Maximum allowable continuous working pressure in bar at 20°C reference temperature (e.g. PN 16 = rated up to 16 bar).',
+      'Mechanical rating specifying maximum continuous allowable gauge working pressure in $\\text{bar}$ at $20\\,^\\circ\\text{C}$ (e.g. $\\mathrm{PN}\\,16 = 16\\text{ bar}$).',
     plainAnalogyFr:
-      'C’est la charge maximale indiquée dans un ascenseur : dépasser cette pression risque d’éclater la bride ou le tuyau.',
+      'C’est la charge maximale inscrite dans un ascenseur : dépasser la pression $\\mathrm{PN}$ expose les joints et brides à la rupture.',
     plainAnalogyEn:
-      'The structural load limit of a bridge: exceeding PN rating risks mechanical rupture.',
-    goldenRuleFr: 'Toujours choisir un matériel dont le PN est supérieur à la pression de pointe maximale (HMT + coups de bélier éventuels).',
-    goldenRuleEn: 'Always pick a PN rating above maximum peak pressure (including potential water hammer).',
+      'Like an elevator load limit: exceeding the $\\mathrm{PN}$ pressure class risks flange blowout or pipe burst.',
+    goldenRuleFr:
+      'Choisir $\\mathrm{PN} > p_{\\text{service}} + \\Delta p_{\\text{coup de bélier}}$ avec facteur de température si $T > 20\\,^\\circ\\text{C}$.',
+    goldenRuleEn:
+      'Select $\\mathrm{PN} > p_{\\text{work}} + \\Delta p_{\\text{surge}}$ with temperature derating above $20\\,^\\circ\\text{C}$.',
     relatedToolId: 'hydrostatics',
   },
   {
     id: 'ns',
-    term: 'Ns (Vitesse spécifique)',
-    symbol: 'N_s',
+    term: 'ns / Nq',
+    symbol: 'n_s, n_q',
     category: 'machinery',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Vitesse spécifique adimensionnelle d’une turbomachine',
-    fullNameEn: 'Specific Speed (Impeller Shape Factor)',
+    fullNameFr: 'Vitesse spécifique d’une turbomachine ($n_s$ et $n_q$)',
+    fullNameEn: 'Turbomachinery Specific Speed ($n_s$ and $n_q$)',
     shortDefinitionFr:
-      'Nombre d’ingénierie qui définit la forme géométrique idéale de la roue de pompe ou de turbine en fonction du rapport entre le débit voulu et la hauteur de relevage.',
+      'Critère de similitude définissant la géométrie optimale de roue : $n_q = \\frac{N\\sqrt{Q}}{H^{3/4}}$ pour les pompes, ou $n_s = \\frac{n\\sqrt{P_{\\text{kW}}}}{H_n^{5/4}}$ pour les turbines hydrauliques.',
     shortDefinitionEn:
-      'Shape factor classifying turbomachinery geometry based on the ratio of desired flow rate to head lift.',
+      'Similarity shape index classifying optimal rotor geometry: $n_q = \\frac{N\\sqrt{Q}}{H^{3/4}}$ for pumps, and $n_s = \\frac{n\\sqrt{P_{\\text{kW}}}}{H_n^{5/4}}$ for hydro turbines.',
     plainAnalogyFr:
-      'C’est le profil athlétique : Ns faible = haltérophile (forte pression, peu de débit, roue centrifuge fermée) ; Ns élevé = sprinter (fort débit, faible dénivelé, hélice axiale).',
+      'Faible $n_q$ : roue centrifuge étroite pour forte pression. Fort $n_q$ : roue axiale à pales d’hélice pour grand débit sous faible hauteur.',
     plainAnalogyEn:
-      'Low Ns = high pressure weightlifter (centrifugal impeller); High Ns = high flow sprinter (axial propeller).',
-    goldenRuleFr: 'Ns < 30 : centrifuge radiale ; 30 < Ns < 80 : hélico-centrifuge ; Ns > 80 : axiale / hélice.',
-    goldenRuleEn: 'Ns < 30: radial centrifugal; 30-80: mixed flow; > 80: axial propeller.',
+      'Low $n_q$: narrow radial impeller for high head; high $n_q$: wide axial propeller for huge flow at low head.',
+    goldenRuleFr:
+      'Pompes : $n_q < 40$ radial ; $40 \\le n_q \\le 120$ hélico-centrifuge ; $n_q > 120$ axial. Turbines : Pelton ($2\\text{–}62$), Francis ($50\\text{–}800$), Kaplan ($> 500$).',
+    goldenRuleEn:
+      'Pumps: $n_q < 40$ radial; $40\\text{–}120$ mixed-flow; $> 120$ axial. Turbines: Pelton ($2\\text{–}62$), Francis ($50\\text{–}800$), Kaplan ($> 500$).',
     relatedSection: 'pumps',
   },
   {
     id: 'moody',
-    term: 'Moody (Diagramme)',
-    symbol: 'f(\\text{Re}, \\varepsilon/D)',
+    term: 'Moody',
+    symbol: 'f(Re, \\varepsilon/D)',
     category: 'regimes',
     categoryLabelFr: 'Régimes d’écoulement',
     categoryLabelEn: 'Flow Regimes',
-    fullNameFr: 'Diagramme universel de friction de Moody',
-    fullNameEn: 'Moody Universal Friction Factor Chart',
+    fullNameFr: 'Diagramme universel de frottement de Moody',
+    fullNameEn: 'Moody Universal Friction Chart',
     shortDefinitionFr:
-      'Abaque universel de référence qui relie le coefficient de frottement f au nombre de Reynolds et à la rugosité relative du tuyau, pour le régime laminaire et turbulent.',
+      'Abaque logarithmique donnant le facteur de frottement de Darcy $f$ en fonction du nombre de Reynolds $Re$ et de la rugosité relative $\\varepsilon/D$, synthétisant Poiseuille et Colebrook–White.',
     shortDefinitionEn:
-      'Universal chart plotting Darcy friction factor against Reynolds number and relative wall roughness.',
+      'Log-log chart mapping the Darcy friction factor $f$ versus Reynolds number $Re$ and relative roughness $\\varepsilon/D$ across laminar and turbulent zones.',
     plainAnalogyFr:
-      'C’est la carte météo des frottements : elle vous dit instantanément à quel point votre tuyau va freiner le liquide selon sa vitesse et l’état de ses parois.',
+      'C’est la carte universelle de résistance des conduites selon la vitesse d’écoulement et l’état de surface interne.',
     plainAnalogyEn:
-      'The GPS road resistance map: tells you exact friction drag based on fluid speed and pipe roughness.',
-    goldenRuleFr: 'En régime très turbulent rugueux, le frottement ne dépend plus du Reynolds mais uniquement de la rugosité de la paroi.',
-    goldenRuleEn: 'In wholly rough turbulent flow, friction factor becomes independent of Reynolds number.',
+      'The universal resistance map predicting pipe friction from flow speed and internal wall roughness.',
+    goldenRuleFr:
+      'En régime turbulent pleinement rugueux, $f$ devient indépendant de $Re$ et ne dépend plus que de $\\varepsilon/D$.',
+    goldenRuleEn:
+      'In fully rough turbulence, $f$ becomes independent of $Re$ and depends strictly on $\\varepsilon/D$.',
     relatedToolId: 'head_loss',
     relatedSection: 'lab',
   },
   {
     id: 'cv-kv',
-    term: 'Kv / Cv (Débit de vanne)',
+    term: 'Kv / Cv',
     symbol: 'K_v, C_v',
     category: 'machinery',
     categoryLabelFr: 'Accessoires & Métrologie',
     categoryLabelEn: 'Accessories & Metering',
-    fullNameFr: 'Coefficient de débit nominal d’une vanne ou d’un robinet (Kv en m³/h, Cv en GPM)',
-    fullNameEn: 'Valve Flow Coefficient (Kv metric / Cv US)',
+    fullNameFr: 'Coefficient de débit d’une vanne ($K_v$ en $\\text{m}^3/\\text{h}$)',
+    fullNameEn: 'Valve Flow Coefficient ($K_v$ metric / $C_v$ imperial)',
     shortDefinitionFr:
-      'Indique exactement combien de m³/h d’eau traversent une vanne grande ouverte lorsqu’on lui applique une poussée de 1 bar. Plus le Kv est grand, plus la vanne laisse passer l’eau librement.',
+      'Débit d’eau en $\\text{m}^3/\\text{h}$ traversant une vanne à une ouverture donnée sous une perte de charge de $\\Delta p = 1\\text{ bar}$ ($K_v = Q\\sqrt{\\frac{\\rho}{1\\,000\\,\\Delta p_{\\text{bar}}}}$).',
     shortDefinitionEn:
-      'Volume flow of water in m³/h (Kv) or US GPM (Cv) passing through a wide-open valve under a 1 bar (or 1 psi) pressure drop.',
+      'Water flow rate in $\\text{m}^3/\\text{h}$ passing through a valve under a $1\\text{ bar}$ pressure drop ($K_v = Q\\sqrt{\\frac{\\rho}{1\\,000\\,\\Delta p_{\\text{bar}}}}$).',
     plainAnalogyFr:
-      'C’est le "score de passage libre" d’une porte : une porte double battant a un grand Kv, une chatière a un tout petit Kv.',
+      'C’est l’indice de perméabilité de la vanne : plus $K_v$ est élevé, plus la vanne laisse passer le débit sans freiner l’installation.',
     plainAnalogyEn:
-      'The openness score of a doorway: a double door has a high Kv; a narrow slot has a tiny Kv.',
-    goldenRuleFr: 'Conversion rapide : Cv ≈ 1,156 × Kv. Ne choisissez jamais une vanne sans vérifier son Kv pour éviter de bloquer votre débit.',
-    goldenRuleEn: 'Quick conversion: Cv ≈ 1.156 × Kv. Always verify valve Kv before purchasing.',
+      'The openness score of a control valve: higher $K_v$ passes larger flow for the same pressure drop.',
+    goldenRuleFr:
+      'Conversion exacte : $C_v \\approx 1{,}156\\,K_v$ et $K = \\left(\\frac{1{,}6\\times 10^{-3}\\,D_{\\text{mm}}^2}{K_v}\\right)^2$ approximativement.',
+    goldenRuleEn:
+      'Standard conversion: $C_v \\approx 1{,}156\\,K_v$. Always size control valves around $50\\text{–}80\\,\\%$ travel.',
     relatedToolId: 'head_loss',
   },
   {
     id: 'couche-limite',
-    term: 'Couche limite (δ)',
+    term: 'δ (Prandtl)',
     symbol: '\\delta(x)',
     category: 'regimes',
     categoryLabelFr: 'Régimes d’écoulement',
     categoryLabelEn: 'Flow Regimes',
-    fullNameFr: 'Couche limite visqueuse à la paroi (Prandtl)',
-    fullNameEn: 'Viscous Boundary Layer',
+    fullNameFr: 'Couche limite visqueuse à la paroi de Prandtl ($\\delta$)',
+    fullNameEn: 'Prandtl Viscous Wall Boundary Layer ($\\delta$)',
     shortDefinitionFr:
-      'Fine épaisseur de fluide collée directement contre la surface d’un tuyau ou d’une aile, où la vitesse passe progressivement de zéro (au contact du métal) jusqu’à la vitesse normale du courant.',
+      'Mince zone adjacente à toute paroi solide où les forces visqueuses freinent le fluide depuis une vitesse nulle au contact du mur (condition de non-glissement) jusqu’à $99\\,\\%$ de la vitesse libre $U_\\infty$.',
     shortDefinitionEn:
-      'Thin fluid film adjacent to solid walls where velocity rises smoothly from zero (no-slip) up to free-stream speed.',
+      'Thin fluid layer adjacent to any solid surface where viscosity slows velocity from zero at the wall (no-slip) up to $99\\,\\%$ of free-stream speed $U_\\infty$.',
     plainAnalogyFr:
-      'Regardez la poussière sur les pales d’un ventilateur qui tourne : elle reste collée car l’air exactement à la surface du plastique ne bouge pas à cause de la couche limite.',
+      'Explique pourquoi une fine couche de poussière adhère aux pales d’un ventilateur en rotation : la vitesse de l’air exactement sur la pale est nulle.',
     plainAnalogyEn:
-      'Why dust clings to spinning fan blades: air molecules touching the solid blade remain stationary inside the boundary layer.',
-    goldenRuleFr: 'Plus un tuyau est rugueux, plus la couche limite devient agitée et augmente la facture énergétique du pompage.',
-    goldenRuleEn: 'Rough walls thicken and agitate the boundary layer, driving up pumping energy demand.',
+      'Explains why dust clings to spinning fan blades: air velocity right at the blade surface is strictly zero.',
+    goldenRuleFr:
+      'En régime laminaire sur plaque plane : $\\delta(x) \\approx \\frac{5{,}0\\,x}{\\sqrt{Re_x}}$ ; en turbulent : $\\delta(x) \\approx \\frac{0{,}37\\,x}{Re_x^{1/5}}$.',
+    goldenRuleEn:
+      'On a flat plate: laminar $\\delta(x) \\approx \\frac{5{,}0\\,x}{\\sqrt{Re_x}}$, turbulent $\\delta(x) \\approx \\frac{0{,}37\\,x}{Re_x^{1/5}}$.',
     relatedToolId: 'head_loss',
     relatedSection: 'lab',
   },
   {
     id: 'tension-vapeur',
-    term: 'Pression de vapeur (Pv)',
+    term: 'pv(T)',
     symbol: 'p_v(T)',
     category: 'pressures',
     categoryLabelFr: 'Pression & Pertes',
     categoryLabelEn: 'Pressure & Losses',
-    fullNameFr: 'Pression de vapeur saturante d’un liquide en fonction de sa température',
-    fullNameEn: 'Saturation Vapor Pressure',
+    fullNameFr: 'Pression de vapeur saturante d’un liquide ($p_v(T)$)',
+    fullNameEn: 'Saturation Vapor Pressure ($p_v(T)$)',
     shortDefinitionFr:
-      'Seuil de pression minimal en dessous duquel un liquide se transforme instantanément en gaz (ébullition), même s’il est froid. Plus le liquide est chaud, plus ce seuil est élevé et dangereux pour les pompes.',
+      'Pression d’équilibre liquide–vapeur à la température $T$. Si la pression statique descend sous $p_v(T)$, le liquide se vaporise instantanément même sans chauffage supplémentaire.',
     shortDefinitionEn:
-      'Pressure threshold below which a liquid spontaneously boils into vapor bubbles. Increases steeply with fluid temperature.',
+      'Liquid–vapor equilibrium pressure at temperature $T$. Whenever local static pressure drops below $p_v(T)$, flashing or cavitation begins.',
     plainAnalogyFr:
-      'En haut du Mont-Blanc, la pression de l’air est faible et l’eau bout à 85 °C au lieu de 100 °C. À 20 °C dans une pompe qui aspire trop fort, elle peut bouillir dès 0,023 bar !',
+      'À $20\\,^\\circ\\text{C}$, l’eau bout dès que sa pression absolue tombe sous $2{,}34\\text{ kPa}$ ($0{,}023\\text{ bar}$) ; à $90\\,^\\circ\\text{C}$, elle bout dès $70{,}1\\text{ kPa}$.',
     plainAnalogyEn:
-      'High on a mountain, lower air pressure lets water boil at 85°C. Inside a starving suction pipe, cold 20°C water boils if pressure dips below 0.023 bar!',
-    goldenRuleFr: 'Pomper de l’eau très chaude (80-95 °C) demande une pression d’entrée beaucoup plus forte pour éviter l’ébullition dans la pompe.',
-    goldenRuleEn: 'Pumping hot water (80-95°C) requires much higher static suction head to suppress boiling.',
+      'At $20\\,^\\circ\\text{C}$ water boils at $2{,}34\\text{ kPa}$, whereas hot $90\\,^\\circ\\text{C}$ water boils as soon as pressure drops under $70{,}1\\text{ kPa}$.',
+    goldenRuleFr:
+      'Toujours vérifier $p_v(T)$ à la température maximale de service : un fluide chaud réduit fortement le $\\mathrm{NPSH}_a$.',
+    goldenRuleEn:
+      'Always evaluate $p_v(T)$ at maximum operating fluid temperature since hot liquids severely shrink $\\mathrm{NPSH}_a$.',
     relatedToolId: 'npsha',
     relatedSection: 'pumps',
   },
   {
     id: 'weber',
-    term: 'We (Weber)',
+    term: 'We',
     symbol: 'We',
     category: 'regimes',
     categoryLabelFr: 'Régimes d’écoulement',
     categoryLabelEn: 'Flow Regimes',
-    fullNameFr: 'Nombre de Weber (Équilibre entre inertie et tension superficielle)',
-    fullNameEn: 'Weber Number',
+    fullNameFr: 'Nombre de Weber ($We = \\rho v^2 L / \\sigma_s$)',
+    fullNameEn: 'Weber Number ($We = \\rho v^2 L / \\sigma_s$)',
     shortDefinitionFr:
-      'Compare la force d’impact d’un liquide à l’effet "peau élastique" de sa surface. Il permet de savoir si une goutte d’eau va rester ronde ou éclater en fines gouttelettes (atomisation).',
+      'Rapport sans dimension entre forces d’inertie $\\rho v^2$ et forces de tension superficielle $\\sigma_s/L$. Gouverne la fragmentation des gouttes, des jets pulvérisés et des bulles.',
     shortDefinitionEn:
-      'Ratio of fluid inertia to surface tension forces, governing droplet breakup, sprays, and splash crown formation.',
+      'Dimensionless ratio of inertial force $\\rho v^2$ to surface tension force $\\sigma_s/L$, governing droplet atomization, sprays, and bubble breakup.',
     plainAnalogyFr:
-      'C’est grâce à la tension de surface (faible Weber) que les insectes marchent sur l’eau ou que la rosée forme de petites perles rondes sur les feuilles.',
+      'Lorsque $We$ est faible, la tension de surface maintient la goutte sphérique ; à grand $We$, le jet éclate en brouillard.',
     plainAnalogyEn:
-      'Low Weber surface tension lets water striders walk on ponds and shapes morning dew into spheres.',
-    goldenRuleFr: 'Au-delà de We ≈ 12, une goutte pulvérisée par un injecteur éclate en micro-brouillard.',
-    goldenRuleEn: 'Above We ≈ 12, droplets shatter into fine atomized spray mist.',
+      'Low $We$ keeps droplets round under surface tension; high $We$ shatters liquid sheets into fine mist.',
+    goldenRuleFr:
+      'L’atomisation d’une goutte survient typiquement lorsque $We > We_{\\text{crit}} \\approx 12$.',
+    goldenRuleEn:
+      'Secondary droplet breakup typically occurs beyond critical Weber number $We_{\\text{crit}} \\approx 12$.',
     relatedToolId: 'bernoulli',
   },
   {
     id: 'auto-amorcage',
-    term: 'Amorçage de pompe',
+    term: 'Amorçage',
     symbol: 'H_{\\text{asp}}',
     category: 'pumps',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Remplissage initial et chasse d’air du corps de pompe (Amorçage)',
-    fullNameEn: 'Pump Priming (Air Evacuation)',
+    fullNameFr: 'Amorçage et hauteur géométrique d’aspiration ($H_{\\text{asp}}$)',
+    fullNameEn: 'Pump Priming & Static Suction Lift ($H_{\\text{suc}}$)',
     shortDefinitionFr:
-      'Une pompe centrifuge normale est incapable de pomper de l’air ! Si son tuyau d’aspiration est vide, elle tourne dans le vide. L’amorçage consiste à remplir complètement la pompe et le tuyau d’eau avant de démarrer.',
+      'Évacuation complète de l’air contenu dans la volute et la conduite d’aspiration avant démarrage. Une pompe centrifuge non auto-amorçante développe une pression $\\rho g H$ trop faible avec l’air ($\\rho_{\\text{air}} \\approx 1{,}2\\text{ kg/m}^3$) pour aspirer le liquide.',
     shortDefinitionEn:
-      'Standard centrifugal pumps cannot pump air. Priming fills the suction pipe and pump volute with liquid prior to startup.',
+      'Replacing trapped air with liquid inside the suction line and volute prior to startup. Air density ($1{,}2\\text{ kg/m}^3$) produces negligible head $\\rho g H$ compared to water.',
     plainAnalogyFr:
-      'Si vous faites tourner une hélice de bateau hors de l’eau, elle brasse du vent et n’avance pas. Il lui faut de l’eau dense pour accrocher.',
+      'Une hélice marine brassant uniquement de l’air ne déplace aucune colonne d’eau : le corps de pompe doit être noyé au préalable.',
     plainAnalogyEn:
-      'Spinning a boat propeller in dry air moves nothing—the blades need dense liquid to generate thrust.',
-    goldenRuleFr: 'Toujours installer un clapet anti-retour (crépine) au fond du puits pour que le tuyau reste plein d’eau entre deux démarrages.',
-    goldenRuleEn: 'Always fit a foot check valve at the bottom of suction lines to hold prime between cycles.',
+      'Spinning a boat propeller in air pulls zero water: the casing must stay flooded with dense liquid.',
+    goldenRuleFr:
+      'Installer un clapet de pied avec crépine en fond de puisard et maintenir la hauteur d’aspiration pratique sous $6\\text{–}7\\text{ m}$ pour l’eau froide.',
+    goldenRuleEn:
+      'Fit a submerged foot check valve and keep practical static suction lift under $6\\text{–}7\\text{ m}$ for cold water.',
     relatedSection: 'pumps',
   },
   {
     id: 'coupure-pompe',
-    term: 'Hauteur de coupure',
-    symbol: 'H_0 \\text{ (à } Q=0\\text{)}',
+    term: 'H0 (Coupure)',
+    symbol: 'H_0',
     category: 'pumps',
     categoryLabelFr: 'Pompes & Moteurs',
     categoryLabelEn: 'Pumps & Motors',
-    fullNameFr: 'Hauteur manométrique à débit nul / vanne fermée (Shut-off Head)',
-    fullNameEn: 'Shut-off Head (Zero Flow Head)',
+    fullNameFr: 'Hauteur manométrique à débit nul ($H_0$ vanne fermée)',
+    fullNameEn: 'Shut-off Head ($H_0$ at $Q = 0$)',
     shortDefinitionFr:
-      'Hauteur maximale absolue jusqu’à laquelle une pompe centrifuge peut pousser l’eau lorsque la vanne de sortie est complètement fermée. La colonne d’eau s’arrête à ce plafond.',
+      'Hauteur maximale générée par une pompe centrifuge lorsque la vanne de refoulement est fermée ($Q = 0$). Toute la puissance d’entraînement $P_0$ se dissipe en échauffement interne du liquide emprisonné.',
     shortDefinitionEn:
-      'Maximum static head a centrifugal pump produces against a closed discharge valve at zero flow.',
+      'Maximum static head generated by a centrifugal pump against a closed discharge valve ($Q = 0$). Zero useful hydraulic work exits; shaft power heats trapped liquid.',
     plainAnalogyFr:
-      'C’est l’altitude maximale qu’une fusée à eau peut atteindre à la verticale avant de faire du sur-place.',
+      'C’est l’altitude limite que la colonne d’eau atteint verticalement avant de rester immobile.',
     plainAnalogyEn:
-      'The absolute ceiling height water climbs in a vertical standpipe before balancing out at zero flow.',
-    goldenRuleFr: 'Si la hauteur de votre bâtiment dépasse la hauteur de coupure H0 de la pompe, l’eau n’atteindra jamais le dernier étage !',
-    goldenRuleEn: 'If static lift exceeds pump shut-off head H0, zero water will reach the outlet.',
+      'The static ceiling elevation a water column climbs vertically before stalling at zero discharge.',
+    goldenRuleFr:
+      'Vérifier $H_0 > H_{\\text{géo}}$ pour amorcer l’écoulement, sans jamais maintenir une pompe vanne fermée plus de $30\\text{–}60\\text{ s}$.',
+    goldenRuleEn:
+      'Ensure $H_0 > H_{\\text{static}}$ to establish flow, and never run deadheaded ($Q = 0$) longer than $30\\text{–}60\\text{ s}$.',
     relatedSection: 'pumps',
   },
 ];
@@ -592,552 +642,561 @@ export interface PracticalCaseStudy {
 export const PRACTICAL_CASE_STUDIES: PracticalCaseStudy[] = [
   {
     id: 'puits-maison',
-    badgeFr: 'Application Maison & Forage',
-    badgeEn: 'Home & Well Water Supply',
-    titleFr: 'Alimenter une maison depuis un puits de 15 mètres sans griller sa pompe',
-    titleEn: 'Supplying a home from a 15m well without destroying the pump',
+    badgeFr: 'Hydraulique domestique & Forage',
+    badgeEn: 'Domestic & Borehole Pumping',
+    titleFr: 'Alimenter un réseau domestique depuis un puits de $15\\text{ m}$ sans cavitation',
+    titleEn: 'Supplying a domestic line from a $15\\text{ m}$ well without cavitation',
     situationFr:
-      'Vous voulez puiser de l’eau au fond d’un puits à 15 m de profondeur pour alimenter les robinets d’une maison avec un débit de confort de 2,5 m³/h (environ 40 L/min) et une pression au robinet de 3 bars.',
+      'Puiser de l’eau au fond d’un puits à $z_{\\text{asp}} = -15\\text{ m}$ pour alimenter une installation à $Q = 2{,}5\\text{ m}^3\\text{/h}$ sous une pression utile finale de $p_2 = 3\\text{ bar}$.',
     situationEn:
-      'Draw water from a 15m deep well to supply a household at 2.5 m³/h with 3 bar tap pressure.',
+      'Draw water from a $15\\text{ m}$ deep well to supply fixtures at $Q = 2{,}5\\text{ m}^3\\text{/h}$ with $p_2 = 3\\text{ bar}$ residual pressure.',
     difficultyFr: 'Débutant',
     difficultyEn: 'Beginner',
     steps: [
       {
         num: '1',
-        actionFr: 'Calculer la hauteur géométrique pure',
-        actionEn: 'Calculate pure static lift',
+        actionFr: 'Calculer la hauteur géométrique pure $H_g$',
+        actionEn: 'Calculate pure static elevation lift $H_g$',
         explanationFr:
-          'La distance verticale entre le niveau d’eau dans le puits et le robinet le plus haut est de 15 mètres.',
-        explanationEn: 'Vertical distance between well water table and upper tap is 15 meters.',
-        resultFr: 'Hauteur statique = 15 m',
-        resultEn: 'Static lift = 15 m',
+          'Distance verticale entre le niveau dynamique dans le puits et le point de puisage le plus haut : $H_g = 15\\text{ m}$.',
+        explanationEn: 'Vertical lift from dynamic well water level to upper tap: $H_g = 15\\text{ m}$.',
+        resultFr: '$H_g = 15\\text{ m}$',
+        resultEn: '$H_g = 15\\text{ m}$',
       },
       {
         num: '2',
-        actionFr: 'Convertir la pression voulue au robinet en mètres d’eau',
-        actionEn: 'Convert desired tap pressure into meters of water',
+        actionFr: 'Convertir la pression résiduelle en hauteur d’eau',
+        actionEn: 'Convert terminal pressure into meters of head',
         explanationFr:
-          '3 bars de pression utile correspondent à 30 mètres de colonne d’eau (car 1 bar ≈ 10 m d’eau).',
-        explanationEn: '3 bar tap pressure translates to ~30 meters of liquid head.',
-        resultFr: 'Pression terminale = 30 m',
-        resultEn: 'Terminal head = 30 m',
+          '$\\frac{p_2}{\\rho g} = \\frac{3\\times 10^5}{998{,}2 \\times 9{,}81} \\approx 30{,}6\\text{ m}$ (ordre de grandeur pratique : $1\\text{ bar} \\approx 10\\text{ mCE}$).',
+        explanationEn:
+          '$\\frac{p_2}{\\rho g} = \\frac{3\\times 10^5}{998{,}2 \\times 9{,}81} \\approx 30{,}6\\text{ m}$ (rule of thumb: $1\\text{ bar} \\approx 10\\text{ m}$).',
+        resultFr: '$h_{\\text{utile}} \\approx 30\\text{ m}$',
+        resultEn: '$h_{\\text{req}} \\approx 30\\text{ m}$',
       },
       {
         num: '3',
-        actionFr: 'Estimer les frottements (pertes de charge)',
-        actionEn: 'Estimate pipe friction losses',
+        actionFr: 'Estimer les pertes de charge $\\Delta H$',
+        actionEn: 'Estimate pipe friction head losses $\\Delta H$',
         explanationFr:
-          'Dans un tuyau en polyéthylène de diamètre 32 mm sur 40 mètres de long, l’eau qui coule à 2,5 m³/h perd environ 5 mètres de charge en frottement.',
-        explanationEn: 'In a 32mm PE pipe over 40m length, friction consumes ~5 meters of head.',
-        resultFr: 'Pertes de charge = 5 m',
-        resultEn: 'Friction head = 5 m',
+          'Dans une conduite polyéthylène de diamètre intérieur $D = 32\\text{ mm}$ sur $L = 40\\text{ m}$ à $Q = 2{,}5\\text{ m}^3\\text{/h}$, la formule de Darcy–Weisbach donne $\\Delta H \\approx 5\\text{ m}$.',
+        explanationEn:
+          'Through $40\\text{ m}$ of $32\\text{ mm}$ bore PE tubing at $Q = 2{,}5\\text{ m}^3\\text{/h}$, Darcy–Weisbach gives $\\Delta H \\approx 5\\text{ m}$.',
+        resultFr: '$\\Delta H \\approx 5\\text{ m}$',
+        resultEn: '$\\Delta H \\approx 5\\text{ m}$',
       },
       {
         num: '4',
-        actionFr: 'Additionner pour trouver la HMT indispensable',
-        actionEn: 'Sum all terms to determine required TDH',
+        actionFr: 'Additionner la hauteur manométrique totale $H_{\\text{MT}}$',
+        actionEn: 'Sum all terms for required $\\mathrm{TDH}$',
         explanationFr:
-          'La pompe doit fournir : 15 m (montée) + 30 m (pression au robinet) + 5 m (frottement) = 50 m.',
-        explanationEn: 'Total head: 15m (lift) + 30m (pressure) + 5m (friction) = 50m.',
-        resultFr: 'HMT totale = 50 mètres de colonne d’eau (5 bars)',
-        resultEn: 'Total TDH = 50 meters (5 bar)',
+          '$H_{\\text{MT}} = H_g + h_{\\text{utile}} + \\Delta H = 15 + 30 + 5 = 50\\text{ m}$.',
+        explanationEn: '$\\mathrm{TDH} = H_g + h_{\\text{req}} + \\Delta H = 15 + 30 + 5 = 50\\text{ m}$.',
+        resultFr: '$H_{\\text{MT}} = 50\\text{ m}$ ($5\\text{ bar}$)',
+        resultEn: '$\\mathrm{TDH} = 50\\text{ m}$ ($5\\text{ bar}$)',
       },
       {
         num: '5',
-        actionFr: 'Vérifier la cavitation (NPSHa)',
-        actionEn: 'Verify cavitation margin (NPSHa)',
+        actionFr: 'Vérifier la limite physique d’aspiration ($\\mathrm{NPSH}_a$)',
+        actionEn: 'Check physical suction limit ($\\mathrm{NPSH}_a$)',
         explanationFr:
-          'Comme le puits est à 15 m, une pompe de surface ne peut PAS aspirer l’eau (la physique limite l’aspiration à 7-8 m maximum !). Il FAUT obligatoirement une pompe immergée au fond du puits.',
-        explanationEn: 'Surface pumps cannot suck water from 15m depth (physics limit is 7-8m). A submersible pump is mandatory.',
-        resultFr: 'Solution : Pompe immergée 50 m de HMT à 2,5 m³/h',
-        resultEn: 'Solution: Submersible pump delivering 50m head at 2.5 m³/h',
+          'La pression atmosphérique vaut $\\frac{p_{\\text{atm}}}{\\rho g} \\approx 10{,}33\\text{ m}$. À $-15\\text{ m}$, $\\mathrm{NPSH}_a < 0\\text{ m}$ : une pompe de surface ne peut jamais aspirer à cette profondeur. Une pompe immergée en fond de forage ($z_{\\text{asp}} > 0$) est obligatoire.',
+        explanationEn:
+          'Atmospheric pressure supports at most $\\frac{p_{\\text{atm}}}{\\rho g} \\approx 10{,}33\\text{ m}$. At $-15\\text{ m}$, $\\mathrm{NPSH}_a < 0\\text{ m}$: a submerged borehole pump is mandatory.',
+        resultFr: 'Pompe immergée $H = 50\\text{ m}$ à $Q = 2{,}5\\text{ m}^3\\text{/h}$',
+        resultEn: 'Submersible pump $H = 50\\text{ m}$ at $Q = 2{,}5\\text{ m}^3\\text{/h}$',
       },
     ],
     takeawayFr:
-      'Une pompe de surface ne peut jamais aspirer à plus de 7 ou 8 mètres de profondeur sous peine de cavitation immédiate. Au-delà, placez la pompe directement au fond de l’eau.',
+      'Une pompe de surface ne peut jamais aspirer à plus de $7\\text{–}8\\text{ m}$ de dénivelé vertical sans cavitation immédiate ($\mathrm{NPSH}_a < 0$). Au-delà, installez une pompe immergée.',
     takeawayEn:
-      'Surface pumps physically cannot lift water beyond 7-8m. Install a submersible pump down in the well.',
+      'Surface pumps physically cannot lift water deeper than $7\\text{–}8\\text{ m}$ without immediate cavitation. Install a submerged pump below water level.',
     toolId: 'head_loss',
     targetSection: 'pumps',
-    presetButtonLabelFr: 'Ouvrir l’atelier Pompes pour simuler ce cas',
-    presetButtonLabelEn: 'Open Pump workbench to simulate this case',
+    presetButtonLabelFr: 'Ouvrir l’atelier Pompes',
+    presetButtonLabelEn: 'Open Pump Workbench',
   },
   {
     id: 'tuyau-diametre',
     badgeFr: 'Plomberie & Réseaux Industriels',
-    badgeEn: 'Piping & Plumbing Engineering',
-    titleFr: 'Pourquoi un tuyau trop fin étouffe complètement votre installation',
-    titleEn: 'Why an undersized pipe severely chokes flow and destroys pressure',
+    badgeEn: 'Piping & Process Hydraulics',
+    titleFr: 'Impact de la loi en $1/D^5$ sur le dimensionnement d’une conduite',
+    titleEn: 'Impact of the $1/D^5$ friction scaling law on pipe sizing',
     situationFr:
-      'Un atelier veut transporter un débit de 10 m³/h d’eau sur 100 mètres. Deux options s’affrontent : un tuyau de 25 mm (pas cher à l’achat) ou un tuyau de 50 mm.',
+      'Transporter $Q = 10\\text{ m}^3\\text{/h}$ d’eau sur $L = 100\\text{ m}$ : comparer une conduite de diamètre $D = 25\\text{ mm}$ et une conduite de $D = 50\\text{ mm}$.',
     situationEn:
-      'An industrial workshop needs to convey 10 m³/h over 100 meters: 25mm pipe vs 50mm pipe.',
+      'Convey $Q = 10\\text{ m}^3\\text{/h}$ of water over $L = 100\\text{ m}$: compare $D = 25\\text{ mm}$ versus $D = 50\\text{ mm}$.',
     difficultyFr: 'Débutant',
     difficultyEn: 'Beginner',
     steps: [
       {
         num: '1',
-        actionFr: 'Tester avec le petit tuyau de 25 mm',
-        actionEn: 'Test with 25mm small pipe',
+        actionFr: 'Tester le diamètre sous-dimensionné $D = 25\\text{ mm}$',
+        actionEn: 'Evaluate undersized $D = 25\\text{ mm}$ pipe',
         explanationFr:
-          'L’eau doit circuler à 5,6 m/s (très grande vitesse). La perte de charge calculée par Darcy-Weisbach atteint 85 mètres de colonne d’eau (8,5 bars perdus uniquement en frottements !).',
-        explanationEn: 'Flow velocity surges to 5.6 m/s. Head loss reaches a staggering 85 meters of water!',
-        resultFr: 'Vitesse = 5,6 m/s | Perte = 85 mCE (Catastrophique)',
-        resultEn: 'Velocity = 5.6 m/s | Head loss = 85 m (Unusable)',
+          'Vitesse $v = \\frac{4Q}{\\pi D^2} = 5{,}66\\text{ m/s}$ (excessive). Darcy–Weisbach donne $\\Delta H \\approx 85\\text{ m}$ ($8{,}5\\text{ bar}$ perdus uniquement en frottements).',
+        explanationEn:
+          'Velocity surges to $v = 5{,}66\\text{ m/s}$. Darcy–Weisbach yields $\\Delta H \\approx 85\\text{ m}$ ($8{,}5\\text{ bar}$ wasted purely in wall friction).',
+        resultFr: '$v = 5{,}66\\text{ m/s}$ | $\\Delta H \\approx 85\\text{ m}$',
+        resultEn: '$v = 5{,}66\\text{ m/s}$ | $\\Delta H \\approx 85\\text{ m}$',
       },
       {
         num: '2',
-        actionFr: 'Tester avec le tuyau normalisé de 50 mm (diamètre doublé)',
-        actionEn: 'Test with 50mm diameter (doubled)',
+        actionFr: 'Doubler le diamètre à $D = 50\\text{ mm}$',
+        actionEn: 'Double pipe diameter to $D = 50\\text{ mm}$',
         explanationFr:
-          'La section est multipliée par 4. L’eau s’écoule désormais calmement à 1,4 m/s. La perte de charge s’effondre à seulement 2,6 mètres d’eau !',
-        explanationEn: 'Area quadruples; velocity drops to 1.4 m/s. Head loss plummets to just 2.6 meters!',
-        resultFr: 'Vitesse = 1,4 m/s | Perte = 2,6 mCE (Parfait)',
-        resultEn: 'Velocity = 1.4 m/s | Head loss = 2.6 m (Optimal)',
+          'La section quadruple, divisant la vitesse par $4$ ($v = 1{,}41\\text{ m/s}$). La perte de charge chute à $\\Delta H \\approx 2{,}6\\text{ m}$ ($0{,}26\\text{ bar}$).',
+        explanationEn:
+          'Cross-sectional area quadruples, lowering velocity by $4\\times$ ($v = 1{,}41\\text{ m/s}$). Friction head collapses to $\\Delta H \\approx 2{,}6\\text{ m}$.',
+        resultFr: '$v = 1{,}41\\text{ m/s}$ | $\\Delta H \\approx 2{,}6\\text{ m}$',
+        resultEn: '$v = 1{,}41\\text{ m/s}$ | $\\Delta H \\approx 2{,}6\\text{ m}$',
       },
     ],
     takeawayFr:
-      'En doublant simplement le diamètre (de 25 à 50 mm), les frottements ont été divisés par 32 ! L’économie d’électricité sur le moteur rembourse le tuyau plus large dès les premiers mois.',
+      'Doubler le diamètre ($25 \\to 50\\text{ mm}$) divise les pertes par $2^5 \\approx 32$. L’économie de puissance électrique $\\Delta P = \\rho g Q \\Delta H$ amortit rapidement le surcoût de tuyauterie.',
     takeawayEn:
-      'Doubling pipe diameter cuts friction by a factor of 32! Electrical energy savings repay the larger pipe in months.',
+      'Doubling diameter cuts head loss by roughly $2^5 \\approx 32$. Electrical pumping savings $\\Delta P = \\rho g Q \\Delta H$ rapidly pay back the larger pipe.',
     toolId: 'head_loss',
     targetSection: 'calculator',
-    presetButtonLabelFr: 'Calculer les pertes dans le solveur de tuyaux',
-    presetButtonLabelEn: 'Calculate friction loss in pipe solver',
+    presetButtonLabelFr: 'Calculer dans Pertes de charge',
+    presetButtonLabelEn: 'Open Head Loss Solver',
   },
   {
     id: 'bruit-cavitation',
-    badgeFr: 'Diagnostic Atelier & Dépannage',
-    badgeEn: 'Workshop Diagnostics & Troubleshooting',
-    titleFr: 'Identifier et éliminer un bruit de gravier assourdissant dans une pompe',
-    titleEn: 'Diagnose and cure loud gravel rattling noise inside a pump',
+    badgeFr: 'Diagnostic Atelier & Exploitation',
+    badgeEn: 'Workshop Diagnostics',
+    titleFr: 'Éliminer une cavitation bruyante sur une pompe centrifuge',
+    titleEn: 'Cure severe gravel-noise cavitation in a centrifugal pump',
     situationFr:
-      'Une pompe centrifuge industrielle fonctionne depuis 2 jours mais émet un bruit régulier de cailloux broyés et chauffe anormalement.',
+      'Une pompe centrifuge émet un bruit de gravier métallique et subit une chute de débit accompagnée d’échauffement du corps de pompe.',
     situationEn:
-      'A centrifugal pump makes a loud gravel rattling noise and overheats after 2 days of operation.',
+      'An industrial centrifugal pump produces gravel-like noise, loses discharge head, and overheats.',
     difficultyFr: 'Intermédiaire',
     difficultyEn: 'Intermediate',
     steps: [
       {
         num: '1',
-        actionFr: 'Diagnostiquer la cause du bruit',
-        actionEn: 'Identify root cause of the noise',
+        actionFr: 'Identifier la signature acoustique',
+        actionEn: 'Identify acoustic cavitation signature',
         explanationFr:
-          'Il n’y a aucun caillou dans l’eau : ce sont des micro-bulles de vapeur qui implosent à 1 000 m/s contre la roue en métal. C’est la cavitation hydrodynamique.',
-        explanationEn: 'No real stones are present: microscopic vapor bubbles collapse violently, pitting the metal.',
-        resultFr: 'Diagnostic : Manque de pression à l’aspiration (NPSHa < NPSHr)',
-        resultEn: 'Diagnosis: Insufficient suction head (NPSHa < NPSHr)',
+          'Des micro-poches de vapeur formées sous $p < p_v(T)$ implosent violemment à l’entrée des aubes ($\mathrm{NPSH}_a < \mathrm{NPSH}_r$).',
+        explanationEn:
+          'Vapor pockets formed where $p < p_v(T)$ implode violently against impeller vanes ($\mathrm{NPSH}_a < \mathrm{NPSH}_r$).',
+        resultFr: '$\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$',
+        resultEn: '$\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$',
       },
       {
         num: '2',
-        actionFr: 'Inspecter les 3 coupables classiques',
-        actionEn: 'Inspect the 3 usual culprits',
+        actionFr: 'Contrôler la ligne d’aspiration',
+        actionEn: 'Inspect suction line resistance',
         explanationFr:
-          '1. Le filtre d’aspiration est-il colmaté ? 2. Le tuyau d’aspiration est-il trop long ou trop étroit ? 3. La vanne d’aspiration est-elle partiellement fermée ?',
-        explanationEn: '1. Clogged suction strainer? 2. Suction line too long or narrow? 3. Suction valve partially closed?',
-        resultFr: 'Résultat : La vanne d’aspiration avait été étranglée pour limiter le débit !',
-        resultEn: 'Finding: Suction valve was choked to throttle flow rate!',
+          'Vérifier : $1)$ crépine colmatée, $2)$ conduite d’aspiration trop longue ou étroite ($h_{f,\\text{asp}}$ élevé), $3)$ vanne d’aspiration partiellement fermée.',
+        explanationEn:
+          'Check: $1)$ fouled strainer, $2)$ high suction friction $h_{f,\\text{suc}}$, $3)$ partially closed suction isolation valve.',
+        resultFr: 'Vanne d’aspiration étranglée détectée',
+        resultEn: 'Choked suction valve detected',
       },
       {
         num: '3',
-        actionFr: 'Appliquer le remède immédiat',
-        actionEn: 'Apply the engineering fix',
+        actionFr: 'Appliquer le réglage au refoulement',
+        actionEn: 'Throttle exclusively at discharge',
         explanationFr:
-          'Règle d’or en hydraulique : On n’étrangle JAMAIS une vanne à l’aspiration d’une pompe ! Ouvrez la vanne d’aspiration en grand, et réglez le débit UNIQUEMENT avec la vanne de refoulement (après la pompe).',
-        explanationEn: 'Never throttle flow on the suction side! Fully open suction valve and throttle exclusively at discharge.',
-        resultFr: 'Remède : Vanne aspiration ouverte à 100 %, vanne refoulement réglée',
-        resultEn: 'Fix: Suction valve 100% open, discharge valve adjusted',
+          'Ouvrir la vanne d’aspiration à $100\\,\\%$ et réguler le débit uniquement par la vanne de refoulement aval pour restaurer $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$.',
+        explanationEn:
+          'Open the suction valve $100\\,\\%$ and throttle exclusively on the discharge valve to restore $\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$.',
+        resultFr: '$\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$',
+        resultEn: '$\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r + 0{,}5\\text{ m}$',
       },
     ],
     takeawayFr:
-      'Le bruit de gravier disparaît instantanément dès que la pression à l’aspiration remonte au-dessus du seuil de cavitation (NPSHa ≥ NPSHr + 0,5 m).',
+      'On ne vanne jamais à l’aspiration d’une pompe : toute restriction amont réduit directement $\\mathrm{NPSH}_a$ et déclenche la cavitation.',
     takeawayEn:
-      'The gravel noise vanishes as soon as suction head clears the cavitation threshold (NPSHa ≥ NPSHr + 0.5 m).',
+      'Never throttle on the suction side of a pump: upstream losses subtract directly from $\\mathrm{NPSH}_a$ and induce cavitation.',
     toolId: 'npsha',
     targetSection: 'pumps',
-    presetButtonLabelFr: 'Calculer la marge de sécurité NPSH',
-    presetButtonLabelEn: 'Calculate NPSH safety margin',
+    presetButtonLabelFr: 'Calculer la marge NPSHa',
+    presetButtonLabelEn: 'Verify NPSHa Margin',
   },
   {
     id: 'station-relevage',
-    badgeFr: 'Assainissement & Travaux Publics',
-    badgeEn: 'Wastewater & Civil Engineering',
-    titleFr: 'Dimensionner une station de relevage d’eaux usées pour éviter tout bouchage',
-    titleEn: 'Size a wastewater lift pump station ensuring self-cleaning velocity',
+    badgeFr: 'Assainissement & Génie Civil',
+    badgeEn: 'Wastewater & Civil Hydraulics',
+    titleFr: 'Dimensionner un poste de relevage à vitesse d’autocurage ($v \\ge 0{,}8\\text{ m/s}$)',
+    titleEn: 'Size a wastewater lift station maintaining self-cleaning velocity ($v \\ge 0{,}8\\text{ m/s}$)',
     situationFr:
-      'Une petite résidence doit évacuer ses eaux usées vers le collecteur municipal situé à 7 mètres de hauteur et 45 mètres de distance. Le débit de pointe calculé est de 15 m³/h.',
+      'Refouler $Q = 15\\text{ m}^3\\text{/h}$ d’eaux chargées sur $L = 45\\text{ m}$ avec une hauteur géométrique $H_g = 7\\text{ m}$ sans provoquer d’ensablement.',
     situationEn:
-      'A residential building discharges wastewater to a city sewer 7 meters higher and 45 meters away with a 15 m³/h peak flow.',
+      'Pump $Q = 15\\text{ m}^3\\text{/h}$ of wastewater over $L = 45\\text{ m}$ with $H_g = 7\\text{ m}$ static lift without solids settling.',
     difficultyFr: 'Intermédiaire',
     difficultyEn: 'Intermediate',
     steps: [
       {
         num: '1',
-        actionFr: 'Choisir le diamètre pour garantir l’autocurage',
-        actionEn: 'Select pipe diameter for self-cleaning velocity',
+        actionFr: 'Choisir le diamètre vérifiant $0{,}8 \\le v \\le 1{,}5\\text{ m/s}$',
+        actionEn: 'Select bore satisfying $0{,}8 \\le v \\le 1{,}5\\text{ m/s}$',
         explanationFr:
-          'En eaux chargées, la vitesse doit impérativement être comprise entre 0,8 m/s et 1,5 m/s. En dessous de 0,8 m/s, les matières solides se déposent et bouchent le tuyau. Pour 15 m³/h, le diamètre intérieur optimal est 65 mm (DN 65, vitesse = 1,26 m/s).',
-        explanationEn: 'Wastewater requires 0.8-1.5 m/s velocity to prevent settling. 15 m³/h in DN 65 yields 1.26 m/s (ideal).',
-        resultFr: 'Diamètre retenu = DN 65 (V = 1,26 m/s, autocurage assuré)',
-        resultEn: 'Chosen diameter = DN 65 (V = 1.26 m/s, self-cleaning achieved)',
+          'Avec $D = 65\\text{ mm}$ ($\\mathrm{DN}\\,65$), la vitesse vaut $v = \\frac{4\\,(15/3\\,600)}{\\pi\\,(0{,}065)^2} = 1{,}26\\text{ m/s}$, assurant l’autocurage des sables.',
+        explanationEn:
+          'With $D = 65\\text{ mm}$ ($\\mathrm{DN}\\,65$), velocity is $v = 1{,}26\\text{ m/s}$, safely preventing sediment deposition.',
+        resultFr: '$\\mathrm{DN}\\,65$ ($v = 1{,}26\\text{ m/s}$)',
+        resultEn: '$\\mathrm{DN}\\,65$ ($v = 1{,}26\\text{ m/s}$)',
       },
       {
         num: '2',
-        actionFr: 'Calculer les pertes de charge totales',
-        actionEn: 'Calculate total friction and fitting losses',
+        actionFr: 'Sommer les pertes linéaires et singulières $\\Delta H$',
+        actionEn: 'Sum frictional and fitting losses $\\Delta H$',
         explanationFr:
-          'Sur 45 mètres de tuyau PVC (frottement linéaire = 1,8 m) + 1 clapet à boule anti-retour + 2 coudes à 90° (frottement singulier = 1,2 m), la perte de charge totale vaut 3,0 mCE.',
-        explanationEn: '45m PVC line (1.8m friction) + check valve and bends (1.2m singular) = 3.0 meters head loss.',
-        resultFr: 'Pertes totales hf = 3,0 mCE',
-        resultEn: 'Total head loss = 3.0 m',
+          'Conduite PVC ($h_f = 1{,}8\\text{ m}$) + clapet à boule et coudes ($h_s = 1{,}2\\text{ m}$) donnent $\\Delta H = 3{,}0\\text{ m}$.',
+        explanationEn: 'PVC friction ($h_f = 1{,}8\\text{ m}$) plus ball check valve and bends ($h_s = 1{,}2\\text{ m}$) give $\\Delta H = 3{,}0\\text{ m}$.',
+        resultFr: '$\\Delta H = 3{,}0\\text{ m}$',
+        resultEn: '$\\Delta H = 3{,}0\\text{ m}$',
       },
       {
         num: '3',
-        actionFr: 'Calculer la HMT totale requise',
-        actionEn: 'Determine total required dynamic head',
+        actionFr: 'Calculer $H_{\\text{MT}}$ et la puissance moteur',
+        actionEn: 'Compute $\\mathrm{TDH}$ and motor power',
         explanationFr:
-          'HMT = Dénivelé géométrique (7 m) + Pertes de charge (3 m) = 10 mètres de colonne d’eau.',
-        explanationEn: 'Total TDH = 7m static lift + 3m losses = 10 meters water head.',
-        resultFr: 'HMT = 10,0 mCE (1,0 bar)',
-        resultEn: 'TDH = 10.0 m (1.0 bar)',
-      },
-      {
-        num: '4',
-        actionFr: 'Calculer la puissance moteur à installer',
-        actionEn: 'Compute required electric motor power',
-        explanationFr:
-          'Puissance hydraulique P_hyd = ρ·g·Q·H = 1000 × 9,81 × (15/3600) × 10 = 409 W. Avec un rendement de pompe vortex de 55 %, la puissance absorbée est de 745 W. On installe un moteur normalisé de 1,1 kW avec marge de sécurité.',
-        explanationEn: 'P_hyd = 409 W. With 55% vortex impeller efficiency, P_shaft = 745 W. Standard motor installed = 1.1 kW.',
-        resultFr: 'Moteur électrique conseillé = 1,1 kW triphasé',
-        resultEn: 'Recommended motor = 1.1 kW',
+          '$H_{\\text{MT}} = 7 + 3 = 10\\text{ m}$ ; $P_{\\text{hyd}} = \\rho g Q H = 409\\text{ W}$. Avec un rendement de roue vortex $\\eta = 55\\,\\%$, $P_{\\text{arbre}} = 745\\text{ W}$ : choisir un moteur normalisé de $1{,}1\\text{ kW}$.',
+        explanationEn:
+          '$\\mathrm{TDH} = 10\\text{ m}$; $P_{\\text{hyd}} = 409\\text{ W}$. With $55\\,\\%$ vortex efficiency, $P_{\\text{shaft}} = 745\\text{ W}$, requiring a standard $1{,}1\\text{ kW}$ motor.',
+        resultFr: '$H_{\\text{MT}} = 10\\text{ m}$ | $P_{\\text{mot}} = 1{,}1\\text{ kW}$',
+        resultEn: '$\\mathrm{TDH} = 10\\text{ m}$ | $P_{\\text{motor}} = 1{,}1\\text{ kW}$',
       },
     ],
     takeawayFr:
-      'Dans les conduites d’assainissement, ne surdimensionnez pas trop le diamètre sous peine de ralentir l’eau en dessous de 0,8 m/s et de provoquer un engorgement par dépôt de graisses et sables.',
+      'En eaux chargées, un tuyau surdimensionné réduit $v < 0{,}8\\text{ m/s}$ et favorise les bouchages par décantation.',
     takeawayEn:
-      'Never oversize wastewater pipe diameter: dropping below 0.8 m/s causes sediment settlement and severe pipe blockage.',
+      'Oversizing slurry or wastewater piping lowers velocity below $0{,}8\\text{ m/s}$ and triggers solids settling.',
     toolId: 'head_loss',
     targetSection: 'pumps',
-    presetButtonLabelFr: 'Simuler cette station de relevage',
-    presetButtonLabelEn: 'Simulate lift station pump',
+    presetButtonLabelFr: 'Simuler dans le module Pompes',
+    presetButtonLabelEn: 'Simulate in Pumps',
   },
   {
     id: 'conduite-forcee-hydro',
-    badgeFr: 'Énergie Renouvelable & Hydroélectricité',
-    badgeEn: 'Renewable Hydroelectric Power',
-    titleFr: 'Concevoir la conduite forcée et estimer la puissance d’une turbine Pelton',
-    titleEn: 'Size a hydropower penstock and estimate Pelton turbine electrical output',
+    badgeFr: 'Hydroélectricité & Turbines',
+    badgeEn: 'Hydropower & Pelton Turbines',
+    titleFr: 'Dimensionner une conduite forcée et une micro-turbine Pelton',
+    titleEn: 'Size a hydropower penstock and Pelton micro-turbine',
     situationFr:
-      'Un ruisseau de montagne offre une hauteur de chute brute de 80 mètres et un débit disponible de 35 L/s (0,035 m³/s) sur une pente de 200 mètres de longueur.',
+      'Un cours d’eau offre une chute brute $H = 80\\text{ m}$ et un débit $Q = 35\\text{ L/s}$ ($0{,}035\\text{ m}^3\\text{/s}$) le long d’une conduite de longueur $L = 200\\text{ m}$.',
     situationEn:
-      'A mountain stream provides 80 meters gross head and 35 L/s flow rate along a 200m penstock slope.',
+      'A stream provides $H = 80\\text{ m}$ gross head and $Q = 35\\text{ L/s}$ ($0{,}035\\text{ m}^3\\text{/s}$) over a $L = 200\\text{ m}$ penstock.',
     difficultyFr: 'Avancé',
     difficultyEn: 'Advanced',
     steps: [
       {
         num: '1',
-        actionFr: 'Dimensionner la conduite forcée en acier',
-        actionEn: 'Size steel penstock diameter',
+        actionFr: 'Limiter les pertes en conduite à $< 5\\,\\%$ de $H$',
+        actionEn: 'Keep penstock head loss $< 5\\,\\%$ of $H$',
         explanationFr:
-          'La règle d’or en hydroélectricité est de maintenir les pertes de charge sous 5 % de la chute brute (ici < 4 m). Avec un tuyau acier DN 150 (diamètre 150 mm), la vitesse est de 1,98 m/s et les pertes valent seulement 2,2 m (2,7 % de la chute).',
-        explanationEn: 'Keep friction below 5% of gross head (< 4m). A DN 150 steel penstock yields 1.98 m/s with just 2.2m loss (2.7%).',
-        resultFr: 'Diamètre = DN 150 | Chute nette = 80 - 2,2 = 77,8 m',
-        resultEn: 'Diameter = DN 150 | Net head = 77.8 m',
+          'Une conduite acier $\\mathrm{DN}\\,150$ donne $v = 1{,}98\\text{ m/s}$ et $Y/g = 2{,}2\\text{ m}$ ($2{,}75\\,\\%$ de perte), soit une chute nette $H_n = 80 - 2{,}2 = 77{,}8\\text{ m}$.',
+        explanationEn:
+          'A $\\mathrm{DN}\\,150$ steel penstock gives $v = 1{,}98\\text{ m/s}$ and $2{,}2\\text{ m}$ loss ($2{,}75\\,\\%$), yielding net head $H_n = 77{,}8\\text{ m}$.',
+        resultFr: '$\\mathrm{DN}\\,150$ | $H_n = 77{,}8\\text{ m}$',
+        resultEn: '$\\mathrm{DN}\\,150$ | $H_n = 77{,}8\\text{ m}$',
       },
       {
         num: '2',
-        actionFr: 'Calculer la vitesse du jet à la sortie de l’injecteur',
-        actionEn: 'Calculate jet velocity from nozzle',
+        actionFr: 'Calculer la vitesse du jet libre $c_1$',
+        actionEn: 'Compute free jet speed $c_1$',
         explanationFr:
-          'D’après le théorème de Torricelli : V_jet = √(2 · g · H_nette) = √(2 × 9,81 × 77,8) = 39,1 m/s (soit 140 km/h !).',
-        explanationEn: 'Torricelli law: V_jet = √(2·g·H_net) = 39.1 m/s (140 km/h!).',
-        resultFr: 'Vitesse d’impact du jet = 39,1 m/s',
-        resultEn: 'Jet velocity = 39.1 m/s',
+          'Selon Torricelli ($C_v \\approx 0{,}98$) : $c_1 = C_v\\sqrt{2gH_n} \\approx 38{,}3\\text{ m/s}$, et vitesse périphérique optimale $U_{\\text{opt}} \\approx 0{,}47\\,c_1$.',
+        explanationEn:
+          'From Torricelli ($C_v \\approx 0{,}98$): $c_1 = C_v\\sqrt{2gH_n} \\approx 38{,}3\\text{ m/s}$, with optimal bucket rim speed $U_{\\text{opt}} \\approx 0{,}47\\,c_1$.',
+        resultFr: '$c_1 \\approx 38{,}3\\text{ m/s}$',
+        resultEn: '$c_1 \\approx 38{,}3\\text{ m/s}$',
       },
       {
         num: '3',
-        actionFr: 'Calculer la puissance électrique produite',
-        actionEn: 'Compute net generated electrical power',
+        actionFr: 'Évaluer la puissance électrique nette $P_{\\text{élec}}$',
+        actionEn: 'Compute net electrical output $P_{\\text{elec}}$',
         explanationFr:
-          'Puissance brute P = ρ·g·Q·H_nette = 1000 × 9,81 × 0,035 × 77,8 = 26,7 kW. Avec un rendement de turbine Pelton de 88 % et de génératrice de 92 % (rendement global 81 %), la puissance électrique injectée est de 21,6 kW.',
-        explanationEn: 'Gross power = 26.7 kW. With Pelton (88%) and generator (92%) efficiency (overall 81%), electric output = 21.6 kW.',
-        resultFr: 'Puissance électrique utile = 21,6 kW (alimente 15 foyers)',
-        resultEn: 'Electric output = 21.6 kW (powers 15 homes)',
+          '$P_{\\text{hyd}} = \\rho g Q H_n = 26{,}7\\text{ kW}$. Avec $\\eta_{\\text{turb}} = 88\\,\\%$ et $\\eta_{\\text{gén}} = 92\\,\\%$ ($\\eta_g = 81\\,\\%$), on obtient $P_{\\text{élec}} = 21{,}6\\text{ kW}$.',
+        explanationEn:
+          '$P_{\\text{hyd}} = 26{,}7\\text{ kW}$. With $\\eta_{\\text{turb}} = 88\\,\\%$ and $\\eta_{\\text{gen}} = 92\\,\\%$ ($\\eta_g = 81\\,\\%$), net electric output is $21{,}6\\text{ kW}$.',
+        resultFr: '$P_{\\text{élec}} \\approx 21{,}6\\text{ kW}$',
+        resultEn: '$P_{\\text{elec}} \\approx 21{,}6\\text{ kW}$',
       },
     ],
     takeawayFr:
-      'Dans une turbine Pelton, la vitesse périphérique de la roue doit être exactement égale à la moitié de la vitesse du jet (u ≈ 0,46 · V_jet) pour capter le maximum absolu d’énergie cinétique.',
+      'Pour une turbine Pelton, maintenir $U/c_1 \\in [0{,}44 ; 0{,}50]$ et $D/d \\ge 9$ afin de maximiser le rendement de déviation dans les augets.',
     takeawayEn:
-      'In a Pelton runner, pitch-line bucket speed must equal approximately half the water jet speed (u ≈ 0.46·c1) for peak energy extraction.',
+      'Keep $U/c_1 \\in [0{,}44 ; 0{,}50]$ and wheel-to-jet ratio $D/d \\ge 9$ on Pelton wheels for peak bucket energy transfer.',
     toolId: 'bernoulli',
     targetSection: 'turbines',
-    presetButtonLabelFr: 'Ouvrir l’atelier Turbines Pelton',
-    presetButtonLabelEn: 'Open Pelton turbine solver',
+    presetButtonLabelFr: 'Ouvrir l’atelier Turbines',
+    presetButtonLabelEn: 'Open Turbines Workbench',
   },
   {
     id: 'ventilation-pitot',
-    badgeFr: 'Aéraulique & Chauffage / Climatisation',
-    badgeEn: 'HVAC & Duct Flow Measurement',
-    titleFr: 'Mesurer le débit d’une gaine de ventilation avec un tube de Pitot',
-    titleEn: 'Measure air duct flow rate using a Pitot tube differential pressure gauge',
+    badgeFr: 'Aéraulique & Métrologie',
+    badgeEn: 'HVAC & Flow Metering',
+    titleFr: 'Mesurer le débit d’air en gaine par sonde de Pitot–Prandtl',
+    titleEn: 'Measure air duct flow rate via Pitot–Prandtl tube',
     situationFr:
-      'Un technicien doit contrôler le débit d’air extrait dans une gaine circulaire de 400 mm de diamètre. Son micromanomètre raccordé au tube de Pitot mesure une pression dynamique de 145 Pascals.',
+      'Contrôler le débit d’air dans une gaine circulaire de diamètre $D = 400\\text{ mm}$ où une sonde de Pitot mesure une pression dynamique moyenne $\\Delta p = 145\\text{ Pa}$.',
     situationEn:
-      'A technician measures 145 Pa dynamic pressure with a Pitot tube inside a 400mm circular ventilation duct.',
+      'Measure air flow inside a $D = 400\\text{ mm}$ circular duct with a Pitot–Prandtl probe reading $\\Delta p = 145\\text{ Pa}$.',
     difficultyFr: 'Intermédiaire',
     difficultyEn: 'Intermediate',
     steps: [
       {
         num: '1',
-        actionFr: 'Calculer la masse volumique réelle de l’air',
-        actionEn: 'Determine actual air density',
+        actionFr: 'Retenir la masse volumique de l’air sec à $20\\,^\\circ\\text{C}$',
+        actionEn: 'Set dry air density at $20\\,^\\circ\\text{C}$',
         explanationFr:
-          'À 20°C et à la pression atmosphérique normale (1013 hPa), la masse volumique de l’air sec est de ρ = 1,204 kg/m³.',
-        explanationEn: 'At 20°C and 1013 hPa, dry air density is ρ = 1.204 kg/m³.',
-        resultFr: 'Densité air ρ = 1,20 kg/m³',
-        resultEn: 'Air density = 1.20 kg/m³',
+          'Sous $p = 101{,}325\\text{ kPa}$ et $T = 20\\,^\\circ\\text{C}$, $\\rho = 1{,}204\\text{ kg/m}^3$.',
+        explanationEn: 'At $p = 101{,}325\\text{ kPa}$ and $20\\,^\\circ\\text{C}$, $\\rho = 1{,}204\\text{ kg/m}^3$.',
+        resultFr: '$\\rho = 1{,}204\\text{ kg/m}^3$',
+        resultEn: '$\\rho = 1{,}204\\text{ kg/m}^3$',
       },
       {
         num: '2',
-        actionFr: 'Convertir la pression dynamique en vitesse d’air',
-        actionEn: 'Convert dynamic pressure to air velocity',
+        actionFr: 'Convertir $\\Delta p$ en vitesse d’air $v$',
+        actionEn: 'Convert dynamic pressure $\\Delta p$ to velocity $v$',
         explanationFr:
-          'L’équation de Bernoulli donne : V = √(2 · Δp / ρ) = √(2 × 145 / 1,204) = 15,52 m/s.',
-        explanationEn: 'Bernoulli relation: V = √(2·Δp / ρ) = √(2 × 145 / 1.204) = 15.52 m/s.',
-        resultFr: 'Vitesse de l’air V = 15,5 m/s',
-        resultEn: 'Air velocity = 15.5 m/s',
+          '$v = C_p\\sqrt{\\frac{2\\Delta p}{\\rho}} = 1{,}0\\sqrt{\\frac{2\\times 145}{1{,}204}} = 15{,}52\\text{ m/s}$.',
+        explanationEn: '$v = C_p\\sqrt{\\frac{2\\Delta p}{\\rho}} = \\sqrt{\\frac{290}{1{,}204}} = 15{,}52\\text{ m/s}$.',
+        resultFr: '$v = 15{,}5\\text{ m/s}$',
+        resultEn: '$v = 15{,}5\\text{ m/s}$',
       },
       {
         num: '3',
-        actionFr: 'Intégrer sur la section de gaine pour obtenir le débit',
-        actionEn: 'Integrate across duct area for volume flow',
+        actionFr: 'Calculer le débit volumique $Q = A\\cdot v$',
+        actionEn: 'Compute volumetric flow rate $Q = A\\cdot v$',
         explanationFr:
-          'Section de gaine S = π · (0,40)² / 4 = 0,1257 m². Le débit volumique vaut Q = S · V = 0,1257 × 15,52 = 1,95 m³/s, soit 7 020 m³/h.',
-        explanationEn: 'Duct area S = 0.1257 m². Flow rate Q = S × V = 1.95 m³/s = 7,020 m³/h.',
-        resultFr: 'Débit volumique Q = 7 020 m³/h',
-        resultEn: 'Volume flow = 7,020 m³/h',
+          '$A = \\frac{\\pi\\,(0{,}40)^2}{4} = 0{,}1257\\text{ m}^2 \\implies Q = 0{,}1257 \\times 15{,}52 = 1{,}95\\text{ m}^3\\text{/s} = 7\\,020\\text{ m}^3\\text{/h}$.',
+        explanationEn: '$A = 0{,}1257\\text{ m}^2 \\implies Q = 1{,}95\\text{ m}^3\\text{/s} = 7\\,020\\text{ m}^3\\text{/h}$.',
+        resultFr: '$Q = 7\\,020\\text{ m}^3\\text{/h}$',
+        resultEn: '$Q = 7\\,020\\text{ m}^3\\text{/h}$',
       },
     ],
     takeawayFr:
-      'Le tube de Pitot mesure la pression totale au nez et la pression statique sur les côtés : leur différence (pression dynamique) permet de déduire la vitesse exacte sans aucune pièce mobile.',
+      'La sonde de Pitot–Prandtl soustrait directement $p_{\\text{stat}}$ à $p_{\\text{totale}}$ (norme ISO 3966) sans pièce mobile.',
     takeawayEn:
-      'Pitot tube subtracts static pressure from total stagnation pressure: the dynamic difference provides exact flow speed with zero moving parts.',
+      'A Pitot–Prandtl probe measures $p_{\\text{total}} - p_{\\text{static}} = \\frac{1}{2}\\rho v^2$ (ISO 3966) with zero moving parts.',
     toolId: 'pitot',
     targetSection: 'calculator',
-    presetButtonLabelFr: 'Calculer dans le solveur Tube de Pitot',
-    presetButtonLabelEn: 'Open Pitot solver',
+    presetButtonLabelFr: 'Ouvrir le solveur Tube de Pitot',
+    presetButtonLabelEn: 'Open Pitot Solver',
   },
   {
     id: 'echangeur-boucle-fermee',
-    badgeFr: 'Génie Climatique & Industrie',
-    badgeEn: 'HVAC & Industrial Cooling Loops',
-    titleFr: 'Calculer une boucle fermée de refroidissement sans erreur de hauteur géométrique',
-    titleEn: 'Size a closed-loop chilled water cooling circuit without static head confusion',
+    badgeFr: 'Génie Climatique & Boucles Fermées',
+    badgeEn: 'HVAC Closed Cooling Loops',
+    titleFr: 'Calculer la $H_{\\text{MT}}$ d’une boucle fermée d’eau glacée ($H_g = 0$)',
+    titleEn: 'Size a closed-loop chilled water circuit ($H_{\\text{static}} = 0$)',
     situationFr:
-      'Une usine possède un circuit fermé d’eau glacée qui monte au 4e étage (15 mètres de haut) pour traverser des climatiseurs puis redescend au sous-sol à la pompe. Débit : 20 m³/h.',
+      'Un circuit fermé d’eau glacée alimente des ventilo-convecteurs à $15\\text{ m}$ de hauteur puis redescend au circulateur au sous-sol à $Q = 20\\text{ m}^3\\text{/h}$.',
     situationEn:
-      'A closed chilled-water loop climbs 15m to rooftop air handlers and returns down to the basement pump at 20 m³/h.',
+      'A sealed chilled-water loop climbs $15\\text{ m}$ to rooftop coils and returns to the basement circulator at $Q = 20\\text{ m}^3\\text{/h}$.',
     difficultyFr: 'Intermédiaire',
     difficultyEn: 'Intermediate',
     steps: [
       {
         num: '1',
-        actionFr: 'Comprendre la règle des circuits fermés (H_g = 0)',
-        actionEn: 'Apply closed-loop balance (Static lift = 0)',
+        actionFr: 'Appliquer l’équilibre hydrostatique de boucle fermée',
+        actionEn: 'Apply closed-loop static balance',
         explanationFr:
-          'Piège classique de débutant ! Dans un circuit fermé plein d’eau, le poids de la colonne d’eau qui redescend pousse exactement autant que la colonne qui monte. La hauteur géométrique à vaincre est donc STRICTEMENT NULLE (0 m) !',
-        explanationEn: 'Classic trap: in a full closed loop, falling return water balances rising supply water. Net static elevation lift is ZERO (0 m)!',
-        resultFr: 'Hauteur statique Hg = 0 m (même à 15 m de haut !)',
-        resultEn: 'Static lift = 0 m (even at 15m building height!)',
+          'Dans une boucle étanche pleine d’eau, la colonne descendante équilibre exactement la colonne montante : $H_g = 0\\text{ m}$.',
+        explanationEn:
+          'In a sealed water-filled loop, the returning column balances the rising column completely: $H_{\\text{static}} = 0\\text{ m}$.',
+        resultFr: '$H_g = 0\\text{ m}$',
+        resultEn: '$H_{\\text{static}} = 0\\text{ m}$',
       },
       {
         num: '2',
-        actionFr: 'Additionner uniquement les frottements du réseau et des échangeurs',
-        actionEn: 'Sum pipe friction and heat exchanger pressure drops',
+        actionFr: 'Sommer uniquement les pertes de charge $\\Delta H$',
+        actionEn: 'Sum pipe and equipment friction drops $\\Delta H$',
         explanationFr:
-          'La pompe doit uniquement vaincre les frottements : 120 m de tuyau DN 65 (3,2 mCE) + pertes de l’échangeur à plaques (4,5 mCE) + vannes d’équilibrage (2,3 mCE) = 10 mCE.',
-        explanationEn: 'Pump only fights friction: 120m DN 65 pipe (3.2 m) + plate heat exchanger (4.5 m) + balancing valves (2.3 m) = 10 m.',
-        resultFr: 'HMT requise = 10,0 mCE (1,0 bar)',
-        resultEn: 'Required TDH = 10.0 m (1.0 bar)',
+          'Tuyauterie $\\mathrm{DN}\\,65$ ($3{,}2\\text{ m}$) + échangeur à plaques ($4{,}5\\text{ m}$) + vannes ($2{,}3\\text{ m}$) donnent $H_{\\text{MT}} = 10{,}0\\text{ m}$.',
+        explanationEn:
+          '$\\mathrm{DN}\\,65$ pipe ($3{,}2\\text{ m}$) + plate exchanger ($4{,}5\\text{ m}$) + control valves ($2{,}3\\text{ m}$) yield $\\mathrm{TDH} = 10{,}0\\text{ m}$.',
+        resultFr: '$H_{\\text{MT}} = 10{,}0\\text{ m}$ ($1{,}0\\text{ bar}$)',
+        resultEn: '$\\mathrm{TDH} = 10{,}0\\text{ m}$ ($1{,}0\\text{ bar}$)',
       },
       {
         num: '3',
-        actionFr: 'Vérifier la pression de gonflage du vase d’expansion',
-        actionEn: 'Check expansion vessel static fill pressure',
+        actionFr: 'Régler la pression statique à froid',
+        actionEn: 'Set cold expansion vessel pressure',
         explanationFr:
-          'Même si la pompe n’a pas à monter l’eau statiquement, il faut maintenir au moins 0,5 bar au point le plus haut (15 m) pour éviter les bulles d’air. On gonfle donc le circuit au repos à 1,5 + 0,5 = 2,0 bars au sous-sol.',
-        explanationEn: 'Pressurize static cold fill at basement to 2.0 bar so rooftop pressure remains positive (+0.5 bar).',
-        resultFr: 'Pression de remplissage à froid = 2,0 bars',
-        resultEn: 'Cold static fill pressure = 2.0 bar',
+          'Pour conserver $+0{,}5\\text{ bar}$ au point haut ($+15\\text{ m}$), la pression statique au sous-sol est réglée à $1{,}5 + 0{,}5 = 2{,}0\\text{ bar}$.',
+        explanationEn:
+          'To keep $+0{,}5\\text{ bar}$ gauge pressure at the $+15\\text{ m}$ roof coil, set basement fill pressure to $2{,}0\\text{ bar}$.',
+        resultFr: '$p_{\\text{stat, sol}} = 2{,}0\\text{ bar}$',
+        resultEn: '$p_{\\text{fill, base}} = 2{,}0\\text{ bar}$',
       },
     ],
     takeawayFr:
-      'En boucle fermée (chauffage, climatisation, refroidissement de machine), n’ajoutez JAMAIS la hauteur du bâtiment à la HMT de la pompe : l’eau qui redescend aide celle qui monte !',
+      'En boucle fermée (chauffage ou eau glacée), la hauteur du bâtiment n’entre jamais dans le calcul de $H_{\\text{MT}}$ : seules comptent les pertes de charge.',
     takeawayEn:
-      'Never add building elevation to pump head in a sealed closed-loop system—gravity on the return side cancels supply lift completely.',
+      'Never include building height in closed-loop pump $\\mathrm{TDH}$: only friction losses along the loop determine pump head.',
     toolId: 'head_loss',
     targetSection: 'pumps',
     presetButtonLabelFr: 'Calculer une boucle fermée',
-    presetButtonLabelEn: 'Calculate closed loop',
+    presetButtonLabelEn: 'Calculate Closed Loop',
   },
   {
     id: 'air-comprime-atelier',
-    badgeFr: 'Pneumatique & Gaz Compressibles',
-    badgeEn: 'Industrial Compressed Air Networks',
-    titleFr: 'Éviter la chute de pression sur un réseau d’air comprimé en atelier',
-    titleEn: 'Prevent pressure starvation across a factory compressed air header',
+    badgeFr: 'Pneumatique & Réseaux d’Air',
+    badgeEn: 'Industrial Compressed Air',
+    titleFr: 'Limiter $\\Delta p$ sur un anneau d’air comprimé sous $7\\text{ bar}$',
+    titleEn: 'Minimize $\\Delta p$ across a $7\\text{ bar}$ compressed air ring main',
     situationFr:
-      'Un atelier alimente des outils pneumatiques sous 7 bars avec un compresseur débitant 120 Nm³/h d’air. Une conduite en acier de 60 mètres relie le compresseur aux postes de travail.',
+      'Distribuer $120\\text{ Nm}^3\\text{/h}$ d’air comprimé à $7\\text{ bar}$ relatifs ($8\\text{ bar}$ absolus) sur une boucle d’atelier de $L = 60\\text{ m}$.',
     situationEn:
-      'A workshop supplies pneumatic tools at 7 bar with 120 Nm³/h compressed air across a 60m steel header.',
+      'Distribute $120\\text{ Nm}^3\\text{/h}$ of compressed air at $7\\text{ barg}$ ($8\\text{ bara}$) along a $60\\text{ m}$ workshop header.',
     difficultyFr: 'Avancé',
     difficultyEn: 'Advanced',
     steps: [
       {
         num: '1',
-        actionFr: 'Convertir le débit normé (Nm³/h) en débit réel comprimé',
-        actionEn: 'Convert normal flow (Nm³/h) to pressurized actual flow',
+        actionFr: 'Convertir $\\text{Nm}^3\\text{/h}$ en débit réel sous pression',
+        actionEn: 'Convert $\\text{Nm}^3\\text{/h}$ to actual pressurized flow',
         explanationFr:
-          'L’air à 7 bars relatifs (8 bars absolus) occupe 8 fois moins de volume qu’à l’air libre ! Le débit réel qui circule dans le tuyau est donc de 120 / 8 = 15 m³/h.',
-        explanationEn: 'Air at 7 barg (8 bara) compresses into 1/8th volume: actual pipe flow = 120 / 8 = 15 m³/h.',
-        resultFr: 'Débit réel comprimé = 15 m³/h (ρ ≈ 9,6 kg/m³)',
-        resultEn: 'Actual compressed flow = 15 m³/h (ρ ≈ 9.6 kg/m³)',
+          'Sous $8\\text{ bar}$ absolus, le volume est divisé par $8$ : $Q_{\\text{réel}} = 120 / 8 = 15\\text{ m}^3\\text{/h}$ ($\\rho \\approx 9{,}6\\text{ kg/m}^3$).',
+        explanationEn: 'At $8\\text{ bara}$, gas compresses $8\\times$: $Q_{\\text{act}} = 120/8 = 15\\text{ m}^3\\text{/h}$ ($\\rho \\approx 9{,}6\\text{ kg/m}^3$).',
+        resultFr: '$Q_{\\text{réel}} = 15\\text{ m}^3\\text{/h}$',
+        resultEn: '$Q_{\\text{act}} = 15\\text{ m}^3\\text{/h}$',
       },
       {
         num: '2',
-        actionFr: 'Respecter la limite de vitesse de l’air (V < 10 m/s)',
-        actionEn: 'Keep compressed air velocity under 10 m/s',
+        actionFr: 'Vérifier la vitesse $v < 10\\text{ m/s}$',
+        actionEn: 'Verify velocity $v < 10\\text{ m/s}$',
         explanationFr:
-          'Dans l’air comprimé, au-delà de 10-12 m/s les frottements et le bruit augmentent fortement. Avec un tube DN 25 (diamètre intérieur 27 mm), la vitesse vaut 7,3 m/s : parfait.',
-        explanationEn: 'In DN 25 tubing (27mm ID), air velocity is 7.3 m/s—comfortably below the 10 m/s acoustic/loss threshold.',
-        resultFr: 'Diamètre conseillé = DN 25 (V = 7,3 m/s)',
-        resultEn: 'Recommended pipe = DN 25 (V = 7.3 m/s)',
+          'Avec un tube $\\mathrm{DN}\\,25$ ($D = 27\\text{ mm}$), la vitesse vaut $v = 7{,}3\\text{ m/s}$, sous le seuil acoustique de $10\\text{ m/s}$.',
+        explanationEn: 'In $\\mathrm{DN}\\,25$ ($27\\text{ mm}$ ID), air speed is $v = 7{,}3\\text{ m/s}$, well under $10\\text{ m/s}$.',
+        resultFr: '$\\mathrm{DN}\\,25$ ($v = 7{,}3\\text{ m/s}$)',
+        resultEn: '$\\mathrm{DN}\\,25$ ($v = 7{,}3\\text{ m/s}$)',
       },
       {
         num: '3',
-        actionFr: 'Vérifier la chute de pression maximale (Δp < 0,1 bar)',
-        actionEn: 'Verify allowable pressure drop (Δp < 0.1 bar)',
+        actionFr: 'Comparer antenne simple vs boucle fermée',
+        actionEn: 'Compare dead-end header vs closed ring loop',
         explanationFr:
-          'Le calcul donne une perte de charge linéaire de 0,06 bar sur 60 m. En bouclant la conduite en anneau fermé tout autour de l’atelier (principe Hardy-Cross !), l’air arrive des deux côtés et la perte est divisée par 4 (0,015 bar).',
-        explanationEn: 'Straight run drops 0.06 bar. Closing the loop into an industrial ring main feeds tools from both sides, cutting pressure drop by 4x!',
-        resultFr: 'Chute en anneau bouclé = 0,015 bar (Optimal)',
-        resultEn: 'Ring-main pressure drop = 0.015 bar (Optimal)',
+          'En antenne droite : $\\Delta p = 0{,}06\\text{ bar}$. En fermant la boucle en anneau (deux chemins parallèles à mi-débit), $\\Delta p \\propto Q^2$ est divisé par $4$ : $\\Delta p = 0{,}015\\text{ bar}$.',
+        explanationEn:
+          'Dead-end drops $0{,}06\\text{ bar}$; closing the loop splits flow symmetrically and quarters $\\Delta p \\propto Q^2$ to $0{,}015\\text{ bar}$.',
+        resultFr: '$\\Delta p_{\\text{boucle}} = 0{,}015\\text{ bar}$',
+        resultEn: '$\\Delta p_{\\text{ring}} = 0{,}015\\text{ bar}$',
       },
     ],
     takeawayFr:
-      'Toujours boucler les tuyaux d’air comprimé en anneau tout autour de l’atelier : cela divise les pertes de pression par 4 et garantit la même pression à toutes les machines.',
+      'Boucler une distribution d’air comprimé divise la chute de pression par $4$ tout en stabilisant la pression aux postes d’extrémité.',
     takeawayEn:
-      'Always pipe workshop compressed air in a closed ring loop—it feeds outlets from both directions and slashes pressure drop by 75%.',
+      'Ring-main distribution divides pressure drop by $4$ and keeps tool supply pressure uniform.',
     toolId: 'compressible',
     targetSection: 'networks',
-    presetButtonLabelFr: 'Calculer réseau ou gaz compressible',
-    presetButtonLabelEn: 'Open compressible / network solver',
+    presetButtonLabelFr: 'Ouvrir Solveur Réseaux / Gaz',
+    presetButtonLabelEn: 'Open Network / Gas Solver',
   },
   {
     id: 'irrigation-goutte',
     badgeFr: 'Hydraulique Agricole & Solaire',
     badgeEn: 'Agricultural Drip Irrigation',
-    titleFr: 'Alimenter un champ en goutte-à-goutte depuis une réserve surélevée',
-    titleEn: 'Design a gravity-plus-pump agricultural drip irrigation network',
+    titleFr: 'Dimensionner un pompage solaire pour irrigation goutte-à-goutte',
+    titleEn: 'Size a solar drip-irrigation pumping line',
     situationFr:
-      'Une cuve de 20 000 L située au niveau du sol doit arroser un verger via 200 mètres de rampe polyéthylène (PE) nécessitant un débit total de 4 m³/h et une pression régulière de 1,5 bar aux goutteurs.',
+      'Alimenter une rampe polyéthylène de $L = 200\\text{ m}$ à $Q = 4\\text{ m}^3\\text{/h}$ avec une pression de service aux goutteurs de $p_2 = 1{,}5\\text{ bar}$.',
     situationEn:
-      'A ground-level 20,000 L tank supplies an orchard through 200m of PE line requiring 4 m³/h at 1.5 bar emitter pressure.',
+      'Feed a $200\\text{ m}$ PE irrigation manifold at $Q = 4\\text{ m}^3\\text{/h}$ with $p_2 = 1{,}5\\text{ bar}$ emitter pressure.',
     difficultyFr: 'Débutant',
     difficultyEn: 'Beginner',
     steps: [
       {
         num: '1',
-        actionFr: 'Estimer la perte du filtre à tamis + tuyau PE 40 mm',
-        actionEn: 'Estimate screen filter and 40mm PE pipe loss',
+        actionFr: 'Calculer pertes de charge conduite + filtration',
+        actionEn: 'Sum pipe and filter losses',
         explanationFr:
-          'Un tuyau PE de 40 mm (ID ≈ 35 mm) sur 200 m à 4 m³/h engendre 6,5 mCE de pertes de charge. Ajoutez 3 mCE pour le filtre à disques anti-colmatage (indispensable en goutte-à-goutte) : total frottements = 9,5 mCE.',
-        explanationEn: '200m of 35mm ID PE pipe loses 6.5m; disk filter adds 3.0m when partially soiled = 9.5m total friction.',
-        resultFr: 'Pertes tuyau + filtre = 9,5 mCE',
-        resultEn: 'Pipe + filter head loss = 9.5 m',
+          'Conduite PE $D_{\\text{int}} = 35\\text{ mm}$ ($6{,}5\\text{ m}$) + filtre à disques partiellement encrassé ($3{,}0\\text{ m}$) = $9{,}5\\text{ m}$.',
+        explanationEn: 'PE tube $D_{\\text{in}} = 35\\text{ mm}$ ($6{,}5\\text{ m}$) + soiled disk filter ($3{,}0\\text{ m}$) = $9{,}5\\text{ m}$.',
+        resultFr: '$\\Delta H = 9{,}5\\text{ m}$',
+        resultEn: '$\\Delta H = 9{,}5\\text{ m}$',
       },
       {
         num: '2',
-        actionFr: 'Ajouter la pression minimale de fonctionnement des goutteurs',
-        actionEn: 'Add emitter operating pressure requirement',
+        actionFr: 'Ajouter la pression des goutteurs ($1{,}5\\text{ bar}$)',
+        actionEn: 'Add emitter head ($1{,}5\\text{ bar}$)',
         explanationFr:
-          'Les goutteurs autorégulants demandent 1,5 bar (soit 15 mètres d’eau). Total HMT à fournir = 9,5 m + 15 m = 24,5 mCE.',
-        explanationEn: 'Pressure-compensating drippers require 1.5 bar (15m). Total pump head = 9.5m + 15m = 24.5m.',
-        resultFr: 'HMT pompe requise = 25 mCE (2,5 bars)',
-        resultEn: 'Required pump head = 25 m (2.5 bar)',
+          '$H_{\\text{MT}} = 9{,}5 + 15{,}3 \\approx 25\\text{ m}$ ($2{,}5\\text{ bar}$).',
+        explanationEn: '$\\mathrm{TDH} = 9{,}5 + 15{,}3 \\approx 25\\text{ m}$ ($2{,}5\\text{ bar}$).',
+        resultFr: '$H_{\\text{MT}} \\approx 25\\text{ m}$',
+        resultEn: '$\\mathrm{TDH} \\approx 25\\text{ m}$',
       },
       {
         num: '3',
-        actionFr: 'Calculer la puissance électrique solaire nécessaire',
-        actionEn: 'Calculate required solar pump wattage',
+        actionFr: 'Déterminer la puissance électrique requise',
+        actionEn: 'Compute required electrical wattage',
         explanationFr:
-          'Puissance hydraulique = 1000 × 9,81 × (4/3600) × 25 = 272 W. Avec un rendement pompe de 50 %, il faut seulement un groupe moto-pompe solaire de 550 W (2 panneaux solaires).',
-        explanationEn: 'Hydraulic power = 272 W. At 50% small pump efficiency, a 550 W solar pump handles the entire orchard.',
-        resultFr: 'Puissance pompe = 550 W (2 panneaux solaires)',
-        resultEn: 'Pump power = 550 W (2 solar panels)',
+          '$P_{\\text{hyd}} = 272\\text{ W}$ ; avec un rendement global $\\eta_g = 50\\,\\%$, il faut $P_{\\text{élec}} \\approx 550\\text{ W}$.',
+        explanationEn: '$P_{\\text{hyd}} = 272\\text{ W}$; at $50\\,\\%$ overall efficiency, $P_{\\text{elec}} \\approx 550\\text{ W}$.',
+        resultFr: '$P_{\\text{élec}} \\approx 550\\text{ W}$',
+        resultEn: '$P_{\\text{elec}} \\approx 550\\text{ W}$',
       },
     ],
     takeawayFr:
-      'En irrigation agricole, prévoyez toujours 3 à 5 mCE de marge dans vos calculs pour compenser l’encrassement progressif des filtres entre deux nettoyages.',
+      'Toujours intégrer $3$ à $5\\text{ m}$ de marge pour l’encrassement des filtres entre deux lavages.',
     takeawayEn:
-      'Always budget 3-5 meters of extra head in irrigation designs to accommodate gradual screen filter fouling between cleanings.',
+      'Always reserve $3\\text{–}5\\text{ m}$ of extra head margin for gradual filter fouling.',
     toolId: 'head_loss',
     targetSection: 'calculator',
-    presetButtonLabelFr: 'Simuler cette conduite d’irrigation',
-    presetButtonLabelEn: 'Simulate irrigation pipe',
+    presetButtonLabelFr: 'Simuler dans Pertes de charge',
+    presetButtonLabelEn: 'Simulate Head Loss',
   },
   {
     id: 'siphon-vidange',
-    badgeFr: 'Gravité & Génie des Procédés',
-    badgeEn: 'Gravity Siphoning & Tank Draining',
-    titleFr: 'Vidanger un bassin par siphon gravitaire sans jamais désamorcer au sommet',
-    titleEn: 'Drain an upper basin via gravity siphon without losing prime at the crest',
+    badgeFr: 'Écoulements Gravitaires',
+    badgeEn: 'Gravity Siphoning',
+    titleFr: 'Vérifier la tenue au vide au sommet d’un siphon de vidange',
+    titleEn: 'Verify apex vacuum safety of a gravity drain siphon',
     situationFr:
-      'On veut vider un grand bassin par-dessus une digue de 3,5 mètres de hauteur à l’aide d’un simple tuyau en siphon descendant jusqu’à 6 mètres plus bas dans un canal de rejet, sans aucune pompe.',
+      'Vidanger un bassin par-dessus un merlon de $z_{\\text{sommet}} = +3{,}5\\text{ m}$ vers un rejet situé $6\\text{ m}$ sous le plan d’eau ($\\Delta z = 6\\text{ m}$).',
     situationEn:
-      'Drain a basin over a 3.5m embankment crest down to an outlet 6m lower using a passive gravity siphon.',
+      'Siphon-drain a basin over a $z_{\\text{crest}} = +3{,}5\\text{ m}$ embankment to an outlet $6\\text{ m}$ below source surface.',
     difficultyFr: 'Intermédiaire',
     difficultyEn: 'Intermediate',
     steps: [
       {
         num: '1',
-        actionFr: 'Vérifier la hauteur maximale de franchissement (règle du vide)',
-        actionEn: 'Check maximum crest elevation (vacuum limit)',
+        actionFr: 'Vérifier la hauteur maximale admissible au sommet',
+        actionEn: 'Check crest height against vacuum limit',
         explanationFr:
-          'Tout comme une pompe d’aspiration, l’atmosphère ne peut pas pousser l’eau à plus de 10,3 mètres théoriques (et ~7 mètres en pratique avant cavitation). Ici le sommet est à 3,5 m : le siphon passe sans difficulté !',
-        explanationEn: 'Atmospheric pressure supports max ~7m practical crest height before vacuum boiling. At 3.5m crest, the siphon works safely.',
-        resultFr: 'Sommet 3,5 m < 7 m limite : Siphon réalisable',
-        resultEn: '3.5m crest < 7m limit: Feasible siphon',
+          'Avec $z_{\\text{sommet}} = 3{,}5\\text{ m} < 7\\text{ m}$ limite pratique, la colonne d’eau reste continue sans désamorçage.',
+        explanationEn: 'At $z_{\\text{crest}} = 3{,}5\\text{ m} < 7\\text{ m}$ practical limit, water remains cohesive.',
+        resultFr: '$3{,}5\\text{ m} < 7\\text{ m}$ (sûr)',
+        resultEn: '$3{,}5\\text{ m} < 7\\text{ m}$ (safe)',
       },
       {
         num: '2',
-        actionFr: 'Vérifier la pression absolue au point haut du tuyau',
-        actionEn: 'Verify absolute pressure at siphon apex',
+        actionFr: 'Calculer la pression absolue au point haut',
+        actionEn: 'Compute absolute apex pressure',
         explanationFr:
-          'Au sommet (+3,5 m au-dessus du bassin), la pression chute de 0,35 bar sous la pression atmosphérique, soit 0,65 bar absolu. C’est bien au-dessus de la pression de vapeur de l’eau froide (0,023 bar) : aucune cavitation.',
-        explanationEn: 'Apex pressure drops to 0.65 bar absolute—comfortably above cold water vapor pressure (0.023 bar), avoiding vapor lock.',
-        resultFr: 'Pression absolue au sommet = 0,65 bar (Sûr)',
-        resultEn: 'Apex pressure = 0.65 bara (Safe)',
+          '$p_{\\text{sommet}} \\approx p_{\\text{atm}} - \\rho g z_{\\text{sommet}} - \\rho g h_{f,\\text{amont}} \\approx 0{,}65\\text{ bar} \\gg p_v = 0{,}023\\text{ bar}$.',
+        explanationEn:
+          '$p_{\\text{apex}} \\approx p_{\\text{atm}} - \\rho g z_{\\text{crest}} - \\rho g h_{f,\\text{up}} \\approx 0{,}65\\text{ bar} \\gg p_v = 0{,}023\\text{ bar}$.',
+        resultFr: '$p_{\\text{sommet}} \\approx 0{,}65\\text{ bar}$',
+        resultEn: '$p_{\\text{apex}} \\approx 0{,}65\\text{ bara}$',
       },
       {
         num: '3',
-        actionFr: 'Calculer la vitesse de vidange par Bernoulli',
-        actionEn: 'Compute siphon discharge speed via Bernoulli',
+        actionFr: 'Calculer le débit de vidange par Bernoulli généralisé',
+        actionEn: 'Compute drain velocity via generalized Bernoulli',
         explanationFr:
-          'La force motrice est uniquement le dénivelé entre la surface du bassin et la sortie du tuyau (Δz = 6 m). Avec 30 % de pertes de charge dans le tuyau, l’eau sort à environ 8,2 m/s selon Torricelli modifié.',
-        explanationEn: 'Driving head is vertical drop from basin surface to outlet (Δz = 6m). Accounting for 30% pipe friction yields ~8.2 m/s outlet flow.',
-        resultFr: 'Écoulement autonome continu sans électricité !',
-        resultEn: 'Continuous passive drain with zero electricity!',
+          'La hauteur motrice vaut $\\Delta z = 6\\text{ m}$ ; en comptant $30\\,\\%$ de pertes dans la conduite, $v \\approx \\sqrt{2g(6 - \\Delta H)} \\approx 8{,}2\\text{ m/s}$.',
+        explanationEn:
+          'Driving drop is $\\Delta z = 6\\text{ m}$; with $30\\,\\%$ pipe losses, discharge velocity is $v \\approx 8{,}2\\text{ m/s}$.',
+        resultFr: '$v \\approx 8{,}2\\text{ m/s}$',
+        resultEn: '$v \\approx 8{,}2\\text{ m/s}$',
       },
     ],
     takeawayFr:
-      'Pour qu’un siphon fonctionne, il faut le remplir d’eau au départ (amorçage), que sa sortie soit PLUS BASSE que le niveau d’eau du bassin, et que la bosse ne dépasse jamais 7 mètres de hauteur.',
+      'Un siphon requiert un amorçage initial complet, une sortie plus basse que le bassin amont ($\Delta z > 0$) et un sommet sous $+7\\text{ m}$.',
     takeawayEn:
-      'A passive siphon requires initial priming, an outlet lower than the source surface, and a crest height strictly under 7 meters.',
+      'A siphon requires full initial priming, an outlet below source water surface, and an apex strictly under $+7\\text{ m}$.',
     toolId: 'bernoulli',
     targetSection: 'lab',
-    presetButtonLabelFr: 'Tester Bernoulli sur le Banc 1D',
+    presetButtonLabelFr: 'Tester Bernoulli au Banc 1D',
     presetButtonLabelEn: 'Test Bernoulli in 1D Lab',
   },
 ];
@@ -1156,92 +1215,112 @@ export interface TutorialQuizQuestion {
 export const TUTORIAL_SELF_CHECK_QUIZ: TutorialQuizQuestion[] = [
   {
     id: 'quiz-diameter',
-    questionFr: 'Si vous doublez le diamètre d’un tuyau pour un même débit d’eau, les pertes de charge (frottements) sont :',
-    questionEn: 'If you double a pipe diameter for the same flow rate, friction head losses are:',
+    questionFr:
+      'Si vous doublez le diamètre intérieur $D$ d’une conduite pour un même débit $Q$, les pertes de charge linéaires $h_f$ sont :',
+    questionEn:
+      'If you double pipe inner diameter $D$ for the same flow rate $Q$, friction head loss $h_f$ is:',
     optionsFr: [
-      'Divisées par 2 seulement',
-      'Divisées par environ 32 (gain énorme !)',
-      'Multipliées par 2',
+      'Divisées par $2$ seulement',
+      'Divisées par environ $32$ (loi en $1/D^5$)',
+      'Multipliées par $2$',
     ],
     optionsEn: [
-      'Halved (divided by 2)',
-      'Divided by roughly 32 (massive energy saving!)',
+      'Halved (divided by $2$)',
+      'Divided by roughly $32$ ($1/D^5$ scaling law)',
       'Doubled',
     ],
     correctIdx: 1,
-    explanationFr: 'Exact ! Selon la loi de Darcy-Weisbach, la perte varie selon 1 / D⁵ : doubler le diamètre divise les pertes par 2⁵ = 32.',
-    explanationEn: 'Correct! Friction loss scales inversely with D^5, so doubling pipe size slashes losses by a factor of 32.',
+    explanationFr:
+      'Exact : selon Darcy–Weisbach, $h_f \\propto \\frac{Q^2}{D^5}$, donc doubler $D$ divise les pertes par $2^5 = 32$.',
+    explanationEn:
+      'Correct: by Darcy–Weisbach, $h_f \\propto \\frac{Q^2}{D^5}$, so doubling $D$ reduces losses by $2^5 = 32$.',
   },
   {
     id: 'quiz-suction-valve',
-    questionFr: 'Votre pompe débite trop et vous voulez réduire le débit avec une vanne. Laquelle devez-vous fermer partiellement ?',
-    questionEn: 'Your pump delivers too much flow and you want to throttle it with a valve. Which valve do you adjust?',
+    questionFr:
+      'Votre pompe centrifuge débite trop et vous souhaitez ajuster le débit par vannage. Quelle vanne devez-vous manœuvrer ?',
+    questionEn:
+      'Your centrifugal pump delivers excess flow and you need to throttle it with a valve. Which valve should you close?',
     optionsFr: [
-      'La vanne d’entrée (aspiration avant la pompe)',
-      'La vanne de sortie (refoulement après la pompe)',
-      'Peu importe, c’est identique',
+      'La vanne d’aspiration en amont de la pompe',
+      'La vanne de refoulement en aval de la pompe',
+      'L’une ou l’autre donne un résultat identique',
     ],
     optionsEn: [
-      'The suction valve before the pump inlet',
-      'The discharge valve after the pump outlet',
-      'Either one gives the exact same result',
+      'The suction valve upstream of the pump inlet',
+      'The discharge valve downstream of the pump outlet',
+      'Both give the exact same hydraulic behavior',
     ],
     correctIdx: 1,
-    explanationFr: 'Bravo ! On ne ferme JAMAIS la vanne à l’aspiration sous peine de faire chuter le NPSHa et de détruire la pompe par cavitation. Réglez toujours au refoulement.',
-    explanationEn: 'Spot on! Never throttle suction lines or NPSHa drops and cavitation destroys the rotor. Always throttle on the discharge side.',
+    explanationFr:
+      'Exact : fermer à l’aspiration augmente $h_{f,\\text{asp}}$, effondre $\\mathrm{NPSH}_a$ et déclenche la cavitation. Le vannage se fait uniquement au refoulement.',
+    explanationEn:
+      'Correct: throttling suction raises $h_{f,\\text{suc}}$, collapses $\\mathrm{NPSH}_a$, and induces cavitation. Always throttle on the discharge side.',
   },
   {
     id: 'quiz-closed-loop',
-    questionFr: 'Dans un circuit de chauffage fermé (boucle étanche montant à 20 m d’altitude), quelle hauteur statique la pompe doit-elle vaincre ?',
-    questionEn: 'In a sealed closed-loop heating circuit rising 20m up a building, what static elevation lift must the pump overcome?',
+    questionFr:
+      'Dans une boucle fermée étanche montant à $20\\text{ m}$ d’altitude, quelle hauteur statique $H_g$ la pompe doit-elle vaincre ?',
+    questionEn:
+      'In a sealed closed-loop circuit climbing $20\\text{ m}$ up a building, what static elevation lift $H_g$ must the pump overcome?',
     optionsFr: [
-      '20 mètres (2 bars)',
-      '40 mètres (aller + retour)',
-      '0 mètre : l’eau qui redescend équilibre celle qui monte !',
+      '$H_g = 20\\text{ m}$ ($2\\text{ bar}$)',
+      '$H_g = 40\\text{ m}$ (aller et retour)',
+      '$H_g = 0\\text{ m}$ : la colonne descendante équilibre la colonne montante',
     ],
     optionsEn: [
-      '20 meters (2 bar)',
-      '40 meters (supply + return)',
-      '0 meters: falling return water completely balances rising water!',
+      '$H_g = 20\\text{ m}$ ($2\\text{ bar}$)',
+      '$H_g = 40\\text{ m}$ (supply plus return)',
+      '$H_g = 0\\text{ m}$: the return leg balances the supply leg',
     ],
     correctIdx: 2,
-    explanationFr: 'Parfait ! En boucle fermée pleine, la gravité sur la colonne descendante compense la colonne montante. La pompe ne combat que les frottements.',
-    explanationEn: 'Exactly right! Gravity balances both sides of a filled closed loop, so the pump fights pipe and radiator friction only.',
+    explanationFr:
+      'Exact : en circuit fermé plein, la gravité sur l’aller et le retour s’annule ($H_g = 0\\text{ m}$). La pompe ne fournit que les pertes de charge $\\Delta H$.',
+    explanationEn:
+      'Correct: in a filled closed loop, static elevation cancels out ($H_g = 0\\text{ m}$); the pump fights pipe and component friction $\\Delta H$ only.',
   },
   {
     id: 'quiz-gravel-noise',
-    questionFr: 'Une pompe émet un bruit de gravier ou de cailloux broyés alors qu’il n’y a aucune pierre dans l’eau. De quoi s’agit-il ?',
-    questionEn: 'A pump rattles loudly like grinding gravel even though the water is perfectly clean. What is happening?',
+    questionFr:
+      'Une pompe émet un claquement de gravier alors que le fluide est parfaitement propre. Quel est le diagnostic ?',
+    questionEn:
+      'A pump emits a sharp gravel-rattling noise even though the liquid is clean. What is happening?',
     optionsFr: [
-      'De la cavitation : des bulles de vapeur implosent sur la roue',
-      'Un roulement trop huilé',
-      'Un régime laminaire trop calme',
+      'Une cavitation active ($\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$)',
+      'Un excès de graissage des paliers',
+      'Un écoulement laminaire ($Re < 2\\,300$)',
     ],
     optionsEn: [
-      'Cavitation: vapor bubbles boiling and violently imploding on the impeller',
+      'Active cavitation ($\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$)',
       'Excess bearing grease',
-      'Smooth laminar flow',
+      'Laminar flow regime ($Re < 2\\,300$)',
     ],
     correctIdx: 0,
-    explanationFr: 'Tout juste ! C’est la signature sonore typique de la cavitation (NPSHa insuffisant). Il faut augmenter la pression à l’entrée de la pompe.',
-    explanationEn: 'Correct! That unmistakable rattling sound is cavitation vapor bubble implosion eroding the impeller.',
+    explanationFr:
+      'Exact : l’implosion de bulles de vapeur sous $\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$ produit ce bruit caractéristique et attaque la roue.',
+    explanationEn:
+      'Correct: vapor bubble implosion when $\\mathrm{NPSH}_a < \\mathrm{NPSH}_r$ produces this signature rattling noise.',
   },
   {
     id: 'quiz-reynolds',
-    questionFr: 'Lorsque le nombre de Reynolds (Re) est inférieur à 2 300, comment s’écoule le fluide ?',
-    questionEn: 'When the Reynolds number (Re) is below 2,300, how does fluid behave?',
+    questionFr:
+      'Lorsque le nombre de Reynolds vérifie $Re < 2\\,300$ en conduite circulaire, quel est le régime d’écoulement ?',
+    questionEn:
+      'When the Reynolds number satisfies $Re < 2\\,300$ in a circular pipe, what is the flow regime?',
     optionsFr: [
-      'En régime laminaire : calme, fluide et en couches parallèles sans mélange',
-      'En régime supersonique avec ondes de choc',
-      'En régime turbulent très agité',
+      'Régime laminaire (couches parallèles, $f = 64/Re$)',
+      'Régime supersonique ($Ma > 1$)',
+      'Régime turbulent pleinement rugueux',
     ],
     optionsEn: [
-      'Laminar flow: calm, orderly parallel fluid layers with zero cross-mixing',
-      'Supersonic shock flow',
-      'Highly agitated turbulent swirling flow',
+      'Laminar flow (parallel layers, $f = 64/Re$)',
+      'Supersonic shock flow ($Ma > 1$)',
+      'Fully rough turbulent flow',
     ],
     correctIdx: 0,
-    explanationFr: 'Bien vu ! Sous Re = 2 300, les forces de viscosité stabilisent l’écoulement en filets réguliers et parallèles (comme l’huile ou un mince filet d’eau calme).',
-    explanationEn: 'Well done! Below Re = 2,300, viscosity keeps fluid layers gliding smoothly parallel to one another.',
+    explanationFr:
+      'Exact : sous $Re = 2\\,300$, la viscosité amortit les perturbations et impose un profil parabolique avec $f = \\frac{64}{Re}$.',
+    explanationEn:
+      'Correct: below $Re = 2\\,300$, viscosity damps disturbances into a parabolic Poiseuille profile with $f = \\frac{64}{Re}$.',
   },
 ];

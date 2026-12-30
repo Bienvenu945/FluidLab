@@ -609,17 +609,17 @@ export function evaluatePistonCompressor(spec: PistonCompressorSpec): Compressor
 
   if (etaVolTh < 0.35) {
     warnings.push(
-      `Rendement volumétrique faible (${(etaVolReal * 100).toFixed(1)} %) : l’espace mort ε₀ = ${(eps0 * 100).toFixed(1)} % et r_étage = ${train.ratioStage.toFixed(2)} limitent le débit aspiré. Envisagez ${stages >= 3 ? 3 : stages + 1} étages.`
+      `Rendement volumétrique faible ($${(etaVolReal * 100).toFixed(1)}\\,\\%$) : l’espace mort $\\varepsilon_0 = ${(eps0 * 100).toFixed(1)}\\,\\%$ et $r_{\\text{étage}} = ${train.ratioStage.toFixed(2)}$ limitent le débit aspiré. Envisagez $${stages >= 3 ? 3 : stages + 1}$ étages.`
     );
   }
   if (train.t2ActualLastStageK - 273.15 > 180) {
     warnings.push(
-      `Température de refoulement élevée (${(train.t2ActualLastStageK - 273.15).toFixed(0)} °C) : risque de cokéfaction de l’huile ou fatigue thermique des clapets ; activez la compression étagée refroidie.`
+      `Température de refoulement élevée ($${(train.t2ActualLastStageK - 273.15).toFixed(0)}~^\\circ\\text{C}$) : risque de cokéfaction de l’huile ou fatigue thermique des clapets ; activez la compression étagée refroidie.`
     );
   }
   if (spec.ringLeakFault) {
     warnings.push(
-      'Défaut actif — Fuite aux segments : blow-by vers le carter, chute de η_v et augmentation de la température.'
+      'Défaut actif — Fuite aux segments : blow-by vers le carter, chute de $\\eta_v$ et augmentation de la température $T_2$.'
     );
   }
   if (spec.valveLeakFault) {
@@ -819,7 +819,7 @@ export function evaluateScrewCompressor(spec: ScrewCompressorSpec): CompressorMe
 
   if (Math.abs(ratioStage - rBuiltIn) / rBuiltIn > 0.22) {
     warnings.push(
-      `Désadaptation du rapport interne V_i = ${vi.toFixed(2)} (r_i = V_i^n = ${rBuiltIn.toFixed(2)} vs r_étage = ${ratioStage.toFixed(2)}) : pertes par ${rBuiltIn < ratioStage ? 'sous-compression' : 'sur-compression'}.`
+      `Désadaptation du rapport interne $V_i = ${vi.toFixed(2)}$ ($r_i = V_i^n = ${rBuiltIn.toFixed(2)}$ vs $r_{\\text{étage}} = ${ratioStage.toFixed(2)}$) : pertes par ${rBuiltIn < ratioStage ? 'sous-compression' : 'sur-compression'}.`
     );
   }
   if (spec.rotorClearanceFault) {
@@ -1125,7 +1125,7 @@ export function evaluateCentrifugalCompressor(
   }
   if (machTip > 0.95) {
     warnings.push(
-      `Nombre de Mach périphérique Ma_u2 = ${machTip.toFixed(2)} élevé : effets de compressibilité transsoniques marqués en entrée de roue.`
+      `Nombre de Mach périphérique $Ma_{u2} = ${machTip.toFixed(2)}$ élevé : effets de compressibilité transsoniques marqués en entrée de roue.`
     );
   }
 

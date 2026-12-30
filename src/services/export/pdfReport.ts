@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import fluidLabWordmarkSvg from '../../assets/brand/fluidlab-wordmark.svg?raw';
 import autoTable from 'jspdf-autotable';
+import { stripMathDelimiters } from '../../components/scientific/MathFormula';
 import { HardyCrossSolveOutput, MeshedNetworkSpec } from '../../physics/calculations/hardyCross';
 import { formatScientific } from '../../physics/units/units';
 import { FluidLabSettings, TpReportRecord } from '../storage/localStore';
@@ -12,7 +13,7 @@ const REPORT_FONT = 'courier';
  * while preserving French diacritics (é, è, ê, à, â, ç, ù, î, ô, °, ±, ², ³).
  */
 export function toPdfSafeText(input: string): string {
-  return input
+  return stripMathDelimiters(input)
     .replace(/[\u00A0\u202F]/g, ' ')
     .replace(/[’‘]/g, "'")
     .replace(/[“”«»]/g, '"')

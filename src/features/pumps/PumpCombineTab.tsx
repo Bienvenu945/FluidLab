@@ -2,7 +2,7 @@ import { PumpStudyRecord } from '../../core/models';
 import type { CombinedPumpPoint, PumpAnalysisOutput } from '../../physics/calculations/pumps';
 import { FluidLabSettings } from '../../services/storage/localStore';
 import { ScientificChart } from '../../components/scientific/ScientificChart';
-import { MathFormula } from '../../components/scientific/MathFormula';
+import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 import { LazyPump3DViewer } from '../../components/scientific/three/LazyThreeViewers';
 
 export interface PumpCombineData {
@@ -96,7 +96,7 @@ export function PumpCombineTab({
             key={i}
             className="px-4 py-3 rounded-[14px] border border-[var(--separator)] bg-[var(--surface)] text-[14px] text-[var(--label-2)]"
           >
-            {w}
+            <MathText text={w} />
           </div>
         ))}
 

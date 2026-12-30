@@ -1,5 +1,14 @@
-import { Mail, X } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { MathText } from '../../components/scientific/MathFormula';
+import { Button } from '../../components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/dialog';
 
 interface DashboardAboutModalProps {
   onClose: () => void;
@@ -7,49 +16,32 @@ interface DashboardAboutModalProps {
 
 export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="fluidlab-about-title"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-[16px] border border-[var(--separator)] bg-[var(--surface)] p-6 sm:p-7 space-y-5 shadow-xl max-h-[90dvh] overflow-y-auto"
-      >
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--separator)]">
+    <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
+      <DialogContent closeLabel="Fermer la fenêtre À propos">
+        <DialogHeader className="border-b border-[var(--separator)] pb-4 pr-10">
           <div className="flex items-center gap-3.5">
             <img
               src={`${import.meta.env.BASE_URL}assets/brand/wordmark.svg`}
               alt="Logo FluidLab"
-              className="h-12 w-[min(48vw,220px)] object-contain object-left shrink-0"
+              className="h-11 w-[min(46vw,210px)] object-contain object-left shrink-0"
             />
             <div>
               <div className="text-xs font-semibold tracking-wider text-[var(--tint)]">
                 SIMULER · CALCULER · EXPLORER
               </div>
-              <h2
-                id="fluidlab-about-title"
-                className="text-[20px] font-bold text-[var(--label)] mt-0.5"
-              >
+              <DialogTitle className="mt-0.5 text-lg">
                 FluidLab — Suite d’ingénierie des fluides
-              </h2>
+              </DialogTitle>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer la fenêtre À propos"
-            className="press min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[var(--label-2)] hover:bg-[var(--surface-2)] cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+          <DialogDescription className="sr-only">
+            Présentation des fonctionnalités et informations de contact de l’environnement FLUIDLAB.
+          </DialogDescription>
+        </DialogHeader>
 
-        <div className="space-y-4 text-[15px] text-[var(--label-2)] leading-relaxed">
+        <div className="space-y-4 text-sm text-[var(--label-2)] leading-relaxed">
           <div>
-            <h3 className="font-semibold text-[var(--label)] mb-1">
+            <h3 className="mb-1 font-semibold text-[var(--label)]">
               À quoi sert FLUIDLAB ?
             </h3>
             <p>
@@ -58,10 +50,10 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
           </div>
 
           <div>
-            <h3 className="font-semibold text-[var(--label)] mb-1">
+            <h3 className="mb-1 font-semibold text-[var(--label)]">
               Fonctions principales
             </h3>
-            <ul className="list-none pl-0 space-y-1.5 text-[14px]">
+            <ul className="list-none space-y-1.5 pl-0 text-sm">
               <li>
                 <strong className="text-[var(--label)]">Données réelles :</strong> import/export CSV &amp; XLSX, contrôle qualité et sauvegarde locale (IndexedDB).
               </li>
@@ -79,33 +71,28 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
             </ul>
           </div>
 
-          <div className="p-4 rounded-[14px] border border-[var(--separator)] bg-[var(--surface-2)] space-y-2.5">
-            <div className="text-[15px] font-semibold text-[var(--label)]">
+          <div className="space-y-2.5 rounded-2xl border border-[var(--separator)] bg-[var(--surface-2)] p-4">
+            <div className="text-sm font-semibold text-[var(--label)]">
               Contact &amp; Responsable du projet
             </div>
-            <p className="text-[14px] text-[var(--label-2)]">
+            <p className="text-sm text-[var(--label-2)]">
               Projet développé par <strong className="text-[var(--label)]">Bienvenu Kalenga</strong>. Pour signaler une erreur de modèle ou proposer une amélioration :
             </p>
-            <a
-              href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
-              className="press inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 text-[14px] font-semibold"
-            >
-              <Mail className="w-4 h-4" />
-              <span>bienvenukalenga07@gmail.com</span>
-            </a>
+            <Button asChild variant="default">
+              <a href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact">
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>bienvenukalenga07@gmail.com</span>
+              </a>
+            </Button>
           </div>
         </div>
 
-        <div className="flex justify-end pt-2 border-t border-[var(--separator)]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="press min-h-[44px] px-5 text-[15px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
-          >
+        <DialogFooter>
+          <Button type="button" variant="secondary" onClick={onClose}>
             Fermer
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

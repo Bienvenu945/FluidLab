@@ -1,4 +1,5 @@
 import writeXlsxFile from 'write-excel-file/browser';
+import { stripMathDelimiters } from '../../components/scientific/MathFormula';
 import { PROVENANCE_LABELS, PumpStudyRecord } from '../../core/models';
 import {
   calculateHeadLoss,
@@ -176,7 +177,7 @@ export function buildPumpTechnicalReport(
           cavitationMarginM: analysis!.operatingPoint.cavitationMarginM,
         }
       : null,
-    warnings,
+    warnings: warnings.map(stripMathDelimiters),
     curveRows,
   };
 
@@ -195,7 +196,7 @@ export function buildPumpTechnicalReport(
       'Interpolation polynomiale moindres carrés (degré 2 ou 3) sur points saisis et résolution par dichotomie de H_pompe(Q) = H_réseau(Q) (réseau Darcy-Weisbach + Colebrook-White).',
     limitsAndWarnings:
       warnings.length > 0
-        ? warnings.join(' | ')
+        ? warnings.map(stripMathDelimiters).join(' | ')
         : 'Point de fonctionnement dans la plage couverte par les essais saisis.',
     bibliographyRefs: [
       'ISO 9906:2012 — Pompes rotodynamiques : Essais de fonctionnement hydraulique.',
@@ -232,7 +233,7 @@ export function buildPumpTechnicalReport(
             ? ` Marge cavitation (NPSHa - NPSHr) = ${analysis!.operatingPoint.cavitationMarginM.toFixed(2)} m.`
             : ''
         }`
-      : analysis?.operatingPoint.diagnostic ||
+      : stripMathDelimiters(analysis?.operatingPoint.diagnostic || '') ||
         'Données expérimentales enregistrées ; aucun point de fonctionnement calculé sur la plage saisie.',
     updatedAt: new Date().toISOString(),
   };
@@ -264,7 +265,8 @@ export function buildTurbineTechnicalReport(
     hypotheses: `Modèle de turbomachine hydraulique Grévesse (pp. 146–191) ; écoulement permanent incompressible ; g = ${settings.gravity} m/s².`,
     methodDescription:
       'Calcul du triangle des vitesses (U₁, c₁, w₁, U₂, c₂, w₂), rendement hydraulique d’Euler, pertes volumétriques et mécaniques, vitesse spécifique métrique n_q / n_s.',
-    limitsAndWarnings: metrics.warnings.join(' | ') || 'Aucune anomalie de cavitation détectée.',
+    limitsAndWarnings:
+      metrics.warnings.map(stripMathDelimiters).join(' | ') || 'Aucune anomalie de cavitation détectée.',
     bibliographyRefs: [
       'Grévesse — Mécanique Appliquée : Turbines hydrauliques (pp. 146–191).',
       'CEI 60193 — Turbines hydrauliques, pompes d’accumulation et pompes-turbines : essais de réception sur modèle.',
@@ -333,7 +335,7 @@ export function buildCompressorTechnicalReport(
     methodDescription:
       'Calcul du travail isentropique spécifique, températures de refoulement T₂s / T₂, rendement volumétrique avec espace mort (ou rapport Vi) et bilan enthalpique fermé.',
     limitsAndWarnings:
-      metrics.warnings.join(' | ') || 'Fonctionnement dans la plage thermodynamique nominale.',
+      metrics.warnings.map(stripMathDelimiters).join(' | ') || 'Fonctionnement dans la plage thermodynamique nominale.',
     bibliographyRefs: [
       'ISO 1217 — Compresseurs volumétriques : Essais de réception.',
       'Çengel, Y. A. & Boles, M. A. — Thermodynamique : Approche d’ingénierie.',

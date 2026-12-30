@@ -79,7 +79,9 @@ export function TurbineControlsPanel({
           </div>
           <div className="p-3.5 space-y-1.5 border-b border-[var(--separator)]">
             <div className="flex justify-between text-xs font-medium text-[var(--label)]">
-              <label htmlFor="pelton-needle">Ouverture aiguille / pointeau (a)</label>
+              <label htmlFor="pelton-needle">
+                <MathText text="Ouverture aiguille / pointeau ($a$)" />
+              </label>
               <span className="font-mono text-[var(--tint)]">{peltonSpec.needleOpeningPercent} %</span>
             </div>
             <RangeWithSteppers
@@ -95,7 +97,9 @@ export function TurbineControlsPanel({
           </div>
           <div className="p-3.5 space-y-1.5 border-b border-[var(--separator)]">
             <div className="flex justify-between text-xs font-medium text-[var(--label)]">
-              <label htmlFor="pelton-deflector">Déflecteur étrier–écran (d)</label>
+              <label htmlFor="pelton-deflector">
+                <MathText text="Déflecteur étrier–écran ($d$)" />
+              </label>
               <span className="font-mono text-amber-600 dark:text-amber-400">
                 {peltonSpec.deflectorCutPercent} %
               </span>
@@ -113,7 +117,7 @@ export function TurbineControlsPanel({
           </div>
           <div className="group-row">
             <label htmlFor="pelton-rpm" className="text-[13px] font-medium text-[var(--label)]">
-              Vitesse n (tr/min)
+              <MathText text="Vitesse $n$ (tr/min)" />
             </label>
             <ValidatedNumberInput
               id="pelton-rpm"
@@ -129,7 +133,7 @@ export function TurbineControlsPanel({
           </div>
           <div className="group-row">
             <label htmlFor="pelton-d" className="text-[13px] font-medium text-[var(--label)]">
-              Diamètre roue D (mm)
+              <MathText text="Diamètre roue $D$ (mm)" />
             </label>
             <ValidatedNumberInput
               id="pelton-d"
@@ -161,21 +165,21 @@ export function TurbineControlsPanel({
           {activeMetrics?.peltonDetails && (
             <div className="p-3 text-xs font-mono text-[var(--label-2)] bg-[var(--surface-2)] flex flex-wrap justify-between gap-2">
               <span className="inline-flex items-center gap-1">
-                D/d = {fmt(activeMetrics.peltonDetails.wheelToJetNominalRatio, 1)}{' '}
+                <MathText text={`$D/d = ${fmt(activeMetrics.peltonDetails.wheelToJetNominalRatio, 1)}$`} />{' '}
                 {activeMetrics.peltonDetails.wheelToJetNominalRatio >= 9 ? (
                   <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
-                    ≥ 9 <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                    <MathText text="$\ge 9$" /> <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
-                    &lt; 9 <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                    <MathText text="$< 9$" /> <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                   </span>
                 )}
               </span>
               <span>
-                Auget M={fmt(activeMetrics.peltonDetails.bucketDimsMm.M, 0)} / N=
-                {fmt(activeMetrics.peltonDetails.bucketDimsMm.N, 0)} / P=
-                {fmt(activeMetrics.peltonDetails.bucketDimsMm.P, 0)} mm
+                <MathText
+                  text={`Auget $M=${fmt(activeMetrics.peltonDetails.bucketDimsMm.M, 0)}$ / $N=${fmt(activeMetrics.peltonDetails.bucketDimsMm.N, 0)}$ / $P=${fmt(activeMetrics.peltonDetails.bucketDimsMm.P, 0)}$ mm`}
+                />
               </span>
             </div>
           )}
@@ -218,7 +222,9 @@ export function TurbineControlsPanel({
           </div>
           <div className="p-3.5 space-y-1.5 border-b border-[var(--separator)]">
             <div className="flex justify-between text-xs font-medium text-[var(--label)]">
-              <label htmlFor="francis-gv">Ouverture distributeur (Ds)</label>
+              <label htmlFor="francis-gv">
+                <MathText text="Ouverture distributeur ($D_s$)" />
+              </label>
               <span className="font-mono text-[var(--tint)]">{francisSpec.guideVaneOpeningPercent} %</span>
             </div>
             <RangeWithSteppers
@@ -234,7 +240,7 @@ export function TurbineControlsPanel({
           </div>
           <div className="group-row">
             <label htmlFor="francis-rpm" className="text-[13px] font-medium text-[var(--label)]">
-              Vitesse n (tr/min)
+              <MathText text="Vitesse $n$ (tr/min)" />
             </label>
             <ValidatedNumberInput
               id="francis-rpm"
@@ -250,7 +256,7 @@ export function TurbineControlsPanel({
           </div>
           <div className="group-row">
             <label htmlFor="francis-d1" className="text-[13px] font-medium text-[var(--label)]">
-              Diamètre roue D₁ (mm)
+              <MathText text="Diamètre roue $D_1$ (mm)" />
             </label>
             <ValidatedNumberInput
               id="francis-d1"
@@ -336,7 +342,9 @@ export function TurbineControlsPanel({
           </div>
           <div className="p-3.5 space-y-1.5 border-b border-[var(--separator)]">
             <div className="flex justify-between text-xs font-medium text-[var(--label)]">
-              <label htmlFor="kaplan-gv">Ouverture distributeur (Ds)</label>
+              <label htmlFor="kaplan-gv">
+                <MathText text="Ouverture distributeur ($D_s$)" />
+              </label>
               <span className="font-mono text-[var(--tint)]">{kaplanSpec.guideVaneOpeningPercent} %</span>
             </div>
             <RangeWithSteppers
@@ -392,7 +400,7 @@ export function TurbineControlsPanel({
           </div>
           <div className="group-row">
             <label htmlFor="kaplan-rpm" className="text-[13px] font-medium text-[var(--label)]">
-              Vitesse n (tr/min)
+              <MathText text="Vitesse $n$ (tr/min)" />
             </label>
             <ValidatedNumberInput
               id="kaplan-rpm"
@@ -447,7 +455,9 @@ export function TurbineControlsPanel({
             {turbineType === 'pelton' && (
               <div className="group-list border-0 rounded-none">
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Masse volumique ρ (kg/m³)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'Masse volumique $\\rho$ (kg/m³)'} />
+                  </label>
                   <input
                     type="number"
                     min={500}
@@ -464,7 +474,9 @@ export function TurbineControlsPanel({
                   />
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Diamètre max injecteur d (mm)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text="Diamètre max injecteur $d$ (mm)" />
+                  </label>
                   <input
                     type="number"
                     min={10}
@@ -481,7 +493,9 @@ export function TurbineControlsPanel({
                   />
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Coefficient vitesse tuyère C_v</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text="Coefficient vitesse tuyère $C_v$" />
+                  </label>
                   <input
                     type="number"
                     min={0.85}
@@ -498,7 +512,9 @@ export function TurbineControlsPanel({
                   />
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Angle sortie auget β₂ (°)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'Angle sortie auget $\\beta_2$ (°)'} />
+                  </label>
                   <input
                     type="number"
                     min={140}
@@ -515,7 +531,9 @@ export function TurbineControlsPanel({
                   />
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Frottement auget ψ / η_m (%)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'Frottement auget $\\psi$ / $\\eta_m$ (%)'} />
+                  </label>
                   <div className="flex gap-1.5">
                     <input
                       aria-label="Frottement auget"
@@ -555,7 +573,9 @@ export function TurbineControlsPanel({
             {turbineType === 'francis' && (
               <div className="group-list border-0 rounded-none">
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Masse vol. ρ (kg/m³) / η_m (%)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'Masse vol. $\\rho$ (kg/m³) / $\\eta_m$ (%)'} />
+                  </label>
                   <div className="flex gap-1.5">
                     <input
                       aria-label="Masse volumique"
@@ -590,7 +610,9 @@ export function TurbineControlsPanel({
                   </div>
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Rapports D₂/D₁ et b₀/D₁</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text="Rapports $D_2/D_1$ et $b_0/D_1$" />
+                  </label>
                   <div className="flex gap-1.5">
                     <input
                       aria-label="Rapport D2/D1"
@@ -625,7 +647,9 @@ export function TurbineControlsPanel({
                   </div>
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">p_atm / p_v (kPa)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'$p_{\\text{atm}}$ / $p_v$ (kPa)'} />
+                  </label>
                   <div className="flex gap-1.5">
                     <input
                       aria-label="Pression atmosphérique kPa"
@@ -665,7 +689,9 @@ export function TurbineControlsPanel({
             {turbineType === 'kaplan' && (
               <div className="group-list border-0 rounded-none">
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Diamètre D_ext (mm) / moyeu ν</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'Diamètre $D_{\\text{ext}}$ (mm) / moyeu $\\nu$'} />
+                  </label>
                   <div className="flex gap-1.5">
                     <input
                       aria-label="Diamètre extérieur mm"
@@ -700,7 +726,9 @@ export function TurbineControlsPanel({
                   </div>
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">Masse vol. ρ (kg/m³) / η_m (%)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'Masse vol. $\\rho$ (kg/m³) / $\\eta_m$ (%)'} />
+                  </label>
                   <div className="flex gap-1.5">
                     <input
                       aria-label="Masse volumique"
@@ -735,7 +763,9 @@ export function TurbineControlsPanel({
                   </div>
                 </div>
                 <div className="group-row">
-                  <label className="text-[12px] text-[var(--label)]">p_atm / p_v (kPa)</label>
+                  <label className="text-[12px] text-[var(--label)]">
+                    <MathText text={'$p_{\\text{atm}}$ / $p_v$ (kPa)'} />
+                  </label>
                   <div className="flex gap-1.5">
                     <input
                       aria-label="Pression atmosphérique kPa"
@@ -783,7 +813,9 @@ export function TurbineControlsPanel({
               className="flex min-w-0 items-start gap-2.5 rounded-xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 p-3.5 text-xs leading-relaxed text-amber-900 dark:text-amber-100"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{w}</span>
+              <span>
+                <MathText text={w} />
+              </span>
             </div>
           ))}
         </div>

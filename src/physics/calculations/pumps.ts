@@ -497,7 +497,7 @@ export function analyzePumpStudy(
 
   if (validPoints.length < 3) {
     missingData.push(
-      `Données insuffisantes : ${validPoints.length} point(s) (Q, H) saisi(s). Saisissez ou importez au moins 3 points constructeur ou expérimentaux pour ajuster H(Q) et déterminer le point de fonctionnement.`
+      `Données insuffisantes : $${validPoints.length}$ point(s) $(Q, H)$ saisi(s). Saisissez ou importez au moins $3$ points constructeur ou expérimentaux pour ajuster $H(Q)$ et déterminer le point de fonctionnement.`
     );
     return {
       canAnalyze: false,
@@ -523,7 +523,7 @@ export function analyzePumpStudy(
         bepQUser: null,
         bepEtaPercent: null,
         bepRatio: null,
-        diagnostic: 'Calcul impossible sans au moins 3 points de courbe H(Q).',
+        diagnostic: 'Calcul impossible sans au moins $3$ points de courbe $H(Q)$.',
       },
       npshaAtZeroFlowM,
       qMaxCavitationUser: null,
@@ -536,13 +536,13 @@ export function analyzePumpStudy(
   const npshPts = validPoints.filter((p) => p.npshrM !== null);
 
   if (pPts.length < 3) {
-    missingData.push('Puissance absorbée P_abs(Q) non fournie (ni rendement η permettant de la déduire).');
+    missingData.push('Puissance absorbée $P_{\\text{abs}}(Q)$ non fournie (ni rendement $\\eta$ permettant de la déduire).');
   }
   if (etaPts.length < 3) {
-    missingData.push('Rendement η(Q) non calculable (< 3 points avec P_abs ou η).');
+    missingData.push('Rendement $\\eta(Q)$ non calculable ($< 3$ points avec $P_{\\text{abs}}$ ou $\\eta$).');
   }
   if (npshPts.length < 3) {
-    missingData.push('Courbe NPSHr(Q) constructeur absente (< 3 points).');
+    missingData.push('Courbe $\\mathrm{NPSH}_r(Q)$ constructeur absente ($< 3$ points).');
   }
 
   const fitH = fitPolynomial(
@@ -769,16 +769,16 @@ export function analyzePumpStudy(
 
       if (cavMargin !== null && cavMargin < 0) {
         warnings.push(
-          `Risque critique de cavitation au point de fonctionnement : NPSHa (${npshaOp.toFixed(2)} m) < NPSHr (${npshrOp!.toFixed(2)} m).`
+          `Risque critique de cavitation au point de fonctionnement : $\\mathrm{NPSH}_a = ${npshaOp.toFixed(2)}\\text{ m} < \\mathrm{NPSH}_r = ${npshrOp!.toFixed(2)}\\text{ m}$.`
         );
       } else if (cavMargin !== null && cavMargin < 0.5) {
         warnings.push(
-          `Marge de cavitation faible (${cavMargin.toFixed(2)} m < 0,50 m recommandé par les bonnes pratiques ISO 9906).`
+          `Marge de cavitation faible ($${cavMargin.toFixed(2)}\\text{ m} < 0{,}50\\text{ m}$ recommandé par les bonnes pratiques ISO 9906).`
         );
       }
       if (bepRatio !== null && (bepRatio < 0.7 || bepRatio > 1.2)) {
         warnings.push(
-          `Point de fonctionnement éloigné du BEP (Q/Q_BEP = ${(bepRatio * 100).toFixed(0)} %) : vibrations, recirculation ou surcharge possibles hors plage 70 %–120 %.`
+          `Point de fonctionnement éloigné du $\\mathrm{BEP}$ ($Q/Q_{\\text{BEP}} = ${(bepRatio * 100).toFixed(0)}\\,\\%$) : vibrations, recirculation ou surcharge possibles hors plage $[70\\,\\%\\, ; 120\\,\\%]$.`
         );
       }
 
@@ -798,7 +798,7 @@ export function analyzePumpStudy(
         bepQUser: bepQ,
         bepEtaPercent: bepEta,
         bepRatio,
-        diagnostic: `Intersection trouvée dans l’intervalle mesuré [${qMin}, ${qMax}] ${study.qUnit}.`,
+        diagnostic: `Intersection trouvée dans l’intervalle mesuré $[${qMin}, ${qMax}]\\text{ ${study.qUnit}}$.`,
       };
     } else {
       const dStart = diffAt(qMin);
@@ -810,7 +810,7 @@ export function analyzePumpStudy(
           'La hauteur manométrique de la pompe reste inférieure à la courbe résistante du réseau sur tout le domaine saisi : débit nul ou clapet fermé.';
       } else if (dStart !== null && dStart > 0 && dEnd !== null && dEnd > 0) {
         reason =
-          'La courbe de pompe reste au-dessus de la courbe du réseau jusqu’au débit maximal saisi (Q_op > Q_max mesuré : risque de fonctionnement en bout de courbe hors domaine validé).';
+          'La courbe de pompe reste au-dessus de la courbe du réseau jusqu’au débit maximal saisi ($Q_{\\text{op}} > Q_{\\max}$ mesuré : risque de fonctionnement en bout de courbe hors domaine validé).';
       }
       warnings.push(reason);
       operatingPoint.diagnostic = reason;
@@ -848,7 +848,7 @@ export function computeAffinityTransform(
   if (validPoints.length < 3) {
     return {
       valid: false,
-      warnings: ['Au moins 3 points (Q, H) sont nécessaires pour appliquer les lois d’affinité.'],
+      warnings: ['Au moins $3$ points $(Q, H)$ sont nécessaires pour appliquer les lois d’affinité.'],
       assumptions: [],
       transformedPoints: [],
       fitH: null,
@@ -858,7 +858,7 @@ export function computeAffinityTransform(
   if (!study.ratedSpeedRpm || study.ratedSpeedRpm <= 0 || targetSpeedRpm <= 0) {
     return {
       valid: false,
-      warnings: ['Vitesse nominale N₁ ou vitesse cible N₂ manquante ou invalide (> 0 tr/min requise).'],
+      warnings: ['Vitesse nominale $N_1$ ou vitesse cible $N_2$ manquante ou invalide ($> 0\\text{ tr/min}$ requise).'],
       assumptions: [],
       transformedPoints: [],
       fitH: null,
@@ -870,21 +870,21 @@ export function computeAffinityTransform(
   const dRatio = hasDia ? targetDiameterMm / study.impellerDiameterMm! : 1;
 
   if (!hasDia && targetDiameterMm !== (study.impellerDiameterMm ?? targetDiameterMm)) {
-    warnings.push('Diamètre nominal D₁ non renseigné : seul le rapport de vitesse N₂/N₁ a été appliqué.');
+    warnings.push('Diamètre nominal $D_1$ non renseigné : seul le rapport de vitesse $N_2/N_1$ a été appliqué.');
   }
   if (nRatio < 0.5 || nRatio > 1.25) {
     warnings.push(
-      `Rapport de vitesse N₂/N₁ = ${nRatio.toFixed(2)} hors plage recommandée [0,50 ; 1,25] : les pertes mécaniques fixes et la chute du nombre de Reynolds altèrent le rendement réel.`
+      `Rapport de vitesse $N_2/N_1 = ${nRatio.toFixed(2)}$ hors plage recommandée $[0{,}50\\, ; 1{,}25]$ : les pertes mécaniques fixes et la chute du nombre de Reynolds $Re$ altèrent le rendement réel.`
     );
   }
   if (hasDia && Math.abs(dRatio - 1) > 1e-4) {
     if (dRatio > 1) {
       warnings.push(
-        `Diamètre cible D₂ > D₁ (D₂/D₁ = ${dRatio.toFixed(3)}) : il n’est pas physiquement possible d’usiner une roue vers un diamètre plus grand sans changer de corps de pompe.`
+        `Diamètre cible $D_2 > D_1$ ($D_2/D_1 = ${dRatio.toFixed(3)}$) : il n’est pas physiquement possible d’usiner une roue vers un diamètre plus grand sans changer de corps de pompe.`
       );
     } else if (dRatio < 0.85) {
       warnings.push(
-        `Rognage important (D₂/D₁ = ${dRatio.toFixed(3)} < 0,85, soit > 15 % de réduction) : la loi d’affinité sur le rognage devient imprécise et le rendement η chute sensiblement.`
+        `Rognage important ($D_2/D_1 = ${dRatio.toFixed(3)} < 0{,}85$, soit $> 15\\,\\%$ de réduction) : la loi d’affinité sur le rognage devient imprécise et le rendement $\\eta$ chute sensiblement.`
       );
     }
   }
@@ -901,22 +901,22 @@ export function computeAffinityTransform(
   const npshScale = Math.pow(nRatio, 2);
   if (hasDia && dRatio < 1 - 1e-4) {
     warnings.push(
-      'NPSHr après rognage : à confirmer par la courbe constructeur (le rognage ne diminue pas le NPSHr requis).'
+      '$\\mathrm{NPSH}_r$ après rognage : à confirmer par la courbe constructeur (le rognage ne diminue pas le $\\mathrm{NPSH}_r$ requis).'
     );
   }
 
   assumptions.push(
-    `Rapport de vitesse appliqué : N₂/N₁ = ${nRatio.toFixed(3)} (${targetSpeedRpm} / ${study.ratedSpeedRpm} tr/min).`
+    `Rapport de vitesse appliqué : $N_2/N_1 = ${nRatio.toFixed(3)}$ (${targetSpeedRpm} / ${study.ratedSpeedRpm} tr/min).`
   );
   if (hasDia) {
     assumptions.push(
       trimmingModel === 'constant_width_trim'
-        ? `Rognage à largeur de sortie b₂ constante (D₂/D₁ = ${dRatio.toFixed(3)}) : Q ∝ (N₂/N₁)(D₂/D₁), H ∝ (N₂/N₁)²(D₂/D₁)², P ∝ (N₂/N₁)³(D₂/D₁)³, NPSHr non minoré par D₂/D₁.`
-        : `Similitude géométrique complète 3D (D₂/D₁ = ${dRatio.toFixed(3)}) : Q ∝ (N₂/N₁)(D₂/D₁)³, H ∝ (N₂/N₁)²(D₂/D₁)², P ∝ (N₂/N₁)³(D₂/D₁)⁵, NPSHr non minoré par D₂/D₁.`
+        ? `Rognage à largeur de sortie $b_2$ constante ($D_2/D_1 = ${dRatio.toFixed(3)}$) : $Q \\propto (N_2/N_1)(D_2/D_1)$, $H \\propto (N_2/N_1)^2(D_2/D_1)^2$, $P \\propto (N_2/N_1)^3(D_2/D_1)^3$, $\\mathrm{NPSH}_r$ non minoré par $D_2/D_1$.`
+        : `Similitude géométrique complète 3D ($D_2/D_1 = ${dRatio.toFixed(3)}$) : $Q \\propto (N_2/N_1)(D_2/D_1)^3$, $H \\propto (N_2/N_1)^2(D_2/D_1)^2$, $P \\propto (N_2/N_1)^3(D_2/D_1)^5$, $\\mathrm{NPSH}_r$ non minoré par $D_2/D_1$.`
     );
   }
   assumptions.push(
-    'Hypothèse de similitude : le rendement hydraulique est supposé conservé aux points homologues pour de faibles variations, et le fluide reste identique sans cavitation.'
+    'Hypothèse de similitude : le rendement hydraulique $\\eta_h$ est supposé conservé aux points homologues pour de faibles variations, et le fluide reste identique sans cavitation.'
   );
 
   const transformedPoints = validPoints.map((pt) => ({

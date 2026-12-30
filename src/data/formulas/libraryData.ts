@@ -163,6 +163,126 @@ export const BIBLIOGRAPHIC_REGISTRY: BibliographicSource[] = [
     classification: 'textbook',
     verificationNote: 'Ouvrage de référence francophone pilotant le module Turbines hydrauliques : tableau exact ns (p. 182), critères D/d ≥ 9 (Pelton) et D/d ≥ 4 (Turgo), diffuseur W_{2-3} et micro-centrales.',
   },
+  {
+    id: 'src_schlichting',
+    title: 'Boundary-Layer Theory',
+    authorsOrBody: 'Schlichting, H. & Gersten, K.',
+    editionOrYear: '9e édition, Springer, 2017',
+    sectionOrPage: 'Ch. 7 (Équations de Prandtl & solution de Blasius), Ch. 17 (Loi logarithmique de paroi turbulente)',
+    identifierOrUrl: 'ISBN 978-3-662-52917-1',
+    classification: 'textbook',
+    verificationNote: 'Traité fondateur sur la couche limite laminaire et turbulente et le frottement pariétal.',
+  },
+  {
+    id: 'src_idelchik',
+    title: 'Handbook of Hydraulic Resistance',
+    authorsOrBody: 'Idelchik, I. E.',
+    editionOrYear: '4e édition, Begell House, 2007',
+    sectionOrPage: 'Sections 2–9 (Coefficients de pertes singulières K/ζ pour coudes, vannes, tés et élargissements)',
+    identifierOrUrl: 'ISBN 978-1-56700-251-5',
+    classification: 'manufacturer_manual',
+    verificationNote: 'Catalogue expérimental de référence des coefficients de résistance hydraulique en conduite.',
+  },
+  {
+    id: 'src_batchelor',
+    title: 'An Introduction to Fluid Dynamics',
+    authorsOrBody: 'Batchelor, G. K.',
+    editionOrYear: 'Cambridge University Press, 2000 (réimp. 1967)',
+    sectionOrPage: 'Ch. 1–3 (Cinématique et équations de Navier–Stokes), Ch. 5 (Écoulements à grand Reynolds)',
+    identifierOrUrl: 'ISBN 978-0-521-66396-0',
+    classification: 'textbook',
+    verificationNote: 'Référence théorique rigoureuse pour la mécanique des milieux continus fluides et la vorticité.',
+  },
+  {
+    id: 'src_pope',
+    title: 'Turbulent Flows',
+    authorsOrBody: 'Pope, S. B.',
+    editionOrYear: 'Cambridge University Press, 2000',
+    sectionOrPage: 'Ch. 6 (Hypothèses de Kolmogorov et spectre inertiel k^{-5/3}), Ch. 7 (Couches limites pariétales)',
+    identifierOrUrl: 'ISBN 978-0-521-59886-6',
+    classification: 'textbook',
+    verificationNote: 'Ouvrage moderne de référence sur les échelles de turbulence et la modélisation statistique.',
+  },
+  {
+    id: 'src_chow',
+    title: 'Open-Channel Hydraulics',
+    authorsOrBody: 'Chow, V. T.',
+    editionOrYear: 'McGraw-Hill, 1959 (réimp. Blackburn Press)',
+    sectionOrPage: 'Ch. 3–5 (Énergie spécifique, Froude, formule de Manning–Strickler) & Ch. 15 (Ressaut de Bélanger)',
+    identifierOrUrl: 'ISBN 978-1-932846-18-8',
+    classification: 'textbook',
+    verificationNote: 'Texte classique de référence pour les écoulements à surface libre, canaux et ressauts hydrauliques.',
+  },
+  {
+    id: 'src_chaudhry',
+    title: 'Applied Hydraulic Transients',
+    authorsOrBody: 'Chaudhry, M. H.',
+    editionOrYear: '3e édition, Springer, 2014',
+    sectionOrPage: 'Ch. 2–3 (Équations d’Allievi–Joukowsky, célérité d’onde élastique et coup de bélier)',
+    identifierOrUrl: 'ISBN 978-1-4614-8537-7',
+    classification: 'textbook',
+    verificationNote: 'Référence d’ingénierie pour l’analyse des régimes transitoires et la protection contre le coup de bélier.',
+  },
+  {
+    id: 'src_chhabra',
+    title: 'Non-Newtonian Flow and Applied Rheology',
+    authorsOrBody: 'Chhabra, R. P. & Richardson, J. F.',
+    editionOrYear: '2e édition, Butterworth-Heinemann, 2008',
+    sectionOrPage: 'Ch. 1–3 (Ostwald–de Waele, Bingham, Herschel–Bulkley et perte de charge laminaire)',
+    identifierOrUrl: 'ISBN 978-0-7506-8532-0',
+    classification: 'textbook',
+    verificationNote: 'Référence appliquée pour la rhéologie des fluides complexes et le calcul en conduite.',
+  },
+  {
+    id: 'src_miller',
+    title: 'Internal Flow Systems',
+    authorsOrBody: 'Miller, D. S.',
+    editionOrYear: '2e édition, BHR Group (BHRA), 1990',
+    sectionOrPage: 'Ch. 8–14 (Interactions de coudes, diffuseurs et coefficients Kv/Cv des vannes)',
+    identifierOrUrl: 'ISBN 978-0-947711-77-1',
+    classification: 'manufacturer_manual',
+    verificationNote: 'Manuel britannique de référence pour les réseaux industriels et la cavitation des vannes.',
+  },
+  {
+    id: 'src_iec_60193',
+    title: 'CEI 60193 — Turbines hydrauliques, pompes d’accumulation et pompes-turbines : Essais de réception sur modèle',
+    authorsOrBody: 'Commission électrotechnique internationale (CEI / IEC)',
+    editionOrYear: 'CEI 60193:2019 (3e édition)',
+    sectionOrPage: 'Similitude hydraulique, vitesse spécifique n_q, rendement garanti et essai de cavitation Thoma σ',
+    identifierOrUrl: 'https://webstore.iec.ch/publication/31444',
+    classification: 'standard',
+    verificationNote: 'Norme internationale régissant la qualification des turbines Pelton, Francis et Kaplan.',
+  },
+  {
+    id: 'src_api_610',
+    title: 'API 610 / ISO 13709 — Centrifugal Pumps for Petroleum, Petrochemical and Natural Gas Industries',
+    authorsOrBody: 'American Petroleum Institute (API) & ISO',
+    editionOrYear: 'API 610 12e édition / ISO 13709',
+    sectionOrPage: 'Marges NPSHa/NPSHr, stabilité des courbes H(Q), vitesses d’arbre et limites de rognage',
+    identifierOrUrl: 'https://www.api.org/',
+    classification: 'standard',
+    verificationNote: 'Référentiel mécanique et hydraulique sévère pour pompes centrifuges de procédé.',
+  },
+  {
+    id: 'src_iso_1217',
+    title: 'ISO 1217 — Compresseurs volumétriques : Essais de réception',
+    authorsOrBody: 'Organisation internationale de normalisation (ISO / TC 118)',
+    editionOrYear: 'ISO 1217:2009',
+    sectionOrPage: 'Mesure du débit d’air libre (FAD), rendement volumétrique et puissance spécifique',
+    identifierOrUrl: 'https://www.iso.org/standard/41292.html',
+    classification: 'standard',
+    verificationNote: 'Norme de référence pour la réception des compresseurs à piston et à vis lubrifiés ou secs.',
+  },
+  {
+    id: 'src_iapws_95',
+    title: 'IAPWS-95 — Formulation thermodynamique internationale des propriétés de l’eau et de la vapeur',
+    authorsOrBody: 'International Association for the Properties of Water and Steam (IAPWS)',
+    editionOrYear: 'Révision 2018 (Wagner & Pruß)',
+    sectionOrPage: 'Équation d’état de Helmholtz, pression de vapeur saturante p_v(T) et viscosité dynamique μ(T,p)',
+    identifierOrUrl: 'http://www.iapws.org/',
+    classification: 'institutional',
+    verificationNote: 'Équation de référence mondiale alimentant les propriétés de l’eau dans FLUIDLAB.',
+  },
 ];
 
 export const LIBRARY_CHAPTERS = [
@@ -170,11 +290,13 @@ export const LIBRARY_CHAPTERS = [
   { id: 'hydrostatics', label: 'Hydrostatique' },
   { id: 'kinematics', label: 'Cinématique' },
   { id: 'dynamics', label: 'Dynamique & Bernoulli' },
-  { id: 'reynolds', label: 'Régimes d’écoulement' },
+  { id: 'reynolds', label: 'Régimes & Couche limite' },
   { id: 'head_loss', label: 'Pertes de charge & Réseaux' },
-  { id: 'instruments', label: 'Instruments de mesure' },
-  { id: 'pumps', label: 'Pompes & Turbomachines' },
+  { id: 'open_channel', label: 'Surface libre & Transitoires' },
+  { id: 'instruments', label: 'Instrumentation & Vannes' },
+  { id: 'pumps', label: 'Turbomachines' },
   { id: 'compressible', label: 'Compressible & Turbulence' },
+  { id: 'rheology', label: 'Rhéologie & Similitude' },
 ];
 
 function pickSources(ids: string[]): BibliographicSource[] {
@@ -736,6 +858,410 @@ export const LIBRARY_ENTRIES: LibraryEntry[] = [
       finalAnswer: '$T_{2s} = 489{,}1\\text{ K}$ ; $w_s = 196{,}8\\text{ kJ/kg}$ (1 étage)',
     },
     references: ['Çengel & Boles — Thermodynamics', 'White, F. M. — Fluid Mechanics (Turbomachines)'],
-    structuredSources: pickSources(['src_cengel', 'src_white']),
+    structuredSources: pickSources(['src_cengel', 'src_white', 'src_iso_1217']),
+  },
+  {
+    id: 'lib_hydrostatic_forces',
+    chapterId: 'hydrostatics',
+    chapterTitle: 'Hydrostatique',
+    title: 'Poussée hydrostatique sur paroi plane immergée & centre de poussée',
+    summary: 'Force résultante sur une vanne ou un barrage incliné et position exacte du centre de poussée $y_P$.',
+    definition:
+      'La résultante des forces de pression sur une surface plane immergée d’aire $S$ est égale au produit de la pression au centre de gravité $G$ par l’aire $S$. Comme la pression croît avec la profondeur, le point d’application réel (centre de poussée $P$) est toujours situé en dessous de $G$.',
+    formulaLatex:
+      'F_R = (p_0 + \\rho g h_G)\\,S, \\qquad y_P = y_G + \\frac{I_{Gx}}{\\left(y_G + \\frac{p_0}{\\rho g \\sin\\theta}\\right) S}',
+    symbols: [
+      { symbol: 'F_R', meaning: 'Norme de la résultante des forces de pression', unit: 'N' },
+      { symbol: 'h_G', meaning: 'Profondeur verticale du centre géométrique $G$', unit: 'm' },
+      { symbol: 'y_G, y_P', meaning: 'Abscisses inclinées de $G$ et du centre de poussée $P$ depuis la surface libre', unit: 'm' },
+      { symbol: 'I_{Gx}', meaning: 'Moment quadratique central de la surface par rapport à l’axe horizontal passant par $G$', unit: 'm⁴' },
+      { symbol: '\\theta', meaning: 'Angle d’inclinaison du plan par rapport à l’horizontale', unit: 'rad' },
+    ],
+    assumptions: [
+      'Fluide incompressible au repos soumis au champ de pesanteur uniforme $g$.',
+      'Paroi plane rigide d’aire $S$ et pression uniforme $p_0$ sur la face opposée (résultante relative si $p_{\\text{ext}} = p_0$).',
+    ],
+    validityDomain: 'Vannes de barrage, hublots, parois de cuves sous liquide homogène.',
+    signConvention: '$y$ orienté vers le bas le long du plan incliné ; $y_P > y_G$ systématiquement.',
+    derivation:
+      'En pression relative ($p_{\\text{ext}} = p_0$), $dF = \\rho g y \\sin\\theta\\,dS$. L’intégration donne $F = \\rho g \\sin\\theta\\,y_G S$, et le théorème des moments $y_P F = \\int y\\,dF = \\rho g \\sin\\theta (I_{Gx} + y_G^2 S)$ fournit directement $y_P - y_G = \\frac{I_{Gx}}{y_G S}$.',
+    solvedExample: {
+      statement:
+        'Vanne rectangulaire verticale ($b = 2\\text{ m}$, hauteur $a = 1{,}5\\text{ m}$) dont le sommet est à $h_{\\text{top}} = 3\\text{ m}$ sous la surface de l’eau ($\\rho = 1\\,000\\text{ kg/m}^3$) :',
+      solutionSteps: [
+        '$S = 2 \\times 1{,}5 = 3\\text{ m}^2$ ; $h_G = y_G = 3 + 0{,}75 = 3{,}75\\text{ m}$ ; $I_{Gx} = \\frac{b a^3}{12} = \\frac{2 \\times 1{,}5^3}{12} = 0{,}5625\\text{ m}^4$.',
+        '$F_R = 1\\,000 \\times 9{,}81 \\times 3{,}75 \\times 3 = 110\\,363\\text{ N} \\approx 110{,}4\\text{ kN}$.',
+        '$y_P = 3{,}75 + \\frac{0{,}5625}{3{,}75 \\times 3} = 3{,}80\\text{ m}$ (soit $5\\text{ cm}$ sous $G$).',
+      ],
+      finalAnswer: '$F_R = 110{,}4\\text{ kN}$ appliquée à $h_P = 3{,}80\\text{ m}$',
+    },
+    references: ['Çengel & Cimbala — Chap. 3', 'Comolet, R. — Tome 1'],
+    structuredSources: pickSources(['src_cengel', 'src_comolet']),
+    calculatorTool: 'hydrostatics',
+  },
+  {
+    id: 'lib_navier_stokes',
+    chapterId: 'dynamics',
+    chapterTitle: 'Dynamique & Bernoulli',
+    title: 'Équations locales d’Euler et de Navier–Stokes (fluide newtonien)',
+    summary: 'Forme différentielle exacte de la conservation de la masse et de la quantité de mouvement.',
+    definition:
+      'Les équations de Navier–Stokes traduisent la deuxième loi de Newton appliquée à une particule fluide newtonienne soumise à la pression, à la gravité et aux contraintes visqueuses. Lorsque la viscosité est négligée ($\\mu = 0$), elles se réduisent aux équations d’Euler.',
+    formulaLatex:
+      '\\nabla \\cdot \\vec{v} = 0, \\qquad \\rho\\left(\\frac{\\partial \\vec{v}}{\\partial t} + (\\vec{v}\\cdot\\nabla)\\vec{v}\\right) = -\\nabla p + \\rho\\vec{g} + \\mu\\,\\Delta\\vec{v}',
+    symbols: [
+      { symbol: '\\vec{v}', meaning: 'Champ de vitesse eulérien $(u, v, w)$', unit: 'm/s' },
+      { symbol: 'p', meaning: 'Champ de pression statique thermodynamique', unit: 'Pa' },
+      { symbol: '\\mu', meaning: 'Viscosité dynamique newtonienne', unit: 'Pa·s' },
+      { symbol: '\\frac{D\\vec{v}}{Dt}', meaning: 'Dérivée particulaire (accélération locale + convective)', unit: 'm/s²' },
+    ],
+    assumptions: [
+      'Milieu continu ($Kn \\ll 0{,}01$), fluide incompressible ($\\rho = \\text{cte}$).',
+      'Fluide newtonien isotrope à viscosité $\\mu$ uniforme ; tenseur des contraintes visqueuses linéaire $\\overline{\\overline{\\tau}} = 2\\mu\\,\\overline{\\overline{D}}$.',
+    ],
+    validityDomain: 'Tout écoulement incompressible isotherme (laminaire, transitionnel ou turbulent instantané).',
+    signConvention: 'Condition d’adhérence à une paroi immobile : $\\vec{v}_{\\text{paroi}} = \\vec{0}$.',
+    derivation:
+      'La dérivée particulaire de la quantité de mouvement d’un volume élémentaire égale la somme des forces volumiques ($\\rho\\vec{g}$) et surfaciques ($\\nabla\\cdot\\overline{\\overline{\\sigma}} = -\\nabla p + \\mu\\Delta\\vec{v}$ lorsque $\\nabla\\cdot\\vec{v} = 0$).',
+    solvedExample: {
+      statement:
+        'Adimensionnement pour $L, U_0$ caractéristiques : quel paramètre contrôle le poids relatif de l’inertie devant la diffusion visqueuse ?',
+      solutionSteps: [
+        'En posant $\\vec{v}^* = \\vec{v}/U_0$, $\\nabla^* = L\\nabla$ et $p^* = p / (\\rho U_0^2)$, on obtient $\\frac{D\\vec{v}^*}{Dt^*} = -\\nabla^* p^* + \\frac{1}{Fr^2}\\vec{e}_g + \\frac{1}{Re}\\Delta^*\\vec{v}^*$.',
+        'Pour $Re \\gg 1$, le terme visqueux $\\frac{1}{Re}\\Delta^*\\vec{v}^*$ reste confiné à la couche limite près des parois.',
+      ],
+      finalAnswer: 'Le nombre de Reynolds $Re = \\frac{\\rho U_0 L}{\\mu}$ gouverne la transition vers l’approximation d’Euler hors couche limite',
+    },
+    references: ['Batchelor — An Introduction to Fluid Dynamics', 'Landau & Lifchitz — Tome 6 (§ 15)'],
+    structuredSources: pickSources(['src_batchelor', 'src_landau_lifchitz']),
+  },
+  {
+    id: 'lib_momentum_theorem',
+    chapterId: 'dynamics',
+    chapterTitle: 'Dynamique & Bernoulli',
+    title: 'Théorème d’Euler (bilan de quantité de mouvement sur volume de contrôle)',
+    summary: 'Calcul global des efforts hydrodynamiques sur un coude, une buse ou un aubage sans résoudre le champ interne.',
+    definition:
+      'En régime permanent, la résultante de toutes les forces extérieures (pression, pesanteur, réaction de paroi) appliquées au fluide contenu dans un volume de contrôle $V_c$ est égale au flux net sortant de quantité de mouvement.',
+    formulaLatex:
+      '\\sum \\vec{F}_{\\text{ext}\\to\\text{fluide}} = \\iint_{S_c} \\rho\\,\\vec{v}\\,(\\vec{v}\\cdot\\vec{n})\\,dS = \\dot{m}\\left(\\beta_2\\vec{v}_2 - \\beta_1\\vec{v}_1\\right)',
+    symbols: [
+      { symbol: '\\vec{R}_{\\text{fluide}\\to\\text{paroi}}', meaning: 'Effort exercé par le fluide sur l’ouvrage (opposé à $\\vec{F}_{\\text{paroi}\\to\\text{fluide}}$)', unit: 'N' },
+      { symbol: '\\dot{m}', meaning: 'Débit massique traversant le volume de contrôle ($\\rho Q$)', unit: 'kg/s' },
+      { symbol: '\\beta', meaning: 'Coefficient de quantité de mouvement ($\\beta \\approx 1{,}02$ turbulent, $4/3$ laminaire)', unit: '-' },
+      { symbol: '\\vec{n}', meaning: 'Vecteur normal unitaire sortant de la surface de contrôle $S_c$', unit: '-' },
+    ],
+    assumptions: [
+      'Régime stationnaire (terme $\\frac{\\partial}{\\partial t}\\iiint \\rho\\vec{v}\\,dV = \\vec{0}$).',
+      'Profils de vitesse uniformes par section ($\\beta \\approx 1$) aux sections d’entrée et de sortie.',
+    ],
+    validityDomain: 'Dimensionnement de massifs de butée de coudes, tuyères, vannes et aubes de turbines.',
+    signConvention: 'Pression relative $p_{\\text{rel}} = p - p_{\\text{atm}}$ si l’extérieur du conduit est à $p_{\\text{atm}}$.',
+    derivation:
+      'Application du théorème de transport de Reynolds à la grandeur extensive $\\vec{P} = \\iiint \\rho\\vec{v}\\,dV$, égale à la somme des forces de pression aux sections ouvertes, du poids du fluide et de la réaction de l’enveloppe.',
+    solvedExample: {
+      statement:
+        'Coude horizontal à $90^\\circ$ ($D = 150\\text{ mm}$, $S = 0{,}01767\\text{ m}^2$) parcouru par $Q = 60\\text{ L/s}$ d’eau ($v = 3{,}40\\text{ m/s}$) sous pression relative $p_1 \\approx p_2 = 150\\text{ kPa}$ :',
+      solutionSteps: [
+        'Débit massique : $\\dot{m} = 1\\,000 \\times 0{,}060 = 60\\text{ kg/s}$. Force de pression sur chaque section : $p S = 150\\,000 \\times 0{,}01767 = 2\\,651\\text{ N}$.',
+        'Selon $x$ (entrée) : $F_{p1} - R_x = -\\dot{m} v \\implies R_x = p_1 S + \\dot{m} v = 2\\,651 + 204 = 2\\,855\\text{ N}$.',
+        'Selon $y$ (sortie à $90^\\circ$) : $R_y = p_2 S + \\dot{m} v = 2\\,855\\text{ N}$ ; résultante $R = \\sqrt{R_x^2 + R_y^2} = 4\\,038\\text{ N}$.',
+      ],
+      finalAnswer: 'Effort sur le massif de butée : $R \\approx 4{,}04\\text{ kN}$ à $45^\\circ$',
+    },
+    references: ['White, F. M. — Chap. 3', 'Comolet, R. — Tome 1 & 2'],
+    structuredSources: pickSources(['src_white', 'src_comolet']),
+  },
+  {
+    id: 'lib_buckingham_pi',
+    chapterId: 'rheology',
+    chapterTitle: 'Rhéologie & Similitude',
+    title: 'Théorème $\\Pi$ de Buckingham–Vaschy & similitude sur maquette',
+    summary: 'Réduction d’un problème physique à $n - k$ groupements sans dimension pour transposer essais maquette $\\leftrightarrow$ prototype.',
+    definition:
+      'Si une relation physique relie $n$ grandeurs dimensionnelles impliquant $k$ dimensions fondamentales indépendantes ($M, L, T$), elle peut être récrite de façon équivalente comme une loi entre $n - k$ nombres adimensionnels indépendants $\\Pi_1 = f(\\Pi_2, \\dots, \\Pi_{n-k})$.',
+    formulaLatex:
+      'f(q_1, q_2, \\dots, q_n) = 0 \\iff \\Phi(\\Pi_1, \\Pi_2, \\dots, \\Pi_{n-k}) = 0, \\qquad \\text{Similitude : } \\Pi_{i,\\text{maquette}} = \\Pi_{i,\\text{prototype}}',
+    symbols: [
+      { symbol: 'n', meaning: 'Nombre total de grandeurs physiques pertinentes', unit: '-' },
+      { symbol: 'k', meaning: 'Rang de la matrice dimensionnelle (souvent $k = 3$ : $M, L, T$)', unit: '-' },
+      { symbol: '\\Pi_i', meaning: 'Groupement adimensionnel ($Re, Fr, Ma, Eu, \\varepsilon/D\\dots$)', unit: '-' },
+    ],
+    assumptions: [
+      'Homogénéité dimensionnelle stricte de toutes les équations physiques.',
+      'Similitude géométrique ($L_m / L_p = \\lambda_L$), cinématique et dynamique respectée.',
+    ],
+    validityDomain: 'Essais en soufflerie, bassins de carène, modèles réduits de turbines (CEI 60193).',
+    signConvention: 'Choisir $k$ grandeurs de base ne formant pas de produit sans dimension entre elles (ex. $\\rho, v, D$).',
+    derivation:
+      'Chaque grandeur $q_i$ s’exprime dans la base logarithmique des $k$ dimensions fondamentales ; le théorème du rang garantit l’existence d’un noyau de dimension $n - k$ générant les invariants $\\Pi_i$.',
+    solvedExample: {
+      statement:
+        'Essai sur maquette hydraulique à échelle $\\lambda_L = D_m/D_p = 1/10$ d’un ouvrage à surface libre gouverné par la gravité ($Fr_m = Fr_p$) :',
+      solutionSteps: [
+        '$\\frac{v_m}{\\sqrt{g D_m}} = \\frac{v_p}{\\sqrt{g D_p}} \\implies \\frac{v_m}{v_p} = \\sqrt{\\lambda_L} = \\frac{1}{\\sqrt{10}} \\approx 0{,}316$.',
+        'Échelle des débits : $\\frac{Q_m}{Q_p} = \\lambda_L^2 \\sqrt{\\lambda_L} = \\lambda_L^{5/2} = 10^{-2{,}5} \\approx 3{,}16\\times 10^{-3}$.',
+      ],
+      finalAnswer: '$v_m = 0{,}316\\,v_p$ et $Q_m = 3{,}16\\times 10^{-3}\\,Q_p$ (similitude de Froude)',
+    },
+    references: ['White, F. M. — Chap. 5', 'CEI 60193 (Similitude)'],
+    structuredSources: pickSources(['src_white', 'src_iec_60193']),
+  },
+  {
+    id: 'lib_boundary_layer',
+    chapterId: 'reynolds',
+    chapterTitle: 'Régimes & Couche limite',
+    title: 'Couche limite de Prandtl–Blasius & loi logarithmique de paroi',
+    summary: 'Croissance de l’épaisseur visqueuse le long d’une plaque plane et profil universel $u^+(y^+)$ en paroi turbulente.',
+    definition:
+      'À grand nombre de Reynolds, les effets visqueux sont concentrés dans une mince couche limite d’épaisseur $\\delta_{99}(x)$ adjacente à la paroi. En régime laminaire ($Re_x < 5\\times 10^5$), la solution exacte de Blasius donne $\\delta \\propto x/\\sqrt{Re_x}$ ; en régime turbulent, le profil obéit à la loi logarithmique universelle avec constante de von Kármán $\\kappa \\approx 0{,}41$.',
+    formulaLatex:
+      '\\delta_{99,\\text{lam}} \\approx \\frac{5{,}0\\,x}{\\sqrt{Re_x}}, \\quad C_{f,\\text{lam}} = \\frac{0{,}664}{\\sqrt{Re_x}}, \\qquad u^+ = \\frac{1}{\\kappa}\\ln y^+ + B \\; (y^+ > 30)',
+    symbols: [
+      { symbol: '\\delta_{99}', meaning: 'Épaisseur où $u(y) = 0{,}99\\,U_\\infty$', unit: 'm' },
+      { symbol: 'Re_x', meaning: 'Nombre de Reynolds local $\\frac{\\rho U_\\infty x}{\\mu}$', unit: '-' },
+      { symbol: 'u_\\tau', meaning: 'Vitesse de frottement $\\sqrt{\\tau_p / \\rho}$ ($u^+ = u/u_\\tau$, $y^+ = y u_\\tau / \\nu$)', unit: 'm/s' },
+      { symbol: '\\kappa, B', meaning: 'Constante de von Kármán ($\\kappa \\approx 0{,}41$) et constante paroi lisse ($B \\approx 5{,}2$)', unit: '-' },
+    ],
+    assumptions: [
+      'Gradient de pression longitudinal nul ($dP/dx = 0$) sur plaque plane mince lisse.',
+      'Sous-couche visqueuse linéaire $u^+ = y^+$ pour $y^+ < 5$ ; zone logarithmique établie pour $y^+ > 30$.',
+    ],
+    validityDomain: 'Transition sur plaque plane typique autour de $Re_{x,c} \\approx 5\\times 10^5$.',
+    signConvention: '$y$ normal à la paroi ($y = 0$) ; $\\tau_p = \\mu\\left.\\frac{\\partial u}{\\partial y}\\right|_0 > 0$.',
+    derivation:
+      'Prandtl simplifie Navier–Stokes pour $\\delta/L \\ll 1$ ; Blasius introduit la variable auto-similaire $\\eta = y\\sqrt{U_\\infty / (\\nu x)}$ réduisant l’EDP à $2 f\'\'\' + f f\'\' = 0$. En turbulent, le mélange de Prandtl $\\tau_p \\approx \\rho \\kappa^2 y^2 (du/dy)^2$ s’intègre en $u^+ = \\frac{1}{\\kappa}\\ln y^+ + B$.',
+    solvedExample: {
+      statement:
+        'Plaque plane lisse dans l’air ($U_\\infty = 12\\text{ m/s}$, $\\nu = 1{,}516\\times 10^{-5}\\text{ m}^2\\text{/s}$) à l’abscisse $x = 0{,}40\\text{ m}$ :',
+      solutionSteps: [
+        '$Re_x = \\frac{12 \\times 0{,}40}{1{,}516\\times 10^{-5}} = 3{,}166\\times 10^5 < 5\\times 10^5$ (couche limite laminaire).',
+        '$\\delta_{99} = \\frac{5{,}0 \\times 0{,}40}{\\sqrt{3{,}166\\times 10^5}} = 3{,}55\\times 10^{-3}\\text{ m} = 3{,}55\\text{ mm}$.',
+      ],
+      finalAnswer: '$Re_x = 3{,}17\\times 10^5$ ; $\\delta_{99} \\approx 3{,}55\\text{ mm}$',
+    },
+    references: ['Schlichting & Gersten — Boundary-Layer Theory', 'Pope — Turbulent Flows (Ch. 7)'],
+    structuredSources: pickSources(['src_schlichting', 'src_pope']),
+  },
+  {
+    id: 'lib_haaland_idelchik',
+    chapterId: 'head_loss',
+    chapterTitle: 'Pertes de charge & Réseaux',
+    title: 'Corrélations explicites de friction (Haaland) & pertes singulières (Borda–Idelchik)',
+    summary: 'Approximation explicite précise à $\\pm 1{,}5\\,\\%$ de Colebrook–White et dissipation exacte d’élargissement brusque.',
+    definition:
+      'Pour éviter les itérations de Colebrook–White dans les pré-calculs manuels, la formule explicite de Haaland fournit $f(Re, \\varepsilon/D)$ directement. Aux changements de géométrie (coudes, vannes, élargissements), les pertes singulières suivent $\\Delta h_s = K\\frac{v^2}{2g}$, avec la formule exacte de Borda–Carnot pour un élargissement brusque.',
+    formulaLatex:
+      '\\frac{1}{\\sqrt{f}} = -1{,}8\\log_{10}\\!\\left[\\left(\\frac{\\varepsilon/D}{3{,}7}\\right)^{1{,}11} + \\frac{6{,}9}{Re}\\right], \\qquad \\Delta h_{\\text{Borda}} = \\frac{(v_1 - v_2)^2}{2g} = \\left(1 - \\frac{A_1}{A_2}\\right)^2\\frac{v_1^2}{2g}',
+    symbols: [
+      { symbol: 'f', meaning: 'Facteur de friction de Darcy–Weisbach (calculé numériquement par Newton sur Colebrook dans le solveur)', unit: '-' },
+      { symbol: 'K', meaning: 'Coefficient de perte singulière (Idelchik / Miller)', unit: '-' },
+      { symbol: 'A_1, A_2', meaning: 'Aires amont et aval d’un élargissement brusque', unit: 'm²' },
+    ],
+    assumptions: [
+      'Haaland : régime turbulent $4\\times 10^3 \\le Re \\le 10^8$ et $10^{-6} \\le \\varepsilon/D \\le 5\\times 10^{-2}$.',
+      'Borda–Carnot : pression uniforme sur la couronne annulaire d’élargissement ($p \\approx p_1$).',
+    ],
+    validityDomain: 'Écart de Haaland vs Colebrook–White inférieur à $1{,}5\\,\\%$ sur tout le diagramme de Moody.',
+    signConvention: 'Toutes les pertes $\\Delta h \\ge 0$ sont comptées positivement en dissipation de charge.',
+    derivation:
+      'Pour Borda–Carnot, la combinaison du bilan de masse ($A_1 v_1 = A_2 v_2$), du théorème d’Euler ($p_1 A_2 - p_2 A_2 = \\rho Q (v_2 - v_1)$) et de Bernoulli entre 1 et 2 conduit immédiatement à $\\Delta h = \\frac{(v_1 - v_2)^2}{2g}$.',
+    solvedExample: {
+      statement:
+        'Eau passant d’une conduite $D_1 = 80\\text{ mm}$ ($v_1 = 3{,}0\\text{ m/s}$) à $D_2 = 160\\text{ mm}$ par élargissement brusque :',
+      solutionSteps: [
+        'Rapport de sections : $\\frac{A_1}{A_2} = \\left(\\frac{80}{160}\\right)^2 = 0{,}25 \\implies K_1 = (1 - 0{,}25)^2 = 0{,}5625$.',
+        'Perte de charge : $\\Delta h_s = 0{,}5625 \\times \\frac{3{,}0^2}{2 \\times 9{,}81} = 0{,}258\\text{ m}$ ($\\Delta p_s \\approx 2{,}53\\text{ kPa}$).',
+      ],
+      finalAnswer: '$K_1 = 0{,}5625$ ; $\\Delta h_s = 0{,}258\\text{ m}$',
+    },
+    references: ['Idelchik — Handbook of Hydraulic Resistance', 'Miller — Internal Flow Systems', 'White — Chap. 6'],
+    structuredSources: pickSources(['src_idelchik', 'src_miller', 'src_white']),
+    calculatorTool: 'head_loss',
+  },
+  {
+    id: 'lib_manning_froude',
+    chapterId: 'open_channel',
+    chapterTitle: 'Surface libre & Transitoires',
+    title: 'Écoulements à surface libre : Manning–Strickler, Froude & ressaut de Bélanger',
+    summary: 'Calcul de débit en canal découvert, distinction fluvial/torrentiel et hauteurs conjuguées du ressaut hydraulique.',
+    definition:
+      'En écoulement uniforme à surface libre de pente $I_0$, la vitesse moyenne est gouvernée par la rugosité de Manning $n_M$ (ou Strickler $K_s = 1/n_M$) et le rayon hydraulique $R_h = A / P_m$. Le régime (fluvial $Fr < 1$ ou torrentiel $Fr > 1$) dicte la possibilité d’un ressaut hydraulique dissipatif.',
+    formulaLatex:
+      'v = K_s\\,R_h^{2/3}\\,I_0^{1/2} = \\frac{1}{n_M} R_h^{2/3} I_0^{1/2}, \\quad Fr = \\frac{v}{\\sqrt{g D_h}}, \\quad \\frac{y_2}{y_1} = \\frac{1}{2}\\left(\\sqrt{1 + 8\\,Fr_1^2} - 1\\right)',
+    symbols: [
+      { symbol: 'R_h', meaning: 'Rayon hydraulique $A / P_m$ (aire mouillée / périmètre mouillé)', unit: 'm' },
+      { symbol: 'K_s, n_M', meaning: 'Coefficient de Strickler ($K_s = 1/n_M$, ex. béton $K_s \\approx 70\\text{–}85$)', unit: 'm^{1/3}/s' },
+      { symbol: 'I_0', meaning: 'Pente longitudinale du radier ($\\sin\\alpha \\approx \\tan\\alpha$)', unit: '-' },
+      { symbol: 'D_h', meaning: 'Profondeur hydraulique $A / B$ ($= y$ en canal rectangulaire)', unit: 'm' },
+    ],
+    assumptions: [
+      'Écoulement uniforme et turbulent pleinement rugueux pour Manning–Strickler.',
+      'Équation de Bélanger : canal rectangulaire horizontal sans frottement sur la longueur du ressaut ($Fr_1 > 1$).',
+    ],
+    validityDomain: 'Canaux d’irrigation, collecteurs non pleins, évacuateurs de crues et bassins de dissipation.',
+    signConvention: 'Pente descendante $I_0 > 0$ dans le sens de l’écoulement.',
+    derivation:
+      'La formule empirique de Chézy $v = C\\sqrt{R_h I_0}$ couplée à $C = K_s R_h^{1/6}$ donne Manning–Strickler. La conservation de la quantité de mouvement spécifique $M = \\frac{q^2}{g y} + \\frac{y^2}{2}$ entre l’amont torrentiel ($y_1$) et l’aval fluvial ($y_2$) livre la relation de Bélanger.',
+    solvedExample: {
+      statement:
+        'Canal rectangulaire en béton ($b = 2{,}5\\text{ m}$, tirant d’eau $y = 0{,}8\\text{ m}$, $K_s = 75\\text{ m}^{1/3}/\\text{s}$, pente $I_0 = 0{,}0015$) :',
+      solutionSteps: [
+        '$A = 2{,}5 \\times 0{,}8 = 2{,}0\\text{ m}^2$ ; périmètre mouillé $P_m = 2{,}5 + 2\\times 0{,}8 = 4{,}1\\text{ m}$ ; $R_h = \\frac{2{,}0}{4{,}1} = 0{,}4878\\text{ m}$.',
+        '$v = 75 \\times (0{,}4878)^{2/3} \\times \\sqrt{0{,}0015} = 1{,}80\\text{ m/s} \\implies Q = 2{,}0 \\times 1{,}80 = 3{,}60\\text{ m}^3\\text{/s}$.',
+        '$Fr = \\frac{1{,}80}{\\sqrt{9{,}81 \\times 0{,}8}} = 0{,}643 < 1$ (régime fluvial).',
+      ],
+      finalAnswer: '$Q = 3{,}60\\text{ m}^3\\text{/s}$ ; $Fr = 0{,}643$ (fluvial)',
+    },
+    references: ['Chow — Open-Channel Hydraulics', 'Çengel & Cimbala — Chap. 13'],
+    structuredSources: pickSources(['src_chow', 'src_cengel']),
+  },
+  {
+    id: 'lib_water_hammer',
+    chapterId: 'open_channel',
+    chapterTitle: 'Surface libre & Transitoires',
+    title: 'Coup de bélier (Allievi–Joukowsky) & célérité d’onde élastique',
+    summary: 'Surpression maximale lors d’une fermeture rapide de vanne ou d’un arrêt de pompe et dimensionnement anti-bélier.',
+    definition:
+      'Lorsqu’une variation brutale de vitesse $\\Delta v$ survient plus vite que l’aller-retour de l’onde de pression ($t_f < T_c = 2L/c$), la compressibilité du liquide et l’élasticité de la paroi convertissent l’énergie cinétique en surpression $\\Delta p = \\rho c \\Delta v$ selon la loi d’Allievi–Joukowsky.',
+    formulaLatex:
+      '\\Delta p_{\\max} = \\rho\\,c\\,\\Delta v, \\qquad \\Delta H_{\\max} = \\frac{c\\,\\Delta v}{g}, \\qquad c = \\frac{\\sqrt{K_f / \\rho}}{\\sqrt{1 + \\frac{K_f D}{E e}}}',
+    symbols: [
+      { symbol: 'c', meaning: 'Célérité de l’onde de pression dans la conduite élastique', unit: 'm/s' },
+      { symbol: 'K_f', meaning: 'Module d’élasticité volumique du liquide (eau : $K_f \\approx 2{,}15\\times 10^9\\text{ Pa}$)', unit: 'Pa' },
+      { symbol: 'E, e', meaning: 'Module d’Young et épaisseur de paroi de la conduite', unit: 'Pa, m' },
+      { symbol: 'T_c', meaning: 'Temps critique d’Allievi $2L / c$ (fermeture brusque si $t_f \\le T_c$)', unit: 's' },
+    ],
+    assumptions: [
+      'Conduite circulaire mince ($D/e \\ge 10$) solidement ancrée contre le flambage axial.',
+      'Fluide homogène sans poche d’air libre ; fermeture instantanée ou rapide ($t_f < 2L/c$).',
+    ],
+    validityDomain: 'Adductions d’eau (EN 805), conduites forcées hydroélectriques, réseaux de pompage.',
+    signConvention: 'La fermeture de vanne génère une surpression en amont ($+\\Delta p$) et une dépression en aval ($-\\Delta p$, risque de cavitation transitoire).',
+    derivation:
+      'Le bilan d’Euler sur un front d’onde se propageant à la vitesse $c$ donne $\\Delta p = \\rho c \\Delta v$, tandis que la conservation de la masse tenant compte de la dilatation radiale $\\Delta S / S = \\frac{D\\Delta p}{E e}$ et de $\\Delta\\rho / \\rho = \\Delta p / K_f$ fixe la célérité $c$.',
+    solvedExample: {
+      statement:
+        'Conduite en acier ($D = 300\\text{ mm}$, $e = 6\\text{ mm}$, $E = 210\\text{ GPa}$, $L = 600\\text{ m}$) véhiculant de l’eau ($K_f = 2{,}15\\text{ GPa}$, $v = 2{,}2\\text{ m/s}$), fermeture en $0{,}8\\text{ s}$ :',
+      solutionSteps: [
+        'Célérité : $c = \\frac{\\sqrt{2{,}15\\times 10^9 / 1\\,000}}{\\sqrt{1 + \\frac{2{,}15\\times 0{,}30}{210\\times 0{,}006}}} = \\frac{1\\,466}{\\sqrt{1{,}512}} = 1\\,192\\text{ m/s}$.',
+        'Temps critique : $T_c = \\frac{2 \\times 600}{1\\,192} = 1{,}01\\text{ s} > 0{,}8\\text{ s}$ (fermeture brusque !).',
+        '$\\Delta p_{\\max} = 1\\,000 \\times 1\\,192 \\times 2{,}2 = 2{,}62\\text{ MPa} \\approx 26{,}2\\text{ bar}$ ($\\Delta H = 267\\text{ m}$).',
+      ],
+      finalAnswer: '$c = 1\\,192\\text{ m/s}$ ; surpression de Joukowsky $\\Delta p = 26{,}2\\text{ bar}$',
+    },
+    references: ['Chaudhry — Applied Hydraulic Transients', 'EN 805', 'Grévesse'],
+    structuredSources: pickSources(['src_chaudhry', 'src_grevesse']),
+  },
+  {
+    id: 'lib_control_valves_kv',
+    chapterId: 'instruments',
+    chapterTitle: 'Instrumentation & Vannes',
+    title: 'Dimensionnement des vannes de régulation ($K_v / C_v$) & cavitation',
+    summary: 'Relation débit–perte de pression d’une vanne de contrôle et prévention du régime bloqué.',
+    definition:
+      'Le coefficient métrique $K_v$ représente le débit d’eau froide en $\\text{m}^3\\text{/h}$ traversant la vanne sous une perte de pression $\\Delta p = 1\\text{ bar}$ (soit $K_v = 0{,}865\\,C_v$). Il relie directement le choix d’une vanne au réseau et permet de vérifier l’absence de cavitation via l’indice $\\sigma_v$.',
+    formulaLatex:
+      'Q = K_v\\sqrt{\\frac{\\Delta p_{\\text{bar}}}{G_f}}, \\qquad K_v = 0{,}865\\,C_v, \\qquad \\sigma_v = \\frac{p_1 - p_v}{p_1 - p_2} > \\sigma_{\\text{cav}}',
+    symbols: [
+      { symbol: 'K_v', meaning: 'Coefficient de débit métrique ($\\text{m}^3\\text{/h}$ à $1\\text{ bar}$, eau)', unit: 'm³/h' },
+      { symbol: 'C_v', meaning: 'Coefficient impérial ($\\text{US gal/min}$ à $1\\text{ psi}$)', unit: 'gpm' },
+      { symbol: 'G_f', meaning: 'Densité relative du liquide par rapport à l’eau à $15{,}6\\,^\\circ\\text{C}$ ($\\rho / 1\\,000$)', unit: '-' },
+      { symbol: '\\sigma_v', meaning: 'Indice de cavitation de la vanne ($p_1$ amont, $p_2$ aval absolus)', unit: '-' },
+    ],
+    assumptions: [
+      'Liquide incompressible non vaporisant ($\\Delta p < \\Delta p_{\\text{choked}} = F_L^2(p_1 - F_F p_v)$).',
+      'Écoulement turbulent dans l’obturateur (correction visqueuse nécessaire si fluide très visqueux).',
+    ],
+    validityDomain: 'Vannes de régulation industrielles (norme CEI 60534) ; ouverture optimale entre $25\\,\\%$ et $80\\,\\%$ de course.',
+    signConvention: 'Pressions $p_1, p_2, p_v$ absolues dans $\\sigma_v$ ; $\\Delta p = p_1 - p_2 > 0$ en bar.',
+    derivation:
+      'L’équation de perte singulière $\\Delta p = \\zeta \\frac{1}{2}\\rho v^2$ s’inverse en $Q \\propto A\\sqrt{\\Delta p / \\rho}$, d’où la normalisation à $1\\text{ bar}$ et densité $G_f = 1$ donnant $Q = K_v\\sqrt{\\Delta p_{\\text{bar}}/G_f}$.',
+    solvedExample: {
+      statement:
+        'Réguler $Q = 45\\text{ m}^3\\text{/h}$ d’une saumure ($\\rho = 1\\,120\\text{ kg/m}^3 \\implies G_f = 1{,}12$) sous $\\Delta p = 0{,}64\\text{ bar}$ :',
+      solutionSteps: [
+        '$K_v = Q\\sqrt{\\frac{G_f}{\\Delta p_{\\text{bar}}}} = 45 \\times \\sqrt{\\frac{1{,}12}{0{,}64}} = 45 \\times 1{,}3229 = 59{,}5\\text{ m}^3\\text{/h}$.',
+        'Équivalent impérial : $C_v = K_v / 0{,}865 = 68{,}8\\text{ gpm}$.',
+      ],
+      finalAnswer: '$K_{v,\\text{requis}} = 59{,}5\\text{ m}^3\\text{/h}$ ($C_v = 68{,}8$)',
+    },
+    references: ['Miller — Internal Flow Systems (Ch. 14)', 'CEI 60534-2-1'],
+    structuredSources: pickSources(['src_miller', 'src_idelchik']),
+  },
+  {
+    id: 'lib_non_newtonian',
+    chapterId: 'rheology',
+    chapterTitle: 'Rhéologie & Similitude',
+    title: 'Fluides non newtoniens : loi puissance, Bingham & Herschel–Bulkley',
+    summary: 'Comportements rhéofluidifiants, rhéoépaississants et à seuil plastique avec extension de Poiseuille–Rabinowitsch.',
+    definition:
+      'Contrairement aux fluides newtoniens ($\\tau = \\mu\\dot{\\gamma}$), de nombreux fluides industriels ou biologiques possèdent une viscosité apparente dépendant du taux de cisaillement $\\dot{\\gamma}$ (loi d’Ostwald–de Waele) et parfois une contrainte seuil $\\tau_0$ en deçà de laquelle l’écoulement ne démarre pas (Bingham et Herschel–Bulkley).',
+    formulaLatex:
+      '\\tau = \\tau_0 + K\\,\\dot{\\gamma}^n, \\qquad \\mu_{\\text{app}}(\\dot{\\gamma}) = \\frac{\\tau_0}{\\dot{\\gamma}} + K\\,\\dot{\\gamma}^{n-1}, \\qquad Q_{\\text{loi puiss.}} = \\frac{\\pi R^3 n}{3n+1}\\left(\\frac{\\Delta p\\,R}{2 K L}\\right)^{1/n}',
+    symbols: [
+      { symbol: '\\tau', meaning: 'Contrainte tangentielle de cisaillement', unit: 'Pa' },
+      { symbol: '\\tau_0', meaning: 'Contrainte seuil d’écoulement ($\\tau_0 = 0$ pour Ostwald)', unit: 'Pa' },
+      { symbol: 'K', meaning: 'Indice de consistance ($K = \\mu$ si $n = 1, \\tau_0 = 0$)', unit: 'Pa·sⁿ' },
+      { symbol: 'n', meaning: 'Indice d’écoulement ($n < 1$ rhéofluidifiant ; $n = 1$ Bingham/newtonien ; $n > 1$ dilatant)', unit: '-' },
+    ],
+    assumptions: [
+      'Fluide incompressible purement visqueux sans thixotropie ni élasticité notable.',
+      'Écoulement laminaire établi en conduite circulaire sans glissement pariétal.',
+    ],
+    validityDomain: 'Polymères fondus, boues minérales, peintures, sang, pâtes agroalimentaires.',
+    signConvention: 'Pour un fluide de Bingham ($n = 1, \\tau_0 > 0$), une zone bouchon non cisaillée apparaît au centre si $r < \\frac{2 L \\tau_0}{\\Delta p}$.',
+    derivation:
+      'L’équilibre axial en tube donne $\\tau(r) = \\frac{\\Delta p}{2L}r$. L’inversion de la loi rhéologique donne $-\\frac{dv}{dr} = (\\tau/K)^{1/n}$ dont l’intégration avec $v(R) = 0$ puis intégration sur la section fournit la formule de Rabinowitsch–Mooney.',
+    solvedExample: {
+      statement:
+        'Solution polymère rhéofluidifiante ($K = 1{,}8\\text{ Pa}\\cdot\\text{s}^n$, $n = 0{,}50$) dans un tube ($R = 10\\text{ mm}$, $L = 4\\text{ m}$) sous $\\Delta p = 80\\text{ kPa}$ :',
+      solutionSteps: [
+        'Contrainte à la paroi : $\\tau_w = \\frac{\\Delta p\\,R}{2L} = \\frac{80\\,000 \\times 0{,}01}{8} = 100\\text{ Pa}$.',
+        '$\\left(\\frac{\\tau_w}{K}\\right)^{1/n} = \\left(\\frac{100}{1{,}8}\\right)^2 = 3\\,086\\text{ s}^{-1}$.',
+        '$Q = \\frac{\\pi (0{,}01)^3 \\times 0{,}5}{3(0{,}5)+1} \\times 3\\,086 = 1{,}94\\times 10^{-3}\\text{ m}^3\\text{/s} = 1{,}94\\text{ L/s}$.',
+      ],
+      finalAnswer: '$\\tau_w = 100\\text{ Pa}$ ; débit laminaire $Q = 1{,}94\\text{ L/s}$',
+    },
+    references: ['Chhabra & Richardson — Non-Newtonian Flow', 'Comolet — Tome 2'],
+    structuredSources: pickSources(['src_chhabra', 'src_comolet']),
+  },
+  {
+    id: 'lib_cordier_cavitation',
+    chapterId: 'pumps',
+    chapterTitle: 'Turbomachines',
+    title: 'Diagramme de Cordier ($\\Omega_s, D_s$) & dynamique de cavitation (Rayleigh–Plesset)',
+    summary: 'Pré-dimensionnement optimal des roues par invariants adimensionnels et physique de l’implosion de bulle.',
+    definition:
+      'La corrélation empirique de Cordier établit que toutes les turbomachines à haut rendement (pompes, ventilateurs, turbines) se concentrent sur une courbe unique reliant la vitesse spécifique $\\Omega_s$ au diamètre spécifique $D_s$. Parallèlement, la cavitation détruit les roues par implosion violente des bulles de vapeur modélisée par Rayleigh–Plesset.',
+    formulaLatex:
+      '\\Omega_s = \\frac{\\omega\\sqrt{Q}}{(g H)^{3/4}}, \\quad D_s = \\frac{D (g H)^{1/4}}{\\sqrt{Q}}, \\qquad R\\ddot{R} + \\frac{3}{2}\\dot{R}^2 = \\frac{p_B(t) - p_\\infty(t)}{\\rho} - \\frac{2\\sigma_{\\text{tens}}}{\\rho R} - \\frac{4\\nu\\dot{R}}{R}',
+    symbols: [
+      { symbol: '\\Omega_s, D_s', meaning: 'Invariants adimensionnels de Cordier ($\\omega = 2\\pi N / 60$ en $\\text{rad/s}$)', unit: '-' },
+      { symbol: 'R(t)', meaning: 'Rayon instantané de la bulle de cavitation', unit: 'm' },
+      { symbol: 'p_B, p_\\infty', meaning: 'Pression interne dans la bulle et pression statique locale lointaine', unit: 'Pa' },
+      { symbol: '\\sigma_{\\text{tens}}', meaning: 'Tension superficielle liquide–vapeur (eau $20\\,^\\circ\\text{C}$ : $0{,}0728\\text{ N/m}$)', unit: 'N/m' },
+    ],
+    assumptions: [
+      'Cordier : fluide incompressible au point de rendement maximal (BEP), sans obstruction critique.',
+      'Rayleigh–Plesset : bulle sphérique isolée dans un liquide incompressible infini.',
+    ],
+    validityDomain: 'Pré-dimensionnement rapide ($\\Omega_s \\in [0{,}15 ; 10]$) et analyse d’érosion par cavitation.',
+    signConvention: 'Lorsque $p_\\infty$ remonte en sortie de zone basse pression ($p_\\infty > p_v$), $\\ddot{R} < 0$ provoque l’effondrement supersonique local.',
+    derivation:
+      'En éliminant $\\omega$ et $D$ par le théorème $\\Pi$, $\\Omega_s$ et $D_s$ caractérisent la géométrie sans dimension. Pour la bulle, l’intégration radiale de l’équation d’Euler incompressible de $R$ à $\\infty$ produit le terme inertiel $R\\ddot{R} + \\frac{3}{2}\\dot{R}^2$.',
+    solvedExample: {
+      statement:
+        'Pompe devant fournir $Q = 120\\text{ m}^3\\text{/h}$ ($0{,}0333\\text{ m}^3\\text{/s}$) à $H = 32\\text{ m}$ entraînée à $N = 1\\,450\\text{ tr/min}$ ($\\omega = 151{,}8\\text{ rad/s}$) :',
+      solutionSteps: [
+        '$gH = 9{,}81 \\times 32 = 313{,}9\\text{ m}^2\\text{/s}^2 \\implies (gH)^{3/4} = 74{,}63$.',
+        '$\\Omega_s = \\frac{151{,}8 \\times \\sqrt{0{,}0333}}{74{,}63} = 0{,}371$ (domaine centrifuge pur ; sur courbe de Cordier $D_s \\approx 6{,}2$).',
+        'Diamètre optimal estimé : $D \\approx D_s\\frac{\\sqrt{Q}}{(gH)^{1/4}} = 6{,}2 \\times \\frac{0{,}1826}{4{,}209} = 0{,}269\\text{ m} \\approx 270\\text{ mm}$.',
+      ],
+      finalAnswer: '$\\Omega_s = 0{,}371$ (roue centrifuge radiale) ; $D_{\\text{opt}} \\approx 270\\text{ mm}$',
+    },
+    references: ['White — Chap. 11', 'Karassik — Pump Handbook', 'API 610'],
+    structuredSources: pickSources(['src_white', 'src_karassik', 'src_api_610']),
+    opensPumpModule: true,
   },
 ];

@@ -60,7 +60,9 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
             className="text-base font-semibold text-[var(--label)] flex items-center gap-2"
           >
             <Compass className="w-4 h-4 text-[var(--tint)] shrink-0" />
-            <span>Assistant de choix par vitesse spécifique n_s (Grévesse, p. 182)</span>
+            <span>
+              <MathText text="Assistant de choix par vitesse spécifique $n_s$ (Grévesse, p. 182)" />
+            </span>
           </h3>
           <p className="text-xs text-[var(--label-2)] mt-0.5">{rec.sourceCitation}</p>
         </div>
@@ -140,7 +142,7 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
           </div>
           <div className="group-row">
             <label htmlFor="sel-speed-mode" className="text-[13px] font-medium text-[var(--label)]">
-              Vitesse n (tr/min)
+              <MathText text="Vitesse $n$ (tr/min)" />
             </label>
             <div className="flex items-center gap-2">
               <select
@@ -181,7 +183,7 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)]">
               <div className="text-xs text-[var(--label-2)]">
-                <MathText text="$P_u$ estimée (η=0,85)" />
+                <MathText text="$P_u$ estimée ($\eta = 0{,}85$)" />
               </div>
               <div className="text-sm font-mono font-bold text-[var(--label)] mt-0.5">
                 {rec.estimatedShaftPowerKw >= 1000
@@ -210,7 +212,9 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
           <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] space-y-2 text-xs text-[var(--label)]">
             <MathText text={rec.rationaleFr} />
             {rec.microHydroNoteFr && (
-              <p className="text-[var(--tint)] font-medium">{rec.microHydroNoteFr}</p>
+              <p className="text-[var(--tint)] font-medium">
+                <MathText text={rec.microHydroNoteFr} />
+              </p>
             )}
             <MathFormula
               latex="n_s = \frac{n}{H_n}\sqrt{\frac{P_{\text{kW}}}{\sqrt{H_n}}}, \qquad n_q = \frac{n\sqrt{Q_v}}{H_n^{3/4}}"
@@ -228,7 +232,9 @@ export function TurbineSelectorPanel({ settings, onApplySelection }: TurbineSele
             <tr className="bg-[var(--surface-2)] text-[var(--label-2)] border-b border-[var(--separator)]">
               <th className="py-2 px-3 font-semibold">Turbine (Grévesse p. 182)</th>
               <th className="py-2 px-3 font-semibold">Roues / Jets</th>
-              <th className="py-2 px-3 font-semibold font-mono">Plage n_s</th>
+              <th className="py-2 px-3 font-semibold font-mono">
+                <MathText text="Plage $n_s$" />
+              </th>
               <th className="py-2 px-3 font-semibold">Domaine indicatif</th>
             </tr>
           </thead>

@@ -1,4 +1,4 @@
-import { Calculator, Database, Gauge, Search } from 'lucide-react';
+import { Calculator, Database, Gauge, Search, Table2 } from 'lucide-react';
 import { EngineeringProject } from '../../core/models';
 import { CalculatorToolId } from '../../physics/types';
 import { searchLocalFluidKnowledge } from '../../services/rag/localRag';
@@ -7,11 +7,14 @@ import { MathFormula, MathText } from '../../components/scientific/MathFormula';
 const RAG_QUICK_QUERIES = [
   'Colebrook-White rugosité acier',
   'NPSHa cavitation pompe Saker',
-  'Pompe volumétrique cylindrée rendement',
+  'Coup de bélier Allievi Joukowsky',
+  'Manning Strickler Froude ressaut',
+  'Coude vanne singulière Idelchik',
+  'Vanne régulation Kv Cv',
+  'Bingham non newtonien rhéologie',
+  'Cordier Thoma cavitation',
   'Poiseuille Stokes sédimentation Landau',
   'Compressible Mach Saint-Venant',
-  'Lois affinité rognage 15%',
-  'Venturi ISO 5167 diaphragme',
 ];
 
 interface LibraryRagPanelProps {
@@ -22,6 +25,7 @@ interface LibraryRagPanelProps {
   activeProject?: EngineeringProject;
   ragHits: ReturnType<typeof searchLocalFluidKnowledge>;
   onOpenEntry: (entryId: string) => void;
+  onOpenTables: () => void;
   onOpenRegistry: () => void;
   onOpenPumpsModule: () => void;
   onOpenCalculatorTool: (toolId: CalculatorToolId) => void;
@@ -35,6 +39,7 @@ export function LibraryRagPanel({
   activeProject,
   ragHits,
   onOpenEntry,
+  onOpenTables,
   onOpenRegistry,
   onOpenPumpsModule,
   onOpenCalculatorTool,
@@ -113,12 +118,12 @@ export function LibraryRagPanel({
                       {hit.score} %
                     </span>
                     <span>|</span>
-                    <span>{hit.subtitle}</span>
+                    <MathText text={hit.subtitle} />
                     <span>|</span>
                     <span>{hit.provenanceLabel}</span>
                   </div>
                   <h3 className="text-[17px] font-bold text-[var(--label)] mt-1">
-                    {hit.title}
+                    <MathText text={hit.title} />
                   </h3>
                 </div>
 
@@ -130,6 +135,16 @@ export function LibraryRagPanel({
                       className="press inline-flex items-center gap-1 min-h-[44px] px-3 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
                     >
                       <span>Ouvrir la fiche</span>
+                    </button>
+                  )}
+                  {hit.kind === 'engineering_table' && (
+                    <button
+                      type="button"
+                      onClick={onOpenTables}
+                      className="press inline-flex items-center gap-1.5 min-h-[44px] px-3 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
+                    >
+                      <Table2 className="w-4 h-4" />
+                      <span>Tables SI</span>
                     </button>
                   )}
                   {hit.kind === 'bibliography' && (

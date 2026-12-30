@@ -1,4 +1,4 @@
-import { MathText } from '../../components/scientific/MathFormula';
+import { MathText, stripMathDelimiters } from '../../components/scientific/MathFormula';
 import { RangeWithSteppers } from '../../components/ui/RangeWithSteppers';
 
 export type LabExperimentId = 'pipe_flow' | 'bernoulli' | 'venturi' | 'hydrostatics';
@@ -109,6 +109,7 @@ export function SliderControl({
   onChange: (val: number) => void;
   fmt: (v: number) => string;
 }) {
+  const plainLabel = stripMathDelimiters(label);
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 text-xs">
@@ -118,7 +119,7 @@ export function SliderControl({
         <div className="flex items-center gap-1.5 shrink-0">
           <input
             type="number"
-            aria-label={label}
+            aria-label={plainLabel}
             min={min}
             max={max}
             step={step}
@@ -140,7 +141,7 @@ export function SliderControl({
         </div>
       </div>
       <RangeWithSteppers
-        ariaLabel={label}
+        ariaLabel={plainLabel}
         min={min}
         max={max}
         step={step}

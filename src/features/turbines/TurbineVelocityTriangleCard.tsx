@@ -52,7 +52,7 @@ export function TurbineVelocityTriangleCard({
             </p>
           </div>
           <span className="font-mono text-xs px-2.5 py-1 rounded-lg bg-[var(--surface-2)] border border-[var(--separator)] text-[var(--label)]">
-            H_Euler = {fmt(metrics.eulerHeadM, 2)} m
+            <MathText text={`$H_{\\text{Euler}} = ${fmt(metrics.eulerHeadM, 2)}\\text{ m}$`} />
           </span>
         </div>
 
@@ -67,7 +67,7 @@ export function TurbineVelocityTriangleCard({
             <div className="flex items-center justify-between text-xs font-semibold text-[var(--label)]">
               <span>Entrée roue (indice 1)</span>
               <span className="font-mono text-[var(--label-2)]">
-                α₁ = {fmt(triangle.alpha1Deg, 1)}°
+                <MathText text={`$\\alpha_1 = ${fmt(triangle.alpha1Deg, 1)}^\\circ$`} />
               </span>
             </div>
             <svg viewBox="0 0 220 150" className="w-full h-36" role="img" aria-label="Triangle des vitesses à l'entrée">
@@ -97,8 +97,12 @@ export function TurbineVelocityTriangleCard({
               </text>
             </svg>
             <div className="grid grid-cols-2 gap-1 text-xs font-mono text-[var(--label-2)]">
-              <span>c_u1 = {fmt(triangle.cu1Ms, 2)} m/s</span>
-              <span>c_m1 = {fmt(triangle.cm1Ms, 2)} m/s</span>
+              <span>
+                <MathText text={`$c_{u1} = ${fmt(triangle.cu1Ms, 2)}\\text{ m/s}$`} />
+              </span>
+              <span>
+                <MathText text={`$c_{m1} = ${fmt(triangle.cm1Ms, 2)}\\text{ m/s}$`} />
+              </span>
             </div>
           </div>
 
@@ -106,7 +110,7 @@ export function TurbineVelocityTriangleCard({
             <div className="flex items-center justify-between text-xs font-semibold text-[var(--label)]">
               <span>Sortie roue (indice 2)</span>
               <span className="font-mono text-[var(--label-2)]">
-                β₂ = {fmt(triangle.beta2Deg, 1)}°
+                <MathText text={`$\\beta_2 = ${fmt(triangle.beta2Deg, 1)}^\\circ$`} />
               </span>
             </div>
             <svg viewBox="0 0 220 150" className="w-full h-36" role="img" aria-label="Triangle des vitesses à la sortie">
@@ -136,8 +140,12 @@ export function TurbineVelocityTriangleCard({
               </text>
             </svg>
             <div className="grid grid-cols-2 gap-1 text-xs font-mono text-[var(--label-2)]">
-              <span>c_u2 = {fmt(triangle.cu2Ms, 2)} m/s</span>
-              <span>c_m2 = {fmt(triangle.cm2Ms, 2)} m/s</span>
+              <span>
+                <MathText text={`$c_{u2} = ${fmt(triangle.cu2Ms, 2)}\\text{ m/s}$`} />
+              </span>
+              <span>
+                <MathText text={`$c_{m2} = ${fmt(triangle.cm2Ms, 2)}\\text{ m/s}$`} />
+              </span>
             </div>
           </div>
         </div>
@@ -148,10 +156,10 @@ export function TurbineVelocityTriangleCard({
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-semibold text-[var(--label)]">
-              Cascade Grévesse (H → H_n → H_u) &amp; Bilan
+              <MathText text="Cascade Grévesse ($H \to H_n \to H_u$) &amp; Bilan" />
             </h3>
             <span className="text-xs font-mono text-emerald-700 dark:text-emerald-300">
-              Δ = {balanceResidual.toExponential(1)} kW
+              <MathText text={`$\\Delta = ${balanceResidual.toExponential(1)}\\text{ kW}$`} />
             </span>
           </div>
 
@@ -209,10 +217,18 @@ export function TurbineVelocityTriangleCard({
             <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--separator)] text-xs space-y-1">
               <div className="font-semibold text-[var(--label)]">Cinématique Pelton (Grévesse pp. 163–169)</div>
               <div className="grid grid-cols-2 gap-1 font-mono text-xs text-[var(--label-2)]">
-                <span>v₃ = {fmt(metrics.triangle.c1Ms, 1)} m/s</span>
-                <span>U_opt = {fmt(metrics.peltonDetails.uOptMs, 1)} m/s</span>
-                <span>Section S = {fmt(metrics.peltonDetails.jetSectionCm2, 1)} cm²</span>
-                <span>W = {fmt(metrics.peltonDetails.specificWorkJKg, 0)} J/kg</span>
+                <span>
+                  <MathText text={`$v_3 = ${fmt(metrics.triangle.c1Ms, 1)}\\text{ m/s}$`} />
+                </span>
+                <span>
+                  <MathText text={`$U_{\\text{opt}} = ${fmt(metrics.peltonDetails.uOptMs, 1)}\\text{ m/s}$`} />
+                </span>
+                <span>
+                  <MathText text={`Section $S = ${fmt(metrics.peltonDetails.jetSectionCm2, 1)}\\text{ cm}^2$`} />
+                </span>
+                <span>
+                  <MathText text={`$W = ${fmt(metrics.peltonDetails.specificWorkJKg, 0)}\\text{ J/kg}$`} />
+                </span>
               </div>
             </div>
           )}
@@ -223,10 +239,18 @@ export function TurbineVelocityTriangleCard({
                 Diffuseur Francis (Grévesse pp. 172–174)
               </div>
               <div className="grid grid-cols-2 gap-1 font-mono text-xs text-[var(--label-2)]">
-                <span>W₂₋₃ = {fmt(metrics.francisDetails.draftTubeRecoveryJKg, 1)} J/kg</span>
-                <span>v₃ = {fmt(metrics.francisDetails.diffuserExitVelMs, 2)} m/s</span>
-                <span>Δp_asp = {fmt(metrics.francisDetails.suctionDepressionKpa, 1)} kPa</span>
-                <span>p₂ abs = {fmt(metrics.francisDetails.runnerExitAbsPressureKpa, 1)} kPa</span>
+                <span>
+                  <MathText text={`$W_{2\\text{–}3} = ${fmt(metrics.francisDetails.draftTubeRecoveryJKg, 1)}\\text{ J/kg}$`} />
+                </span>
+                <span>
+                  <MathText text={`$v_3 = ${fmt(metrics.francisDetails.diffuserExitVelMs, 2)}\\text{ m/s}$`} />
+                </span>
+                <span>
+                  <MathText text={`$\\Delta p_{\\text{asp}} = ${fmt(metrics.francisDetails.suctionDepressionKpa, 1)}\\text{ kPa}$`} />
+                </span>
+                <span>
+                  <MathText text={`$p_{2,\\text{abs}} = ${fmt(metrics.francisDetails.runnerExitAbsPressureKpa, 1)}\\text{ kPa}$`} />
+                </span>
               </div>
             </div>
           )}
@@ -236,8 +260,10 @@ export function TurbineVelocityTriangleCard({
           <div className="p-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 flex items-start gap-2.5 text-xs text-emerald-900 dark:text-emerald-200">
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
-              <strong>Jet libre atmosphérique (Pelton) :</strong> angle de fuite α ={' '}
-              {fmt(metrics.peltonDetails?.devAngleAlphaDeg ?? 7, 1)}° ([5° ; 10°]), sans cavitation à l’aspiration.
+              <strong>Jet libre atmosphérique (Pelton) :</strong>{' '}
+              <MathText
+                text={`angle de fuite $\\alpha = ${fmt(metrics.peltonDetails?.devAngleAlphaDeg ?? 7, 1)}^\\circ$ ($[5^\\circ ; 10^\\circ]$), sans cavitation à l’aspiration.`}
+              />
             </div>
           </div>
         ) : metrics.cavitationSafe ? (
@@ -245,7 +271,9 @@ export function TurbineVelocityTriangleCard({
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <div className="font-semibold">
-                Cavitation maîtrisée : σ_inst ({fmt(metrics.thomaSigmaPlant, 3)}) ≥ σ_crit ({fmt(metrics.thomaSigmaCritical, 3)})
+                <MathText
+                  text={`Cavitation maîtrisée : $\\sigma_{\\text{inst}} (${fmt(metrics.thomaSigmaPlant, 3)}) \\ge \\sigma_{\\text{crit}} (${fmt(metrics.thomaSigmaCritical, 3)})$`}
+                />
               </div>
               <div>Marge de sécurité Thoma respectée à l’entrée du diffuseur (Df).</div>
             </div>
@@ -259,9 +287,13 @@ export function TurbineVelocityTriangleCard({
             )}
             <div className="space-y-0.5">
               <div className="font-semibold">
-                Alerte cavitation Thoma : σ_inst ({fmt(metrics.thomaSigmaPlant, 3)}) &lt; σ_crit ({fmt(metrics.thomaSigmaCritical, 3)})
+                <MathText
+                  text={`Alerte cavitation Thoma : $\\sigma_{\\text{inst}} (${fmt(metrics.thomaSigmaPlant, 3)}) < \\sigma_{\\text{crit}} (${fmt(metrics.thomaSigmaCritical, 3)})$`}
+                />
               </div>
-              <div>Abaissez la cote H_AV (H_s) sous le bief aval pour remonter p₂.</div>
+              <div>
+                <MathText text={'Abaissez la cote $H_{\\text{AV}}$ ($H_s$) sous le bief aval pour remonter $p_2$.'} />
+              </div>
             </div>
           </div>
         )}

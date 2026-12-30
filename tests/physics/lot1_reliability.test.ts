@@ -8,6 +8,7 @@ import {
   loadWorkspaceDetailed,
 } from '../../src/services/storage/localStore';
 import { PumpStudyRecord } from '../../src/core/models';
+import { stripMathDelimiters } from '../../src/components/scientific/MathFormula';
 
 describe('Lot 1 — Fiabilité : stockage, cavitation et saisies strictes', () => {
   it('P1 : préserve un JSON corrompu ou > 4,5 Mo sans écraser les données locales', () => {
@@ -87,7 +88,7 @@ describe('Lot 1 — Fiabilité : stockage, cavitation et saisies strictes', () =
     const res = computeAffinityTransform(study, 1450, 210, 'constant_width_trim');
     expect(res.valid).toBe(true);
     expect(res.transformedPoints[1].npshr).toBeCloseTo(3.0, 6);
-    expect(res.warnings.some((w) => w.includes('NPSHr après rognage'))).toBe(true);
+    expect(res.warnings.some((w) => stripMathDelimiters(w).includes('NPSH_r après rognage'))).toBe(true);
   });
 
   it('P2b : calculateNpshaTool rejette un npshr négatif ou non numérique au lieu de l’ignorer', () => {

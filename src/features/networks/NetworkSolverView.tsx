@@ -287,7 +287,7 @@ export function NetworkSolverView({
               className="flex items-start gap-2 px-4 py-2.5 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{w}</span>
+              <MathText text={w} />
             </div>
           ))}
         </div>

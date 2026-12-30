@@ -378,8 +378,8 @@ export function AppShell({
               onClick={() => handleSelect(isHome ? 'calculator' : 'help')}
               className={`press min-h-[40px] px-3.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 activeSection === 'help'
-                  ? 'border border-[var(--tint)] bg-[var(--surface-2)] text-[var(--tint)]'
-                  : 'bg-[var(--tint)] text-white dark:text-slate-950'
+                  ? 'border border-[var(--tint)] bg-[var(--accent)] text-[var(--tint)]'
+                  : 'bg-[var(--brand-primary)] text-white hover:bg-[var(--brand-primary-hover)]'
               }`}
             >
               {isHome ? (

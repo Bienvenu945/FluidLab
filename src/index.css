@@ -2,7 +2,7 @@
 @import "katex/dist/katex.min.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* One FLUIDLAB blue scale for all interface accents (sky/cyan utilities resolve identically). */
+/* Deep FLUIDLAB logo blue (#1045AD) on sky-* while reserving real cyan for accents/interactions. */
 @theme {
   --color-sky-50: #eff4ff;
   --color-sky-100: #dce7ff;
@@ -15,51 +15,109 @@
   --color-sky-800: #092a69;
   --color-sky-900: #082456;
   --color-sky-950: #061a3f;
-  --color-cyan-50: #eff4ff;
-  --color-cyan-100: #dce7ff;
-  --color-cyan-200: #bbd0ff;
-  --color-cyan-300: #8fb0f5;
-  --color-cyan-400: #6d96e8;
-  --color-cyan-500: #1045ad;
-  --color-cyan-600: #0d3b95;
-  --color-cyan-700: #0b327e;
-  --color-cyan-800: #092a69;
-  --color-cyan-900: #082456;
-  --color-cyan-950: #061a3f;
 }
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
 
 :root {
-  --bg: #F2F2F7;
+  --bg: #F3F5F9;
   --surface: #FFFFFF;
   --surface-2: #F8FAFC;
   --label: #0F172A;
   --label-2: rgb(51 65 85 / 0.88);
-  --separator: rgb(60 60 67 / 0.18);
-  --tint: #1045AD;
+  --separator: rgb(15 23 42 / 0.12);
+  --tint: #0E7490;
   --brand-primary: #1045AD;
   --brand-primary-hover: #0D3B95;
-  --brand-primary-soft: rgb(16 69 173 / 0.12);
+  --brand-primary-soft: rgb(16 69 173 / 0.11);
   --water: #1045AD;
   --warn: #C93400;
+  --radius: 0.75rem;
+
+  /* shadcn/ui semantic variables (Light) */
+  --background: var(--bg);
+  --foreground: var(--label);
+  --card: var(--surface);
+  --card-foreground: var(--label);
+  --popover: var(--surface);
+  --popover-foreground: var(--label);
+  --primary: #1045AD;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EEF2F7;
+  --secondary-foreground: #0F172A;
+  --muted: #F1F5F9;
+  --muted-foreground: #475569;
+  --accent: #ECFEFF;
+  --accent-foreground: #0E7490;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #DCE3EE;
+  --input: #CBD5E1;
+  --ring: #0891B2;
+
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 :root.dark {
-  --bg: #000000;
-  --surface: #1C1C1E;
-  --surface-2: #2C2C2E;
-  --label: #F8FAFC;
-  --label-2: rgb(235 235 245 / 0.74);
-  --separator: rgb(84 84 88 / 0.55);
-  --tint: #6D96E8;
+  --bg: #080C14;
+  --surface: #0F1624;
+  --surface-2: #162033;
+  --label: #F1F5F9;
+  --label-2: rgb(203 213 225 / 0.8);
+  --separator: rgb(148 163 184 / 0.18);
+  --tint: #22D3EE;
   --brand-primary: #1045AD;
-  --brand-primary-hover: #0D3B95;
-  --brand-primary-soft: rgb(109 150 232 / 0.16);
-  --water: #6D96E8;
-  --warn: #FF9F0A;
+  --brand-primary-hover: #1D56C9;
+  --brand-primary-soft: rgb(34 211 238 / 0.14);
+  --water: #38BDF8;
+  --warn: #F59E0B;
+
+  /* shadcn/ui semantic variables (Dark sober engineering slate-navy) */
+  --background: var(--bg);
+  --foreground: var(--label);
+  --card: var(--surface);
+  --card-foreground: var(--label);
+  --popover: #111A2B;
+  --popover-foreground: var(--label);
+  --primary: #1045AD;
+  --primary-foreground: #FFFFFF;
+  --secondary: #162033;
+  --secondary-foreground: #F1F5F9;
+  --muted: #162033;
+  --muted-foreground: #94A3B8;
+  --accent: rgb(34 211 238 / 0.12);
+  --accent-foreground: #22D3EE;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: rgb(148 163 184 / 0.2);
+  --input: rgb(148 163 184 / 0.28);
+  --ring: #22D3EE;
 }
 
 @layer base {

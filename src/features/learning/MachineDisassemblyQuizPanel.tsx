@@ -360,7 +360,7 @@ export function MachineDisassemblyQuizPanel({
                             : 'border-[var(--separator)] bg-[var(--surface)] text-[var(--label)]'
                         }`}
                       >
-                        {opt.labelFr}
+                        <MathText text={opt.labelFr} />
                       </button>
                     );
                   })}
@@ -398,7 +398,9 @@ export function MachineDisassemblyQuizPanel({
                   ) : (
                     <XCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
                   )}
-                  <span>{quizFeedback.message}</span>
+                  <span>
+                    <MathText text={quizFeedback.message} />
+                  </span>
                 </div>
               )}
             </div>

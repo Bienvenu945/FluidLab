@@ -10,6 +10,8 @@ import { HydrostaticsSchematic } from '../../components/scientific/HydraulicSche
 import { HydraulicProfileChart } from '../../components/scientific/HydraulicProfileChart';
 import { MoodyDiagram } from '../../components/scientific/MoodyDiagram';
 import { LazyFluidFlow3DViewer } from '../../components/scientific/three/LazyThreeViewers';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
 
 interface CalculatorResultPanelProps {
   result: CalculationOutput | null;
@@ -106,14 +108,18 @@ export function CalculatorResultPanel({
   if (!result) {
     return (
       <div className="lg:col-span-7">
-        <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-8 text-center">
+        <Card className="p-8 text-center">
           <p className="text-[17px] font-medium text-[var(--label)]">
             Prêt pour la résolution SI
           </p>
           <p className="mt-2 text-[15px] text-[var(--label-2)] max-w-md mx-auto">
-            Renseignez les grandeurs physiques (mode Catalogue, $f(T)$ ou Personnalisé) pour observer en direct les résultats SI, la scène 3D WebGL et les courbes ECharts.
+            <MathText
+              text={
+                'Renseignez les grandeurs physiques (mode Catalogue, $f(T)$ ou Personnalisé) pour observer en direct les résultats SI, la scène 3D WebGL et les courbes ECharts.'
+              }
+            />
           </p>
-        </div>
+        </Card>
       </div>
     );
   }
@@ -121,7 +127,7 @@ export function CalculatorResultPanel({
   return (
     <div className="lg:col-span-7 space-y-6">
       {/* Primary Engineering Instrument Readout */}
-      <section className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-3 sm:p-5 lg:p-6 space-y-5">
+      <Card className="p-3 sm:p-5 lg:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--separator)]">
           <div className="min-w-0">
             <div className="text-[13px] text-[var(--label-2)]">
@@ -131,7 +137,7 @@ export function CalculatorResultPanel({
               <MathText text={result.primaryResult.label} />
             </h3>
             <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
-              <span className="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-[var(--water)]">
+              <span className="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-[var(--tint)]">
                 {fmt(result.primaryResult.value)}
               </span>
               <span className="text-lg font-mono text-[var(--label-2)]">
@@ -141,41 +147,41 @@ export function CalculatorResultPanel({
               </span>
             </div>
             {result.primaryResult.categoryLabel && (
-              <div className="mt-2 inline-flex items-center gap-2 text-[14px] font-medium text-[var(--water)]">
+              <div className="mt-2 inline-flex items-center gap-2 text-[14px] font-medium text-[var(--tint)]">
                 <span><MathText text={result.primaryResult.categoryLabel} /></span>
               </div>
             )}
           </div>
 
           <div className="flex flex-wrap gap-2 shrink-0">
-            <button
+            <Button
               type="button"
+              variant="secondary"
               onClick={onCopySummary}
-              className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] whitespace-nowrap cursor-pointer"
             >
               {copied ? (
-                <Check className="w-4 h-4 text-[var(--water)]" />
+                <Check className="w-4 h-4 text-[var(--tint)]" />
               ) : (
                 <Copy className="w-4 h-4 text-[var(--label-2)]" />
               )}
               <span>{copied ? 'Copié' : 'Copier'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="secondary"
               onClick={() => onSaveCalculation(result)}
-              className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-medium rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] whitespace-nowrap cursor-pointer"
             >
-              <BookmarkCheck className="w-4 h-4 text-[var(--water)]" />
+              <BookmarkCheck className="w-4 h-4 text-[var(--tint)]" />
               <span>Enregistrer</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="default"
               onClick={onOpenHelp}
-              className="press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 text-[14px] font-semibold rounded-xl bg-[var(--tint)] text-white dark:text-slate-950 whitespace-nowrap cursor-pointer"
             >
               <HelpCircle className="w-4 h-4" />
               <span>Aide méthode</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -333,7 +339,7 @@ export function CalculatorResultPanel({
             Références : {result.model.references.join(' · ')}
           </p>
         </div>
-      </section>
+      </Card>
 
       {/* Contextual 3D CFD Flow, Hydraulic Profile & Moody Diagram */}
       {result.toolId === 'head_loss' && (() => {

@@ -305,13 +305,13 @@ export function recommendTurbineType(params: {
   if (pRefKw <= 2000) {
     const hints: string[] = [];
     if (H >= 15) {
-      hints.push('Turgo (jet oblique, D/d ≥ 4 offrant une vitesse doublée face à une Pelton)');
+      hints.push('Turgo (jet oblique, $D/d \\ge 4$ offrant une vitesse doublée face à une Pelton)');
     }
     if (H >= 1 && H <= 200 && Q >= 0.02 && Q <= 7) {
-      hints.push('Michell–Banki à double impulsion radiale (η = 80–88 %, distributeur 1/3 + 2/3)');
+      hints.push('Michell–Banki à double impulsion radiale ($\\eta = 80\\text{–}88\\,\\%$, distributeur $1/3 + 2/3$)');
     }
     if (hints.length > 0) {
-      microHydroNoteFr = `Puissance compatible micro-centrale (${pRefKw.toFixed(0)} kW ≤ 2 000 kW, Grévesse pp. 184–189) : envisagez aussi ${hints.join(' ou ')}.`;
+      microHydroNoteFr = `Puissance compatible micro-centrale ($${pRefKw.toFixed(0)}\\text{ kW} \\le 2\\,000\\text{ kW}$, Grévesse pp. 184–189) : envisagez aussi ${hints.join(' ou ')}.`;
     }
   }
 
@@ -506,12 +506,12 @@ export function evaluateMicroHydroTurbine(
 
     if (wheelToJetRatio < 4) {
       warnings.push(
-        `Rapport D/d = ${wheelToJetRatio.toFixed(2)} < 4 (critère minimal Turgo, Grévesse p. 185) : augmentez D ou utilisez 2 jets.`
+        `Rapport $D/d = ${wheelToJetRatio.toFixed(2)} < 4$ (critère minimal Turgo, Grévesse p. 185) : augmentez $D$ ou utilisez $2$ jets.`
       );
     }
     if (offSpeed > 0.14) {
       warnings.push(
-        `Rapport U/v₃ = ${phi.toFixed(2)} éloigné de 0,48–0,50 : vitesse optimale ≈ ${Math.round((60 * 0.48 * v3) / (Math.PI * D))} tr/min.`
+        `Rapport $U/v_3 = ${phi.toFixed(2)}$ éloigné de $0{,}48\\text{–}0{,}50$ : vitesse optimale $\\approx ${Math.round((60 * 0.48 * v3) / (Math.PI * D))}\\text{ tr/min}$.`
       );
     }
 
@@ -553,7 +553,7 @@ export function evaluateMicroHydroTurbine(
 
   if (Hn > 200) {
     warnings.push(
-      `Chute H_n = ${Hn.toFixed(1)} m > 200 m (limite usuelle Michell–Banki, Grévesse p. 188) : préférez Pelton ou Turgo.`
+      `Chute $H_n = ${Hn.toFixed(1)}\\text{ m} > 200\\text{ m}$ (limite usuelle Michell–Banki, Grévesse p. 188) : préférez Pelton ou Turgo.`
     );
   }
   if (qEff < 0.02 || qEff > 7) {
@@ -678,12 +678,12 @@ export function evaluatePeltonTurbine(
   const phi = cur.c1 > 0 ? cur.u / cur.c1 : 0;
   if (phi < 0.35 || phi > 0.58) {
     warnings.push(
-      `Rapport périphérique U/v₃ = ${phi.toFixed(2)} éloigné de l’optimum théorique 0,50 ([0,44 ; 0,50]) : ajustez n ou le diamètre D.`
+      `Rapport périphérique $U/v_3 = ${phi.toFixed(2)}$ éloigné de l’optimum théorique $0{,}50$ ($[0{,}44\\, ; 0{,}50]$) : ajustez $n$ ou le diamètre $D$.`
     );
   }
   if (wheelToJetNominalRatio < 9) {
     warnings.push(
-      `Rapport critique D/d = ${wheelToJetNominalRatio.toFixed(1)} < 9 (Grévesse, p. 185) : risque d’interférence du jet sur les augets ; augmentez D ou envisagez une turbine Turgo (D/d ≥ 4).`
+      `Rapport critique $D/d = ${wheelToJetNominalRatio.toFixed(1)} < 9$ (Grévesse, p. 185) : risque d’interférence du jet sur les augets ; augmentez $D$ ou envisagez une turbine Turgo ($D/d \\ge 4$).`
     );
   }
   if (nJets > 2) {
@@ -901,7 +901,7 @@ export function evaluateFrancisTurbine(
 
   if (!cavitationSafe) {
     warnings.push(
-      `Risque de cavitation à l’aspirateur-diffuseur (σ_inst = ${thomaSigmaPlant.toFixed(3)} < σ_crit = ${thomaSigmaCritical.toFixed(3)}, p₂ ≈ ${dt.runnerExitAbsPressureKpa.toFixed(1)} kPa) : abaissez la cote H_AV sous le bief aval.`
+      `Risque de cavitation à l’aspirateur-diffuseur ($\\sigma_{\\text{inst}} = ${thomaSigmaPlant.toFixed(3)} < \\sigma_{\\text{crit}} = ${thomaSigmaCritical.toFixed(3)}$, $p_2 \\approx ${dt.runnerExitAbsPressureKpa.toFixed(1)}\\text{ kPa}$) : abaissez la cote $H_{\\text{AV}}$ sous le bief aval.`
     );
   }
   if (openPct < 40) {
@@ -1099,12 +1099,12 @@ export function evaluateKaplanTurbine(
 
   if (!cavitationSafe) {
     warnings.push(
-      `Cavitation probable en bout de pale (σ_inst = ${thomaSigmaPlant.toFixed(3)} < σ_crit = ${thomaSigmaCritical.toFixed(3)}) : prévoyez une immersion négative H_AV < 0 m.`
+      `Cavitation probable en bout de pale ($\\sigma_{\\text{inst}} = ${thomaSigmaPlant.toFixed(3)} < \\sigma_{\\text{crit}} = ${thomaSigmaCritical.toFixed(3)}$) : prévoyez une immersion négative $H_{\\text{AV}} < 0\\text{ m}$.`
     );
   }
   if (!conjugate) {
     warnings.push(
-      'Mode turbine hélice à pales fixes (sans double réglage conjugué, Grévesse p. 178) : la pale n’est plus tangente à w⃗ hors point nominal, entraînant une chute de rendement.'
+      'Mode turbine hélice à pales fixes (sans double réglage conjugué, Grévesse p. 178) : la pale n’est plus tangente à $\\vec{w}$ hors point nominal, entraînant une chute de rendement.'
     );
   }
 

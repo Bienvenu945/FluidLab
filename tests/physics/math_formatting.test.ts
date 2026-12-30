@@ -6,13 +6,46 @@ import {
   stripMathDelimiters,
 } from '../../src/components/scientific/MathFormula';
 import { EXERCISES_BANK } from '../../src/data/exercises/exercisesData';
-import { LIBRARY_ENTRIES } from '../../src/data/formulas/libraryData';
+import { GUIDED_TP_SCENARIOS } from '../../src/data/exercises/tpScenariosData';
+import {
+  DIMENSIONLESS_NUMBERS_TABLE,
+  ENGINEERING_TABLES_CATALOG,
+  FLUID_THERMOPHYSICAL_TABLE,
+  PIPE_ROUGHNESS_TABLE,
+  SINGULAR_LOSSES_TABLE,
+  STANDARDS_NORMS_TABLE,
+} from '../../src/data/formulas/engineeringTablesData';
+import {
+  BIBLIOGRAPHIC_REGISTRY,
+  LIBRARY_ENTRIES,
+} from '../../src/data/formulas/libraryData';
+import {
+  GLOSSARY_ITEMS,
+  PRACTICAL_CASE_STUDIES,
+  TUTORIAL_SELF_CHECK_QUIZ,
+} from '../../src/data/help/glossaryData';
 import { CALCULATOR_TOOLS } from '../../src/features/calculator/calculatorToolsMeta';
+import { createReferenceExamplePumpStudy } from '../../src/features/pumps/pumpPresets';
 import {
   calculateCompressibleFlow,
   calculateStokesPoiseuille,
   calculateVolumetricPump,
 } from '../../src/physics/calculations/books_models';
+import {
+  analyzePumpStudy,
+  computeAffinityTransform,
+} from '../../src/physics/calculations/pumps';
+import {
+  evaluateCentrifugalCompressor,
+  evaluatePistonCompressor,
+  evaluateScrewCompressor,
+} from '../../src/physics/machines/compressors';
+import {
+  evaluateFrancisTurbine,
+  evaluateKaplanTurbine,
+  evaluateMicroHydroTurbine,
+  evaluatePeltonTurbine,
+} from '../../src/physics/machines/turbines';
 import {
   calculateBernoulli,
   calculateCircularArea,
@@ -421,5 +454,221 @@ describe('Rendu mathématique KaTeX universel', () => {
         assertCalculationOutputMath(c.res.data, `solver:${c.name}`);
       }
     }
+  });
+
+  it('valide les tables SI, le registre bibliographique, Aide & Tutoriel (FR/EN), les TP guidés et les alertes machines', () => {
+    expect(LIBRARY_ENTRIES.length).toBeGreaterThanOrEqual(22);
+    expect(BIBLIOGRAPHIC_REGISTRY.length).toBeGreaterThanOrEqual(25);
+
+    ENGINEERING_TABLES_CATALOG.forEach((meta) => {
+      assertProseMathParses(meta.title, `tableMeta:${meta.id}.title`);
+      assertProseMathParses(meta.subtitle, `tableMeta:${meta.id}.subtitle`);
+    });
+    PIPE_ROUGHNESS_TABLE.forEach((r) => {
+      assertProseMathParses(r.roughnessMmLabel, `rough:${r.id}.mm`);
+      assertProseMathParses(r.roughnessMetersLabel, `rough:${r.id}.m`);
+      assertProseMathParses(r.regimeNote, `rough:${r.id}.note`);
+    });
+    SINGULAR_LOSSES_TABLE.forEach((r) => {
+      assertProseMathParses(r.component, `sing:${r.id}.comp`);
+      assertProseMathParses(r.geometryOrCondition, `sing:${r.id}.geom`);
+      assertProseMathParses(r.kRange, `sing:${r.id}.range`);
+      assertLatexParses(r.formulaLatex, `sing:${r.id}.latex`);
+    });
+    DIMENSIONLESS_NUMBERS_TABLE.forEach((r) => {
+      assertProseMathParses(r.symbolLatex, `dim:${r.id}.sym`);
+      assertProseMathParses(r.formulaLatex, `dim:${r.id}.formula`);
+      assertProseMathParses(r.criticalThreshold, `dim:${r.id}.thresh`);
+    });
+    FLUID_THERMOPHYSICAL_TABLE.forEach((r) => {
+      assertProseMathParses(r.fluid, `fluid:${r.id}.fluid`);
+      assertProseMathParses(r.dynamicViscosityLabel, `fluid:${r.id}.mu`);
+      assertProseMathParses(r.kinematicViscosityLabel, `fluid:${r.id}.nu`);
+      assertProseMathParses(r.vaporOrSoundLabel, `fluid:${r.id}.pv`);
+    });
+    STANDARDS_NORMS_TABLE.forEach((r) => {
+      assertProseMathParses(r.scopeAndEquations, `std:${r.id}.scope`);
+    });
+
+    GLOSSARY_ITEMS.forEach((g) => {
+      if (g.symbol) assertLatexParses(g.symbol, `glossary:${g.id}.symbol`);
+      assertProseMathParses(g.fullNameFr, `glossary:${g.id}.fullFr`);
+      assertProseMathParses(g.fullNameEn, `glossary:${g.id}.fullEn`);
+      assertProseMathParses(g.shortDefinitionFr, `glossary:${g.id}.defFr`);
+      assertProseMathParses(g.shortDefinitionEn, `glossary:${g.id}.defEn`);
+      assertProseMathParses(g.plainAnalogyFr, `glossary:${g.id}.anaFr`);
+      assertProseMathParses(g.plainAnalogyEn, `glossary:${g.id}.anaEn`);
+      assertProseMathParses(g.goldenRuleFr, `glossary:${g.id}.ruleFr`);
+      assertProseMathParses(g.goldenRuleEn, `glossary:${g.id}.ruleEn`);
+    });
+
+    PRACTICAL_CASE_STUDIES.forEach((cs) => {
+      assertProseMathParses(cs.titleFr, `case:${cs.id}.titleFr`);
+      assertProseMathParses(cs.titleEn, `case:${cs.id}.titleEn`);
+      assertProseMathParses(cs.situationFr, `case:${cs.id}.sitFr`);
+      assertProseMathParses(cs.situationEn, `case:${cs.id}.sitEn`);
+      assertProseMathParses(cs.takeawayFr, `case:${cs.id}.takeFr`);
+      assertProseMathParses(cs.takeawayEn, `case:${cs.id}.takeEn`);
+      cs.steps.forEach((st, idx) => {
+        assertProseMathParses(st.actionFr, `case:${cs.id}.step[${idx}].actFr`);
+        assertProseMathParses(st.actionEn, `case:${cs.id}.step[${idx}].actEn`);
+        assertProseMathParses(st.explanationFr, `case:${cs.id}.step[${idx}].expFr`);
+        assertProseMathParses(st.explanationEn, `case:${cs.id}.step[${idx}].expEn`);
+        assertProseMathParses(st.resultFr, `case:${cs.id}.step[${idx}].resFr`);
+        assertProseMathParses(st.resultEn, `case:${cs.id}.step[${idx}].resEn`);
+      });
+    });
+
+    TUTORIAL_SELF_CHECK_QUIZ.forEach((q) => {
+      assertProseMathParses(q.questionFr, `quiz:${q.id}.qFr`);
+      assertProseMathParses(q.questionEn, `quiz:${q.id}.qEn`);
+      q.optionsFr.forEach((opt, i) => assertProseMathParses(opt, `quiz:${q.id}.optFr[${i}]`));
+      q.optionsEn.forEach((opt, i) => assertProseMathParses(opt, `quiz:${q.id}.optEn[${i}]`));
+      assertProseMathParses(q.explanationFr, `quiz:${q.id}.expFr`);
+      assertProseMathParses(q.explanationEn, `quiz:${q.id}.expEn`);
+    });
+
+    GUIDED_TP_SCENARIOS.forEach((tp) => {
+      assertProseMathParses(tp.summary, `tp:${tp.id}.summary`);
+      assertProseMathParses(tp.expectedTakeaway, `tp:${tp.id}.takeaway`);
+      tp.stages.forEach((st, i) => {
+        assertProseMathParses(st.instruction, `tp:${tp.id}.stage[${i}].inst`);
+        assertProseMathParses(st.checkpointPrompt, `tp:${tp.id}.stage[${i}].prompt`);
+      });
+    });
+
+    const pumpStudy = createReferenceExamplePumpStudy();
+    const pumpOut = analyzePumpStudy(pumpStudy);
+    pumpOut.missingData.forEach((m, i) => assertProseMathParses(m, `pump.missing[${i}]`));
+    pumpOut.warnings.forEach((w, i) => assertProseMathParses(w, `pump.warn[${i}]`));
+    assertProseMathParses(pumpOut.operatingPoint.diagnostic, 'pump.diag');
+    const affOut = computeAffinityTransform(
+      pumpStudy,
+      (pumpStudy.ratedSpeedRpm ?? 1450) * 1.1,
+      (pumpStudy.impellerDiameterMm ?? 200) * 0.8
+    );
+    affOut.assumptions.forEach((a, i) => assertProseMathParses(a, `affinity.assump[${i}]`));
+    affOut.warnings.forEach((w, i) => assertProseMathParses(w, `affinity.warn[${i}]`));
+
+    const peltonWarn = evaluatePeltonTurbine({
+      headNetM: 420,
+      wheelDiameterMm: 1100,
+      nozzleMaxDiameterMm: 220,
+      jetCount: 2,
+      needleOpeningPercent: 95,
+      deflectorCutPercent: 0,
+      speedRpm: 500,
+      nozzleVelocityCoeffCv: 0.985,
+      bucketExitAngleDeg: 173,
+      bucketFrictionCoeff: 0.92,
+      mechanicalEfficiencyPercent: 98,
+      fluidDensityKgM3: 998.2,
+    });
+    peltonWarn?.warnings.forEach((w, i) => assertProseMathParses(w, `pelton.warn[${i}]`));
+
+    const francisWarn = evaluateFrancisTurbine({
+      headNetM: 90,
+      runnerInletDiameterMm: 1400,
+      runnerOutletRatio: 0.78,
+      distributorHeightRatio: 0.24,
+      guideVaneOpeningPercent: 85,
+      speedRpm: 428.6,
+      mechanicalEfficiencyPercent: 98,
+      suctionHeightM: 6,
+      fluidDensityKgM3: 998.2,
+      pAtmKpa: 101.325,
+      vaporPressureKpa: 2.34,
+    });
+    francisWarn?.warnings.forEach((w, i) => assertProseMathParses(w, `francis.warn[${i}]`));
+
+    const kaplanWarn = evaluateKaplanTurbine({
+      headNetM: 14,
+      runnerDiameterMm: 2400,
+      hubRatio: 0.42,
+      guideVaneOpeningPercent: 80,
+      bladePitchDeg: 18,
+      conjugateCamEnabled: false,
+      speedRpm: 187.5,
+      mechanicalEfficiencyPercent: 98,
+      suctionHeightM: 6,
+      fluidDensityKgM3: 998.2,
+      pAtmKpa: 101.325,
+      vaporPressureKpa: 2.34,
+    });
+    kaplanWarn?.warnings.forEach((w, i) => assertProseMathParses(w, `kaplan.warn[${i}]`));
+
+    const turgoWarn = evaluateMicroHydroTurbine({
+      type: 'turgo',
+      headNetM: 8,
+      flowRateM3s: 0.25,
+      wheelDiameterMm: 250,
+      speedRpm: 300,
+    });
+    turgoWarn.warnings.forEach((w, i) => assertProseMathParses(w, `turgo.warn[${i}]`));
+
+    const bankiWarn = evaluateMicroHydroTurbine({
+      type: 'banki',
+      headNetM: 240,
+      flowRateM3s: 0.25,
+      wheelDiameterMm: 450,
+      speedRpm: 300,
+    });
+    bankiWarn.warnings.forEach((w, i) => assertProseMathParses(w, `banki.warn[${i}]`));
+
+    const pistonComp = evaluatePistonCompressor({
+      gasId: 'air',
+      p1Bar: 1.01325,
+      p2Bar: 20,
+      t1Celsius: 20,
+      polytropicExponentN: 1.3,
+      stagesCount: 1,
+      intercoolerEffectiveness: 0.85,
+      mechanicalEfficiencyPercent: 90,
+      boreMm: 120,
+      strokeMm: 95,
+      cylindersCount: 2,
+      clearanceRatio: 0.05,
+      speedRpm: 1200,
+      ringLeakFault: false,
+      valveLeakFault: false,
+    });
+    pistonComp?.warnings.forEach((w, i) => assertProseMathParses(w, `pistonComp.warn[${i}]`));
+
+    const screwComp = evaluateScrewCompressor({
+      gasId: 'air',
+      p1Bar: 1.01325,
+      p2Bar: 22,
+      t1Celsius: 20,
+      polytropicExponentN: 1.25,
+      stagesCount: 1,
+      intercoolerEffectiveness: 0.85,
+      mechanicalEfficiencyPercent: 91,
+      displacementLPerRev: 1.45,
+      speedRpm: 3000,
+      builtInVolumeRatioVi: 3.2,
+      slideValveLoadPercent: 100,
+      rotorClearanceFault: false,
+    });
+    screwComp?.warnings.forEach((w, i) => assertProseMathParses(w, `screwComp.warn[${i}]`));
+
+    const centComp = evaluateCentrifugalCompressor({
+      gasId: 'air',
+      p1Bar: 1.01325,
+      p2Bar: 3.5,
+      t1Celsius: 20,
+      polytropicExponentN: 1.5,
+      stagesCount: 1,
+      intercoolerEffectiveness: 0.85,
+      mechanicalEfficiencyPercent: 95,
+      impellerDiameterMm: 320,
+      nominalSpeedRpm: 14500,
+      speedRpm: 7000,
+      nominalCorrectedFlowM3h: 4200,
+      actualInletFlowM3h: 1200,
+      igvAngleDeg: 0,
+      nominalStageRatio: 2.6,
+      surgeDemoForce: false,
+    });
+    centComp?.warnings.forEach((w, i) => assertProseMathParses(w, `centComp.warn[${i}]`));
   });
 });

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowRight, Calculator, FileSpreadsheet, FolderKanban, Gauge, Clock3 } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
 import type { NavSectionId } from '../../components/layout/AppShell';
 import type { EngineeringProject } from '../../core/models';
 import type { CalculatorToolId } from '../../physics/types';
@@ -51,7 +53,7 @@ export function DashboardRecentWork({
         id: `pump_${study.id}`,
         kindLabel: isEn ? 'Pump H(Q)' : 'Pompe H(Q)',
         title: study.name,
-        detail: `${study.points.length} ${isEn ? 'points' : 'points'} · ${study.fluidName}`,
+        detail: `${study.points.length} points · ${study.fluidName}`,
         timestamp: study.updatedAt,
         icon: Gauge,
         onResume: () => onNavigate('pumps'),
@@ -93,7 +95,7 @@ export function DashboardRecentWork({
     >
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--tint)]">
+          <div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--tint)]">
             <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
             {isEn ? 'Workspace activity' : 'Activité de l’espace'}
           </div>
@@ -104,24 +106,26 @@ export function DashboardRecentWork({
             {isEn ? 'Pick up where you left off.' : 'Reprenez une étude là où vous l’avez laissée.'}
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => onNavigate('history')}
-          className="press inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--label-2)] transition-colors hover:border-[var(--tint)] hover:text-[var(--tint)]"
+          className="min-h-[40px] rounded-xl px-3"
         >
-          <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
+          <FolderKanban className="h-3.5 w-3.5 text-[var(--tint)]" aria-hidden="true" />
           <span className="max-w-[180px] truncate">
             {activeProject?.name || (isEn ? 'Projects' : 'Projets')}
           </span>
           <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       {recentItems.length === 0 ? (
-        <div className="relative overflow-hidden rounded-2xl border border-dashed border-[var(--separator)] bg-[var(--surface)] p-5 sm:p-7">
+        <Card className="border-dashed p-5 sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)]/10 text-[var(--tint)]">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--tint)]/30 bg-[var(--accent)] text-[var(--tint)]">
                 <Calculator className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 space-y-1">
@@ -135,49 +139,58 @@ export function DashboardRecentWork({
                 </p>
               </div>
             </div>
-            <button
+            <Button
               type="button"
+              variant="default"
               onClick={() => onNavigate('calculator')}
-              className="press inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--tint)] px-4 text-xs font-bold text-white shadow-sm transition-opacity hover:opacity-90 dark:text-slate-950"
+              className="shrink-0"
             >
               <span>{isEn ? 'Open solvers' : 'Ouvrir les calculateurs'}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {recentItems.map((item) => {
             const Icon = item.icon;
             return (
-              <article
+              <Card
                 key={item.id}
-                className="group min-w-0 rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--tint)] hover:shadow-md"
+                className="group flex min-w-0 flex-col transition-all hover:-translate-y-0.5 hover:border-[var(--tint)] hover:shadow-md"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--tint)]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--tint)]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--tint)]">
+                      {item.kindLabel}
+                    </span>
+                  </div>
+                  <CardTitle className="mt-3 truncate text-sm">{item.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="flex-1 pb-3">
+                  <p className="min-h-10 break-words text-xs leading-relaxed text-[var(--label-2)]">
+                    {item.detail}
+                  </p>
+                </CardContent>
+                <CardFooter className="py-2.5">
+                  <span className="truncate font-mono text-xs text-[var(--label-2)]">
+                    {formatDate(item.timestamp)}
                   </span>
-                  <span className="rounded-full border border-[var(--separator)] bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--label-2)]">
-                    {item.kindLabel}
-                  </span>
-                </div>
-                <h3 className="mt-4 truncate text-sm font-bold text-[var(--label)]">{item.title}</h3>
-                <p className="mt-1 min-h-10 break-words text-xs leading-relaxed text-[var(--label-2)]">
-                  {item.detail}
-                </p>
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--separator)] pt-3">
-                  <span className="truncate text-[10px] text-[var(--label-2)]">{formatDate(item.timestamp)}</span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={item.onResume}
-                    className="press inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-[var(--tint)] transition-colors hover:bg-[var(--tint)]/10"
+                    className="text-xs font-bold text-[var(--tint)] hover:bg-[var(--accent)] hover:text-[var(--tint)]"
                   >
                     {isEn ? 'Resume' : 'Reprendre'}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </article>
+                  </Button>
+                </CardFooter>
+              </Card>
             );
           })}
         </div>

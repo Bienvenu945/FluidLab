@@ -153,7 +153,7 @@ export function PumpFamiliesTab({
                 </div>
                 <div className="group-row">
                   <label htmlFor="gear-rpm" className="text-[14px] font-medium text-[var(--label)]">
-                    Vitesse N (tr/min)
+                    <MathText text="Vitesse $N$ (tr/min)" />
                   </label>
                   <ValidatedNumberInput
                     id="gear-rpm"
@@ -202,7 +202,9 @@ export function PumpFamiliesTab({
               </div>
               <div className="group-list">
                 <div className="group-row">
-                  <span className="text-[13px] text-[var(--label-2)]">Débit net Q</span>
+                  <span className="text-[13px] text-[var(--label-2)]">
+                    <MathText text="Débit net $Q$" />
+                  </span>
                   <span className="font-mono font-bold text-[var(--water)]">
                     {gearEval
                       ? `${fmt(gearEval.qNetLMin, 2)} L/min (${fmt(gearEval.qNetM3h, 2)} m³/h)`
@@ -244,7 +246,7 @@ export function PumpFamiliesTab({
               <div className="group-list">
                 <div className="group-row">
                   <label htmlFor="pis-z" className="text-[14px] font-medium text-[var(--label)]">
-                    Cylindres z / effet
+                    <MathText text="Cylindres $z$ / effet" />
                   </label>
                   <div className="flex gap-1.5">
                     <select
@@ -280,7 +282,7 @@ export function PumpFamiliesTab({
                 </div>
                 <div className="group-row">
                   <label htmlFor="pis-d" className="text-[14px] font-medium text-[var(--label)]">
-                    Alésage d (mm) / Course L (mm)
+                    <MathText text="Alésage $d$ (mm) / Course $L_c$ (mm)" />
                   </label>
                   <div className="flex gap-1.5">
                     <ValidatedNumberInput
@@ -306,7 +308,7 @@ export function PumpFamiliesTab({
                 </div>
                 <div className="group-row">
                   <label htmlFor="pis-rpm" className="text-[14px] font-medium text-[var(--label)]">
-                    Vitesse N (tr/min)
+                    <MathText text="Vitesse $N$ (tr/min)" />
                   </label>
                   <ValidatedNumberInput
                     id="pis-rpm"
@@ -322,7 +324,7 @@ export function PumpFamiliesTab({
                 </div>
                 <div className="group-row">
                   <label htmlFor="pis-h" className="text-[14px] font-medium text-[var(--label)]">
-                    Hauteur refoulement H (m)
+                    <MathText text="Hauteur refoulement $H$ (m)" />
                   </label>
                   <ValidatedNumberInput
                     id="pis-h"
@@ -339,7 +341,9 @@ export function PumpFamiliesTab({
               </div>
               <div className="group-list">
                 <div className="group-row">
-                  <span className="text-[13px] text-[var(--label-2)]">Débit moyen Q</span>
+                  <span className="text-[13px] text-[var(--label-2)]">
+                    <MathText text="Débit moyen $Q$" />
+                  </span>
                   <span className="font-mono font-bold text-[var(--water)]">
                     {pistonEval
                       ? `${fmt(pistonEval.qMeanLMin, 2)} L/min (${fmt(pistonEval.qMeanM3h, 2)} m³/h)`
@@ -377,7 +381,7 @@ export function PumpFamiliesTab({
               <div className="group-list">
                 <div className="group-row">
                   <label htmlFor="ax-d" className="text-[14px] font-medium text-[var(--label)]">
-                    Diamètre hélice D (mm)
+                    <MathText text="Diamètre hélice $D$ (mm)" />
                   </label>
                   <ValidatedNumberInput
                     id="ax-d"
@@ -409,7 +413,7 @@ export function PumpFamiliesTab({
                 </div>
                 <div className="group-row">
                   <label htmlFor="ax-rpm" className="text-[14px] font-medium text-[var(--label)]">
-                    Vitesse N (tr/min)
+                    <MathText text="Vitesse $N$ (tr/min)" />
                   </label>
                   <ValidatedNumberInput
                     id="ax-rpm"
@@ -442,7 +446,9 @@ export function PumpFamiliesTab({
               </div>
               <div className="group-list">
                 <div className="group-row">
-                  <span className="text-[13px] text-[var(--label-2)]">Point de fonct. Q / H</span>
+                  <span className="text-[13px] text-[var(--label-2)]">
+                    <MathText text="Point de fonct. $Q$ / $H$" />
+                  </span>
                   <span className="font-mono font-bold text-[var(--water)]">
                     {axialEval
                       ? `${fmt(axialEval.operatingPoint.qM3h, 0)} m³/h / ${fmt(axialEval.operatingPoint.headM, 2)} m`
@@ -450,7 +456,9 @@ export function PumpFamiliesTab({
                   </span>
                 </div>
                 <div className="group-row">
-                  <span className="text-[13px] text-[var(--label-2)]">Rendement η / P_arbre</span>
+                  <span className="text-[13px] text-[var(--label-2)]">
+                    <MathText text={'Rendement $\\eta$ / $P_{\\text{arbre}}$'} />
+                  </span>
                   <span className="font-mono font-semibold text-[var(--label)]">
                     {axialEval
                       ? `${fmt(axialEval.operatingPoint.etaPercent, 1)} % / ${fmt(axialEval.operatingPoint.shaftPowerKw, 2)} kW`
@@ -458,7 +466,9 @@ export function PumpFamiliesTab({
                   </span>
                 </div>
                 <div className="group-row">
-                  <span className="text-[13px] text-[var(--label-2)]">P_arbre à débit nul (Q=0)</span>
+                  <span className="text-[13px] text-[var(--label-2)]">
+                    <MathText text={'$P_{\\text{arbre}}$ à débit nul ($Q = 0$)'} />
+                  </span>
                   <span className="font-mono font-semibold text-amber-600 dark:text-amber-400">
                     {axialEval
                       ? `${fmt(axialEval.shutoffPowerKw, 2)} kW (${fmt((axialEval.shutoffPowerKw / Math.max(0.01, axialEval.bepShaftPowerKw)) * 100, 0)} % du BEP)`
@@ -489,7 +499,9 @@ export function PumpFamiliesTab({
                 {family === 'gear' && (
                   <>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Masse vol. fluide ρ (kg/m³)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Masse vol. fluide $\\rho$ (kg/m³)'} />
+                      </label>
                       <input
                         type="number"
                         min={500}
@@ -503,7 +515,9 @@ export function PumpFamiliesTab({
                       />
                     </div>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Facteur jeu k_jeu (×10⁻¹³)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Facteur jeu $k_{\\text{jeu}}$ ($\\times 10^{-13}$)'} />
+                      </label>
                       <input
                         type="number"
                         min={0.1}
@@ -517,7 +531,9 @@ export function PumpFamiliesTab({
                       />
                     </div>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Rendement mécanique η_m (%)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Rendement mécanique $\\eta_m$ (%)'} />
+                      </label>
                       <input
                         type="number"
                         min={50}
@@ -539,7 +555,9 @@ export function PumpFamiliesTab({
                 {family === 'piston' && (
                   <>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Masse vol. fluide ρ (kg/m³)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Masse vol. fluide $\\rho$ (kg/m³)'} />
+                      </label>
                       <input
                         type="number"
                         min={500}
@@ -556,7 +574,9 @@ export function PumpFamiliesTab({
                       />
                     </div>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Rendement volumétrique η_v (%)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Rendement volumétrique $\\eta_v$ (%)'} />
+                      </label>
                       <input
                         type="number"
                         min={50}
@@ -573,7 +593,9 @@ export function PumpFamiliesTab({
                       />
                     </div>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Rendement mécanique η_m (%)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Rendement mécanique $\\eta_m$ (%)'} />
+                      </label>
                       <input
                         type="number"
                         min={50}
@@ -595,7 +617,9 @@ export function PumpFamiliesTab({
                 {family === 'axial' && (
                   <>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Masse vol. fluide ρ (kg/m³)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Masse vol. fluide $\\rho$ (kg/m³)'} />
+                      </label>
                       <input
                         type="number"
                         min={500}
@@ -612,7 +636,9 @@ export function PumpFamiliesTab({
                       />
                     </div>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Rapport moyeu d/D / η_max (%)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Rapport moyeu $d/D$ / $\\eta_{\\max}$ (%)'} />
+                      </label>
                       <div className="flex gap-1.5">
                         <input
                           aria-label="Rapport moyeu"
@@ -647,7 +673,9 @@ export function PumpFamiliesTab({
                       </div>
                     </div>
                     <div className="group-row">
-                      <label className="text-[13px] text-[var(--label)]">Perte réseau k (×10⁻⁵ m/(m³/h)²)</label>
+                      <label className="text-[13px] text-[var(--label)]">
+                        <MathText text={'Perte réseau $k$ ($\\times 10^{-5}\\text{ m/(m}^3\\text{/h)}^2$)'} />
+                      </label>
                       <input
                         type="number"
                         min={0.05}
@@ -675,7 +703,9 @@ export function PumpFamiliesTab({
               className="flex items-start gap-2 p-3 rounded-[14px] border border-[var(--warn)]/40 bg-[var(--warn)]/10 text-[13px] text-[var(--warn)]"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{w}</span>
+              <span>
+                <MathText text={w} />
+              </span>
             </div>
           ))}
         </div>

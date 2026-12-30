@@ -4,6 +4,13 @@ import {
   PROVENANCE_LABELS,
 } from '../../core/models';
 import {
+  DIMENSIONLESS_NUMBERS_TABLE,
+  FLUID_THERMOPHYSICAL_TABLE,
+  PIPE_ROUGHNESS_TABLE,
+  SINGULAR_LOSSES_TABLE,
+  STANDARDS_NORMS_TABLE,
+} from '../../data/formulas/engineeringTablesData';
+import {
   BIBLIOGRAPHIC_REGISTRY,
   LIBRARY_ENTRIES,
   LibraryEntry,
@@ -26,6 +33,7 @@ export type LocalRagDocKind =
   | 'bibliography'
   | 'fluid_property'
   | 'roughness'
+  | 'engineering_table'
   | 'project_data';
 
 export interface LocalRagHit {
@@ -149,6 +157,20 @@ const QUERY_SYNONYMS: Record<string, string[]> = {
   kolmogorov: ['turbulence', 'cascade', 'dissipation', 'spectre', 'landau'],
   landau: ['lifchitz', 'poiseuille', 'stokes', 'kolmogorov', 'compressible', 'mach'],
   saker: ['pompe', 'volumetrique', 'hmt', 'npsh', 'cavitation', 'rendement'],
+  coude: ['singuliere', 'idelchik', 'miller', 'borda', 'vanne', 'pertes'],
+  vanne: ['kv', 'cv', 'singuliere', 'cavitation', 'reglage', 'soupape', 'papillon'],
+  singuliere: ['idelchik', 'borda', 'carnot', 'coude', 'vanne', 'elargissement'],
+  froude: ['manning', 'strickler', 'canal', 'surface libre', 'fluvial', 'torrentiel', 'ressaut'],
+  manning: ['strickler', 'froude', 'canal', 'surface libre', 'belanger'],
+  belier: ['allievi', 'joukowsky', 'celerite', 'onde', 'transitoire', 'surpression'],
+  allievi: ['belier', 'joukowsky', 'celerite', 'transitoire'],
+  navier: ['stokes', 'euler', 'viscosite', 'particulaire', 'batchelor'],
+  euler: ['navier', 'quantite de mouvement', 'coude', 'turbomachine'],
+  cordier: ['specifique', 'omega', 'diametre', 'pompe', 'turbine', 'cavitation'],
+  bingham: ['rheologie', 'non newtonien', 'seuil', 'herschel', 'ostwald', 'chhabra'],
+  rheologie: ['non newtonien', 'bingham', 'ostwald', 'herschel', 'chhabra'],
+  blasius: ['couche limite', 'prandtl', 'schlichting', 'paroi', 'logarithmique'],
+  buckingham: ['similitude', 'maquette', 'adimensionnel', 'pi'],
 };
 
 export function normalizeRagText(raw: string): string {
@@ -315,6 +337,76 @@ function buildCorpus(
       citations: ['Moody, L. F. (1944) — ASME Trans. 66', 'Çengel & Cimbala — Chap. 8'],
       provenanceLabel: PROVENANCE_LABELS.reference_source,
       calculatorTool: 'head_loss',
+    });
+  }
+
+  // 4b. Expanded SI engineering tables (roughness, singular losses, dimensionless, fluids, norms)
+  for (const r of PIPE_ROUGHNESS_TABLE) {
+    docs.push({
+      id: `rag_tbl_${r.id}`,
+      kind: 'engineering_table',
+      title: `Table rugosité : ${r.material}`,
+      subtitle: `Abaque SI · ${r.roughnessMmLabel}`,
+      keywords: `rugosite table si conduite ${r.material} ${r.standardOrSource}`,
+      body: `Rugosité absolue : ${r.roughnessMmLabel} (${r.roughnessMetersLabel}). ${r.regimeNote}.`,
+      citations: [r.standardOrSource],
+      provenanceLabel: PROVENANCE_LABELS.reference_source,
+      calculatorTool: 'head_loss',
+    });
+  }
+
+  for (const s of SINGULAR_LOSSES_TABLE) {
+    docs.push({
+      id: `rag_tbl_${s.id}`,
+      kind: 'engineering_table',
+      title: `Perte singulière : ${s.component}`,
+      subtitle: `Abaque Idelchik / Miller · $K \\approx ${s.kNominal}$`,
+      keywords: `singuliere pertes charge coude vanne idelchik miller ${s.component}`,
+      body: `${s.geometryOrCondition}. Coefficient $K$ dans la plage ${s.kRange}.`,
+      formulaLatex: s.formulaLatex,
+      citations: [s.source],
+      provenanceLabel: PROVENANCE_LABELS.reference_source,
+      calculatorTool: 'head_loss',
+    });
+  }
+
+  for (const d of DIMENSIONLESS_NUMBERS_TABLE) {
+    docs.push({
+      id: `rag_tbl_${d.id}`,
+      kind: 'engineering_table',
+      title: `${d.name} (${d.symbolLatex})`,
+      subtitle: `Nombre adimensionnel · ${d.physicalRatio}`,
+      keywords: `adimensionnel similitude buckingham ${d.name} ${d.domain}`,
+      body: `${d.formulaLatex}. Seuils : ${d.criticalThreshold}. Domaine : ${d.domain}.`,
+      citations: ['Buckingham–Vaschy', 'White, F. M.'],
+      provenanceLabel: PROVENANCE_LABELS.reference_source,
+    });
+  }
+
+  for (const f of FLUID_THERMOPHYSICAL_TABLE) {
+    docs.push({
+      id: `rag_tbl_${f.id}`,
+      kind: 'engineering_table',
+      title: `Table SI fluide : ${f.fluid}`,
+      subtitle: `${f.phase} · $\\rho = ${f.densityKgM3}\\text{ kg/m}^3$`,
+      keywords: `fluide table thermophysique iapws nist viscosite vapeur ${f.fluid}`,
+      body: `Masse volumique $\\rho = ${f.densityKgM3}\\text{ kg/m}^3$ ; $\\mu = ${f.dynamicViscosityLabel}\\text{ Pa}\\cdot\\text{s}$ ; $\\nu = ${f.kinematicViscosityLabel}\\text{ m}^2\\text{/s}$ ; ${f.vaporOrSoundLabel}.`,
+      citations: [f.source],
+      provenanceLabel: PROVENANCE_LABELS.reference_source,
+      calculatorTool: 'reynolds',
+    });
+  }
+
+  for (const std of STANDARDS_NORMS_TABLE) {
+    docs.push({
+      id: `rag_tbl_${std.id}`,
+      kind: 'engineering_table',
+      title: `Norme / Référence : ${std.code}`,
+      subtitle: `${std.organization} · ${std.domain}`,
+      keywords: `norme standard iso cei api en ${std.code} ${std.domain}`,
+      body: `${std.scopeAndEquations}. Usage FLUIDLAB : ${std.applicationInFluidLab}.`,
+      citations: [`${std.code} (${std.organization})`],
+      provenanceLabel: PROVENANCE_LABELS.reference_source,
     });
   }
 

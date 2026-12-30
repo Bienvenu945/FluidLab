@@ -112,14 +112,16 @@ export function PumpAffinityTab({
         </div>
         {hasInvalid && (
           <div role="alert" className="p-3 rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/10 text-xs text-[var(--warn)]">
-            Saisissez des valeurs strictement positives pour N₂ et D₂ pour mettre à jour la transposition.
+            <MathText text="Saisissez des valeurs strictement positives pour $N_2$ et $D_2$ pour mettre à jour la transposition." />
           </div>
         )}
 
         {affinity && affinity.assumptions.length > 0 && (
           <ul className="list-none pl-0 space-y-1 text-[14px] text-[var(--label-2)]">
             {affinity.assumptions.map((a, i) => (
-              <li key={i}>{a}</li>
+              <li key={i}>
+                <MathText text={a} />
+              </li>
             ))}
           </ul>
         )}
@@ -128,7 +130,7 @@ export function PumpAffinityTab({
             key={i}
             className="p-3.5 rounded-[14px] border border-[var(--warn)]/40 bg-[var(--warn)]/8 text-[14px] text-[var(--warn)]"
           >
-            {w}
+            <MathText text={w} />
           </div>
         ))}
       </div>
