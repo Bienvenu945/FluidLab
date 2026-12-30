@@ -547,7 +547,7 @@
   width: min(76%, 760px);
   overflow: hidden;
   color: var(--brand-primary);
-  opacity: 0.2;
+  opacity: 0.34;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 100%);
@@ -561,12 +561,12 @@
 
 .fluidlab-topography__art {
   transform-origin: center;
-  animation: fluidlab-topography-drift 52s ease-in-out infinite alternate;
+  animation: fluidlab-topography-drift 22s ease-in-out infinite alternate;
 }
 
 @keyframes fluidlab-topography-drift {
-  from { transform: translate3d(-1.2%, -0.5%, 0); }
-  to { transform: translate3d(1.2%, 0.8%, 0); }
+  from { transform: translate3d(-3.5%, -2%, 0) scale(1); }
+  to { transform: translate3d(3.5%, 2%, 0) scale(1.035); }
 }
 
 @media (max-width: 767px) {
@@ -574,11 +574,11 @@
     inset: -3% -16% auto auto;
     width: 92%;
     height: 58%;
-    opacity: 0.12;
+    opacity: 0.24;
   }
 
   .fluidlab-topography__art {
-    animation: none;
+    animation-duration: 26s;
   }
 }
 
