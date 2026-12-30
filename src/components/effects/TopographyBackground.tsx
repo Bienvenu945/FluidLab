@@ -1,5 +1,3 @@
-import type { SVGProps } from 'react';
-
 /**
  * Lightweight topographic contour artwork for the FLUIDLAB dashboard.
  * SVG-only by design: no WebGL context, runtime dependency or continuous canvas loop.
