@@ -143,7 +143,7 @@ export const TRANSLATIONS: Record<FluidLabLocale, FluidLabMessages> = {
       installOffline: 'Installer hors ligne',
       installIos: 'Installer sur iOS',
       footerSummary: 'Logiciel scientifique de mécanique des fluides et machines hydrauliques',
-      projectLead: 'Responsable projet : Bienvenu Kalenga',
+      projectLead: 'Équipe de développement : FACTO ENGINEERING',
     },
     settings: {
       languageTitle: 'Langue de l’interface (i18n)',
@@ -229,7 +229,7 @@ export const TRANSLATIONS: Record<FluidLabLocale, FluidLabMessages> = {
       installOffline: 'Install offline',
       installIos: 'Install on iOS',
       footerSummary: 'Scientific fluid mechanics and turbomachinery engineering workbench',
-      projectLead: 'Project lead: Bienvenu Kalenga',
+      projectLead: 'Development team: FACTO ENGINEERING',
     },
     settings: {
       languageTitle: 'Interface language (i18n)',

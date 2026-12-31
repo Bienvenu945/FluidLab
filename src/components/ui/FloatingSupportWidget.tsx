@@ -21,7 +21,7 @@ interface FloatingSupportWidgetProps {
   onNotify: (type: 'success' | 'info' | 'error', message: string) => void;
 }
 
-const CONTACT_EMAIL = 'bienvenukalenga07@gmail.com';
+const CONTACT_EMAIL = 'factoengineering.group@gmail.com';
 
 export function FloatingSupportWidget({
   isDarkTheme,
@@ -127,7 +127,7 @@ export function FloatingSupportWidget({
                 {isEn ? 'Contact & Support' : 'Contact & Assistance'}
               </h3>
               <p className="text-xs text-[var(--label-2)]">
-                Bienvenu Kalenga — FLUIDLAB
+                FACTO ENGINEERING — FLUIDLAB
               </p>
             </div>
             <button

@@ -101,13 +101,13 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
           <section className="space-y-2 rounded-2xl border border-[var(--separator)] bg-[var(--surface-2)] p-4">
             <div className="text-sm font-semibold text-[var(--label)]">Édition et contact</div>
             <p className="text-xs leading-relaxed text-[var(--label-2)]">
-              FLUIDLAB est un projet développé par <strong className="text-[var(--label)]">Bienvenu Kalenga</strong>. Les remarques, signalements d’erreurs et propositions d’amélioration sont les bienvenus.
+              FLUIDLAB est un projet développé par l’équipe <strong className="text-[var(--label)]">FACTO ENGINEERING</strong>. Les remarques, signalements d’erreurs et propositions d’amélioration sont les bienvenus.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild variant="default">
-                <a href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact">
+                <a href="mailto:factoengineering.group@gmail.com?subject=FLUIDLAB%20-%20Contact">
                   <Mail className="h-4 w-4" aria-hidden="true" />
-                  Contacter le responsable
+                  Contacter l’équipe
                 </a>
               </Button>
               <a href="https://github.com/Bienvenu945/FluidLab" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-[var(--tint)] hover:underline">

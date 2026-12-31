@@ -290,7 +290,7 @@ export function AppShell({
     : 'glass border-[var(--separator)]';
 
   const handleCopyFooterEmail = async () => {
-    const email = 'bienvenukalenga07@gmail.com';
+    const email = 'factoengineering.group@gmail.com';
     try {
       await navigator.clipboard.writeText(email);
       setCopiedEmail(true);
@@ -597,11 +597,11 @@ export function AppShell({
             <span>{t.shell.projectLead}</span>
             <div className="inline-flex items-center gap-1">
               <a
-                href="mailto:bienvenukalenga07@gmail.com?subject=FLUIDLAB%20-%20Contact"
+                href="mailto:factoengineering.group@gmail.com?subject=FLUIDLAB%20-%20Contact"
                 className="press inline-flex items-center gap-1.5 font-medium text-[var(--tint)] hover:underline"
               >
                 <Mail className="w-3.5 h-3.5" />
-                <span>bienvenukalenga07@gmail.com</span>
+                <span>factoengineering.group@gmail.com</span>
               </a>
               <button
                 type="button"
