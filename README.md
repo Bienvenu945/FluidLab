@@ -4,8 +4,8 @@
 
 FLUIDLAB est une application scientifique en français destinée aux étudiants, enseignants et praticiens qui souhaitent calculer, explorer et documenter des phénomènes de mécanique des fluides. Elle réunit des calculateurs fondés sur les unités SI, des outils d'analyse de machines, des visualisations 2D/3D et des supports pédagogiques dans une application web installable (PWA).
 
-- **Application en ligne :** https://fluid-lab-lemon.vercel.app
-- **Dépôt :** https://github.com/Bienvenu945/FluidLab
+- **Application en ligne :** https://fluid-lab-cd.vercel.app
+- **Dépôt :** https://github.com/FACTOENG/FluidLab
 - **Branche principale :** `main`
 - **Langue par défaut :** français (anglais technique également disponible)
 
