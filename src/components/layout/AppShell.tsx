@@ -6,6 +6,7 @@ import {
   Calculator,
   Check,
   ClipboardList,
+  Compass,
   Copy,
   Database,
   Download,
@@ -99,6 +100,29 @@ export function AppShell({
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [showIosGuide, setShowIosGuide] = useState(false);
+  const [showFirstRunGuide, setShowFirstRunGuide] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('fluidlab-first-run-guide-v1') === null;
+  });
+  const [guideStep, setGuideStep] = useState(0);
+  const guideSteps = t.locale === 'en'
+    ? [
+        { title: 'Your engineering workspace', body: 'Start from the dashboard to find your recent work, open a project and access the main FLUIDLAB workspaces.' },
+        { title: 'Calculate with confidence', body: 'Open the calculator to choose a fluid mechanics tool, enter values with their units and review the assumptions and results.' },
+        { title: 'Explore machines and systems', body: 'Use Pumps, Turbines, Compressors and Networks to study equipment, operating points and hydraulic circuits.' },
+        { title: 'Keep and share your work', body: 'Save studies in your workspace, consult the library and exercises, then prepare technical reports and print or export them.' },
+      ]
+    : [
+        { title: 'Votre espace de travail', body: 'Commencez par le tableau de bord pour retrouver vos travaux récents, ouvrir un projet et accéder aux espaces principaux de FLUIDLAB.' },
+        { title: 'Calculer avec méthode', body: 'Ouvrez la Calculatrice, choisissez un outil de mécanique des fluides, saisissez les valeurs avec leurs unités et consultez les hypothèses et résultats.' },
+        { title: 'Explorer les machines et les réseaux', body: 'Utilisez les espaces Pompes, Turbines, Compresseurs et Réseaux pour étudier les équipements, les points de fonctionnement et les circuits hydrauliques.' },
+        { title: 'Conserver et exploiter vos travaux', body: 'Enregistrez vos études dans votre espace de travail, consultez la bibliothèque et les exercices, puis préparez vos rapports techniques.' },
+      ];
+  const closeFirstRunGuide = (completed: boolean) => {
+    window.localStorage.setItem('fluidlab-first-run-guide-v1', completed ? 'completed' : 'skipped');
+    setShowFirstRunGuide(false);
+    setGuideStep(0);
+  };
   const [scrolled, setScrolled] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
@@ -233,16 +257,17 @@ export function AppShell({
   }, []);
 
   useEffect(() => {
-    if (!showIosGuide && !drawerOpen) return;
+    if (!showIosGuide && !drawerOpen && !showFirstRunGuide) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShowIosGuide(false);
         setDrawerOpen(false);
+        if (showFirstRunGuide) closeFirstRunGuide(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showIosGuide, drawerOpen]);
+  }, [showIosGuide, drawerOpen, showFirstRunGuide]);
 
   const handleSelect = (id: NavSectionId) => {
     onNavigate(id);
@@ -533,7 +558,6 @@ export function AppShell({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-semibold text-[var(--label)]">FLUIDLAB</span>
             <span>{t.shell.footerSummary}</span>
-            <span aria-hidden="true">·</span>
             <span>
               {t.locale === 'en' ? 'Updated Dec 31, 2026' : 'Mis à jour le 31 décembre 2026'}
             </span>
@@ -562,7 +586,14 @@ export function AppShell({
               <span>{t.locale === 'en' ? 'Print view' : 'Imprimer'}</span>
             </button>
 
-            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => { setGuideStep(0); setShowFirstRunGuide(true); }}
+              className="press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] cursor-pointer"
+            >
+              <Compass className="w-3.5 h-3.5 text-[var(--tint)]" aria-hidden="true" />
+              <span>{t.locale === 'en' ? 'Getting started' : 'Guide de démarrage'}</span>
+            </button>
             <span>{t.shell.projectLead}</span>
             <div className="inline-flex items-center gap-1">
               <a
@@ -610,6 +641,87 @@ export function AppShell({
         >
           <WifiOff className="w-3.5 h-3.5 shrink-0" />
           <span>{t.shell.offlineBanner}</span>
+        </div>
+      )}
+
+
+      {showFirstRunGuide && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fluidlab-first-run-title"
+          onClick={() => closeFirstRunGuide(false)}
+          className="no-print fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6"
+        >
+          <section
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-xl overflow-hidden rounded-3xl border border-[var(--separator)] bg-[var(--surface)] shadow-2xl"
+          >
+            <div className="relative overflow-hidden border-b border-[var(--separator)] bg-[var(--surface-2)] px-6 py-6 sm:px-8">
+              <div className="absolute -right-10 -top-14 h-40 w-40 rounded-full border-[18px] border-[var(--tint)]/10" aria-hidden="true" />
+              <div className="relative flex items-center gap-3">
+                <img src={logoUrl} alt="FLUIDLAB" className="h-9 w-36 object-contain object-left" />
+                <span className="rounded-full border border-[var(--tint)]/30 bg-[var(--tint)]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--tint)]">
+                  {t.locale === 'en' ? 'Quick tour' : 'Prise en main'}
+                </span>
+              </div>
+              <h2 id="fluidlab-first-run-title" className="relative mt-5 text-xl font-semibold tracking-tight text-[var(--label)] sm:text-2xl">
+                {guideStep === 0
+                  ? (t.locale === 'en' ? 'Welcome to FLUIDLAB' : 'Bienvenue dans FLUIDLAB')
+                  : guideSteps[guideStep - 1].title}
+              </h2>
+              <p className="relative mt-2 max-w-lg text-sm leading-relaxed text-[var(--label-2)]">
+                {guideStep === 0
+                  ? (t.locale === 'en' ? 'A short optional tour to help you find your way around your fluid mechanics workspace.' : 'Une courte visite facultative pour découvrir votre environnement de mécanique des fluides et savoir où commencer.')
+                  : guideSteps[guideStep - 1].body}
+              </p>
+            </div>
+            <div className="space-y-5 px-6 py-5 sm:px-8">
+              <div className="flex items-center gap-1.5" aria-label={t.locale === 'en' ? 'Guide progress' : 'Progression du guide'}>
+                {Array.from({ length: 5 }, (_, index) => (
+                  <span key={index} className={`h-1.5 flex-1 rounded-full ${index <= guideStep ? 'bg-[var(--tint)]' : 'bg-[var(--separator)]'}`} />
+                ))}
+              </div>
+              {guideStep === 0 ? (
+                <div className="rounded-2xl border border-[var(--separator)] bg-[var(--surface-2)] p-4 text-xs leading-relaxed text-[var(--label-2)]">
+                  {t.locale === 'en'
+                    ? 'You can follow the four steps now or skip this tour and explore the application freely. You can reopen this guide at any time from the footer.'
+                    : 'Vous pouvez suivre les quatre étapes maintenant ou ignorer la visite et explorer librement l’application. Le guide restera accessible à tout moment depuis le pied de page.'}
+                </div>
+              ) : (
+                <div className="flex items-start gap-3 rounded-2xl border border-[var(--separator)] bg-[var(--surface-2)] p-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--tint)]/10 text-sm font-semibold text-[var(--tint)]">{guideStep}</span>
+                  <p className="text-xs leading-relaxed text-[var(--label-2)]">
+                    {t.locale === 'en' ? 'Tip: you can return to this guide whenever you need it.' : 'Conseil : vous pourrez revenir à ce guide chaque fois que vous en aurez besoin.'}
+                  </p>
+                </div>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button type="button" onClick={() => closeFirstRunGuide(false)} className="press min-h-10 rounded-xl px-3 text-sm font-medium text-[var(--label-2)] hover:bg-[var(--surface-2)]">
+                  {t.locale === 'en' ? 'Skip tour' : 'Passer le guide'}
+                </button>
+                <div className="flex items-center gap-2">
+                  {guideStep > 0 && (
+                    <button type="button" onClick={() => setGuideStep((step) => Math.max(0, step - 1))} className="press inline-flex min-h-10 items-center gap-1 rounded-xl border border-[var(--separator)] px-3 text-sm font-medium text-[var(--label)]">
+                      {t.locale === 'en' ? 'Back' : 'Retour'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => guideStep === 4 ? closeFirstRunGuide(true) : setGuideStep((step) => Math.min(4, step + 1))}
+                    className="press inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-semibold text-white hover:bg-[var(--brand-primary-hover)]"
+                  >
+                    {guideStep === 4
+                      ? (t.locale === 'en' ? 'Finish' : 'Terminer')
+                      : guideStep === 0
+                        ? (t.locale === 'en' ? 'Start the guide' : 'Suivre le guide')
+                        : (t.locale === 'en' ? 'Next' : 'Suivant')}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       )}
 
