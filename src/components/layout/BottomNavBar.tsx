@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Activity, Calculator, Gauge, Home, Menu } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
@@ -59,11 +59,28 @@ export function BottomNavBar({
 }: BottomNavBarProps) {
   const t = useI18n();
   const isEn = t.locale === 'en';
+  const [isVisible, setIsVisible] = useState(true);
+  const hideTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const scheduleHide = () => {
+      setIsVisible(true);
+      if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+      hideTimer.current = window.setTimeout(() => setIsVisible(false), 3500);
+    };
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchstart', 'keydown', 'scroll'];
+    events.forEach((eventName) => window.addEventListener(eventName, scheduleHide, { passive: true }));
+    scheduleHide();
+    return () => {
+      events.forEach((eventName) => window.removeEventListener(eventName, scheduleHide));
+      if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+    };
+  }, []);
 
   return (
     <nav
       aria-label={isEn ? 'Mobile tab navigation' : 'Navigation mobile par onglets'}
-      className="no-print fixed bottom-0 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none"
+      className={`no-print fixed bottom-0 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] pointer-events-none transition-[transform,opacity] duration-300 ease-out ${isVisible ? "translate-y-0 opacity-100" : "translate-y-[calc(100%+8px)] opacity-0"}`} aria-hidden={!isVisible} inert={!isVisible}
     >
       <div className="max-w-lg mx-auto px-4 pb-2 pt-1 pointer-events-auto">
         <div className="flex items-center justify-around h-16 px-2 rounded-2xl border border-[var(--separator)] bg-[var(--surface)]/95 text-[var(--label-2)] shadow-lg backdrop-blur-xl transition-colors">
