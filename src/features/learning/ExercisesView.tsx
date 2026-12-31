@@ -260,8 +260,12 @@ export function ExercisesView({
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                  <span>
-                    {ex.chapterTitle} | {ex.difficulty} | {ex.type === 'qcm' ? 'QCM' : 'Numérique'}
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>{ex.chapterTitle}</span>
+                    <span className="text-slate-400 dark:text-slate-500">·</span>
+                    <span>{ex.difficulty}</span>
+                    <span className="text-slate-400 dark:text-slate-500">·</span>
+                    <span>{ex.type === 'qcm' ? 'QCM' : 'Numérique'}</span>
                   </span>
                   {isSolved && (
                     <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
@@ -281,8 +285,10 @@ export function ExercisesView({
         {/* Active Exercise Card */}
         <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
           <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              {activeEx.chapterTitle} | Niveau {activeEx.difficulty}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <span>{activeEx.chapterTitle}</span>
+              <span className="text-slate-400 dark:text-slate-500">·</span>
+              <span>Niveau {activeEx.difficulty}</span>
             </div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
               {activeEx.title}

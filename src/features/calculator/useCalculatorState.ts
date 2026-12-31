@@ -475,7 +475,7 @@ export function useCalculatorState({
     if (!result) return;
     const summary = [
       `FLUIDLAB — ${result.toolTitle} (${result.model.name})`,
-      `Entrées : ${result.inputs.map((i) => `${stripMathDelimiters(i.label)} = ${fmt(i.value)} ${i.unit} (${fmt(i.siValue)} ${i.siUnit})`).join(' | ')}`,
+      `Entrées : ${result.inputs.map((i) => `${stripMathDelimiters(i.label)} = ${fmt(i.value)} ${i.unit} (${fmt(i.siValue)} ${i.siUnit})`).join(' · ')}`,
       `Résultat : ${stripMathDelimiters(result.primaryResult.label)} = ${fmt(result.primaryResult.value)} ${result.primaryResult.unit}`,
       `Interprétation : ${stripMathDelimiters(result.interpretation)}`,
     ].join('\n');

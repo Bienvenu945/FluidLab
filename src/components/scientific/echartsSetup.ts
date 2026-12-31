@@ -4,6 +4,7 @@ import {
   BrushComponent,
   DataZoomComponent,
   GridComponent,
+  LegendComponent,
   MarkAreaComponent,
   MarkLineComponent,
   MarkPointComponent,
@@ -15,6 +16,7 @@ import type { LineSeriesOption, ScatterSeriesOption } from 'echarts/charts';
 import type {
   DataZoomComponentOption,
   GridComponentOption,
+  LegendComponentOption,
   MarkAreaComponentOption,
   MarkLineComponentOption,
   MarkPointComponentOption,
@@ -31,6 +33,7 @@ echarts.use([
   ToolboxComponent,
   BrushComponent,
   DataZoomComponent,
+  LegendComponent,
   MarkAreaComponent,
   MarkLineComponent,
   MarkPointComponent,
@@ -45,6 +48,7 @@ export type FluidEChartsOption = ComposeOption<
   | TooltipComponentOption
   | ToolboxComponentOption
   | DataZoomComponentOption
+  | LegendComponentOption
   | MarkAreaComponentOption
   | MarkLineComponentOption
   | MarkPointComponentOption

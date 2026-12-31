@@ -311,7 +311,7 @@ export function ScientificChart({
       grid: {
         left: 62,
         right: 26,
-        top: 32,
+        top: visibleSeries.length > 1 ? 50 : 32,
         bottom: 62,
       },
       toolbox: {
@@ -329,6 +329,24 @@ export function ScientificChart({
           restore: { title: 'Réinitialiser' },
         },
       },
+      legend:
+        visibleSeries.length > 1
+          ? {
+              type: 'scroll',
+              top: 18,
+              left: 8,
+              right: 64,
+              itemWidth: 14,
+              itemHeight: 8,
+              pageIconSize: 10,
+              textStyle: {
+                color: textColor,
+                fontSize: 11,
+                fontFamily: '-apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+              },
+              pageTextStyle: { color: textColor, fontSize: 10 },
+            }
+          : undefined,
       tooltip: {
         trigger: 'axis',
         axisPointer: {
@@ -784,8 +802,10 @@ export function ScientificChart({
       <div className="shrink-0 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800">
         <div>
           {hoverInfo ? (
-            <span className="text-slate-900 dark:text-slate-100 font-semibold">
-              {hoverInfo.seriesName} | X = {fmtTick(hoverInfo.x)} {xUnit || ''} | Y = {fmtTick(hoverInfo.y)} {yUnit || ''}
+            <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-0.5 text-slate-900 dark:text-slate-100 font-semibold">
+              <span>{hoverInfo.seriesName}</span>
+              <span>X = {fmtTick(hoverInfo.x)} {xUnit || ''}</span>
+              <span>Y = {fmtTick(hoverInfo.y)} {yUnit || ''}</span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5">
@@ -798,7 +818,7 @@ export function ScientificChart({
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 overflow-x-auto">
             <span>Ajustement :</span>
             <MathFormula latex={fitResult.equationLatex} />
-            <span>| R² = {fitResult.r2.toFixed(4)}</span>
+            <span className="pl-2 border-l border-amber-500/30">R² = {fitResult.r2.toFixed(4)}</span>
           </div>
         )}
       </div>

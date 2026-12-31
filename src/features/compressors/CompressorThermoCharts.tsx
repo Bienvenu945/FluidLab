@@ -314,9 +314,10 @@ export function CompressorThermoCharts({
               </p>
             </div>
             {activeCyclePoint && (
-              <div className="font-mono tabular-nums text-xs px-2.5 py-1 rounded-md border border-[var(--separator)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
-                {activeCyclePoint.phaseLabelFr} | θ = {activeCyclePoint.thetaDeg.toFixed(0)}° | p ={' '}
-                {fmtTick(activeCyclePoint.pressureBar)} bar
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono tabular-nums text-xs px-2.5 py-1 rounded-md border border-[var(--separator)] bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
+                <span>{activeCyclePoint.phaseLabelFr}</span>
+                <span>θ = {activeCyclePoint.thetaDeg.toFixed(0)}°</span>
+                <span>p = {fmtTick(activeCyclePoint.pressureBar)} bar</span>
               </div>
             )}
           </div>
@@ -330,8 +331,9 @@ export function CompressorThermoCharts({
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Diagramme entropique T–s (étagement & irréversibilités)
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Vert : compression isentropique | Ambre : évolution réelle refroidie
+              <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <span>Vert : compression isentropique</span>
+                <span>Ambre : évolution réelle refroidie</span>
               </p>
             </div>
             {activeCyclePoint && (

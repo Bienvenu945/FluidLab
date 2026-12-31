@@ -66,9 +66,18 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
                 <MathText text={"courbes $H(Q)$, $P(Q)$, $\\eta(Q)$, $\\mathrm{NPSH}_r$, intersection réseau, affinité $N/D$ et export PDF hors ligne."} />
               </li>
               <li>
-                <strong className="text-[var(--label)]">Documentation &amp; Tutoriel :</strong> bibliothèque sourcée, recherche documentaire locale et guide de prise en main pas à pas.
+                <strong className="text-[var(--label)]">Documentation &amp; Tutoriel :</strong> bibliothèque sourcée, catalogue externe en libre accès, recherche RAG locale et guide pas à pas.
               </li>
             </ul>
+          </div>
+
+          <div className="space-y-1.5 rounded-2xl border border-[var(--separator)] bg-[var(--surface-2)] p-4">
+            <div className="text-sm font-semibold text-[var(--label)]">
+              À propos de cette version — Giga Update 2026
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--label-2)]">
+              Identité visuelle et icônes PWA mises à jour, nettoyage complet des séparateurs parasites, rendu Markdown + KaTeX fiabilisé, messages officiels d’indisponibilité 3D, graphiques ECharts 2D préparés pour les légendes interactives, catalogue de ressources externes libres et nouveaux exercices corrigés.
+            </p>
           </div>
 
           <div className="space-y-2.5 rounded-2xl border border-[var(--separator)] bg-[var(--surface-2)] p-4">

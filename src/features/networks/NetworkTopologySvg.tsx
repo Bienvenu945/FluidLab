@@ -30,8 +30,9 @@ export function NetworkTopologySvg({
             <MathText text={"Sens d’écoulement réel après équilibrage, débits $Q$ (L/s) et pression nodale (mCE)"} />
           </p>
         </div>
-        <span className="text-xs font-mono text-sky-700 dark:text-sky-400">
-          {network.fluidName} | <MathFormula latex="g" /> = {gravity} m/s²
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-mono text-sky-700 dark:text-sky-400">
+          <span>{network.fluidName}</span>
+          <span><MathFormula latex="g" /> = {gravity} m/s²</span>
         </span>
       </div>
 

@@ -533,7 +533,7 @@ export function AppShell({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-semibold text-[var(--label)]">FLUIDLAB</span>
             <span>{t.shell.footerSummary}</span>
-            <span aria-hidden="true">|</span>
+            <span aria-hidden="true">·</span>
             <span>
               {t.locale === 'en' ? 'Updated Dec 10, 2026' : 'Mis à jour le 10 décembre 2026'}
             </span>
@@ -562,7 +562,7 @@ export function AppShell({
               <span>{t.locale === 'en' ? 'Print view' : 'Imprimer'}</span>
             </button>
 
-            <span aria-hidden="true">|</span>
+            <span aria-hidden="true">·</span>
             <span>{t.shell.projectLead}</span>
             <div className="inline-flex items-center gap-1">
               <a

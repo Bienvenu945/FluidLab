@@ -404,10 +404,11 @@ export function TpReportsView({
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               className="w-full text-xl font-bold text-slate-900 dark:text-white bg-transparent border-b border-transparent focus:border-sky-500 focus:outline-none"
             />
-            <div className="mt-1 text-xs text-slate-500">
-              Fluide : {draft.fluidName} | Modèle : {draft.experimentType === 'pump' ? 'Analyse hydraulique pompe' : draft.experimentType}
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500">
+              <span>Fluide : {draft.fluidName}</span>
+              <span>Modèle : {draft.experimentType === 'pump' ? 'Analyse hydraulique pompe' : draft.experimentType}</span>
               {!settings.pdfBranding?.logoDataUrl && (
-                <span className="no-print text-slate-400"> — En-tête PDF personnalisable dans Paramètres</span>
+                <span className="no-print text-slate-400">En-tête PDF personnalisable dans Paramètres</span>
               )}
             </div>
           </div>

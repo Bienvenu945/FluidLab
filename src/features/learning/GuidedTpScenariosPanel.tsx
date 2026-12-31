@@ -88,8 +88,9 @@ export function GuidedTpScenariosPanel({
               }`}
             >
               <div className="flex items-center justify-between gap-2 text-[12px] font-mono tabular-nums text-[var(--label-2)]">
-                <span>
-                  {sc.code} | {sc.domain}
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-semibold text-[var(--tint)]">{sc.code}</span>
+                  <span>{sc.domain}</span>
                 </span>
                 <span className={doneCount === 4 ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}>
                   {doneCount}/4 étapes
@@ -114,8 +115,10 @@ export function GuidedTpScenariosPanel({
       <article className="lg:col-span-8 bg-[var(--surface)] border border-[var(--separator)] rounded-[16px] p-5 sm:p-7 space-y-6">
         <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--separator)]">
           <div>
-            <div className="text-[12px] font-mono font-semibold text-[var(--tint)]">
-              {active.code} | {active.domain} | {completedStages.length}/4 étapes validées
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-mono font-semibold text-[var(--tint)]">
+              <span>{active.code}</span>
+              <span className="text-[var(--label-2)] font-normal">{active.domain}</span>
+              <span className="text-[var(--label-2)] font-normal">{completedStages.length}/4 étapes validées</span>
             </div>
             <h2 className="text-[20px] sm:text-[23px] font-bold tracking-tight text-[var(--label)] mt-1">
               {active.title}

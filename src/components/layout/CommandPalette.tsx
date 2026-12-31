@@ -268,7 +268,7 @@ export function CommandPalette({
         id: `proj_pump_${p.id}`,
         category: `Projet : ${activeProject.name}`,
         title: p.name,
-        subtitle: `Étude pompe | ${p.fluidName}`,
+        subtitle: `Étude pompe · ${p.fluidName}`,
         keywords: `${p.name} ${p.manufacturer} ${p.fluidName}`,
         icon: Gauge,
         onRun: () => onNavigate('pumps'),
@@ -277,7 +277,7 @@ export function CommandPalette({
         id: `proj_ds_${d.id}`,
         category: `Projet : ${activeProject.name}`,
         title: d.name,
-        subtitle: `Jeu de données | ${d.rows.length} lignes`,
+        subtitle: `Jeu de données · ${d.rows.length} lignes`,
         keywords: `${d.name} ${d.fileName || ''}`,
         icon: Database,
         onRun: () => onNavigate('datasets'),
@@ -295,7 +295,7 @@ export function CommandPalette({
         id: `fluid_${fl.id}`,
         category: 'Fluide SI',
         title: fl.name,
-        subtitle: `ρ = ${fl.density} kg/m³ | μ = ${fl.dynamicViscosity.toExponential(2)} Pa·s`,
+        subtitle: `ρ = ${fl.density} kg/m³ · μ = ${fl.dynamicViscosity.toExponential(2)} Pa·s`,
         keywords: `${fl.name} ${fl.category} ${fl.notes}`,
         icon: Calculator,
         onRun: () => onOpenCalculator('reynolds'),
@@ -313,7 +313,7 @@ export function CommandPalette({
           id: `catalog_${machine.id}`,
           category: 'Catalogue machines 3D',
           title: machine.labelFr,
-          subtitle: `${familyLabel} | ${machine.parts.length} pièces éclatées`,
+          subtitle: `${familyLabel} · ${machine.parts.length} pièces éclatées`,
           keywords: `${machine.id} ${machine.family} ${machine.type} ${machine.parts
             .map((p) => `${p.labelFr} ${p.meshName}`)
             .join(' ')}`,
@@ -337,7 +337,7 @@ export function CommandPalette({
         id: `custom_glb_${model.id}`,
         category: 'Modèles 3D utilisateur (.glb)',
         title: model.name,
-        subtitle: `${model.fileName} | ${model.definition.parts.length} pièces | ${model.triangleCount.toLocaleString('fr-FR')} triangles`,
+        subtitle: `${model.fileName} · ${model.definition.parts.length} pièces · ${model.triangleCount.toLocaleString('fr-FR')} triangles`,
         keywords: `${model.name} ${model.fileName} ${model.family} ${model.explodeStrategy} ${model.definition.parts
           .map((p) => p.labelFr)
           .join(' ')}`,
@@ -467,8 +467,10 @@ export function CommandPalette({
                       <div className="text-sm font-medium text-slate-900 dark:text-white truncate">
                         {item.title}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                        {item.category} | {item.subtitle}
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 truncate">
+                        <span className="font-medium shrink-0">{item.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="truncate">{item.subtitle}</span>
                       </div>
                     </div>
                   </div>
@@ -485,7 +487,11 @@ export function CommandPalette({
         </div>
 
         <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-          <span>↑↓ naviguer | Entrée exécuter | Échap fermer</span>
+          <span className="flex flex-wrap gap-x-3 gap-y-0.5">
+            <span>↑↓ naviguer</span>
+            <span>Entrée exécuter</span>
+            <span>Échap fermer</span>
+          </span>
           <span className="font-mono">Ctrl / ⌘ + K</span>
         </div>
       </div>

@@ -401,14 +401,17 @@ export function MoodyDiagram({
           <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
             Diagramme de Moody complet (Poiseuille, Transition &amp; Colebrook–White)
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Échelle log–log | Zone de transition 2100 ≤ Re ≤ 4000 | Iso-rugosités ε/D (10⁻⁵ à 0,05)
+          <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <span>Échelle log–log</span>
+            <span>Zone de transition 2100 ≤ Re ≤ 4000</span>
+            <span>Iso-rugosités ε/D (10⁻⁵ à 0,05)</span>
           </p>
         </div>
         <div className="no-print flex flex-wrap items-center gap-1.5 text-xs shrink-0">
           {currentReynolds != null && currentFrictionFactor != null && Number.isFinite(currentReynolds) && (
-            <div className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 font-mono tabular-nums text-sky-700 dark:text-sky-300 font-semibold">
-              Re = {fmtNum(currentReynolds, 0)} | f = {fmtNum(currentFrictionFactor, 4)}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 font-mono tabular-nums text-sky-700 dark:text-sky-300 font-semibold">
+              <span>Re = {fmtNum(currentReynolds, 0)}</span>
+              <span>f = {fmtNum(currentFrictionFactor, 4)}</span>
             </div>
           )}
           {isZoomed && (

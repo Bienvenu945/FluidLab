@@ -316,8 +316,10 @@ export function MachineDisassemblyQuizPanel({
           ) : activeQuestion ? (
             <div className="bg-[var(--surface)] border border-[var(--separator)] rounded-[14px] p-5 space-y-4">
               <div className="flex items-center justify-between text-[12px] font-mono tabular-nums text-[var(--tint)]">
-                <span>
-                  QUIZ 3D | QUESTION {questionIndex + 1} / {quizQuestions.length}
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span>QUIZ 3D</span>
+                  <span className="text-[var(--label-2)]">·</span>
+                  <span>QUESTION {questionIndex + 1} / {quizQuestions.length}</span>
                 </span>
                 <span>
                   {activeQuestion.mode === 'click_in_3d'

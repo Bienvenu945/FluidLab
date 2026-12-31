@@ -354,8 +354,10 @@ export function HistoryView({
                     {proj.description || 'Aucune description.'}
                   </p>
                   <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                    <span className="font-mono text-slate-500">
-                      {proj.datasets.length} jeux | {proj.pumpStudies.length} pompes | {proj.calculations.length} calculs
+                    <span className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-slate-500">
+                      <span>{proj.datasets.length} jeux</span>
+                      <span>{proj.pumpStudies.length} pompes</span>
+                      <span>{proj.calculations.length} calculs</span>
                     </span>
                     <div className="flex items-center gap-2">
                       {!isActive && (
@@ -404,9 +406,10 @@ export function HistoryView({
                     <div className="text-sm font-semibold text-slate-900 dark:text-white">
                       {p.name}
                     </div>
-                    <div className="text-xs text-slate-500 font-mono">
-                      {p.manufacturer || 'Constructeur N/C'} | {p.points.length} points |{' '}
-                      {p.ratedSpeedRpm ?? 'N/C'} tr/min
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 font-mono">
+                      <span>{p.manufacturer || 'Constructeur N/C'}</span>
+                      <span>{p.points.length} points</span>
+                      <span>{p.ratedSpeedRpm ?? 'N/C'} tr/min</span>
                     </div>
                   </div>
                   {onOpenPumpStudy && (
@@ -440,11 +443,14 @@ export function HistoryView({
                     <div className="text-sm font-semibold text-slate-900 dark:text-white">
                       {rep.title}
                     </div>
-                    <div className="text-xs text-slate-500 font-mono">
-                      {rep.experimentType} | {rep.date}
-                      {rep.machineSnapshot
-                        ? ` | Machine 3D : ${rep.machineSnapshot.machineLabelFr} (${rep.machineSnapshot.bomRows.length} pièces)`
-                        : ''}
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 font-mono">
+                      <span>{rep.experimentType}</span>
+                      <span>{rep.date}</span>
+                      {rep.machineSnapshot && (
+                        <span>
+                          Machine 3D : {rep.machineSnapshot.machineLabelFr} ({rep.machineSnapshot.bomRows.length} pièces)
+                        </span>
+                      )}
                     </div>
                   </div>
                   {onOpenTpReport && (
@@ -487,7 +493,7 @@ export function HistoryView({
                     <span>Entrées :</span>
                     {calc.inputs.map((i, idx) => (
                       <span key={i.id} className="inline-flex items-center gap-1">
-                        {idx > 0 && <span aria-hidden="true">|</span>}
+                        {idx > 0 && <span aria-hidden="true">·</span>}
                         <MathText text={i.label} />={fmt(i.value)} {i.unit}
                       </span>
                     ))}

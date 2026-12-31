@@ -1,4 +1,4 @@
-import { Box, Construction } from 'lucide-react';
+import { Box, Info } from 'lucide-react';
 import type { FluidFlow3DViewerProps } from './FluidFlow3DViewer';
 import type { Pump3DViewerProps } from './Pump3DViewer';
 import type { PumpFamily3DViewerProps } from './PumpFamily3DViewer';
@@ -12,37 +12,39 @@ export type { Pump3DMode } from './Pump3DViewer';
 export type { PumpFamilyType } from './PumpFamily3DViewer';
 export type { MachineViewerHandle } from './machine/MachineViewer';
 
+export const OFFICIAL_3D_UNAVAILABLE_TITLE = 'Prévisualisation 3D indisponible';
+export const OFFICIAL_3D_UNAVAILABLE_MESSAGE =
+  'La prévisualisation 3D n’est pas disponible dans cette version de FLUIDLAB. Veuillez patienter jusqu’à une prochaine version pour retrouver cette fonctionnalité.';
+
 interface DevelopmentPanelProps {
   height?: number;
   category: string;
   title: string;
-  description: string;
 }
 
 /**
- * État explicite des visualisations 3D pendant leur remise en service.
- * Les composants et modèles d'origine restent dans le dépôt ; ce panneau
- * évite de présenter une scène inactive comme une simulation fonctionnelle.
+ * État officiel des panneaux de prévisualisation 3D dans cette édition.
+ * Les composants et modèles d'origine restent conservés dans le dépôt pour
+ * une réactivation ultérieure ; aucun moteur WebGL / Three.js n'est initialisé.
  */
 function DevelopmentPanel({
   height = 360,
   category,
   title,
-  description,
 }: DevelopmentPanelProps) {
   return (
     <section
-      aria-label={`Visualisation 3D : ${title}`}
+      aria-label={`${OFFICIAL_3D_UNAVAILABLE_TITLE} : ${title}`}
       className="relative isolate flex w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--surface)] px-5 py-8 text-center"
       style={{
         minHeight: height,
         backgroundImage:
-          'radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 68%)',
+          'radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--tint) 10%, transparent), transparent 68%)',
       }}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.16]"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.14]"
         style={{
           backgroundImage:
             'linear-gradient(var(--separator) 1px, transparent 1px), linear-gradient(90deg, var(--separator) 1px, transparent 1px)',
@@ -51,27 +53,27 @@ function DevelopmentPanel({
         }}
       />
 
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--tint)]/25 bg-[var(--tint)]/10 text-[var(--tint)] shadow-sm">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--tint)]/25 bg-[var(--tint)]/10 text-[var(--tint)] shadow-sm">
         <Box aria-hidden="true" size={27} strokeWidth={1.6} />
       </div>
 
-      <div className="flex max-w-xl flex-col items-center gap-3">
+      <div className="flex max-w-xl flex-col items-center gap-2.5">
         <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--label-2)]">
           {category}
         </span>
         <h3 className="text-lg font-semibold tracking-tight text-[var(--label)] sm:text-xl">
-          {title}
+          {OFFICIAL_3D_UNAVAILABLE_TITLE}
         </h3>
         <p className="max-w-lg text-sm leading-relaxed text-[var(--label-2)]">
-          {description}
+          {OFFICIAL_3D_UNAVAILABLE_MESSAGE}
         </p>
 
         <span
           role="status"
-          className="mt-2 inline-flex min-h-8 items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300"
+          className="mt-1.5 inline-flex min-h-8 items-center gap-2 rounded-lg border border-[var(--separator)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--label-2)]"
         >
-          <Construction aria-hidden="true" size={14} />
-          En cours de développement
+          <Info aria-hidden="true" size={14} className="text-[var(--tint)] shrink-0" />
+          <span>{title}</span>
         </span>
       </div>
     </section>
@@ -83,8 +85,7 @@ export function LazyFluidFlow3DViewer(props: FluidFlow3DViewerProps) {
     <DevelopmentPanel
       height={props.height ?? 360}
       category="Mécanique des fluides"
-      title="Visualisation de l'écoulement"
-      description="La représentation tridimensionnelle de l'écoulement sera réactivée dans une prochaine version. Les outils de calcul et les résultats associés restent indépendants de cet affichage."
+      title="Visualisation de l’écoulement"
     />
   );
 }
@@ -95,7 +96,6 @@ export function LazyPump3DViewer(props: Pump3DViewerProps) {
       height={props.height ?? 360}
       category="Machines hydrauliques"
       title="Visualisation 3D de la pompe"
-      description="La scène de la pompe et ses interactions 3D sont conservées dans le projet. Leur remise en service est en préparation ; les analyses et calculs de pompe restent accessibles."
     />
   );
 }
@@ -106,7 +106,6 @@ export function LazyPumpFamily3DViewer(props: PumpFamily3DViewerProps) {
       height={props.height ?? 360}
       category="Machines hydrauliques"
       title="Familles de pompes en 3D"
-      description="Les représentations des différentes familles de pompes seront réactivées après vérification de leur affichage sur les appareils mobiles et de bureau."
     />
   );
 }
@@ -117,7 +116,6 @@ export function LazyTurbine3DViewer(props: Turbine3DViewerProps) {
       height={props.height ?? 360}
       category="Machines hydrauliques"
       title="Visualisation 3D de la turbine"
-      description="Les scènes et composants de visualisation des turbines sont conservés. Leur affichage interactif est en cours de préparation ; l'analyse hydraulique reste disponible."
     />
   );
 }
@@ -128,7 +126,6 @@ export function LazyCompressor3DViewer(props: Compressor3DViewerProps) {
       height={props.height ?? 360}
       category="Machines thermiques"
       title="Visualisation 3D du compresseur"
-      description="La scène interactive du compresseur sera remise en service après validation de ses performances et de son comportement sur les appareils pris en charge."
     />
   );
 }
@@ -139,7 +136,6 @@ export function LazyEfficiencyHill3DChart(props: EfficiencyHill3DChartProps) {
       height={props.height ?? 360}
       category="Analyse des performances"
       title="Carte de rendement tridimensionnelle"
-      description="La visualisation 3D de la carte de rendement est temporairement indisponible. Les valeurs et analyses numériques ne dépendent pas de ce rendu."
     />
   );
 }
@@ -150,7 +146,6 @@ export function LazyUniversalMachine3DViewer(props: UniversalMachine3DViewerProp
       height={props.height ?? 400}
       category="Visualisation des machines"
       title="Explorateur 3D des composants"
-      description="L'explorateur générique, les outils de sélection et les vues éclatées sont conservés dans le code. Leur réactivation fera l'objet d'une validation dédiée."
     />
   );
 }
@@ -161,7 +156,6 @@ export function LazyCustomGlb3DViewer(props: CustomGlb3DViewerProps) {
       height={props.height ?? 420}
       category="Modèles CAO importés"
       title="Aperçu du modèle 3D"
-      description="Le rendu interactif des modèles importés est en préparation. L'import et la conservation locale des fichiers restent distincts de cette visualisation."
     />
   );
 }

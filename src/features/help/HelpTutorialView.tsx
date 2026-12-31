@@ -909,7 +909,7 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
                             {item.symbol ? <MathFormula latex={item.symbol} /> : item.term}
                           </span>
                           <span className="text-xs font-medium text-[var(--label-2)]">
-                            | {categoryLabel}
+                            · {categoryLabel}
                           </span>
                         </div>
                         <h3 className="text-xs sm:text-sm font-semibold text-[var(--label)] leading-snug">
@@ -1052,9 +1052,11 @@ export function HelpTutorialView(props: HelpTutorialViewProps) {
               <Card key={study.id} className="p-6 sm:p-7 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--separator)]">
                   <div className="space-y-1">
-                    <div className="text-xs font-mono text-[var(--tint)] font-semibold">
-                      {isEn ? study.badgeEn : study.badgeFr} |{' '}
-                      {isEn ? `Level: ${study.difficultyEn}` : `Niveau : ${study.difficultyFr}`}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-mono text-[var(--tint)] font-semibold">
+                      <span>{isEn ? study.badgeEn : study.badgeFr}</span>
+                      <span className="text-[var(--label-2)] font-normal">
+                        · {isEn ? `Level: ${study.difficultyEn}` : `Niveau : ${study.difficultyFr}`}
+                      </span>
                     </div>
                     <h3 className="text-base sm:text-xl font-bold text-[var(--label)]">
                       <MathText text={isEn ? study.titleEn : study.titleFr} />

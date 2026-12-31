@@ -205,10 +205,18 @@ export function TurbineVelocityTriangleCard({
             </div>
             <div className="group-row">
               <span className="text-[13px] text-[var(--label-2)]">
-                <MathText text="Emballement $N_{\text{emb}}$ | Rdt inst. $\eta_{\text{inst}}$" />
+                <MathText text="Vitesse d’emballement $N_{\text{emb}}$" />
               </span>
               <span className="font-mono text-xs font-semibold text-[var(--label)]">
-                {fmt(metrics.runawaySpeedRpm, 0)} tr/min | {fmt(metrics.installEfficiencyPercent, 1)} %
+                {fmt(metrics.runawaySpeedRpm, 0)} tr/min
+              </span>
+            </div>
+            <div className="group-row">
+              <span className="text-[13px] text-[var(--label-2)]">
+                <MathText text="Rendement installation $\eta_{\text{inst}}$" />
+              </span>
+              <span className="font-mono text-xs font-semibold text-[var(--label)]">
+                {fmt(metrics.installEfficiencyPercent, 1)} %
               </span>
             </div>
           </div>

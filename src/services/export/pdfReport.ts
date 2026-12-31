@@ -122,7 +122,7 @@ function drawEngineeringPageChrome(
   doc.setFontSize(7.5);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    toPdfSafeText(`REF. ${refCode}  |  NOTE DE CALCUL & COMPTE RENDU HORS LIGNE  |  FLUIDLAB`),
+    toPdfSafeText(`REF. ${refCode}  -  NOTE DE CALCUL & COMPTE RENDU HORS LIGNE  -  FLUIDLAB`),
     frameMargin + 5,
     pageHeight - 11.5
   );
@@ -375,7 +375,7 @@ export function buildReportPdfDocument(
     doc.setTextColor(51, 65, 85);
     doc.text(
       toPdfSafeText(
-        `Source : ${p.provenanceLabel} | Constructeur : ${p.manufacturer} (${p.modelRef}) | N = ${p.ratedSpeedRpm ?? 'N/C'} tr/min`
+        `Source : ${p.provenanceLabel} ; Constructeur : ${p.manufacturer} (${p.modelRef}) ; N = ${p.ratedSpeedRpm ?? 'N/C'} tr/min`
       ),
       marginX + 1,
       cursorY
@@ -552,7 +552,7 @@ export function buildReportPdfDocument(
     doc.setTextColor(71, 85, 105);
     doc.text(
       toPdfSafeText(
-        `Parametres : rho=${report.fixedParams.density} kg/m3 | mu=${report.fixedParams.viscosity} Pa.s | D1=${report.fixedParams.diameterMm} mm | L=${report.fixedParams.lengthM} m | g=${settings.gravity} m/s2`
+        `Parametres : rho=${report.fixedParams.density} kg/m3 ; mu=${report.fixedParams.viscosity} Pa.s ; D1=${report.fixedParams.diameterMm} mm ; L=${report.fixedParams.lengthM} m ; g=${settings.gravity} m/s2`
       ),
       marginX + 1,
       cursorY
@@ -873,7 +873,7 @@ export function buildNetworkPdfDocument(
   doc.setTextColor(51, 65, 85);
   doc.text(
     toPdfSafeText(
-      `Fluide : ${network.fluidName} (rho=${network.fluidDensityKgM3} kg/m3) | Convergence : ${solved.iterations} iter. | Residu = ${fmt(solved.maxLoopResidualM, 4)} m`
+      `Fluide : ${network.fluidName} (rho=${network.fluidDensityKgM3} kg/m3) ; Convergence : ${solved.iterations} iter. ; Residu = ${fmt(solved.maxLoopResidualM, 4)} m`
     ),
     marginX,
     cursorY

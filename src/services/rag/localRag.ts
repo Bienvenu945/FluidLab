@@ -659,7 +659,7 @@ export function buildLocalRagFallbackAnswer(
     }
     if (context.warnings && context.warnings.length > 0) {
       sections.push(
-        `- **Avertissements / Données manquantes :** ${context.warnings.join(' | ')}`
+        `- **Avertissements / Données manquantes :** ${context.warnings.join(' ; ')}`
       );
     }
   }

@@ -46,10 +46,11 @@ export function CustomModelsSidebar({
                 <div className="text-sm font-semibold text-[var(--label)] truncate">
                   {item.name}
                 </div>
-                <div className="text-xs text-[var(--label-2)] font-mono truncate">
-                  {FAMILY_LABELS[item.family]} | {item.definition.parts.length} pièces |{' '}
-                  {item.triangleCount.toLocaleString('fr-FR')} tri |{' '}
-                  {(item.byteLength / 1024).toFixed(0)} Ko
+                <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-[var(--label-2)] font-mono">
+                  <span>{FAMILY_LABELS[item.family]}</span>
+                  <span>{item.definition.parts.length} pièces</span>
+                  <span>{item.triangleCount.toLocaleString('fr-FR')} tri</span>
+                  <span>{(item.byteLength / 1024).toFixed(0)} Ko</span>
                 </div>
               </button>
               <button

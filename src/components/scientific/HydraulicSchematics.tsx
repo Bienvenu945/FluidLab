@@ -82,7 +82,7 @@ export function PipeFlowSchematic({
         {/* Total Energy Line (LCT) */}
         <line x1="50" y1={lctY1} x2="550" y2={lctY2} stroke="#0369a1" strokeWidth="2" />
         <text x="54" y="16" fontSize="10.5" fill="#0369a1" className="font-mono">
-          LCT (charge totale) | ΔH = {fmt(headLossM, 3)} m
+          LCT (charge totale) · ΔH = {fmt(headLossM, 3)} m
         </text>
 
         {/* Piezometric Line (LP) */}
@@ -96,7 +96,7 @@ export function PipeFlowSchematic({
           strokeDasharray="6 4"
         />
         <text x="380" y={lpY2 + 13} fontSize="10" fill="#0284c7" className="font-mono">
-          LP (p/ρg + z) | v²/2g
+          LP (p/ρg + z) · v²/2g
         </text>
 
         {/* Pipe body */}
@@ -138,7 +138,7 @@ export function PipeFlowSchematic({
 
         {/* Annotations */}
         <text x="58" y="212" fontSize="10.5" fill="#64748b" className="font-mono">
-          v = {fmt(velocityMs, 2)} m/s | Re = {fmt(reynolds, 0)}
+          v = {fmt(velocityMs, 2)} m/s · Re = {fmt(reynolds, 0)}
         </text>
         <text x="415" y="212" fontSize="10.5" fill="#64748b" className="font-mono">
           Profil théorique 1D
@@ -189,7 +189,7 @@ export function BernoulliSchematic({
           Schéma animé — Bilan de Bernoulli (1 → 2)
         </h2>
         <span className="text-xs font-mono text-sky-700 dark:text-sky-400">
-          Δz = {fmt(z2M, 2)} m | ΔH = {fmt(headLossM, 2)} m
+          Δz = {fmt(z2M, 2)} m · ΔH = {fmt(headLossM, 2)} m
         </span>
       </div>
 
@@ -233,10 +233,10 @@ export function BernoulliSchematic({
 
         {/* Section markers */}
         <text x="65" y={y1 + r1 + 18} fontSize="10.5" fill="#475569" className="font-mono">
-          Section 1 | v₁ = {fmt(v1Ms, 2)} m/s | p₁ = {fmt(p1Kpa, 1)} kPa
+          Section 1 · v₁ = {fmt(v1Ms, 2)} m/s · p₁ = {fmt(p1Kpa, 1)} kPa
         </text>
         <text x="355" y={Math.min(212, y2 + r2 + 18)} fontSize="10.5" fill="#0369a1" className="font-mono">
-          Section 2 | v₂ = {fmt(v2Ms, 2)} m/s | p₂ = {fmt(p2Kpa, 1)} kPa
+          Section 2 · v₂ = {fmt(v2Ms, 2)} m/s · p₂ = {fmt(p2Kpa, 1)} kPa
         </text>
       </svg>
     </div>
@@ -277,7 +277,7 @@ export function VenturiSchematic({
           Schéma animé — Venturimètre & Manomètre différentiel
         </h2>
         <span className="text-xs font-mono text-sky-700 dark:text-sky-400">
-          β = D₂/D₁ = {fmt(d2Mm / Math.max(1, d1Mm), 2)} | Δp = {fmt(dpKpa, 2)} kPa
+          β = D₂/D₁ = {fmt(d2Mm / Math.max(1, d1Mm), 2)} · Δp = {fmt(dpKpa, 2)} kPa
         </span>
       </div>
 
@@ -365,7 +365,7 @@ export function HydrostaticsSchematic({
           Schéma calibré — Cuve graduée & Diagramme des pressions
         </h2>
         <span className="text-xs font-mono text-sky-700 dark:text-sky-400">
-          h = {fmt(depthM, 2)} m | ρ = {fmt(densityKgM3, 1)} kg/m³
+          h = {fmt(depthM, 2)} m · ρ = {fmt(densityKgM3, 1)} kg/m³
         </span>
       </div>
 
@@ -515,7 +515,7 @@ export function PumpSystemSchematic({
           NPSHa = {npshaM !== null ? `${fmt(npshaM, 2)} m` : 'N/C'}
         </text>
         <text x="330" y="28" fontSize="10.5" fill="#0369a1" className="font-mono">
-          Refoulement | Q = {qDisplay !== null ? `${fmt(qDisplay, 2)} ${qUnit}` : 'N/C'} | H = {hOpM !== null ? `${fmt(hOpM, 2)} m` : 'N/C'}
+          Refoulement · Q = {qDisplay !== null ? `${fmt(qDisplay, 2)} ${qUnit}` : 'N/C'} · H = {hOpM !== null ? `${fmt(hOpM, 2)} m` : 'N/C'}
         </text>
       </svg>
     </div>

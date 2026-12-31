@@ -400,8 +400,9 @@ export function DatasetsView({
                     <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                       {ds.name}
                     </div>
-                    <div className="mt-1 text-xs font-mono text-slate-500">
-                      {ds.rows.length} lignes | {ds.columns.length} col.
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs font-mono text-slate-500">
+                      <span>{ds.rows.length} lignes</span>
+                      <span>{ds.columns.length} col.</span>
                     </div>
                   </button>
                   <button

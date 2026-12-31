@@ -261,12 +261,16 @@ export function VirtualLabStage({
                         <div style={{ width: `${(bar.loss / maxBar) * 100}%` }} className="bg-rose-500/80" title="Perte de charge ΔH" />
                       )}
                     </div>
-                    <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 space-y-0.5">
-                      <div>
-                        <MathText text={`Pression $p/(\\rho g)$ : ${fmt(bar.hp)} m | Cinétique $v^2/(2g)$ : ${fmt(bar.hv)} m`} />
+                    <div className="flex flex-col gap-0.5 text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+                        <MathText text={`Pression $p/(\\rho g)$ : ${fmt(bar.hp)} m`} />
+                        <MathText text={`Cinétique $v^2/(2g)$ : ${fmt(bar.hv)} m`} />
                       </div>
-                      <div>
-                        <MathText text={`Altitude $z$ : ${fmt(bar.z)} m${bar.loss > 0 ? ` | Pertes $\\Delta H$ : ${fmt(bar.loss)} m` : ''}`} />
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+                        <MathText text={`Altitude $z$ : ${fmt(bar.z)} m`} />
+                        {bar.loss > 0 && (
+                          <MathText text={`Pertes $\\Delta H$ : ${fmt(bar.loss)} m`} />
+                        )}
                       </div>
                     </div>
                   </div>

@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { BookMarked, ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { BookMarked, ExternalLink, Globe, Plus, Trash2 } from 'lucide-react';
 import { BibliographicSource, ReferenceClassification } from '../../core/models';
 import { BIBLIOGRAPHIC_REGISTRY } from '../../data/formulas/libraryData';
+import { UNIVERSITY_DISCIPLINE_SHEETS } from '../../data/formulas/universityDisciplinesData';
+import { EXTERNAL_RESOURCES_CATALOG } from '../../data/library/externalCatalogData';
+import { MathFormula } from '../../components/scientific/MathFormula';
 
 const CLASSIFICATION_LABELS: Record<ReferenceClassification, string> = {
   textbook: 'Ouvrage universitaire',
@@ -186,8 +189,9 @@ export function LibraryRegistryPanel({
             {customSources.map((src) => (
               <div key={src.id} className="p-4 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[var(--warn)]">
-                    Saisie utilisateur | {CLASSIFICATION_LABELS[src.classification]}
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-semibold text-[var(--warn)]">
+                    <span>Saisie utilisateur</span>
+                    <span className="text-[var(--label-2)] font-normal">{CLASSIFICATION_LABELS[src.classification]}</span>
                   </span>
                   <button
                     type="button"
@@ -257,6 +261,99 @@ export function LibraryRegistryPanel({
                   </a>
                 ) : (
                   src.identifierOrUrl
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="px-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[13px] font-medium text-[var(--label-2)]">
+            Fiches universitaires interdisciplinaires ({UNIVERSITY_DISCIPLINE_SHEETS.length})
+          </h2>
+          <span className="text-[12px] font-medium text-emerald-700 dark:text-emerald-400">
+            Disponibles hors ligne
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {UNIVERSITY_DISCIPLINE_SHEETS.map((sheet) => (
+            <div
+              key={sheet.id}
+              className="rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-4 space-y-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-mono">
+                <span className="font-semibold text-[var(--tint)]">{sheet.discipline}</span>
+                <span className="px-2 py-0.5 rounded bg-[var(--surface-2)] border border-[var(--separator)] text-[var(--label-2)]">
+                  {sheet.level}
+                </span>
+              </div>
+              <div className="text-[15px] font-bold text-[var(--label)]">{sheet.title}</div>
+              <p className="text-[13px] text-[var(--label-2)] leading-snug">{sheet.description}</p>
+              <div className="rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] px-3 py-2 overflow-x-auto">
+                <MathFormula latex={sheet.formulaLatex} block align="left" />
+              </div>
+              <p className="text-[12px] text-[var(--label-2)]">
+                <strong className="text-[var(--label)]">Variables :</strong> {sheet.variables}
+              </p>
+              <p className="text-[12px] text-[var(--label-2)]">
+                <strong className="text-[var(--label)]">Validité :</strong> {sheet.validityNote}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="px-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[13px] font-medium text-[var(--label-2)]">
+            Catalogue externe en libre accès ({EXTERNAL_RESOURCES_CATALOG.length})
+          </h2>
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-amber-700 dark:text-amber-300">
+            <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+            En ligne uniquement — non inclus hors ligne
+          </span>
+        </div>
+        <div className="group-list">
+          {EXTERNAL_RESOURCES_CATALOG.map((ext) => (
+            <div key={ext.id} className="p-4 sm:p-5 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--tint)]">
+                  <Globe className="w-4 h-4" aria-hidden="true" />
+                  {ext.resourceType}
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                  <span className="px-2 py-0.5 rounded bg-[var(--surface-2)] border border-[var(--separator)] text-[var(--label-2)]">
+                    {ext.language.toUpperCase()}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-[var(--surface-2)] border border-[var(--separator)] text-[var(--label-2)]">
+                    {ext.level}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300">
+                    En ligne
+                  </span>
+                </div>
+              </div>
+              <div className="text-[16px] font-bold text-[var(--label)]">{ext.title}</div>
+              <div className="text-[13px] text-[var(--label)]">
+                {ext.authorOrOrg} — {ext.discipline}
+              </div>
+              <p className="text-[13px] text-[var(--label-2)] leading-relaxed">{ext.description}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px]">
+                <span className="text-[var(--label-2)]">
+                  <strong className="text-[var(--label)]">Licence :</strong> {ext.license}
+                </span>
+                {isSafeExternalUrl(ext.url) && (
+                  <a
+                    href={ext.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[var(--tint)] hover:underline"
+                  >
+                    <span>Ouvrir la ressource</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
                 )}
               </div>
             </div>

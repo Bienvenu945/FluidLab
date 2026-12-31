@@ -285,9 +285,9 @@ export function PumpSetupPanel({
               className="press inline-flex items-center gap-2 text-[14px] text-[var(--label-2)] cursor-pointer"
             >
               <Thermometer className="w-4 h-4 text-[var(--water)]" />
-              <span className="font-mono tabular-nums">
-                <MathFormula latex="\mu" /> = {study.fluidViscosityPaS.toExponential(2)} Pa·s |{' '}
-                <MathFormula latex="p_v" /> = {study.suction.vaporPressureKpa.toFixed(2)} kPa
+              <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono tabular-nums">
+                <span><MathFormula latex="\mu" /> = {study.fluidViscosityPaS.toExponential(2)} Pa·s</span>
+                <span><MathFormula latex="p_v" /> = {study.suction.vaporPressureKpa.toFixed(2)} kPa</span>
               </span>
             </button>
             <div className="flex items-center gap-2 ml-auto">

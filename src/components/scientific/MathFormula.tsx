@@ -221,8 +221,59 @@ interface MathTextProps {
 }
 
 /**
- * Renders plain prose mixed with inline ($...$) and block ($$...$$) LaTeX expressions
- * safely using KaTeX and React text nodes.
+ * Parses safe inline Markdown (`**bold**`, `*italic*`, `` `code` ``) inside plain text
+ * segments outside LaTeX math expressions, returning pure React nodes (no HTML injection).
+ */
+function renderInlineMarkdown(text: string, keyPrefix: string) {
+  if (!text.includes('**') && !text.includes('*') && !text.includes('`')) {
+    return text;
+  }
+  const tokenRegex = /\\([*`])|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*|`([^`\n]+?)`/g;
+  const nodes: Array<string | ReturnType<typeof Fragment> | any> = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let partIdx = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    if (match[1] !== undefined) {
+      nodes.push(match[1]);
+    } else if (match[2] !== undefined) {
+      nodes.push(
+        <strong key={`${keyPrefix}-b-${partIdx++}`} className="font-semibold text-[var(--label)]">
+          {match[2]}
+        </strong>
+      );
+    } else if (match[3] !== undefined) {
+      nodes.push(
+        <em key={`${keyPrefix}-i-${partIdx++}`} className="italic">
+          {match[3]}
+        </em>
+      );
+    } else if (match[4] !== undefined) {
+      nodes.push(
+        <code
+          key={`${keyPrefix}-c-${partIdx++}`}
+          className="px-1.5 py-0.5 rounded bg-[var(--surface-2)] border border-[var(--separator)] font-mono text-[0.9em] text-[var(--label)]"
+        >
+          {match[4]}
+        </code>
+      );
+    }
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+  return nodes;
+}
+
+/**
+ * Renders plain prose mixed with safe inline Markdown (**bold**, *italic*, `code`)
+ * and inline ($...$) / block ($$...$$) LaTeX expressions via KaTeX.
  */
 export function MathText({
   text,
@@ -235,9 +286,13 @@ export function MathText({
     () => segments.some((s) => s.type === 'inline' || s.type === 'block'),
     [segments]
   );
+  const hasMarkdown = useMemo(
+    () => text.includes('**') || text.includes('*') || text.includes('`'),
+    [text]
+  );
 
   if (!text) return null;
-  if (!hasMath) {
+  if (!hasMath && !hasMarkdown) {
     return className ? <span className={className}>{text}</span> : <>{text}</>;
   }
 
@@ -245,7 +300,7 @@ export function MathText({
     <span className={`math-text ${className}`}>
       {segments.map((seg, idx) => {
         if (seg.type === 'text') {
-          return <Fragment key={idx}>{seg.content}</Fragment>;
+          return <Fragment key={idx}>{renderInlineMarkdown(seg.content, `s-${idx}`)}</Fragment>;
         }
         if (seg.type === 'block') {
           return (

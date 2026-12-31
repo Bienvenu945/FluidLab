@@ -335,7 +335,7 @@ export function LibraryView({
                             <span className="truncate">{entry.chapterTitle}</span>
                             {entryRead && (
                               <span className="text-[var(--water)] font-semibold shrink-0">
-                                | Lue
+                                · Lue
                               </span>
                             )}
                           </div>
