@@ -257,16 +257,17 @@ export function AppShell({
   }, []);
 
   useEffect(() => {
-    if (!showIosGuide && !drawerOpen) return;
+    if (!showIosGuide && !drawerOpen && !showFirstRunGuide) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShowIosGuide(false);
         setDrawerOpen(false);
+        if (showFirstRunGuide) closeFirstRunGuide(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showIosGuide, drawerOpen]);
+  }, [showIosGuide, drawerOpen, showFirstRunGuide]);
 
   const handleSelect = (id: NavSectionId) => {
     onNavigate(id);
