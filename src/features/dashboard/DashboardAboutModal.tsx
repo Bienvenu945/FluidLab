@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Calculator, Database, FlaskConical, Mail, ShieldCheck, Waves } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Calculator, Database, Mail, ShieldCheck, Waves } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import {
   Dialog,
@@ -44,9 +44,9 @@ export function DashboardAboutModal({ onClose }: DashboardAboutModalProps) {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[var(--tint)]/20 bg-[var(--tint)]/10">
               <img
-                src={`${import.meta.env.BASE_URL}assets/brand/icon.svg`}
+                src={`${import.meta.env.BASE_URL}assets/brand/wordmark.svg`}
                 alt="Symbole FLUIDLAB"
-                className="h-11 w-11 object-contain"
+                className="h-9 w-12 object-contain"
               />
             </div>
             <div className="min-w-0">
