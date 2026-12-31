@@ -20,7 +20,7 @@
   Technologies visées                 React, TypeScript, Vite, Gemini,
                                       Supabase
 
-  Contact du projet                   bienvenukalenga07@gmail.com
+  Contact du projet                   factoengineering.group@gmail.com
 
   Statut du document                  Cahier des charges général et
                                       feuille de route de référence
@@ -1106,8 +1106,8 @@ Les décisions suivantes servent de garde-fous au projet :
 
 ## Contact du projet
 
-**Responsable du projet :** Bienvenu Kalenga\
-**Adresse électronique :** bienvenukalenga07@gmail.com
+**Équipe de développement :** FACTO ENGINEERING\
+**Adresse électronique :** factoengineering.group@gmail.com
 
 ------------------------------------------------------------------------
 

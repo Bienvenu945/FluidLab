@@ -25,7 +25,7 @@ FLUIDLAB est une application scientifique en français destinée aux étudiants,
 - [Limites et précautions scientifiques](#limites-et-précautions-scientifiques)
 - [État du projet](#état-du-projet)
 - [Contribution](#contribution)
-- [Auteur](#auteur)
+- [Équipe](#équipe)
 
 ## Objectifs
 
@@ -279,9 +279,9 @@ git push -u origin feat/nom-de-la-fonctionnalite
 
 Ouvrir ensuite une Pull Request vers `main`.
 
-## Auteur
+## Équipe
 
-**Bienvenu Kalenga** — conception et développement de FLUIDLAB.
+**FACTO ENGINEERING** (factoengineering.group@gmail.com) — conception et développement de FLUIDLAB.
 
 ---
 
