@@ -535,7 +535,7 @@ export function AppShell({
             <span>{t.shell.footerSummary}</span>
             <span aria-hidden="true">·</span>
             <span>
-              {t.locale === 'en' ? 'Updated Dec 10, 2026' : 'Mis à jour le 10 décembre 2026'}
+              {t.locale === 'en' ? 'Updated Dec 31, 2026' : 'Mis à jour le 31 décembre 2026'}
             </span>
           </div>
 
